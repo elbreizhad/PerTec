@@ -10,17 +10,25 @@ class Auth
     {
         $user = Database::one('SELECT * FROM users WHERE username = ?', [$username]);
         if ($user && password_verify($password, $user['password_hash'])) {
-            $_SESSION['user_id']   = (int) $user['id'];
-            $_SESSION['username']  = $user['username'];
             session_regenerate_id(true);
+            self::loginAs($user);
             return true;
         }
         return false;
     }
 
+    /** Ouvre la session de l'utilisateur, liée à cette installation. */
+    public static function loginAs(array $user): void
+    {
+        $_SESSION['user_id']  = (int) $user['id'];
+        $_SESSION['username'] = $user['username'];
+        $_SESSION['instance'] = App::instanceId();
+    }
+
     public static function check(): bool
     {
-        return !empty($_SESSION['user_id']);
+        // Session ouverte sur une autre installation (ex. la démo sur le même domaine) : refusée.
+        return !empty($_SESSION['user_id']) && ($_SESSION['instance'] ?? '') === App::instanceId();
     }
 
     public static function user(): ?array

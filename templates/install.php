@@ -33,7 +33,7 @@
         <legend>Options</legend>
         <div class="field">
             <label>Sous-dossier (base_url)</label>
-            <input name="base_url" value="<?= e($old['base_url'] ?? '') ?>" placeholder="laisser vide si à la racine, sinon /pertec">
+            <input name="base_url" value="<?= e($old['base_url'] ?? App::config('app')['base_url'] ?? '') ?>" placeholder="laisser vide si à la racine, sinon /pertec">
             <p class="hint">Si le site est accessible via https://domaine.fr/pertec, saisissez <code>/pertec</code>.</p>
         </div>
     </fieldset>

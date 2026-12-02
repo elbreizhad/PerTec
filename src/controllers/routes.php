@@ -33,8 +33,7 @@ App::post('/demo/entrer', function () {
     $user = Database::one('SELECT id, username FROM users ORDER BY id LIMIT 1');
     if (!$user) redirect('/login');
     session_regenerate_id(true);
-    $_SESSION['user_id'] = (int) $user['id'];
-    $_SESSION['username'] = $user['username'];
+    Auth::loginAs($user);
     $_SESSION['demo_visitor'] = true;
     flash('Bienvenue dans la démo de maloc ! Toutes les données sont fictives : modifiez, créez, supprimez librement.');
     redirect('/');
