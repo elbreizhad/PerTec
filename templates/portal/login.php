@@ -9,7 +9,7 @@
         <button class="btn btn-primary" style="width:100%">Recevoir mon code</button>
     </form>
     <?php if (Demo::enabled()): ?>
-    <form method="post" action="<?= url('/demo/espace-locataire') ?>" class="demo-entry">
+    <form method="post" action="<?= url('/essai/espace-locataire') ?>" class="demo-entry">
         <?= csrf_field() ?>
         <p class="muted small">Démo : aucun email n'est envoyé. Entrez directement dans l'espace d'une locataire fictive.</p>
         <button class="btn" style="width:100%">🎭 Voir l'espace locataire de démo</button>

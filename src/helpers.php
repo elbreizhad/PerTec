@@ -19,7 +19,7 @@ function url(string $path = ''): string
 function asset(string $path): string
 {
     $file = __DIR__ . '/../' . ltrim($path, '/');
-    return url($path) . (is_file($file) ? '?v=' . filemtime($file) : '');
+    return App::realBase() . '/' . ltrim($path, '/') . (is_file($file) ? '?v=' . filemtime($file) : '');
 }
 
 /** Redirection interne. */

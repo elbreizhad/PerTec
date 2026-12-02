@@ -2,17 +2,14 @@
 declare(strict_types=1);
 
 /**
- * Mode démo : une installation séparée (sous-domaine + base dédiés) remplie
- * de données fictives, pour faire découvrir maloc à d'autres investisseurs.
+ * Démo intégrée au site : https://…/demo
  *
- * - Activé par le réglage `demo_mode` (table settings), uniquement depuis une
- *   installation VIDE (aucun bien) : impossible de l'activer par erreur sur
- *   la base de production.
- * - Les visiteurs entrent sans mot de passe (« Essayer la démo ») ; ils ne
- *   peuvent ni changer le mot de passe, ni désactiver la démo, ni déposer de
- *   fichiers. Aucun email n'est réellement envoyé (Mailer court-circuité).
- * - Les données sont remises à zéro automatiquement toutes les 24 h (et à la
- *   demande), avec des dates recalculées par rapport au jour courant.
+ * - Activée/désactivée dans Paramètres → Démo (réglage `demo_public` de la vraie base).
+ * - Sous /demo, toutes les requêtes SQL visent les tables préfixées « demo_ »
+ *   (voir PrefixedPDO) : la démo n'a aucun accès aux données réelles.
+ * - Session séparée (cookie limité à /demo), entrée sans mot de passe.
+ * - Aucun email réellement envoyé, dépôt de fichiers et mot de passe bloqués.
+ * - Données fictives remises à zéro toutes les 24 h (dates recalculées).
  */
 class Demo
 {
@@ -26,47 +23,40 @@ class Demo
         'property_documents', 'property_costs', 'property_expenses', 'properties',
     ];
 
-    private static ?bool $enabled = null;
-
+    /** Requête servie par la démo (/demo). */
     public static function enabled(): bool
     {
-        if (self::$enabled === null) {
-            try {
-                self::$enabled = Setting::get('demo_mode') === '1';
-            } catch (Throwable $e) {
-                self::$enabled = false;
-            }
-        }
-        return self::$enabled;
+        return App::isDemo();
     }
 
-    /** Visiteur entré par « Essayer la démo » (droits restreints). */
+    /** Dans la démo, tout le monde est visiteur (droits restreints). */
     public static function isVisitor(): bool
     {
-        return self::enabled() && !empty($_SESSION['demo_visitor']);
+        return self::enabled();
     }
 
-    /** La démo ne peut être activée que sur une installation sans aucun bien. */
-    public static function canActivate(): bool
+    /** Démo publiée à l'adresse /demo (réglage du vrai site). */
+    public static function isPublic(): bool
     {
-        $row = Database::one('SELECT COUNT(*) AS n FROM properties');
-        return (int) $row['n'] === 0;
+        return Setting::get('demo_public') === '1';
     }
 
-    public static function activate(): void
+    /** Premier passage dans la démo : création des tables demo_ (schéma de base ; les migrations suivent). */
+    public static function bootstrap(): void
     {
-        if (!self::canActivate()) {
-            throw new RuntimeException('Le mode démo ne peut être activé que sur une installation vide (aucun bien). Utilisez une installation séparée (sous-domaine + base dédiés).');
+        if (!self::enabled()) return;
+        try {
+            Database::one('SELECT 1 FROM users LIMIT 1');
+            return;
+        } catch (Throwable $e) {
+            // tables pas encore créées
         }
-        Setting::set('demo_mode', '1');
-        self::$enabled = true;
-        self::reset();
-    }
-
-    public static function deactivate(): void
-    {
-        Setting::set('demo_mode', '0');
-        self::$enabled = false;
+        $schema = (string) file_get_contents(__DIR__ . '/../../database/schema.sql');
+        $pdo = Database::pdo();
+        foreach (array_filter(array_map('trim', explode(';', $schema))) as $stmt) {
+            if (stripos($stmt, 'SET ') === 0) continue;
+            $pdo->exec($stmt);
+        }
     }
 
     /** Remise à zéro automatique si la dernière date de plus de 24 h. */
@@ -116,6 +106,7 @@ class Demo
             'mail_from_name'   => 'Alex Durand',
             'demo_reset_at'    => (string) time(),
         ]);
+        if (!Database::one('SELECT id FROM users LIMIT 1')) Database::insert('users', ['username' => 'demo', 'password_hash' => password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT)]);
         self::seed();
     }
 

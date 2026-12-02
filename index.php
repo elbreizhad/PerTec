@@ -53,6 +53,9 @@ if (!App::isInstalled()) {
     return;
 }
 
+// Démo intégrée : crée les tables « demo_ » au premier passage.
+Demo::bootstrap();
+
 // Applique les migrations en attente (évolutions de schéma).
 Migrator::run();
 

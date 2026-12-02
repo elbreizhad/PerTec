@@ -26,21 +26,20 @@ App::post('/login', function () {
  * MODE DÉMO
  * ========================================================================= */
 
-// Entrée sans mot de passe (uniquement si la démo est activée sur cette installation).
-App::post('/demo/entrer', function () {
+// Entrée sans mot de passe dans la démo (/demo/essai/entrer).
+App::post('/essai/entrer', function () {
     csrf_check();
     if (!Demo::enabled()) redirect('/login');
     $user = Database::one('SELECT id, username FROM users ORDER BY id LIMIT 1');
     if (!$user) redirect('/login');
     session_regenerate_id(true);
     Auth::loginAs($user);
-    $_SESSION['demo_visitor'] = true;
     flash('Bienvenue dans la démo de maloc ! Toutes les données sont fictives : modifiez, créez, supprimez librement.');
     redirect('/');
 });
 
 // Aperçu de l'espace locataire de la démo (sans code par email).
-App::post('/demo/espace-locataire', function () {
+App::post('/essai/espace-locataire', function () {
     csrf_check();
     if (!Demo::enabled()) redirect('/locataire');
     $t = Database::one("SELECT t.id FROM tenants t JOIN leases l ON l.tenant_id = t.id WHERE l.status = 'active' ORDER BY l.start_date LIMIT 1");
@@ -50,7 +49,7 @@ App::post('/demo/espace-locataire', function () {
     redirect('/locataire/espace');
 });
 
-App::post('/demo/reinitialiser', function () {
+App::post('/essai/reinitialiser', function () {
     Auth::requireLogin();
     csrf_check();
     if (Demo::enabled()) {
@@ -60,28 +59,13 @@ App::post('/demo/reinitialiser', function () {
     redirect('/');
 });
 
-App::post('/demo/activer', function () {
+// Vrai site : publier / retirer la démo à l'adresse /demo.
+App::post('/parametres/demo', function () {
     Auth::requireLogin();
     csrf_check();
-    try {
-        if (post('confirm') !== 'DEMO') throw new RuntimeException('Tapez DEMO pour confirmer.');
-        Demo::activate();
-        flash('Mode démo activé : données fictives chargées. Les visiteurs peuvent entrer via « Essayer la démo » sur la page de connexion.');
-        redirect('/');
-    } catch (Throwable $e) {
-        flash($e->getMessage(), 'error');
-        redirect('/parametres#demo');
-    }
-});
-
-App::post('/demo/desactiver', function () {
-    Auth::requireLogin();
-    csrf_check();
-    if (Demo::isVisitor()) {
-        flash('Action réservée au propriétaire de la démo.', 'error');
-    } else {
-        Demo::deactivate();
-        flash('Mode démo désactivé.');
+    if (!Demo::enabled()) {
+        Setting::set('demo_public', post('demo_public') ? '1' : '0');
+        flash(post('demo_public') ? 'Démo publiée à l\'adresse ' . url('/demo') . '.' : 'Démo désactivée.');
     }
     redirect('/parametres#demo');
 });

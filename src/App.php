@@ -8,6 +8,20 @@ class App
 {
     private static array $config = [];
     private static array $routes = [];
+    private static bool $demo = false;
+    private static string $realBase = '';
+
+    /** Requête servie par la démo intégrée (/demo, tables demo_). */
+    public static function isDemo(): bool
+    {
+        return self::$demo;
+    }
+
+    /** Chemin du site réel (les fichiers statiques sont toujours servis depuis là). */
+    public static function realBase(): string
+    {
+        return self::$realBase;
+    }
 
     public static function boot(): void
     {
@@ -20,6 +34,24 @@ class App
             return;
         }
         self::$config = require $configFile;
+        self::$realBase = rtrim((string) (self::$config['app']['base_url'] ?? ''), '/');
+
+        // Démo intégrée : tout ce qui est sous /demo utilise les tables « demo_ » (données fictives),
+        // une session séparée, et n'a jamais accès aux tables réelles. Active si autorisée dans Paramètres.
+        $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
+        $demoBase = self::$realBase . '/demo';
+        if ($path === $demoBase || str_starts_with($path, $demoBase . '/')) {
+            try {
+                $on = Database::one("SELECT `value` FROM settings WHERE `key` = 'demo_public'");
+                if ($on && $on['value'] === '1') {
+                    self::$demo = true;
+                    self::$config['app']['base_url'] = $demoBase;
+                    Database::setPrefix('demo_');
+                }
+            } catch (Throwable $e) {
+                // réglage illisible : pas de démo
+            }
+        }
 
         if (session_status() !== PHP_SESSION_ACTIVE) {
             // Une installation par dossier : cookie de session propre au sous-dossier, pour que deux
@@ -47,7 +79,7 @@ class App
     /** Identifiant de cette installation (lie les sessions à l'installation qui les a créées). */
     public static function instanceId(): string
     {
-        return hash('sha256', (string) (self::$config['app']['secret'] ?? '') . '|' . (self::$config['db']['name'] ?? ''));
+        return hash('sha256', (string) (self::$config['app']['secret'] ?? '') . '|' . (self::$config['db']['name'] ?? '') . '|' . Database::prefix());
     }
 
     public static function isInstalled(): bool

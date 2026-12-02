@@ -1,3 +1,4 @@
+<?php if (!Demo::enabled()): ?>
 <form method="post" action="<?= url('/login') ?>">
     <?= csrf_field() ?>
     <div class="field">
@@ -10,8 +11,8 @@
     </div>
     <button type="submit" class="btn btn-primary" style="width:100%">Se connecter</button>
 </form>
-<?php if (Demo::enabled()): ?>
-<form method="post" action="<?= url('/demo/entrer') ?>" class="demo-entry">
+<?php else: ?>
+<form method="post" action="<?= url('/essai/entrer') ?>">
     <?= csrf_field() ?>
     <p class="muted small">Découvrez l'application avec des biens, baux et loyers fictifs — sans inscription.</p>
     <button type="submit" class="btn btn-primary" style="width:100%">🎭 Essayer la démo</button>

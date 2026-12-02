@@ -143,24 +143,23 @@ $fromAddr   = trim((string) ($s['mail_from'] ?? '')) ?: trim((string) ($s['landl
 </script>
 
 <fieldset class="mt" id="demo">
-    <legend>Mode démo</legend>
+    <legend>Démo publique</legend>
 <?php if (Demo::enabled()): ?>
-    <p class="hint">Le mode démo est <strong>actif</strong> sur cette installation : données fictives remises à zéro toutes les <?= Demo::RESET_HOURS ?> h, emails simulés, dépôt de fichiers et changement de mot de passe bloqués pour les visiteurs.</p>
-    <?php if (!Demo::isVisitor()): ?>
-    <form method="post" action="<?= url('/demo/desactiver') ?>" onsubmit="return confirm('Désactiver le mode démo ? Les données fictives restent en place.')">
-        <?= csrf_field() ?><button class="btn">Désactiver le mode démo</button>
-    </form>
-    <?php endif; ?>
-<?php elseif (Demo::canActivate()): ?>
-    <p class="hint">Transforme <strong>cette installation</strong> en démo publique : chargement de biens, baux et loyers fictifs, bouton « Essayer la démo » sur la page de connexion, remise à zéro quotidienne.
-        À utiliser uniquement sur une installation dédiée (ex. un sous-domaine <em>demo.</em> avec sa propre base), jamais sur vos vraies données.</p>
-    <form method="post" action="<?= url('/demo/activer') ?>" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
-        <?= csrf_field() ?>
-        <input name="confirm" placeholder="Tapez DEMO" required pattern="DEMO" style="max-width:10rem">
-        <button class="btn">Activer le mode démo</button>
-    </form>
+    <p class="hint">Vous êtes dans la <strong>démo</strong> : données fictives remises à zéro toutes les <?= Demo::RESET_HOURS ?> h, emails simulés, dépôt de fichiers et changement de mot de passe désactivés.</p>
 <?php else: ?>
-    <p class="hint">Le mode démo ne peut être activé que sur une installation vide (aucun bien enregistré) : vos données réelles sont ainsi protégées. Pour une démo, faites une installation séparée (sous-domaine + base de données dédiés).</p>
+    <p class="hint">Une démo avec des biens, baux et loyers <strong>fictifs</strong>, accessible sans compte à l'adresse
+        <a href="<?= url('/demo') ?>" target="_blank"><?= e((isset($_SERVER['HTTP_HOST']) ? 'https://' . $_SERVER['HTTP_HOST'] : '') . url('/demo')) ?></a>.
+        Elle utilise ses propres tables (préfixe <code>demo_</code>) : elle n'a aucun accès à vos données réelles. Remise à zéro automatique toutes les <?= Demo::RESET_HOURS ?> h.</p>
+    <form method="post" action="<?= url('/parametres/demo') ?>" style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
+        <?= csrf_field() ?>
+        <?php if (Demo::isPublic()): ?>
+            <span class="badge badge-paid">Démo en ligne</span>
+            <button class="btn">Désactiver la démo</button>
+        <?php else: ?>
+            <input type="hidden" name="demo_public" value="1">
+            <button class="btn btn-primary">Publier la démo</button>
+        <?php endif; ?>
+    </form>
 <?php endif; ?>
 </fieldset>
 
