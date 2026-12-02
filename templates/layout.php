@@ -104,6 +104,17 @@ $isActive = function (string $href, bool $exact = false) use ($cur): bool {
         </header>
 
         <main class="content">
+            <?php if (class_exists('Demo') && Demo::enabled()): ?>
+                <div class="demo-banner">
+                    <span>🎭 <strong>Mode démo</strong> — données fictives, aucun email n'est réellement envoyé. Remise à zéro automatique le <?= date('d/m à H\hi', Demo::nextReset()) ?>.</span>
+                    <span class="demo-banner-actions">
+                        <a class="btn btn-sm" href="<?= url('/locataire') ?>" target="_blank">Voir l'espace locataire</a>
+                        <form method="post" action="<?= url('/demo/reinitialiser') ?>" onsubmit="return confirm('Restaurer les données de démonstration d\'origine ?')">
+                            <?= csrf_field() ?><button class="btn btn-sm">↺ Réinitialiser</button>
+                        </form>
+                    </span>
+                </div>
+            <?php endif; ?>
             <?php if (class_exists('Migrator') && Migrator::$error): ?>
                 <div class="flash flash-error">⚠️ Mise à jour de la base de données incomplète — certaines fonctions peuvent échouer.<br><small><?= e(Migrator::$error) ?></small></div>
             <?php endif; ?>

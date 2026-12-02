@@ -10,3 +10,10 @@
     </div>
     <button type="submit" class="btn btn-primary" style="width:100%">Se connecter</button>
 </form>
+<?php if (Demo::enabled()): ?>
+<form method="post" action="<?= url('/demo/entrer') ?>" class="demo-entry">
+    <?= csrf_field() ?>
+    <p class="muted small">Découvrez l'application avec des biens, baux et loyers fictifs — sans inscription.</p>
+    <button type="submit" class="btn btn-primary" style="width:100%">🎭 Essayer la démo</button>
+</form>
+<?php endif; ?>

@@ -40,6 +40,7 @@ require __DIR__ . '/src/models/PropertyCost.php';
 require __DIR__ . '/src/models/Bilan.php';
 require __DIR__ . '/src/models/Projection.php';
 require __DIR__ . '/src/models/TenantPortal.php';
+require __DIR__ . '/src/models/Demo.php';
 
 App::boot();
 

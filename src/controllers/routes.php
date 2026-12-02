@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+// Mode démo : remise à zéro automatique des données fictives toutes les 24 h.
+Demo::autoReset();
+
 /* =========================================================================
  * AUTHENTIFICATION
  * ========================================================================= */
@@ -17,6 +20,71 @@ App::post('/login', function () {
     }
     flash('Identifiants incorrects.', 'error');
     view('login', [], 'layout_bare');
+});
+
+/* =========================================================================
+ * MODE DÉMO
+ * ========================================================================= */
+
+// Entrée sans mot de passe (uniquement si la démo est activée sur cette installation).
+App::post('/demo/entrer', function () {
+    csrf_check();
+    if (!Demo::enabled()) redirect('/login');
+    $user = Database::one('SELECT id, username FROM users ORDER BY id LIMIT 1');
+    if (!$user) redirect('/login');
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = (int) $user['id'];
+    $_SESSION['username'] = $user['username'];
+    $_SESSION['demo_visitor'] = true;
+    flash('Bienvenue dans la démo de maloc ! Toutes les données sont fictives : modifiez, créez, supprimez librement.');
+    redirect('/');
+});
+
+// Aperçu de l'espace locataire de la démo (sans code par email).
+App::post('/demo/espace-locataire', function () {
+    csrf_check();
+    if (!Demo::enabled()) redirect('/locataire');
+    $t = Database::one("SELECT t.id FROM tenants t JOIN leases l ON l.tenant_id = t.id WHERE l.status = 'active' ORDER BY l.start_date LIMIT 1");
+    if (!$t) redirect('/locataire');
+    session_regenerate_id(true);
+    $_SESSION['tenant_ids'] = [(int) $t['id']];
+    redirect('/locataire/espace');
+});
+
+App::post('/demo/reinitialiser', function () {
+    Auth::requireLogin();
+    csrf_check();
+    if (Demo::enabled()) {
+        Demo::reset();
+        flash('Démo réinitialisée : les données fictives d\'origine sont restaurées.');
+    }
+    redirect('/');
+});
+
+App::post('/demo/activer', function () {
+    Auth::requireLogin();
+    csrf_check();
+    try {
+        if (post('confirm') !== 'DEMO') throw new RuntimeException('Tapez DEMO pour confirmer.');
+        Demo::activate();
+        flash('Mode démo activé : données fictives chargées. Les visiteurs peuvent entrer via « Essayer la démo » sur la page de connexion.');
+        redirect('/');
+    } catch (Throwable $e) {
+        flash($e->getMessage(), 'error');
+        redirect('/parametres#demo');
+    }
+});
+
+App::post('/demo/desactiver', function () {
+    Auth::requireLogin();
+    csrf_check();
+    if (Demo::isVisitor()) {
+        flash('Action réservée au propriétaire de la démo.', 'error');
+    } else {
+        Demo::deactivate();
+        flash('Mode démo désactivé.');
+    }
+    redirect('/parametres#demo');
 });
 
 App::get('/logout', function () {
@@ -674,6 +742,10 @@ App::post('/signature', function () {
 App::post('/parametres/motdepasse', function () {
     Auth::requireLogin();
     csrf_check();
+    if (Demo::isVisitor()) {
+        flash('Mode démo : le mot de passe ne peut pas être modifié.', 'error');
+        redirect('/parametres');
+    }
     $current = (string) post('current_password');
     $new     = (string) post('new_password');
     $user = Database::one('SELECT * FROM users WHERE id = ?', [$_SESSION['user_id']]);
@@ -708,6 +780,10 @@ App::post('/biens/{id}/documents', function ($params) {
     csrf_check();
     $id = (int) $params['id'];
     if (!Property::find($id)) redirect('/biens');
+    if (Demo::enabled()) {
+        flash('Mode démo : le dépôt de fichiers est désactivé.', 'error');
+        redirect('/biens/' . $id . '#documents');
+    }
     try {
         PropertyDocument::store($id, (string) post('doc_type'), post('title'), post('doc_date'), $_FILES['file'] ?? []);
         flash('Document ajouté.');

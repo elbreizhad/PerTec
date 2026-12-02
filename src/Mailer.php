@@ -19,6 +19,8 @@ class Mailer
      */
     public static function send(string $to, string $subject, string $body, array $attachments = [], ?string $replyTo = null, ?string $bcc = null): void
     {
+        // Mode démo : aucun email ne part réellement (envoi simulé).
+        if (class_exists('Demo') && Demo::enabled()) return;
         $s = Setting::all();
         $to = trim($to);
         if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {

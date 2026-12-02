@@ -8,6 +8,13 @@
         <div class="field"><label>Adresse email</label><input type="email" name="email" value="<?= e($email) ?>" required autofocus autocomplete="email"></div>
         <button class="btn btn-primary" style="width:100%">Recevoir mon code</button>
     </form>
+    <?php if (Demo::enabled()): ?>
+    <form method="post" action="<?= url('/demo/espace-locataire') ?>" class="demo-entry">
+        <?= csrf_field() ?>
+        <p class="muted small">Démo : aucun email n'est envoyé. Entrez directement dans l'espace d'une locataire fictive.</p>
+        <button class="btn" style="width:100%">🎭 Voir l'espace locataire de démo</button>
+    </form>
+    <?php endif; ?>
 <?php else: ?>
     <h1>Code de connexion</h1>
     <p class="muted">Un code à 6 chiffres a été envoyé à <strong><?= e($email) ?></strong> (pensez à vérifier les courriers indésirables). Il est valable <?= TenantPortal::CODE_MINUTES ?> minutes.</p>

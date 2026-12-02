@@ -142,6 +142,28 @@ $fromAddr   = trim((string) ($s['mail_from'] ?? '')) ?: trim((string) ($s['landl
 })();
 </script>
 
+<fieldset class="mt" id="demo">
+    <legend>Mode démo</legend>
+<?php if (Demo::enabled()): ?>
+    <p class="hint">Le mode démo est <strong>actif</strong> sur cette installation : données fictives remises à zéro toutes les <?= Demo::RESET_HOURS ?> h, emails simulés, dépôt de fichiers et changement de mot de passe bloqués pour les visiteurs.</p>
+    <?php if (!Demo::isVisitor()): ?>
+    <form method="post" action="<?= url('/demo/desactiver') ?>" onsubmit="return confirm('Désactiver le mode démo ? Les données fictives restent en place.')">
+        <?= csrf_field() ?><button class="btn">Désactiver le mode démo</button>
+    </form>
+    <?php endif; ?>
+<?php elseif (Demo::canActivate()): ?>
+    <p class="hint">Transforme <strong>cette installation</strong> en démo publique : chargement de biens, baux et loyers fictifs, bouton « Essayer la démo » sur la page de connexion, remise à zéro quotidienne.
+        À utiliser uniquement sur une installation dédiée (ex. un sous-domaine <em>demo.</em> avec sa propre base), jamais sur vos vraies données.</p>
+    <form method="post" action="<?= url('/demo/activer') ?>" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+        <?= csrf_field() ?>
+        <input name="confirm" placeholder="Tapez DEMO" required pattern="DEMO" style="max-width:10rem">
+        <button class="btn">Activer le mode démo</button>
+    </form>
+<?php else: ?>
+    <p class="hint">Le mode démo ne peut être activé que sur une installation vide (aucun bien enregistré) : vos données réelles sont ainsi protégées. Pour une démo, faites une installation séparée (sous-domaine + base de données dédiés).</p>
+<?php endif; ?>
+</fieldset>
+
 <form method="post" action="<?= url('/parametres/motdepasse') ?>" class="mt" id="motdepasse">
     <?= csrf_field() ?>
     <fieldset>
