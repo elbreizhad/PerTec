@@ -176,3 +176,17 @@ window.addEventListener('scroll', () => {
   const scrollPercent = (scrollTop / docHeight) * 100;
   scrollProgress.style.width = scrollPercent + '%';
 });
+
+// Formulaire de contact prérempli depuis l'aperçu interactif (?projet=…&entreprise=…)
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var projet = document.getElementById('projet');
+  var entreprise = document.getElementById('entreprise');
+  if (projet && params.get('projet') && projet.querySelector('option[value="' + CSS.escape(params.get('projet')) + '"]')) {
+    projet.value = params.get('projet');
+  }
+  if (entreprise && params.get('entreprise') && !entreprise.value) {
+    entreprise.value = params.get('entreprise').slice(0, 60);
+  }
+})();
+

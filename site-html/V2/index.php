@@ -17,6 +17,7 @@ $ogData = [
     'url' => '/'
 ];
 $schemaJson = schema_entreprise_json();
+$extraScripts = '  <script src="' . asset('/js/configurateur.js') . '" defer></script>' . "\n";
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -40,11 +41,37 @@ require_once __DIR__ . '/includes/header.php';
 <?php endif; ?>
       </div>
 
-      <div class="v2-stack" data-animate aria-hidden="true">
-        <div class="v2-browser b1"><div class="v2-browser-bar"><i></i><i></i><i></i><span>cfssis.fr</span></div><img src="/images/portfolio/cfssis.webp" width="1280" height="800" alt=""></div>
-        <div class="v2-browser b2"><div class="v2-browser-bar"><i></i><i></i><i></i><span>sts-securite.fr</span></div><img src="/images/portfolio/sts-securite.webp" width="1280" height="800" alt=""></div>
-        <div class="v2-browser b3"><div class="v2-browser-bar"><i></i><i></i><i></i><span>solution-securite.fr</span></div><img src="/images/portfolio/solution-securite.webp" width="1280" height="800" alt=""></div>
-        <div class="v2-floating"><strong>Site en ligne ✓</strong>Solution Sécurité, Cholet : site vitrine et référencement local</div>
+      <div class="a-bento" data-animate>
+        <div class="a-tile a-shots">
+          <div class="a-bar" aria-hidden="true"><i></i><i></i><i></i><span>Sites réalisés, en ligne</span></div>
+          <div class="a-screens">
+            <img src="/images/portfolio/solution-securite.webp" width="1280" height="800" alt="Site Solution Sécurité">
+            <img src="/images/portfolio/cfssis.webp" width="1280" height="800" alt="Site CFSSIS" loading="lazy">
+            <img src="/images/portfolio/sts-securite.webp" width="1280" height="800" alt="Site STS Sécurité" loading="lazy">
+            <img src="/images/portfolio/vigiprestance.webp" width="1280" height="719" alt="Site Vigiprestance" loading="lazy">
+          </div>
+          <div class="a-toast" aria-hidden="true">
+            <span class="a-toast-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v12H5.5L4 17.5z"/><path d="M8 9h8M8 12h5"/></svg></span>
+            <span><strong>Nouvelle demande de devis</strong>Exemple de notification reçue</span>
+          </div>
+        </div>
+        <div class="a-tile a-price">
+          <span class="v2-kicker">Tout compris</span>
+          <span class="a-big"><?= $formules['vitrine']['mensuel'] ?> €<small>/mois</small></span>
+          <span>Création, hébergement, domaine et modifications.</span>
+        </div>
+        <a class="a-tile a-stars" href="<?= GOOGLE_BUSINESS_URL ?>" target="_blank" rel="noopener">
+          <span class="a-starrow" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span>
+          <span><strong>5/5 sur Google</strong></span>
+        </a>
+        <div class="a-tile a-ring">
+          <svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="#eceae4" stroke-width="7"/><circle class="a-ring-arc" cx="32" cy="32" r="28" fill="none" stroke="#4f46e5" stroke-width="7" stroke-linecap="round" stroke-dasharray="176"/></svg>
+          <span><strong class="a-mid">48 h</strong>Pour chaque modification : vous écrivez, c'est en ligne.</span>
+        </div>
+        <div class="a-tile a-pin">
+          <span class="a-pin-ico" aria-hidden="true"><span></span><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></span>
+          <span><strong class="a-mid">Trouvé à Évreux</strong>Pages par ville et fiche Google reliée au site.</span>
+        </div>
       </div>
     </div>
 
@@ -69,46 +96,77 @@ foreach ([false, true] as $copie):
     </div>
   </section>
 
-  <!-- Ce qui est inclus -->
-  <section>
+  <!-- Aperçu interactif -->
+  <section id="apercu" data-prix="<?= $formules['vitrine']['mensuel'] ?>" data-vitrine="Site Vitrine · dès <?= $formules['vitrine']['mensuel'] ?> €/mois" data-boutique="E-commerce · dès <?= $formules['ecommerce']['mensuel'] ?> €/mois">
     <div class="container">
-      <div class="section-header">
-        <h2 class="section-title" data-animate>Tout est fait pour vous. <span class="gradient-text">Rien à gérer.</span></h2>
-        <p class="section-subtitle" data-animate>Un seul interlocuteur, du premier échange aux modifications des années suivantes.</p>
-      </div>
-      <div class="v2-bento">
-        <div class="v2-tile dark w3" data-animate>
-          <span class="v2-kicker">Tout compris</span>
-          <div class="v2-big">dès <?= $formules['vitrine']['mensuel'] ?> €<small style="font-size: 1rem; font-weight: 500;">/mois</small></div>
-          <p>Création, hébergement, nom de domaine, sécurité et vos modifications. Pas de frais de création.</p>
-          <ul class="v2-list">
-            <li>Design sur mesure, parfait sur téléphone</li>
-            <li>Textes rédigés pour vous et pour Google</li>
-            <li>Modifications faites sous 48 h</li>
-            <li>Le site vous appartient au bout de <?= $tarifs['formule']['engagement'] ?> mois</li>
-          </ul>
-          <a href="/tarifs" class="btn btn-primary">Voir les formules</a>
+      <div class="d-config" data-animate>
+        <div class="d-panel">
+          <span class="v2-kicker">Aperçu en direct</span>
+          <h2 class="section-title" style="text-align: left;">Voyez votre projet <span class="gradient-text">avant de le commander.</span></h2>
+          <p class="d-lead">Site vitrine, boutique en ligne, application métier ou refonte : choisissez, l'aperçu se construit sous vos yeux.</p>
+
+          <label class="d-label" for="d-nom">1 · Votre entreprise</label>
+          <input id="d-nom" class="d-field" type="text" maxlength="32" placeholder="Nom de votre entreprise" autocomplete="organization">
+
+          <span class="d-label" id="d-l-projet">2 · Votre projet</span>
+          <div class="d-projets" role="group" aria-labelledby="d-l-projet">
+            <button type="button" class="d-choix" data-projet="vitrine" aria-pressed="true"><strong>Site vitrine</strong><span>Présenter, rassurer, être trouvé</span></button>
+            <button type="button" class="d-choix" data-projet="boutique" aria-pressed="false"><strong>Boutique en ligne</strong><span>Vendre, encaisser, livrer</span></button>
+            <button type="button" class="d-choix" data-projet="app" aria-pressed="false"><strong>Application métier</strong><span>Planning, espace client, outil</span></button>
+            <button type="button" class="d-choix" data-projet="refonte" aria-pressed="false"><strong>Refonte</strong><span>Moderniser un site existant</span></button>
+          </div>
+
+          <span class="d-label" id="d-l-style">3 · Votre style</span>
+          <div class="d-styles" role="group" aria-labelledby="d-l-style">
+            <button type="button" class="d-style" data-style="clair" aria-pressed="true"><i style="background: #4f46e5;"></i>Clair</button>
+            <button type="button" class="d-style" data-style="sombre" aria-pressed="false"><i style="background: #8ea2ff;"></i>Sombre</button>
+            <button type="button" class="d-style" data-style="vif" aria-pressed="false"><i style="background: #ff5a36;"></i>Vif</button>
+          </div>
+
+          <p class="d-note">Un aperçu, pas un modèle : chaque projet est dessiné sur mesure. Déjà réalisés : sites vitrines, 4 sites de sécurité privée, une application web (Il Manque 1), un outil de planning.</p>
+          <div class="d-offre">
+            <span>Pour ce projet<strong id="d-formule">Site Vitrine · dès <?= $formules['vitrine']['mensuel'] ?> €/mois</strong></span>
+            <a id="d-cta" href="/contact?projet=creation" class="btn btn-primary">En parler sous 24 h</a>
+          </div>
+          <p class="sr-only" aria-live="polite" id="d-annonce"></p>
         </div>
-        <div class="v2-tile tint w3" data-animate>
-          <span class="v2-kicker">Référencement local</span>
-          <h3>Être trouvé à Évreux, Vernon, Louviers…</h3>
-          <p>Une page par service et par ville, votre fiche Google reliée au site, des titres pensés pour ce que tapent vos clients.</p>
-          <div class="v2-tile-img"><img src="/images/conseils/referencement-local-3-piliers.webp" width="1400" height="700" loading="lazy" alt="Les trois piliers du référencement local : fiche Google, site, informations cohérentes"></div>
-        </div>
-        <div class="v2-tile w2" data-animate>
-          <span class="v2-kicker">Rédaction</span>
-          <h3>Pas une ligne à écrire</h3>
-          <p>30 minutes d'échange suffisent : je rédige vos pages, vous relisez.</p>
-        </div>
-        <div class="v2-tile w2" data-animate>
-          <span class="v2-kicker">Réactivité</span>
-          <h3>Un message, c'est fait</h3>
-          <p>Horaires, photos, tarifs : vous m'écrivez, la modification est en ligne sous 48 h.</p>
-        </div>
-        <div class="v2-tile w2" data-animate>
-          <span class="v2-kicker">Fiche Google</span>
-          <h3>Reliée à votre site</h3>
-          <p>Votre fiche Google renvoie vers le site, et je vous explique comment obtenir des avis régulièrement.</p>
+
+        <div class="d-browser" aria-hidden="true">
+          <div class="d-browser-bar"><i></i><i></i><i></i><span id="d-adresse">votre-entreprise.fr</span><b>Aperçu en direct</b></div>
+          <div class="d-preview" data-style="clair">
+            <div class="d-vue" data-vue="vitrine">
+              <div class="d-top"><strong class="d-nom-site">Votre entreprise</strong><span class="d-menu">Accueil · Services · Réalisations · Contact</span></div>
+              <div class="d-hero">
+                <span class="d-badge">Votre ville · votre métier</span>
+                <h3>Votre savoir-faire, enfin visible.</h3>
+                <p>Une présentation claire, vos réalisations et une demande de devis en deux clics, sur téléphone.</p>
+                <span class="d-btn">Demander un devis</span>
+              </div>
+              <div class="d-cards"><div><strong>Services</strong><span>Une page par prestation.</span></div><div><strong>Réalisations</strong><span>Vos plus beaux projets.</span></div><div><strong>Avis</strong><span>Reliés à votre fiche Google.</span></div></div>
+            </div>
+            <div class="d-vue" data-vue="boutique" hidden>
+              <div class="d-top"><strong class="d-nom-site">Votre entreprise</strong><span class="d-menu">Nouveautés · Catalogue <span class="d-btn d-btn-s">Panier · 2</span></span></div>
+              <div class="d-banniere"><strong>La boutique, ouverte jour et nuit</strong><span>Paiement sécurisé · retrait en magasin ou livraison</span></div>
+              <div class="d-produits"><div><i></i><strong>Coffret découverte</strong></div><div><i></i><strong>Carte cadeau</strong></div><div><i></i><strong>Nouveauté de saison</strong></div><div><i></i><strong>Édition limitée</strong></div><div><i></i><strong>Best-seller</strong></div><div><i></i><strong>Pack famille</strong></div></div>
+            </div>
+            <div class="d-vue d-app" data-vue="app" hidden>
+              <div class="d-side"><strong class="d-nom-site">Votre entreprise</strong><span class="on">Planning</span><span>Équipe</span><span>Clients</span><span>Documents</span></div>
+              <div class="d-main">
+                <div class="d-main-top"><strong>Planning de la semaine</strong><span class="d-btn d-btn-s">Générer automatiquement</span></div>
+                <div class="d-grid">
+                  <span></span><em>Lun</em><em>Mar</em><em>Mer</em><em>Jeu</em><em>Ven</em>
+                  <em>Équipe A</em><b class="p">Tournée</b><b></b><b class="g">Garde</b><b class="p">Tournée</b><b></b>
+                  <em>Équipe B</em><b></b><b class="p">Tournée</b><b class="p">Tournée</b><b></b><b class="g">Garde</b>
+                  <em>Équipe C</em><b class="g">Garde</b><b class="p">Tournée</b><b></b><b class="p">Tournée</b><b class="p">Tournée</b>
+                </div>
+                <span class="d-mini">Exemple d'outil métier : répartition équitable, absences, export PDF.</span>
+              </div>
+            </div>
+            <div class="d-vue d-refonte" data-vue="refonte" hidden>
+              <div><em>Avant</em><div class="d-avant"><div class="d-nom-site">Votre entreprise</div><p>Bienvenue sur notre site internet. Cliquez sur les liens ci-dessous pour découvrir nos activités.</p><i></i><small>Pas lisible sur téléphone · lent · introuvable sur Google</small></div></div>
+              <div><em class="d-acc">Après</em><div class="d-apres"><strong class="d-nom-site">Votre entreprise</strong><h3>Clair, rapide, trouvé sur Google.</h3><span class="d-btn">Nous contacter</span><span class="d-jauge">Lisible sur téléphone</span><i></i><span class="d-jauge">Vitesse de chargement</span><i></i><span class="d-jauge">Pensé pour les recherches locales</span><i></i></div></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
