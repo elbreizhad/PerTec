@@ -534,3 +534,7 @@ a.ville-tag:hover { border-color: var(--primary); color: var(--primary); }
 }
 .a-big { white-space: nowrap; }
 @media (max-width: 640px) { .a-big { font-size: 34px; } .a-price { padding: 16px; } }
+
+/* Survol des boutons : le rond dégradé passe derrière le texte, pas dessus */
+.btn-primary { isolation: isolate; }
+.btn-primary::after { z-index: -1; }
