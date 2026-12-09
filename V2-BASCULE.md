@@ -29,7 +29,7 @@ La V2 est en ligne à **https://pertec.fr/V2/** après un déploiement normal.
 
 ## Bascule (quand la V2 est validée)
 
-1. Dans `site-html/V2/includes/base.php`, remplacer `define('SITE_BASE', '/V2');` par `define('SITE_BASE', '');`.
+1. Rien à modifier dans le code : `SITE_BASE` est détecté automatiquement (`/V2` dans le dossier V2, vide à la racine). Le site copié à la racine n'est donc jamais marqué noindex.
 2. Remplacer le contenu de `site-html/` par celui de `site-html/V2/`, en **gardant** : `admin/`, `deploy.php`, `deploy.config.example.php`, `padel-sporting-club-demo/`, `data/`, `suivi.php`, `robots.txt`. Supprimer `envoi-estimation.php`, `js/tarifs.js`, `llms.txt`, puis le dossier `V2/`.
 3. Dans `site-html/.htaccess`, ajouter près de la règle du sitemap :
    `RewriteRule ^llms\.txt$ llms.php [L]`

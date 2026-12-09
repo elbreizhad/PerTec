@@ -7,10 +7,13 @@
  *  - les pages sont marquées noindex (Google indexe seulement le site actuel) ;
  *  - les visites ne sont pas comptées dans les statistiques ;
  *  - les données (messages, réglages) restent celles du site actuel (../../pertec-data).
- * Pour mettre la V2 en ligne à la racine : remplacer '/V2' par '' et copier le dossier.
+ * Pour mettre la V2 en ligne à la racine : copier son contenu à la racine, SITE_BASE devient '' tout seul.
  */
 if (!defined('SITE_BASE')) {
-    define('SITE_BASE', '/V2');
+    // Détecté automatiquement : '/V2' seulement si le site est dans un dossier « V2 ».
+    // Copié à la racine lors de la bascule, il devient '' sans rien modifier :
+    // impossible de mettre en ligne un site marqué noindex par oubli.
+    define('SITE_BASE', basename(dirname(__DIR__)) === 'V2' ? '/V2' : '');
 }
 
 /**

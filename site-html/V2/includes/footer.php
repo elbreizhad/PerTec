@@ -48,6 +48,11 @@
         </div>
       </div>
 
+      <nav class="footer-secteurs" aria-label="Sites par secteur">
+        <span>Sites par secteur :</span>
+        <a href="/secteurs/securite-privee">Sécurité privée</a><a href="/secteurs/artisan">Artisans</a><a href="/secteurs/plombier">Plombiers</a><a href="/secteurs/commerces">Commerces</a><a href="/secteurs/restaurant">Restaurants</a><a href="/secteurs/professions-liberales">Professions libérales</a><a href="/secteurs/coiffeur">Coiffeurs</a><a href="/secteurs/therapeute">Thérapeutes</a><a href="/secteurs/gite">Gîtes</a><a href="/secteurs/auto-ecole">Auto-écoles</a><a href="/secteurs/traiteur">Traiteurs</a><a href="/secteurs/">Tous</a>
+      </nav>
+
       <div class="footer-bottom">
         <p>© <?= date('Y') ?> Pertec.fr - Création de sites internet</p>
         <div class="footer-legal">

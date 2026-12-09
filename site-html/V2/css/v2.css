@@ -538,3 +538,6 @@ a.ville-tag:hover { border-color: var(--primary); color: var(--primary); }
 /* Survol des boutons : le rond dégradé passe derrière le texte, pas dessus */
 .btn-primary { isolation: isolate; }
 .btn-primary::after { z-index: -1; }
+.footer-secteurs { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; padding: 0 0 1.5rem; font-size: 0.82rem; color: rgba(255,255,255,0.5); }
+.footer-secteurs a { color: rgba(255,255,255,0.6); }
+.footer-secteurs a:hover { color: #fff; }
