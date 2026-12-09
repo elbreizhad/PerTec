@@ -1,0 +1,78 @@
+<?php
+/**
+ * Résumé du site pour les assistants IA (format llms.txt) - Pertec.fr
+ * Généré à chaque appel : tarifs, zone, réalisations et articles toujours à jour.
+ * Servi à l'adresse /llms.txt via une règle de .htaccess (voir la note de bascule de la V2).
+ */
+require_once __DIR__ . '/config/site.php';
+require_once __DIR__ . '/includes/conseils.php';
+$tarifs = require __DIR__ . '/config/tarifs.php';
+$formules = $tarifs['formule']['options'];
+
+header('Content-Type: text/plain; charset=utf-8');
+if (SITE_BASE !== '') {
+    header('X-Robots-Tag: noindex');
+}
+$url = 'https://pertec.fr';
+?>
+# Pertec
+
+> Création de sites internet clé en main à Évreux et dans l'Eure (Normandie), et sites pour les entreprises de sécurité privée partout en France. Micro-entreprise de Fabien Perrin, développeur web indépendant.
+
+## En bref
+
+- Basé à Évreux (27000), intervient dans l'Eure, en Normandie et départements voisins, et à distance dans toute la France.
+- Spécialité : sites internet pour sociétés de sécurité privée, de gardiennage et centres de formation sécurité (4 sites réalisés).
+- Aussi : applications web et outils métier sur mesure.
+- Contact : <?= $tarifs['config']['contact_email'] ?> · formulaire sur <?= $url ?>/contact · devis gratuit sous 24 h · du lundi au vendredi, 9h-18h.
+
+## Formules (abonnement, sans frais de création)
+
+<?php foreach ($formules as $f): ?>
+- <?= $f['label'] ?> : <?= $f['mensuel'] ?> €/mois. <?= $f['description'] ?>
+
+<?php endforeach; ?>
+- Engagement <?= $tarifs['formule']['engagement'] ?> mois, puis maintenance <?= $tarifs['maintenance']['mensuel'] ?> €/mois résiliable, ou transfert du site au client.
+- Inclus : design sur mesure adapté au mobile, rédaction des textes, référencement local, nom de domaine, hébergement, sécurité, sauvegardes, modifications sous 48 h.
+- <?= $tarifs['config']['tva_mention'] ?>.
+
+## Réalisations
+
+- CFSSIS (cfssis.fr) : centre de formation en sécurité privée, incendie et secourisme.
+- STS Sécurité (sts-securite.fr) : agence de sécurité, Rouen, Évreux et Nantes.
+- Vigi Prestance (vigiprestance.fr) : agence de sécurité à Nantes.
+- Solution Sécurité (solution-securite.fr) : sécurité privée et gardiennage, Cholet.
+- Manou Bolomik (manoubolomik.com) : site d'artiste.
+- Il Manque 1 (ilmanque1.fr) : application web gratuite pour organiser des parties de padel, tennis ou badminton.
+
+<?php if (!empty($avisClients)): ?>
+## Avis clients (Google)
+
+<?php foreach ($avisClients as $a): ?>
+- <?= $a['note'] ?>/5, <?= $a['nom'] ?> (<?= $a['entreprise'] ?>) : « <?= $a['texte'] ?> »
+<?php endforeach; ?>
+
+<?php endif; ?>
+## Zone d'intervention
+
+Évreux, Louviers, Val-de-Reuil, Vernon, Pacy-sur-Eure, Gaillon, Les Andelys, Le Neubourg, Conches-en-Ouche, Bernay, Verneuil d'Avre et d'Iton, Saint-André-de-l'Eure, Gisors, Pont-Audemer, Dreux, Rouen, Elbeuf, Mantes-la-Jolie, Chartres, Le Havre. À distance : toute la France.
+
+## Pages principales
+
+- Accueil : <?= $url ?>/
+- Site clé en main (services) : <?= $url ?>/services
+- Tarifs : <?= $url ?>/tarifs
+- Sécurité privée : <?= $url ?>/secteurs/securite-privee
+- Projets sur mesure : <?= $url ?>/sur-mesure
+- Réalisations : <?= $url ?>/realisations
+- Secteurs d'activité : <?= $url ?>/secteurs/
+- Zone d'intervention : <?= $url ?>/zone-intervention
+- À propos (Fabien Perrin) : <?= $url ?>/a-propos
+- Contact et devis : <?= $url ?>/contact
+
+## Articles de conseils
+
+<?php foreach (conseils_publies() as $slug => $a): ?>
+- [<?= $a['titre'] ?>](<?= $url ?>/conseils/<?= $slug ?>) : <?= $a['resume'] ?>
+
+<?php endforeach; ?>

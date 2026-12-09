@@ -1,0 +1,123 @@
+# Pertec.fr - Configuration Apache pour PlanetHoster
+
+# Redirection HTTPS
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Redirection www vers non-www
+RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
+RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
+# ===========================================
+# Redirections 301 (SEO)
+# Les anciens liens Google redirigent vers les nouvelles URLs
+# ===========================================
+
+# Une seule adresse par page : l'URL sans extension (/services).
+# Les formulaires, l'admin et le déploiement gardent leurs URLs .php.
+
+# Sitemap généré automatiquement (sitemap.php)
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# Redirections sites-metiers vers secteurs (doublons supprimés)
+RewriteRule ^sites-metiers/restaurant(\.html|\.php)?$ /secteurs/restaurant [R=301,L]
+RewriteRule ^sites-metiers/coiffeur(\.html|\.php)?$ /secteurs/coiffeur [R=301,L]
+RewriteRule ^sites-metiers/plombier(\.html|\.php)?$ /secteurs/plombier [R=301,L]
+RewriteRule ^sites-metiers/electricien(\.html|\.php)?$ /secteurs/artisan [R=301,L]
+RewriteRule ^sites-metiers/?$ /secteurs/ [R=301,L]
+
+# /index, /index.php et /index.html → / (hors admin, visites uniquement)
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteCond %{REQUEST_URI} !^/admin/
+RewriteCond %{THE_REQUEST} \s/+((?:[^?\s]*/)?)index(\.php|\.html)?[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# Demos : servir directement les fichiers HTML (pas de redirection)
+RewriteCond %{REQUEST_URI} ^/demos/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.*)$ $1.html [L]
+
+# Anciennes URLs .html → URL propre (sauf demos)
+RewriteCond %{REQUEST_URI} !^/demos/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.+)\.html$ /$1 [R=301,L]
+
+# /page.php → /page (uniquement les visites, pas les envois de formulaire)
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteCond %{REQUEST_URI} !^/admin/
+RewriteCond %{REQUEST_URI} !^/(contact-handler|envoi-estimation|deploy)\.php
+RewriteCond %{THE_REQUEST} \s/+([^?\s]+)\.php[\s?]
+RewriteRule ^ /%1 [R=301,L]
+
+# URLs propres (sans extension) - servies par le fichier .php
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.*)$ $1.php [L]
+
+# Page d'erreur 404
+ErrorDocument 404 /404.php
+
+# Cache navigateur (performances)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+
+    # HTML/PHP - cache court
+    ExpiresByType text/html "access plus 0 seconds"
+
+    # CSS et JavaScript : longue durée, l'adresse change à chaque déploiement (?v=...)
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+
+    # Images
+    ExpiresByType image/png "access plus 1 week"
+    ExpiresByType image/jpeg "access plus 1 week"
+    ExpiresByType image/gif "access plus 1 week"
+    ExpiresByType image/svg+xml "access plus 1 week"
+    ExpiresByType image/webp "access plus 1 week"
+    ExpiresByType image/x-icon "access plus 1 year"
+
+    # Fonts
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+</IfModule>
+
+# Compression Gzip
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# Pages : toujours revalidées, pour voir la dernière version sans vider le cache
+<IfModule mod_headers.c>
+    <FilesMatch "\.php$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+# Sécurité Headers
+<IfModule mod_headers.c>
+    # Protection XSS
+    Header set X-XSS-Protection "1; mode=block"
+
+    # Pas de sniffing MIME
+    Header set X-Content-Type-Options "nosniff"
+
+    # Clickjacking protection
+    Header set X-Frame-Options "SAMEORIGIN"
+
+    # Referrer Policy
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Bloquer l'accès aux fichiers sensibles
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
