@@ -82,7 +82,7 @@ $realisations = [
     ['nom' => 'CFSSIS', 'image' => 'cfssis.webp', 'url' => 'https://cfssis.fr'],
     ['nom' => 'Solution Sécurité', 'image' => 'solution-securite.webp', 'url' => 'https://solution-securite.fr'],
     ['nom' => 'STS Sécurité', 'image' => 'sts-securite.webp', 'url' => 'https://sts-securite.fr'],
-    ['nom' => 'Vigiprestance', 'image' => 'vigiprestance.webp', 'url' => 'https://vigiprestance.fr'],
+    ['nom' => 'Vigiprestance', 'image' => 'vigiprestance.webp', 'url' => 'https://vigiprestance-securite.fr'],
     ['nom' => 'Manou Bolomik', 'image' => 'manoubolomik.webp', 'url' => 'https://www.manoubolomik.com'],
     ['nom' => 'Il Manque 1', 'image' => 'ilmanque1.webp', 'url' => 'https://ilmanque1.fr'],
 ];
@@ -204,7 +204,7 @@ foreach ([false, true] as $copie):
             </div>
           </div>
           <div class="v2-stack" style="aspect-ratio: 1 / 0.75;" aria-hidden="true">
-            <div class="v2-browser b1"><div class="v2-browser-bar"><i></i><i></i><i></i><span>vigiprestance.fr</span></div><img src="/images/portfolio/vigiprestance.webp" width="1280" height="719" loading="lazy" alt=""></div>
+            <div class="v2-browser b1"><div class="v2-browser-bar"><i></i><i></i><i></i><span>vigiprestance-securite.fr</span></div><img src="/images/portfolio/vigiprestance.webp" width="1280" height="719" loading="lazy" alt=""></div>
             <div class="v2-browser b2" style="top: 30%;"><div class="v2-browser-bar"><i></i><i></i><i></i><span>sts-securite.fr</span></div><img src="/images/portfolio/sts-securite.webp" width="1280" height="800" loading="lazy" alt=""></div>
           </div>
         </div>

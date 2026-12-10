@@ -6,7 +6,7 @@ $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
 $realisations = [
     ['nom' => 'STS Sécurité', 'url' => 'https://sts-securite.fr', 'image' => 'sts-securite.webp', 'type' => 'Entreprise de sécurité privée', 'texte' => 'Présentation de l\'équipe et des services, demande de devis en ligne.'],
-    ['nom' => 'Vigiprestance', 'url' => 'https://vigiprestance.fr', 'image' => 'vigiprestance.webp', 'type' => 'Surveillance et gardiennage', 'texte' => 'Prestations et zone d\'intervention claires, formulaire de contact.'],
+    ['nom' => 'Vigiprestance', 'url' => 'https://vigiprestance-securite.fr', 'image' => 'vigiprestance.webp', 'type' => 'Surveillance et gardiennage', 'texte' => 'Prestations et zone d\'intervention claires, formulaire de contact.'],
     ['nom' => 'Solution Sécurité', 'url' => 'https://solution-securite.fr', 'image' => 'solution-securite.webp', 'type' => 'Gardiennage et protection', 'texte' => 'Gardiennage, surveillance et protection, référencement local.'],
     ['nom' => 'CFSSIS', 'url' => 'https://cfssis.fr', 'image' => 'cfssis.webp', 'type' => 'Centre de formation sécurité', 'texte' => 'Formations en sécurité incendie et sûreté, demandes d\'inscription.'],
 ];

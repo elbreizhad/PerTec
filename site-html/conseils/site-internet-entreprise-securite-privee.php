@@ -14,7 +14,7 @@ $complet = $formules['complet']['mensuel'];
 
 $realisations = [
     ['nom' => 'STS Sécurité', 'url' => 'https://sts-securite.fr', 'image' => 'sts-securite.webp', 'type' => 'Entreprise de sécurité privée', 'texte' => 'Site vitrine avec présentation de l\'équipe et des services, et demande de devis en ligne.'],
-    ['nom' => 'Vigiprestance', 'url' => 'https://vigiprestance.fr', 'image' => 'vigiprestance.webp', 'type' => 'Surveillance et gardiennage', 'texte' => 'Présentation claire des prestations et de la zone d\'intervention, formulaire de contact.'],
+    ['nom' => 'Vigiprestance', 'url' => 'https://vigiprestance-securite.fr', 'image' => 'vigiprestance.webp', 'type' => 'Surveillance et gardiennage', 'texte' => 'Présentation claire des prestations et de la zone d\'intervention, formulaire de contact.'],
     ['nom' => 'Solution Sécurité', 'url' => 'https://solution-securite.fr', 'image' => 'solution-securite.webp', 'type' => 'Gardiennage et protection', 'texte' => 'Services de gardiennage, surveillance et protection, travail sur le référencement local.'],
     ['nom' => 'CFSSIS', 'url' => 'https://cfssis.fr', 'image' => 'cfssis.webp', 'type' => 'Centre de formation sécurité incendie et sûreté', 'texte' => 'Site multi-pages pour présenter les formations et recevoir les demandes d\'inscription.'],
 ];

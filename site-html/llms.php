@@ -40,7 +40,7 @@ $url = 'https://pertec.fr';
 
 - CFSSIS (cfssis.fr) : centre de formation en sécurité privée, incendie et secourisme.
 - STS Sécurité (sts-securite.fr) : agence de sécurité, Rouen, Évreux et Nantes.
-- Vigi Prestance (vigiprestance.fr) : agence de sécurité à Nantes.
+- Vigi Prestance (vigiprestance-securite.fr) : agence de sécurité à Nantes.
 - Solution Sécurité (solution-securite.fr) : sécurité privée et gardiennage, Cholet.
 - Manou Bolomik (manoubolomik.com) : site d'artiste.
 - Il Manque 1 (ilmanque1.fr) : application web gratuite pour organiser des parties de padel, tennis ou badminton.

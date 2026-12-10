@@ -100,7 +100,7 @@ require_once __DIR__ . '/includes/header.php';
               <span>Corporate</span>
               <span>Formulaire</span>
             </div>
-            <a href="https://vigiprestance.fr" target="_blank" rel="noopener" class="btn btn-secondary portfolio-btn">Voir le site →</a>
+            <a href="https://vigiprestance-securite.fr" target="_blank" rel="noopener" class="btn btn-secondary portfolio-btn">Voir le site →</a>
           </div>
         </div>
 
