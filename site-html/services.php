@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Services | Création Site Internet Clé en Main | Pertec.fr';
+$pageTitle = 'Site internet clé en main : ce qui est inclus | Pertec';
 $pageDescription = 'Création de sites internet clé en main à Évreux et en Normandie. Sites vitrines, sur-mesure. Domaine, hébergement, design, rédaction SEO et maintenance inclus.';
 $canonicalUrl = '/services';
 $activeMenu = 'services';
@@ -14,7 +14,7 @@ require_once __DIR__ . '/includes/header.php';
         <span class="dot"></span>
         Services
       </div>
-      <h1 data-animate>Votre site internet <span class="gradient-text">clé en main</span></h1>
+      <h1 data-animate>Un site clé en main, <span class="gradient-text">de A à Z</span></h1>
       <p data-animate>De la conception à la mise en ligne, je m'occupe de tout. Vous n'avez qu'à vous concentrer sur votre activité.</p>
     </div>
   </section>

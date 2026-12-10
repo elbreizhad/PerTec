@@ -1,321 +1,299 @@
 <?php
 require_once __DIR__ . '/config/site.php';
 require_once __DIR__ . '/includes/form.php';
-$extraHead = '  <link rel="preload" href="/images/hero/bureau-droite.webp" as="image">' . "\n";
+$extraHead = '  <link rel="preload" href="/images/portfolio/solution-securite.webp" as="image">' . "\n";
 
 // Prix lus depuis la grille tarifaire (source unique)
 $tarifs = require __DIR__ . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
-$pageTitle = 'Création Site Internet | Clé en Main | Pertec.fr';
-$pageDescription = 'Création de sites internet à Évreux et en Normandie. Formule clé en main pour artisans, commerces et restaurants. Devis gratuit sous 24h.';
+$pageTitle = 'Création site internet à Évreux et dans l\'Eure | Pertec';
+$pageDescription = 'Création de sites internet à Évreux et dans l\'Eure : site clé en main dès 59 €/mois, rédaction et référencement local inclus. Spécialiste sécurité privée.';
 $canonicalUrl = '/';
 $activeMenu = '';
 $ogData = [
-    'title' => 'Création Site Internet Clé en Main | Pertec.fr',
-    'description' => 'Création de sites internet à Évreux et en Normandie. Pour artisans, commerces et restaurants.',
+    'title' => 'Création de sites internet à Évreux | Pertec',
+    'description' => 'Sites clé en main pour les TPE de l\'Eure et les entreprises de sécurité privée. Dès 59 €/mois.',
     'type' => 'website',
     'url' => '/'
 ];
 $schemaJson = schema_entreprise_json();
+$extraScripts = '  <script src="' . asset('/js/configurateur.js') . '" defer></script>' . "\n";
 
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-  <!-- Hero Section -->
-  <section class="hero hero-photo">
-    <div class="container">
-      <div class="hero-content">
-        <div class="hero-badge glass" data-animate>
-          <span class="dot"></span>
-          Basé à Évreux · Création de sites internet
-        </div>
-
-        <h1 data-animate>
-          Votre site internet<br>
-          <span class="gradient-text">clé en main</span>
-        </h1>
-
-        <p data-animate>
-          Domaine, hébergement, création et rédaction inclus.
-          Concentrez-vous sur votre métier, je m'occupe de tout le reste.
-        </p>
-
+  <!-- Héros -->
+  <section class="v2-hero">
+    <div class="container v2-hero-grid">
+      <div>
+        <div class="hero-badge" data-animate><span class="dot"></span>Évreux · Eure · Normandie</div>
+        <h1 data-animate>Création de sites internet à Évreux, <span class="gradient-text">pensés pour vous amener des clients.</span></h1>
+        <p class="v2-lead" data-animate>Je conçois, rédige, héberge et fais évoluer votre site. Vous, vous recevez les demandes. Dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris, en ligne en 3 à 4 semaines.</p>
         <div class="hero-buttons" data-animate>
           <a href="/contact" class="btn btn-primary">Demander un devis gratuit</a>
-          <a href="/services" class="btn btn-secondary">Découvrir les services</a>
+          <a href="/realisations" class="btn btn-secondary">Voir les réalisations</a>
         </div>
+<?php if (!empty($avisClients)): ?>
+        <a class="v2-proof" href="<?= GOOGLE_BUSINESS_URL ?>" target="_blank" rel="noopener" data-animate>
+          <span class="v2-stars" aria-hidden="true">★★★★★</span>
+          <span><strong>5/5 sur Google</strong> · <?= count($avisClients) ?> avis clients</span>
+        </a>
+<?php endif; ?>
+      </div>
 
-        <div class="hero-trust" data-animate>
-          <div class="trust-item">
-            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-            Site en 3-4 semaines
+      <div class="a-bento" data-animate>
+        <div class="a-tile a-shots">
+          <div class="a-bar" aria-hidden="true"><i></i><i></i><i></i><span>Sites réalisés, en ligne</span></div>
+          <div class="a-screens">
+            <img src="/images/portfolio/solution-securite.webp" width="1280" height="800" alt="Site Solution Sécurité">
+            <img src="/images/portfolio/cfssis.webp" width="1280" height="800" alt="Site CFSSIS" loading="lazy">
+            <img src="/images/portfolio/sts-securite.webp" width="1280" height="800" alt="Site STS Sécurité" loading="lazy">
+            <img src="/images/portfolio/vigiprestance.webp" width="1280" height="719" alt="Site Vigiprestance" loading="lazy">
           </div>
-          <div class="trust-item">
-            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-            À partir de <?= $formules['vitrine']['mensuel'] ?> €/mois tout inclus
+          <div class="a-toast" aria-hidden="true">
+            <span class="a-toast-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v12H5.5L4 17.5z"/><path d="M8 9h8M8 12h5"/></svg></span>
+            <span><strong>Nouvelle demande de devis</strong>Exemple de notification reçue</span>
           </div>
-          <div class="trust-item">
-            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-            Support personnalisé
-          </div>
-          <div class="trust-item">
-            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-            Évreux &amp; environs
-          </div>
+        </div>
+        <div class="a-tile a-price">
+          <span class="v2-kicker">Tout compris</span>
+          <span class="a-big"><?= $formules['vitrine']['mensuel'] ?> €<small>/mois</small></span>
+          <span>Création, hébergement, domaine et modifications.</span>
+        </div>
+        <a class="a-tile a-stars" href="<?= GOOGLE_BUSINESS_URL ?>" target="_blank" rel="noopener">
+          <span class="a-starrow" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span>
+          <span><strong>5/5 sur Google</strong></span>
+        </a>
+        <div class="a-tile a-ring">
+          <svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="#eceae4" stroke-width="7"/><circle class="a-ring-arc" cx="32" cy="32" r="28" fill="none" stroke="#4f46e5" stroke-width="7" stroke-linecap="round" stroke-dasharray="176"/></svg>
+          <span><strong class="a-mid">48 h</strong>Pour chaque modification : vous écrivez, c'est en ligne.</span>
+        </div>
+        <div class="a-tile a-pin">
+          <span class="a-pin-ico" aria-hidden="true"><span></span><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></span>
+          <span><strong class="a-mid">Trouvé à Évreux</strong>Pages par ville et fiche Google reliée au site.</span>
         </div>
       </div>
     </div>
-  </section>
 
-  <!-- Features Section -->
-  <section>
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title" data-animate>Tout inclus dans <span class="gradient-text">votre site</span></h2>
-        <p class="section-subtitle" data-animate>Vous ne vous occupez de rien. Je gère l'intégralité de votre projet web.</p>
-      </div>
-
-      <div class="features-grid">
-        <div class="feature-card glass" data-animate>
-          <div class="feature-icon">🌐</div>
-          <h3>Nom de domaine inclus</h3>
-          <p>Réservation et configuration de votre domaine .fr, .com ou .net. Votre identité en ligne sécurisée.</p>
-        </div>
-
-        <div class="feature-card glass" data-animate>
-          <div class="feature-icon">🚀</div>
-          <h3>Hébergement performant</h3>
-          <p>Hébergement rapide et sécurisé avec certificat SSL, sauvegardes automatiques et maintenance incluse.</p>
-        </div>
-
-        <div class="feature-card glass" data-animate>
-          <div class="feature-icon">🎨</div>
-          <h3>Design sur-mesure</h3>
-          <p>Création d'un site moderne et responsive, parfaitement adapté à votre image et à vos besoins.</p>
-        </div>
-
-        <div class="feature-card glass" data-animate>
-          <div class="feature-icon">✍️</div>
-          <h3>Rédaction SEO incluse</h3>
-          <p>Textes optimisés pour Google rédigés par mes soins. Vous ne vous occupez de rien.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Tarifs -->
-  <section>
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title" data-animate>Des prix <span class="gradient-text">clairs</span></h2>
-        <p class="section-subtitle" data-animate>Abonnement 24 mois tout inclus : création, hébergement, domaine, modifications illimitées.</p>
-      </div>
-
-      <div class="features-grid home-pricing">
-<?php foreach ($formules as $id => $formule): ?>
-        <div class="feature-card glass<?= $formule['badge'] ? ' portfolio-featured' : '' ?>" data-animate>
-          <h3><?= htmlspecialchars($formule['label']) ?></h3>
-          <p class="home-price"><?= $formule['mensuel'] ?> €<span style="font-size: 1rem; font-weight: 400;">/mois</span></p>
-          <p><?= htmlspecialchars($formule['description']) ?></p>
-        </div>
-<?php endforeach; ?>
-      </div>
-
-      <p class="home-pricing-note" data-animate>Engagement 24 mois, puis <?= $tarifs['maintenance']['mensuel'] ?>€/mois maintenance. <?= htmlspecialchars($tarifs['config']['tva_mention']) ?> · <a href="/tarifs" style="color: var(--primary-light);">Voir tous les tarifs →</a></p>
-
-      <div style="text-align: center; margin-top: 2rem;" data-animate>
-        <a href="/tarifs" class="btn btn-primary">Comparer les formules</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Réalisations -->
-  <section>
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title" data-animate>Sites <span class="gradient-text">en ligne</span></h2>
-        <p class="section-subtitle" data-animate>Quelques sites réalisés pour des entreprises de la région. Allez les voir, ils sont en ligne.</p>
-      </div>
-
-      <div class="portfolio-grid">
+    <div class="v2-marquee" aria-label="Sites réalisés">
+      <div class="v2-marquee-track">
 <?php
 $realisations = [
-    ['nom' => 'CFSSIS', 'image' => 'cfssis.webp', 'categorie' => 'Formation', 'url' => 'https://cfssis.fr', 'texte' => 'Site vitrine complet pour un centre de formation en sécurité incendie et sûreté.'],
-    ['nom' => 'Il Manque 1', 'image' => 'ilmanque1.webp', 'categorie' => 'Application web', 'url' => 'https://ilmanque1.fr', 'texte' => 'Application gratuite pour organiser une partie de padel ou de tennis : un lien dans le groupe, chacun prend sa place.'],
-    ['nom' => 'Solution Sécurité', 'image' => 'solution-securite.webp', 'categorie' => 'Sécurité privée', 'url' => 'https://solution-securite.fr', 'texte' => 'Site professionnel pour une entreprise de gardiennage et de surveillance.'],
+    ['nom' => 'CFSSIS', 'image' => 'cfssis.webp', 'url' => 'https://cfssis.fr'],
+    ['nom' => 'Solution Sécurité', 'image' => 'solution-securite.webp', 'url' => 'https://solution-securite.fr'],
+    ['nom' => 'STS Sécurité', 'image' => 'sts-securite.webp', 'url' => 'https://sts-securite.fr'],
+    ['nom' => 'Vigiprestance', 'image' => 'vigiprestance.webp', 'url' => 'https://vigiprestance.fr'],
+    ['nom' => 'Manou Bolomik', 'image' => 'manoubolomik.webp', 'url' => 'https://www.manoubolomik.com'],
+    ['nom' => 'Il Manque 1', 'image' => 'ilmanque1.webp', 'url' => 'https://ilmanque1.fr'],
 ];
-foreach ($realisations as $r):
+// Deux fois la liste pour un défilement continu ; la seconde copie est masquée aux lecteurs d'écran
+foreach ([false, true] as $copie):
+    foreach ($realisations as $r):
 ?>
-        <div class="portfolio-card glass" data-animate>
-          <div class="portfolio-image" style="background-image: url('/images/portfolio/<?= $r['image'] ?>'); background-size: cover; background-position: top center;">
-            <span class="portfolio-category glass"><?= htmlspecialchars($r['categorie']) ?></span>
+        <a href="<?= $r['url'] ?>" target="_blank" rel="noopener"<?= $copie ? ' aria-hidden="true" tabindex="-1"' : '' ?>><img src="/images/portfolio/<?= $r['image'] ?>" width="1280" height="800" loading="lazy" alt="<?= $copie ? '' : 'Site ' . htmlspecialchars($r['nom']) ?>"><span><?= htmlspecialchars($r['nom']) ?></span></a>
+<?php endforeach; endforeach; ?>
+      </div>
+    </div>
+  </section>
+
+  <!-- Aperçu interactif -->
+  <section id="apercu" data-prix="<?= $formules['vitrine']['mensuel'] ?>" data-vitrine="Site Vitrine · dès <?= $formules['vitrine']['mensuel'] ?> €/mois" data-boutique="E-commerce · dès <?= $formules['ecommerce']['mensuel'] ?> €/mois">
+    <div class="container">
+      <div class="d-config" data-animate>
+        <div class="d-panel">
+          <span class="v2-kicker">Aperçu en direct</span>
+          <h2 class="section-title" style="text-align: left;">Voyez votre projet <span class="gradient-text">avant de le commander.</span></h2>
+          <p class="d-lead">Site vitrine, boutique en ligne, application métier ou refonte : choisissez, l'aperçu se construit sous vos yeux.</p>
+
+          <label class="d-label" for="d-nom">1 · Votre entreprise</label>
+          <input id="d-nom" class="d-field" type="text" maxlength="32" placeholder="Nom de votre entreprise" autocomplete="organization">
+
+          <span class="d-label" id="d-l-projet">2 · Votre projet</span>
+          <div class="d-projets" role="group" aria-labelledby="d-l-projet">
+            <button type="button" class="d-choix" data-projet="vitrine" aria-pressed="true"><strong>Site vitrine</strong><span>Présenter, rassurer, être trouvé</span></button>
+            <button type="button" class="d-choix" data-projet="boutique" aria-pressed="false"><strong>Boutique en ligne</strong><span>Vendre, encaisser, livrer</span></button>
+            <button type="button" class="d-choix" data-projet="app" aria-pressed="false"><strong>Application métier</strong><span>Planning, espace client, outil</span></button>
+            <button type="button" class="d-choix" data-projet="refonte" aria-pressed="false"><strong>Refonte</strong><span>Moderniser un site existant</span></button>
           </div>
-          <div class="portfolio-content">
-            <h3><?= htmlspecialchars($r['nom']) ?></h3>
-            <p><?= htmlspecialchars($r['texte']) ?></p>
-            <a href="<?= $r['url'] ?>" target="_blank" rel="noopener" class="btn btn-secondary portfolio-btn">Voir le site →</a>
+
+          <span class="d-label" id="d-l-style">3 · Votre style</span>
+          <div class="d-styles" role="group" aria-labelledby="d-l-style">
+            <button type="button" class="d-style" data-style="clair" aria-pressed="true"><i style="background: #4f46e5;"></i>Clair</button>
+            <button type="button" class="d-style" data-style="sombre" aria-pressed="false"><i style="background: #8ea2ff;"></i>Sombre</button>
+            <button type="button" class="d-style" data-style="vif" aria-pressed="false"><i style="background: #ff5a36;"></i>Vif</button>
+          </div>
+
+          <p class="d-note">Un aperçu, pas un modèle : chaque projet est dessiné sur mesure. Déjà réalisés : sites vitrines, 4 sites de sécurité privée, une application web (Il Manque 1), un outil de planning.</p>
+          <div class="d-offre">
+            <span>Pour ce projet<strong id="d-formule">Site Vitrine · dès <?= $formules['vitrine']['mensuel'] ?> €/mois</strong></span>
+            <a id="d-cta" href="/contact?projet=creation" class="btn btn-primary">En parler sous 24 h</a>
+          </div>
+          <p class="sr-only" aria-live="polite" id="d-annonce"></p>
+        </div>
+
+        <div class="d-browser" aria-hidden="true">
+          <div class="d-browser-bar"><i></i><i></i><i></i><span id="d-adresse">votre-entreprise.fr</span><b>Aperçu en direct</b></div>
+          <div class="d-preview" data-style="clair">
+            <div class="d-vue" data-vue="vitrine">
+              <div class="d-top"><strong class="d-nom-site">Votre entreprise</strong><span class="d-menu">Accueil · Services · Réalisations · Contact</span></div>
+              <div class="d-hero">
+                <span class="d-badge">Votre ville · votre métier</span>
+                <h3>Votre savoir-faire, enfin visible.</h3>
+                <p>Une présentation claire, vos réalisations et une demande de devis en deux clics, sur téléphone.</p>
+                <span class="d-btn">Demander un devis</span>
+              </div>
+              <div class="d-cards"><div><strong>Services</strong><span>Une page par prestation.</span></div><div><strong>Réalisations</strong><span>Vos plus beaux projets.</span></div><div><strong>Avis</strong><span>Reliés à votre fiche Google.</span></div></div>
+            </div>
+            <div class="d-vue" data-vue="boutique" hidden>
+              <div class="d-top"><strong class="d-nom-site">Votre entreprise</strong><span class="d-menu">Nouveautés · Catalogue <span class="d-btn d-btn-s">Panier · 2</span></span></div>
+              <div class="d-banniere"><strong>La boutique, ouverte jour et nuit</strong><span>Paiement sécurisé · retrait en magasin ou livraison</span></div>
+              <div class="d-produits"><div><i></i><strong>Coffret découverte</strong></div><div><i></i><strong>Carte cadeau</strong></div><div><i></i><strong>Nouveauté de saison</strong></div><div><i></i><strong>Édition limitée</strong></div><div><i></i><strong>Best-seller</strong></div><div><i></i><strong>Pack famille</strong></div></div>
+            </div>
+            <div class="d-vue d-app" data-vue="app" hidden>
+              <div class="d-side"><strong class="d-nom-site">Votre entreprise</strong><span class="on">Planning</span><span>Équipe</span><span>Clients</span><span>Documents</span></div>
+              <div class="d-main">
+                <div class="d-main-top"><strong>Planning de la semaine</strong><span class="d-btn d-btn-s">Générer automatiquement</span></div>
+                <div class="d-grid">
+                  <span></span><em>Lun</em><em>Mar</em><em>Mer</em><em>Jeu</em><em>Ven</em>
+                  <em>Équipe A</em><b class="p">Tournée</b><b></b><b class="g">Garde</b><b class="p">Tournée</b><b></b>
+                  <em>Équipe B</em><b></b><b class="p">Tournée</b><b class="p">Tournée</b><b></b><b class="g">Garde</b>
+                  <em>Équipe C</em><b class="g">Garde</b><b class="p">Tournée</b><b></b><b class="p">Tournée</b><b class="p">Tournée</b>
+                </div>
+                <span class="d-mini">Exemple d'outil métier : répartition équitable, absences, export PDF.</span>
+              </div>
+            </div>
+            <div class="d-vue d-refonte" data-vue="refonte" hidden>
+              <div><em>Avant</em><div class="d-avant"><div class="d-nom-site">Votre entreprise</div><p>Bienvenue sur notre site internet. Cliquez sur les liens ci-dessous pour découvrir nos activités.</p><i></i><small>Pas lisible sur téléphone · lent · introuvable sur Google</small></div></div>
+              <div><em class="d-acc">Après</em><div class="d-apres"><strong class="d-nom-site">Votre entreprise</strong><h3>Clair, rapide, trouvé sur Google.</h3><span class="d-btn">Nous contacter</span><span class="d-jauge">Lisible sur téléphone</span><i></i><span class="d-jauge">Vitesse de chargement</span><i></i><span class="d-jauge">Pensé pour les recherches locales</span><i></i></div></div>
+            </div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Spécialité sécurité privée -->
+  <section>
+    <div class="container">
+      <div class="v2-tile dark w6" style="padding: clamp(2rem, 4vw, 3.5rem);" data-animate>
+        <div class="v2-split">
+          <div>
+            <span class="v2-kicker">Spécialité</span>
+            <h2 class="section-title" style="color: #fff; text-align: left; margin-bottom: 1rem;">Le spécialiste des sites pour la <span class="gradient-text" style="background: linear-gradient(120deg, #a5b4fc, #f0abfc, #ffb199); -webkit-background-clip: text; background-clip: text;">sécurité privée</span></h2>
+            <p>Sociétés de gardiennage, agences de sécurité, centres de formation SSIAP : je connais vos clients, vos obligations CNAPS et ce qui rassure un donneur d'ordre. Partout en France, à distance.</p>
+            <div class="v2-logos"><span>STS Sécurité</span><span>Vigi Prestance</span><span>Solution Sécurité</span><span>CFSSIS</span></div>
+            <div class="hero-buttons" style="justify-content: flex-start; margin-top: 1.75rem;">
+              <a href="/secteurs/securite-privee" class="btn btn-primary" style="background: #fff; color: var(--ink);">Sites pour la sécurité privée</a>
+              <a href="/conseils/faire-connaitre-entreprise-securite-privee" class="btn btn-secondary" style="background: transparent; color: #fff; border-color: rgba(255,255,255,0.35);">Le guide pour trouver des clients</a>
+            </div>
+          </div>
+          <div class="v2-stack" style="aspect-ratio: 1 / 0.75;" aria-hidden="true">
+            <div class="v2-browser b1"><div class="v2-browser-bar"><i></i><i></i><i></i><span>vigiprestance.fr</span></div><img src="/images/portfolio/vigiprestance.webp" width="1280" height="719" loading="lazy" alt=""></div>
+            <div class="v2-browser b2" style="top: 30%;"><div class="v2-browser-bar"><i></i><i></i><i></i><span>sts-securite.fr</span></div><img src="/images/portfolio/sts-securite.webp" width="1280" height="800" loading="lazy" alt=""></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pour qui -->
+  <section>
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title" data-animate>Pour les entreprises <span class="gradient-text">de l'Eure</span></h2>
+        <p class="section-subtitle" data-animate>Chaque métier a ses clients et ses recherches Google. Votre site est construit pour les vôtres.</p>
+      </div>
+      <div class="v2-bento">
+<?php foreach ([
+    ['/secteurs/artisan', 'Artisans', 'Plombiers, électriciens, menuisiers : des demandes de devis complètes, une page par prestation.'],
+    ['/secteurs/commerces', 'Commerces', 'Horaires à jour, produits phares, click & collect : des clients qui viennent en boutique.'],
+    ['/secteurs/restaurant', 'Restaurants', 'La carte lisible sur téléphone, les horaires, la réservation et les groupes.'],
+    ['/secteurs/professions-liberales', 'Professions libérales', 'Un site sobre qui rassure, vos domaines d\'intervention et la prise de rendez-vous.'],
+] as [$url, $titre, $texte]): ?>
+        <a href="<?= $url ?>" class="v2-tile w3" style="text-decoration: none;" data-animate>
+          <h3><?= $titre ?> →</h3>
+          <p><?= htmlspecialchars($texte) ?></p>
+        </a>
 <?php endforeach; ?>
       </div>
-
-      <div style="text-align: center; margin-top: 2rem;" data-animate>
-        <a href="/realisations" class="btn btn-secondary">Toutes les réalisations</a>
-      </div>
+      <p class="v2-note" data-animate><a href="/secteurs/" style="text-decoration: underline;">Tous les secteurs</a> · <a href="/sur-mesure" style="text-decoration: underline;">Applications et outils sur mesure</a></p>
     </div>
   </section>
 
 <?php if (!empty($avisClients)): ?>
-  <!-- Avis clients (affichés uniquement s'il existe de vrais avis) -->
+  <!-- Avis -->
   <section>
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title" data-animate>Ils en <span class="gradient-text">parlent</span></h2>
+        <h2 class="section-title" data-animate>Ils m'ont <span class="gradient-text">confié leur site</span></h2>
       </div>
-      <div class="features-grid">
+      <div class="v2-avis">
 <?php foreach ($avisClients as $avis): ?>
-        <figure class="feature-card glass home-avis" data-animate>
-          <div class="home-avis-note" aria-label="Note : <?= (int) $avis['note'] ?> sur 5"><?= str_repeat('★', (int) $avis['note']) ?></div>
+        <figure data-animate>
+          <div class="v2-stars" aria-label="Note : <?= (int) $avis['note'] ?> sur 5"><?= str_repeat('★', (int) $avis['note']) ?></div>
           <blockquote><?= htmlspecialchars($avis['texte']) ?></blockquote>
-          <figcaption><strong><?= htmlspecialchars($avis['nom']) ?></strong><?= !empty($avis['entreprise']) ? ' · ' . htmlspecialchars($avis['entreprise']) : '' ?></figcaption>
+          <figcaption><strong><?= htmlspecialchars($avis['nom']) ?></strong><?= !empty($avis['entreprise']) ? ' · ' . htmlspecialchars($avis['entreprise']) : '' ?> · avis Google</figcaption>
         </figure>
 <?php endforeach; ?>
       </div>
-      <div style="text-align: center; margin-top: 2rem;" data-animate>
-        <a href="<?= GOOGLE_BUSINESS_URL ?>" target="_blank" rel="noopener" class="btn btn-secondary">Voir tous les avis sur Google</a>
-      </div>
+      <p class="v2-note"><a href="<?= GOOGLE_BUSINESS_URL ?>" target="_blank" rel="noopener" style="text-decoration: underline;">Voir les avis sur Google</a></p>
     </div>
   </section>
 <?php endif; ?>
 
-  <!-- Why Choose Me -->
+  <!-- Étapes -->
   <section>
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title" data-animate>Pourquoi <span class="gradient-text">me choisir</span> ?</h2>
+        <h2 class="section-title" data-animate>En ligne en <span class="gradient-text">3 à 4 semaines</span></h2>
       </div>
-
-      <div class="advantages" data-animate>
-        <div class="advantage-item glass">
-          <span>🌐</span>
-          <div><strong>Local</strong> · Basé à Évreux, rendez-vous possible</div>
-        </div>
-        <div class="advantage-item glass">
-          <span>⚡</span>
-          <div><strong>Rapide</strong> · Site en 3-4 semaines</div>
-        </div>
-        <div class="advantage-item glass">
-          <span>💎</span>
-          <div><strong>Transparent</strong> · Pas de frais cachés</div>
-        </div>
-        <div class="advantage-item glass">
-          <span>🎯</span>
-          <div><strong>Clé en main</strong> · Je gère tout</div>
-        </div>
-        <div class="advantage-item glass">
-          <span>🛠️</span>
-          <div><strong>Support</strong> · Après la livraison</div>
-        </div>
+      <div class="v2-steps">
+        <div class="v2-step" data-animate><h3>On échange</h3><p>30 minutes pour comprendre votre activité, vos clients et votre secteur.</p></div>
+        <div class="v2-step" data-animate><h3>Je construis</h3><p>Textes, design, photos, référencement : je prépare tout le site.</p></div>
+        <div class="v2-step" data-animate><h3>Vous validez</h3><p>Vous relisez et demandez les changements. Rien n'est publié sans votre accord.</p></div>
+        <div class="v2-step" data-animate><h3>Mise en ligne</h3><p>Nom de domaine, hébergement, fiche Google reliée. Je reste votre contact.</p></div>
       </div>
     </div>
   </section>
 
-  <!-- Secteurs -->
+  <!-- Prix -->
   <section>
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title" data-animate>Pour <span class="gradient-text">toutes activités</span></h2>
-        <p class="section-subtitle" data-animate>Artisan, commerçant, restaurant ou profession libérale : une solution adaptée à votre métier.</p>
+        <h2 class="section-title" data-animate>Des prix <span class="gradient-text">clairs</span></h2>
+        <p class="section-subtitle" data-animate>Pas de frais de création. Tout est compris dans l'abonnement.</p>
       </div>
-
-      <div class="secteurs-img-grid">
-        <a href="/secteurs/artisan" class="secteur-img-card" data-animate>
-          <img src="/images/artisans/electricien.webp" loading="lazy" decoding="async" width="800" height="534" alt="Artisan électricien au travail">
-          <div class="secteur-img-overlay">
-            <h3>Artisans</h3>
-            <p>Plombiers, électriciens, maçons, menuisiers...</p>
-            <span class="btn-link">Découvrir →</span>
-          </div>
-        </a>
-
-        <a href="/secteurs/restaurant" class="secteur-img-card" data-animate>
-          <img src="/images/restaurants/restaurant-1.webp" loading="lazy" decoding="async" width="800" height="534" alt="Intérieur de restaurant moderne">
-          <div class="secteur-img-overlay">
-            <h3>Restaurants</h3>
-            <p>Bistrots, brasseries, cafés, traiteurs...</p>
-            <span class="btn-link">Découvrir →</span>
-          </div>
-        </a>
-
-        <a href="/secteurs/commerces" class="secteur-img-card" data-animate>
-          <img src="/images/commerces/boutique.webp" loading="lazy" decoding="async" width="800" height="534" alt="Devanture de boutique">
-          <div class="secteur-img-overlay">
-            <h3>Commerces</h3>
-            <p>Boutiques, fleuristes, magasins...</p>
-            <span class="btn-link">Découvrir →</span>
-          </div>
-        </a>
-
-        <a href="/secteurs/professions-liberales" class="secteur-img-card" data-animate>
-          <img src="/images/professions/bureau.webp" loading="lazy" decoding="async" width="800" height="534" alt="Bureau professionnel">
-          <div class="secteur-img-overlay">
-            <h3>Professions libérales</h3>
-            <p>Avocats, comptables, kinés...</p>
-            <span class="btn-link">Découvrir →</span>
-          </div>
-        </a>
-
-        <a href="/secteurs/coiffeur" class="secteur-img-card" data-animate>
-          <img src="/images/beaute/coiffeur.webp" loading="lazy" decoding="async" width="800" height="534" alt="Salon de coiffure">
-          <div class="secteur-img-overlay">
-            <h3>Beauté & Bien-être</h3>
-            <p>Coiffeurs, esthéticiennes, spas...</p>
-            <span class="btn-link">Découvrir →</span>
-          </div>
-        </a>
-
-        <a href="/services" class="secteur-img-card" data-animate>
-          <img src="/images/hero/hero-workspace.webp" loading="lazy" decoding="async" width="800" height="534" alt="Espace de travail moderne">
-          <div class="secteur-img-overlay">
-            <h3>TPE / PME</h3>
-            <p>Toutes entreprises locales</p>
-            <span class="btn-link">Découvrir →</span>
-          </div>
-        </a>
+      <div class="v2-prices">
+<?php foreach ($formules as $id => $formule): ?>
+        <div class="v2-price<?= $formule['badge'] ? ' featured' : '' ?>" data-animate>
+          <h3><?= htmlspecialchars($formule['label']) ?><?= $formule['badge'] ? ' · ' . htmlspecialchars($formule['badge']) : '' ?></h3>
+          <div class="v2-amount"><?= $formule['mensuel'] ?> €<small>/mois</small></div>
+          <p><?= htmlspecialchars($formule['description']) ?></p>
+          <a href="/contact" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Demander un devis</a>
+        </div>
+<?php endforeach; ?>
       </div>
-
-      <div style="text-align: center; margin-top: 3rem;" data-animate>
-        <a href="/services" class="btn btn-secondary">Voir tous les services</a>
-      </div>
+      <p class="v2-note">Engagement <?= $tarifs['formule']['engagement'] ?> mois, puis <?= $tarifs['maintenance']['mensuel'] ?> €/mois de maintenance ou transfert du site. <?= htmlspecialchars($tarifs['config']['tva_mention']) ?> · <a href="/tarifs" style="text-decoration: underline;">Comparer les formules</a></p>
     </div>
   </section>
 
-  <!-- Zone d'intervention -->
+  <!-- Local -->
   <section>
     <div class="container">
-      <div class="zone-card glass-strong" data-animate>
-        <div class="zone-content">
+      <div class="v2-tile tint w6" style="padding: clamp(2rem, 4vw, 3rem);" data-animate>
+        <div class="v2-split">
           <div>
-            <h2 class="section-title">Basé à <span class="gradient-text">Évreux</span></h2>
-            <p style="color: var(--gray-400); font-size: 1.1rem; margin-bottom: 1.5rem;">
-              J'accompagne les artisans, commerçants et TPE de l'Eure et de Normandie. Échanges en présentiel ou à distance selon vos préférences.
-            </p>
-
-            <div class="villes-tags">
-              <a href="/creation-site-internet/evreux" class="ville-tag" style="text-decoration: none;">Évreux</a>
-              <a href="/creation-site-internet/louviers" class="ville-tag" style="text-decoration: none;">Louviers</a>
-              <a href="/creation-site-internet/vernon" class="ville-tag" style="text-decoration: none;">Vernon</a>
-              <a href="/creation-site-internet/bernay" class="ville-tag" style="text-decoration: none;">Bernay</a>
-              <a href="/creation-site-internet/les-andelys" class="ville-tag" style="text-decoration: none;">Les Andelys</a>
-            </div>
-
-            <p style="color: var(--gray-500); font-size: 0.9rem;">
-              <a href="/zone-intervention" style="color: inherit; text-decoration: underline;">Voir toutes les villes →</a>
-            </p>
+            <span class="v2-kicker">Basé à Évreux</span>
+            <h2 class="section-title" style="text-align: left; margin-bottom: 1rem;">Un créateur de sites <span class="gradient-text">près de chez vous</span></h2>
+            <p>Je me déplace dans toute l'Eure pour vous rencontrer, ou on échange en visio. Et pour la sécurité privée, j'accompagne des entreprises partout en France.</p>
           </div>
-
-          <div class="zone-map">
-            <span class="pin">📍</span>
+          <div>
+            <div class="villes-tags">
+<?php foreach (['evreux' => 'Évreux', 'vernon' => 'Vernon', 'louviers' => 'Louviers', 'val-de-reuil' => 'Val-de-Reuil', 'bernay' => 'Bernay', 'les-andelys' => 'Les Andelys', 'gisors' => 'Gisors', 'pont-audemer' => 'Pont-Audemer', 'rouen' => 'Rouen', 'le-havre' => 'Le Havre'] as $slug => $ville): ?>
+              <a href="/creation-site-internet/<?= $slug ?>" class="ville-tag" style="text-decoration: none;"><?= $ville ?></a>
+<?php endforeach; ?>
+            </div>
+            <p style="margin-top: 1rem;"><a href="/zone-intervention" style="text-decoration: underline;">Toute la zone d'intervention →</a></p>
           </div>
         </div>
       </div>

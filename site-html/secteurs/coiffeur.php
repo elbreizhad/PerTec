@@ -35,7 +35,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <div class="zone-content">
           <div>
             <p style="color: var(--gray-400); margin-bottom: 1.5rem; font-size: 1.1rem;">
-              <strong style="color: white;">Vos futurs clients</strong> regardent les avis Google, les photos de réalisations et les tarifs avant de réserver.
+              <strong>Vos futurs clients</strong> regardent les avis Google, les photos de réalisations et les tarifs avant de réserver.
             </p>
             <ul style="color: var(--gray-400); list-style: none;">
               <li style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
@@ -57,7 +57,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
             </ul>
           </div>
           <div class="zone-map">
-            <img src="<?= asset('/images/secteurs/coiffeur.svg') ?>" alt="Illustration site salon de coiffure" style="max-width: 280px; height: auto;">
+            <span class="pin" style="font-size: 5rem;" aria-hidden="true">✂️</span>
           </div>
         </div>
       </div>

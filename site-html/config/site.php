@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__) . '/includes/base.php';
 /**
  * Informations publiques de l'entreprise - Pertec.fr
  */
@@ -14,7 +15,13 @@ define('GOOGLE_SITE_VERIFICATION', '');
  * La section reste masquée tant que la liste est vide.
  * Format : ['nom' => 'Prénom N.', 'entreprise' => 'Société', 'texte' => '...', 'note' => 5]
  */
-$avisClients = [];
+$avisClients = [
+    ['nom' => 'Khaled', 'entreprise' => 'Vigi Prestance', 'note' => 5, 'texte' => 'Vraiment satisfait du travail de Fabien, très professionnel, réactif, à l\'écoute du besoin client, je recommande.'],
+    ['nom' => 'Charaf', 'entreprise' => 'Solution Sécurité', 'note' => 5, 'texte' => 'Je recommande la société PerTec ! Un travail de grande qualité, un résultat professionnel et moderne […]'],
+];
+
+// Adresse stable de la fiche Google (identifiant Knowledge Graph), pour les données structurées
+define('GOOGLE_BUSINESS_KG', 'https://www.google.com/search?kgmid=/g/11gbxc2zk6');
 
 /**
  * Fiche entreprise Schema.org : une seule adresse, à Évreux.
@@ -24,8 +31,9 @@ function schema_entreprise(): array {
     return [
         '@type' => 'ProfessionalService',
         '@id' => 'https://pertec.fr/#entreprise',
-        'name' => 'Pertec - Création de sites internet',
-        'description' => 'Création de sites internet clé en main à Évreux et en Normandie',
+        'name' => 'Pertec',
+        'alternateName' => 'Pertec - Création de sites internet',
+        'description' => 'Création de sites internet clé en main à Évreux et dans l\'Eure, et sites pour les entreprises de sécurité privée partout en France.',
         'url' => 'https://pertec.fr',
         'image' => 'https://pertec.fr/images/logo-pertec.svg',
         'email' => 'contact@pertec.fr',
@@ -40,12 +48,16 @@ function schema_entreprise(): array {
         ],
         'geo' => ['@type' => 'GeoCoordinates', 'latitude' => 49.0247, 'longitude' => 1.1508],
         'areaServed' => [
-            '@type' => 'GeoCircle',
-            'geoMidpoint' => ['@type' => 'GeoCoordinates', 'latitude' => 49.0247, 'longitude' => 1.1508],
-            'geoRadius' => '50000',
+            [
+                '@type' => 'GeoCircle',
+                'geoMidpoint' => ['@type' => 'GeoCoordinates', 'latitude' => 49.0247, 'longitude' => 1.1508],
+                'geoRadius' => '80000',
+            ],
+            ['@type' => 'Country', 'name' => 'France'],
         ],
-        'serviceType' => ['Création site internet', 'Site vitrine', 'Site artisan', 'SEO local'],
-        'sameAs' => [GOOGLE_BUSINESS_URL],
+        'serviceType' => ['Création site internet', 'Site vitrine', 'Site e-commerce', 'Référencement local', 'Site internet pour entreprise de sécurité privée'],
+        'founder' => ['@id' => 'https://pertec.fr/a-propos#fabien-perrin'],
+        'sameAs' => [GOOGLE_BUSINESS_KG],
     ];
 }
 

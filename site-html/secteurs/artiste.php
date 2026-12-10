@@ -35,7 +35,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <div class="zone-content">
           <div>
             <p style="color: var(--gray-400); margin-bottom: 1.5rem; font-size: 1.1rem;">
-              <strong style="color: white;">Les programmateurs, labels et médias</strong> consultent votre site pour vous découvrir, écouter votre musique et vous contacter.
+              <strong>Les programmateurs, labels et médias</strong> consultent votre site pour vous découvrir, écouter votre musique et vous contacter.
             </p>
             <ul style="color: var(--gray-400); list-style: none;">
               <li style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">

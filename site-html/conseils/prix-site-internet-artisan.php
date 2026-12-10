@@ -81,7 +81,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
         <figure class="article-figure">
           <img src="/images/conseils/prix-site-cout-3-ans.webp" width="1400" height="610" loading="lazy" decoding="async" alt="Graphique du coût d'un site vitrine sur 3 ans : créateur de site 550 à 1 300 €, indépendant 800 à 4 000 €, location 3 000 à 7 000 €, agence 4 000 à 13 000 €">
-          <figcaption>Sur 3 ans, la location avec engagement coûte souvent plus cher qu'un site créé par un indépendant, sans que le site vous appartienne.</figcaption>
+          <figcaption>Sur 3 ans, les locations longues proposées par démarchage (36 à 48 mois) coûtent souvent le plus cher, surtout quand le site ne vous revient jamais : comparez toujours le coût total et ce que vous récupérez à la fin.</figcaption>
         </figure>
 
         <h3>Le créateur de site : pas cher, mais pas gratuit</h3>

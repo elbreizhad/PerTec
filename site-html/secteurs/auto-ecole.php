@@ -35,7 +35,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <div class="zone-content">
           <div>
             <p style="color: var(--gray-400); margin-bottom: 1.5rem; font-size: 1.1rem;">
-              <strong style="color: white;">Les futurs conducteurs</strong> recherchent une auto-école sur Google, comparent les avis et les tarifs avant de se déplacer.
+              <strong>Les futurs conducteurs</strong> recherchent une auto-école sur Google, comparent les avis et les tarifs avant de se déplacer.
             </p>
             <ul style="color: var(--gray-400); list-style: none;">
               <li style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">

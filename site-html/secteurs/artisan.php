@@ -34,7 +34,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <div class="zone-content">
           <div>
             <p style="color: var(--gray-400); margin-bottom: 1.5rem; font-size: 1.1rem;">
-              <strong style="color: white;">87% des Français</strong> recherchent un artisan sur internet avant de le contacter. Sans site web, vous êtes invisible pour la majorité de vos clients potentiels.
+              <strong>87% des Français</strong> recherchent un artisan sur internet avant de le contacter. Sans site web, vous êtes invisible pour la majorité de vos clients potentiels.
             </p>
             <p style="color: var(--gray-400); margin-bottom: 1.5rem;">
               Un site internet professionnel vous permet de :

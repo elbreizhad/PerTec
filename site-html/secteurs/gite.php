@@ -35,7 +35,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <div class="zone-content">
           <div>
             <p style="color: var(--gray-400); margin-bottom: 1.5rem; font-size: 1.1rem;">
-              <strong style="color: white;">Booking et Airbnb prennent des commissions</strong> qui réduisent votre marge. Votre propre site vous permet d'être trouvé directement.
+              <strong>Booking et Airbnb prennent des commissions</strong> qui réduisent votre marge. Votre propre site vous permet d'être trouvé directement.
             </p>
             <ul style="color: var(--gray-400); list-style: none;">
               <li style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">

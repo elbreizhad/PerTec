@@ -1,6 +1,6 @@
 <?php
 $pageTitle = "Zone d'intervention : création de sites dans l'Eure | Pertec";
-$pageDescription = "Création de sites internet à Évreux, Louviers, Vernon, Bernay et dans tout le département de l'Eure. Intervention en Normandie et départements limitrophes.";
+$pageDescription = "Création de sites internet à Évreux, Louviers, Vernon, Bernay et dans toute l'Eure, en Normandie et départements voisins, et à distance partout en France.";
 $canonicalUrl = '/zone-intervention';
 $activeMenu = '';
 
@@ -102,6 +102,8 @@ require_once __DIR__ . '/includes/header.php';
           <span class="ville-tag">Bourg-Achard</span>
           <span class="ville-tag">Ivry-la-Bataille</span>
           <span class="ville-tag">Nonancourt</span>
+          <span class="ville-tag">Le Neubourg</span>
+          <span class="ville-tag">Verneuil d'Avre et d'Iton</span>
         </div>
       </div>
     </div>
@@ -120,7 +122,7 @@ require_once __DIR__ . '/includes/header.php';
           <div class="secteur-icon">76</div>
           <div>
             <h3>Seine-Maritime</h3>
-            <p><a href="/creation-site-internet/rouen" style="color: inherit;">Rouen</a>, <a href="/creation-site-internet/le-havre" style="color: inherit;">Le Havre</a>, Dieppe, Fécamp...</p>
+            <p><a href="/creation-site-internet/rouen" style="color: inherit;">Rouen</a>, Elbeuf, <a href="/creation-site-internet/le-havre" style="color: inherit;">Le Havre</a>, Dieppe...</p>
           </div>
         </div>
 
@@ -128,7 +130,7 @@ require_once __DIR__ . '/includes/header.php';
           <div class="secteur-icon">14</div>
           <div>
             <h3>Calvados</h3>
-            <p>Lisieux, Honfleur, Deauville...</p>
+            <p>Lisieux, Honfleur, Deauville, Caen...</p>
           </div>
         </div>
 
@@ -163,6 +165,17 @@ require_once __DIR__ . '/includes/header.php';
             <p>Cergy, Pontoise, Marines...</p>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Partout en France -->
+  <section>
+    <div class="container">
+      <div class="v2-tile dark w6" style="padding: clamp(2rem, 4vw, 3rem);" data-animate>
+        <span class="v2-kicker">Partout en France</span>
+        <h2 class="section-title" style="color: #fff; text-align: left; margin-bottom: 1rem;">Et à distance, partout en France</h2>
+        <p style="max-width: 46rem;">Tout peut se faire en visio et par e-mail : échange de départ, validation des pages, mise en ligne. J'accompagne ainsi des entreprises de sécurité privée à Nantes et à Cholet. <a href="/secteurs/securite-privee" style="color: #c4b5fd; text-decoration: underline;">Voir la spécialité sécurité privée</a>.</p>
       </div>
     </div>
   </section>

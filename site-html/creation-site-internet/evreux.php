@@ -1,7 +1,7 @@
 <?php
 require_once dirname(__DIR__) . '/config/site.php';
 $pageTitle = 'Création site internet Évreux (27) | Dès 59 €/mois | Pertec';
-$pageDescription = 'Création de site internet à Evreux pour artisans, commerces et PME. Site clé en main dès 59 €/mois. Devis gratuit sous 24h. Webmaster local dans l\'Eure.';
+$pageDescription = 'Création de site internet à Évreux pour artisans, commerces et PME. Site clé en main dès 59 €/mois. Devis gratuit sous 24h. Webmaster local dans l\'Eure.';
 $canonicalUrl = '/creation-site-internet/evreux';
 $activeMenu = '';
 
@@ -28,7 +28,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
         <h1 data-animate>
           Création de site internet<br>
-          <span class="gradient-text">à Evreux</span>
+          <span class="gradient-text">à Évreux</span>
         </h1>
 
         <p data-animate>
@@ -64,7 +64,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
   <section>
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title" data-animate>Pourquoi créer un site internet <span class="gradient-text">à Evreux</span> ?</h2>
+        <h2 class="section-title" data-animate>Pourquoi créer un site internet <span class="gradient-text">à Évreux</span> ?</h2>
         <p class="section-subtitle" data-animate>Evreux compte plus de 50 000 habitants et des milliers d'entreprises. Vos clients vous cherchent sur Google.</p>
       </div>
 
@@ -100,7 +100,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
   <section>
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title" data-animate>Sites internet pour tous les <span class="gradient-text">métiers à Evreux</span></h2>
+        <h2 class="section-title" data-animate>Sites internet pour tous les <span class="gradient-text">métiers à Évreux</span></h2>
         <p class="section-subtitle" data-animate>Artisans, commerçants, professions libérales : une solution adaptée à votre activité.</p>
       </div>
 
@@ -175,9 +175,9 @@ require_once dirname(__DIR__) . '/includes/header.php';
       <div class="zone-card glass-strong" data-animate>
         <div class="zone-content">
           <div>
-            <h2 class="section-title">J'interviens dans <span class="gradient-text">tout Evreux</span></h2>
+            <h2 class="section-title">J'interviens dans <span class="gradient-text">tout Évreux</span></h2>
             <p style="color: var(--gray-400); font-size: 1.1rem; margin-bottom: 1.5rem;">
-              Basé à Evreux, je connais parfaitement la ville et ses quartiers. Je travaille avec des professionnels de tous les secteurs.
+              Basé à Évreux, je connais parfaitement la ville et ses quartiers. Je travaille avec des professionnels de tous les secteurs.
             </p>
 
             <div class="villes-tags">
@@ -201,6 +201,33 @@ require_once dirname(__DIR__) . '/includes/header.php';
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title" data-animate>Être trouvé sur Google <span class="gradient-text">à Évreux</span></h2>
+        <p class="section-subtitle" data-animate>Préfecture de l'Eure et cœur de l'agglomération Évreux Portes de Normandie, Évreux concentre commerces, artisans, professions libérales et PME. La concurrence en ligne y est réelle, mais encore loin de celle de Rouen ou de Paris.</p>
+      </div>
+      <div class="v2-bento">
+        <div class="v2-tile w2" data-animate>
+          <span class="v2-kicker">Recherches locales</span>
+          <h3>« Votre métier + Évreux »</h3>
+          <p>Une page par prestation, des titres qui reprennent ce que tapent vos clients, et les communes que vous couvrez vraiment : Guichainville, Gravigny, Saint-Sébastien-de-Morsent, Arnières-sur-Iton…</p>
+        </div>
+        <div class="v2-tile w2" data-animate>
+          <span class="v2-kicker">Fiche Google</span>
+          <h3>La carte, avant les sites</h3>
+          <p>Sur une recherche locale, Google affiche d'abord trois entreprises sur une carte. Je relie votre fiche à votre site et vous explique comment obtenir des avis régulièrement.</p>
+        </div>
+        <div class="v2-tile tint w2" data-animate>
+          <span class="v2-kicker">Sur place</span>
+          <h3>On se rencontre à Évreux</h3>
+          <p>Je suis basé à Évreux : on peut se voir dans vos locaux, sur un chantier ou autour d'un café, ou échanger en visio si vous préférez.</p>
+        </div>
+      </div>
+      <p class="v2-note" data-animate>À lire : <a href="/conseils/referencement-local-eure-normandie" style="text-decoration: underline;">le référencement local expliqué simplement</a> · <a href="/conseils/obtenir-avis-google" style="text-decoration: underline;">comment obtenir des avis Google</a> · <a href="/conseils/prix-site-internet-artisan" style="text-decoration: underline;">combien coûte un site internet</a></p>
     </div>
   </section>
 
@@ -259,7 +286,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
   <section class="cta-section">
     <div class="container">
       <div class="cta-box glass-strong" data-animate>
-        <h2 class="section-title">Prêt à lancer votre site <span class="gradient-text">à Evreux</span> ?</h2>
+        <h2 class="section-title">Prêt à lancer votre site <span class="gradient-text">à Évreux</span> ?</h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Demandez votre devis gratuit. Réponse sous 24h, sans engagement.</p>
         <div class="hero-buttons" style="justify-content: center;">
           <a href="/contact" class="btn btn-primary">Demander un devis gratuit</a>
@@ -273,7 +300,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
   <section>
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title" data-animate>Création de sites internet <span class="gradient-text">près d'Evreux</span></h2>
+        <h2 class="section-title" data-animate>Création de sites internet <span class="gradient-text">près d'Évreux</span></h2>
         <p class="section-subtitle" data-animate>J'interviens également dans les villes voisines de l'Eure.</p>
       </div>
 

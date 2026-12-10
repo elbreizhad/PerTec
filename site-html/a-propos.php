@@ -1,8 +1,21 @@
 <?php
-$pageTitle = 'À Propos | Créateur de Sites Internet | Pertec.fr';
-$pageDescription = 'Découvrez Pertec, créateur de sites internet basé à Évreux. Sites clé en main pour artisans, commerces et PME en Normandie.';
+$pageTitle = 'Fabien Perrin, créateur de sites à Évreux | Pertec';
+$pageDescription = 'Fabien Perrin, développeur web indépendant à Évreux : sites clé en main pour les TPE de l\'Eure, sites pour la sécurité privée et outils sur mesure.';
 $canonicalUrl = '/a-propos';
 $activeMenu = 'apropos';
+
+require_once __DIR__ . '/config/site.php';
+$schemaJson = json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'Person',
+    '@id' => 'https://pertec.fr/a-propos#fabien-perrin',
+    'name' => 'Fabien Perrin',
+    'jobTitle' => 'Développeur web indépendant, créateur de sites internet',
+    'url' => 'https://pertec.fr/a-propos',
+    'worksFor' => ['@id' => 'https://pertec.fr/#entreprise'],
+    'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Évreux', 'postalCode' => '27000', 'addressCountry' => 'FR'],
+    'knowsAbout' => ['Création de sites internet', 'Référencement local', 'Développement web PHP', 'Sites pour entreprises de sécurité privée', 'Applications web sur mesure'],
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -27,13 +40,16 @@ require_once __DIR__ . '/includes/header.php';
           <div>
             <h2 class="section-title" style="font-size: 2rem;">Qui suis-je ?</h2>
             <p style="color: var(--gray-400); margin-bottom: 1.5rem;">
-              Je suis <strong style="color: white;">Fabien Perrin</strong>, développeur web indépendant basé à Évreux. Je crée des sites internet pour les artisans, commerçants et petites entreprises.
+              Je suis <strong>Fabien Perrin</strong>, développeur web indépendant basé à Évreux. Je crée des sites internet pour les artisans, commerçants et petites entreprises.
             </p>
             <p style="color: var(--gray-400); margin-bottom: 1.5rem;">
               Après plusieurs années d'expérience dans le digital, j'ai décidé de mettre mes compétences au service des entrepreneurs locaux qui méritent une présence en ligne professionnelle sans se ruiner ni perdre du temps.
             </p>
             <p style="color: var(--gray-400);">
               Ma mission : vous permettre de vous concentrer sur votre métier pendant que je m'occupe de tout le reste. Du nom de domaine à la mise en ligne, en passant par la rédaction des textes.
+            </p>
+            <p style="color: var(--gray-400); margin-top: 1.5rem;">
+              Au fil des projets, je me suis spécialisé dans <a href="/secteurs/securite-privee" style="color: var(--primary); text-decoration: underline;">les sites pour la sécurité privée</a> (STS Sécurité, Vigi Prestance, Solution Sécurité, CFSSIS), et je développe aussi des <a href="/sur-mesure" style="color: var(--primary); text-decoration: underline;">applications sur mesure</a> comme Il Manque 1.
             </p>
           </div>
           <div class="zone-map">

@@ -7,23 +7,23 @@ $activeMenu = '';
 require_once dirname(__DIR__) . '/includes/header.php';
 
 $secteurs = [
-    ['slug' => 'artisan', 'label' => 'Artisans', 'desc' => 'Plombiers, électriciens, maçons, menuisiers...'],
-    ['slug' => 'restaurant', 'label' => 'Restaurants', 'desc' => 'Carte en ligne, réservations, horaires'],
-    ['slug' => 'commerces', 'label' => 'Commerces', 'desc' => 'Boutiques, épiceries, fleuristes...'],
-    ['slug' => 'coiffeur', 'label' => 'Coiffeurs', 'desc' => 'Salons de coiffure et barbiers'],
-    ['slug' => 'professions-liberales', 'label' => 'Professions libérales', 'desc' => 'Avocats, notaires, comptables, architectes'],
-    ['slug' => 'therapeute', 'label' => 'Thérapeutes', 'desc' => 'Kinés, ostéopathes, psychologues...'],
-    ['slug' => 'plombier', 'label' => 'Plombiers', 'desc' => 'Chauffagistes, dépannage, entretien'],
-    ['slug' => 'gite', 'label' => 'Gîtes et chambres d\'hôtes', 'desc' => 'Hébergements touristiques'],
-    ['slug' => 'auto-ecole', 'label' => 'Auto-écoles', 'desc' => 'Permis, planning, inscription en ligne'],
-    ['slug' => 'securite-privee', 'label' => 'Sécurité privée', 'desc' => 'Sociétés de gardiennage et surveillance'],
-    ['slug' => 'traiteur', 'label' => 'Traiteurs', 'desc' => 'Événementiel, réceptions, buffets'],
-    ['slug' => 'pompes-funebres', 'label' => 'Pompes funèbres', 'desc' => 'Services funéraires'],
-    ['slug' => 'eglise', 'label' => 'Églises et paroisses', 'desc' => 'Sites pour communautés religieuses'],
-    ['slug' => 'agriculteur', 'label' => 'Agriculteurs', 'desc' => 'Producteurs locaux, vente directe'],
-    ['slug' => 'club-sportif', 'label' => 'Clubs sportifs', 'desc' => 'Associations, planning, inscriptions'],
-    ['slug' => 'artiste', 'label' => 'Artistes', 'desc' => 'Portfolio, galerie, événements'],
-    ['slug' => 'assistante-maternelle', 'label' => 'Assistantes maternelles', 'desc' => 'Présentation, disponibilités, contact'],
+    ['slug' => 'securite-privee', 'icone' => '🛡️', 'label' => 'Sécurité privée', 'desc' => 'Gardiennage, surveillance, centres de formation : ma spécialité, partout en France'],
+    ['slug' => 'artisan', 'icone' => '🔨', 'label' => 'Artisans', 'desc' => 'Plombiers, électriciens, maçons, menuisiers...'],
+    ['slug' => 'commerces', 'icone' => '🛍️', 'label' => 'Commerces', 'desc' => 'Boutiques, épiceries, fleuristes...'],
+    ['slug' => 'restaurant', 'icone' => '🍽️', 'label' => 'Restaurants', 'desc' => 'Carte en ligne, réservations, horaires'],
+    ['slug' => 'professions-liberales', 'icone' => '⚖️', 'label' => 'Professions libérales', 'desc' => 'Avocats, notaires, comptables, architectes'],
+    ['slug' => 'plombier', 'icone' => '🔧', 'label' => 'Plombiers', 'desc' => 'Chauffagistes, dépannage, entretien'],
+    ['slug' => 'coiffeur', 'icone' => '✂️', 'label' => 'Coiffeurs', 'desc' => 'Salons de coiffure et barbiers'],
+    ['slug' => 'therapeute', 'icone' => '🌿', 'label' => 'Thérapeutes', 'desc' => 'Sophrologues, naturopathes, praticiens bien-être'],
+    ['slug' => 'gite', 'icone' => '🏡', 'label' => 'Gîtes et chambres d\'hôtes', 'desc' => 'Hébergements touristiques'],
+    ['slug' => 'auto-ecole', 'icone' => '🚗', 'label' => 'Auto-écoles', 'desc' => 'Permis, formations, inscription en ligne'],
+    ['slug' => 'traiteur', 'icone' => '🥂', 'label' => 'Traiteurs', 'desc' => 'Événementiel, réceptions, buffets'],
+    ['slug' => 'pompes-funebres', 'icone' => '🕊️', 'label' => 'Pompes funèbres', 'desc' => 'Services funéraires'],
+    ['slug' => 'eglise', 'icone' => '⛪', 'label' => 'Églises et paroisses', 'desc' => 'Horaires, sacrements, vie paroissiale'],
+    ['slug' => 'agriculteur', 'icone' => '🌾', 'label' => 'Agriculteurs', 'desc' => 'Producteurs locaux, vente directe'],
+    ['slug' => 'club-sportif', 'icone' => '⚽', 'label' => 'Clubs sportifs', 'desc' => 'Associations, horaires, inscriptions'],
+    ['slug' => 'artiste', 'icone' => '🎤', 'label' => 'Artistes', 'desc' => 'Portfolio, galerie, agenda'],
+    ['slug' => 'assistante-maternelle', 'icone' => '🧸', 'label' => 'Assistantes maternelles', 'desc' => 'Présentation, places disponibles, contact'],
 ];
 ?>
 
@@ -44,7 +44,7 @@ $secteurs = [
 <?php foreach ($secteurs as $s): ?>
         <a href="/secteurs/<?= $s['slug'] ?>" class="secteur-card glass" data-animate>
           <div class="secteur-card-icon">
-            <img src="<?= asset('/images/secteurs/' . $s['slug'] . '.svg') ?>" alt="" loading="lazy" width="64" height="64">
+            <span class="feature-icon" aria-hidden="true"><?= $s['icone'] ?></span>
           </div>
           <div class="secteur-card-content">
             <h2><?= htmlspecialchars($s['label']) ?></h2>

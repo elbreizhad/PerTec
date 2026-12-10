@@ -20,6 +20,9 @@ RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 # Sitemap généré automatiquement (sitemap.php)
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
+# Résumé pour les assistants IA généré automatiquement (llms.php)
+RewriteRule ^llms\.txt$ llms.php [L]
+
 # Redirections sites-metiers vers secteurs (doublons supprimés)
 RewriteRule ^sites-metiers/restaurant(\.html|\.php)?$ /secteurs/restaurant [R=301,L]
 RewriteRule ^sites-metiers/coiffeur(\.html|\.php)?$ /secteurs/coiffeur [R=301,L]
@@ -121,3 +124,9 @@ ErrorDocument 404 /404.php
     Order allow,deny
     Deny from all
 </FilesMatch>
+
+# HTTPS imposé aux navigateurs pour pertec.fr (sans les sous-domaines,
+# dont nurseplanner.pertec.fr encore en http)
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>

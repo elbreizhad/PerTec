@@ -121,6 +121,8 @@ require_once __DIR__ . '/includes/header.php';
                   <option value="">Sélectionnez</option>
                   <option value="creation">Création de site</option>
                   <option value="refonte">Refonte de site</option>
+                  <option value="boutique">Boutique en ligne</option>
+                  <option value="application">Application ou outil métier</option>
                   <option value="maintenance">Maintenance</option>
                   <option value="autre">Autre</option>
                 </select>

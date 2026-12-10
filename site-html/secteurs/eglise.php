@@ -37,7 +37,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <div class="zone-content">
           <div>
             <p style="color: var(--gray-400); margin-bottom: 1.5rem; font-size: 1.1rem;">
-              <strong style="color: white;">Les fidèles et les visiteurs</strong> cherchent vos horaires, votre adresse et vos activités en ligne avant de venir.
+              <strong>Les fidèles et les visiteurs</strong> cherchent vos horaires, votre adresse et vos activités en ligne avant de venir.
             </p>
             <p style="color: var(--gray-400); margin-bottom: 1.5rem;">
               Un site internet pour votre église vous permet de :

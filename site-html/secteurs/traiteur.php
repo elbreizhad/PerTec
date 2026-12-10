@@ -35,7 +35,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <div class="zone-content">
           <div>
             <p style="color: var(--gray-400); margin-bottom: 1.5rem; font-size: 1.1rem;">
-              <strong style="color: white;">Mariage, baptême, séminaire...</strong> Les clients recherchent un traiteur sur Google et choisissent celui dont le site leur met l'eau à la bouche.
+              <strong>Mariage, baptême, séminaire...</strong> Les clients recherchent un traiteur sur Google et choisissent celui dont le site leur met l'eau à la bouche.
             </p>
             <ul style="color: var(--gray-400); list-style: none;">
               <li style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">

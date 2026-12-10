@@ -33,7 +33,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <div class="zone-content">
           <div>
             <p style="color: var(--gray-400); margin-bottom: 1.5rem; font-size: 1.1rem;">
-              <strong style="color: white;">En cas d'urgence</strong>, les clients recherchent "plombier + ville" sur Google. Un site professionnel vous positionne en première page.
+              <strong>En cas d'urgence</strong>, les clients recherchent "plombier + ville" sur Google. Un site professionnel vous positionne en première page.
             </p>
             <p style="color: var(--gray-400); margin-bottom: 1.5rem;">
               Un site de plombier efficace, c'est :

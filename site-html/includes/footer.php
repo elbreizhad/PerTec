@@ -6,47 +6,52 @@
           <a href="/">
             <img src="<?= asset('/images/logo-pertec.svg') ?>" alt="Pertec" style="height: 40px;">
           </a>
-          <p>Création de sites internet clé en main pour artisans et commerces. Basé à Évreux, j'accompagne les entrepreneurs de Normandie.</p>
+          <p>Sites internet clé en main pour les TPE de l'Eure et les entreprises de sécurité privée partout en France. Basé à Évreux.</p>
+          <a href="/contact" class="btn btn-primary" style="margin-top: 1.25rem; padding: 0.75rem 1.5rem; font-size: 0.875rem;">Demander un devis</a>
         </div>
 
         <div class="footer-col">
-          <h4>Secteurs</h4>
+          <h4>Offres</h4>
           <ul>
-            <li><a href="/secteurs/artisan">Artisans</a></li>
-            <li><a href="/secteurs/restaurant">Restaurants</a></li>
-            <li><a href="/secteurs/commerces">Commerces</a></li>
-            <li><a href="/secteurs/coiffeur">Coiffeurs</a></li>
-            <li><a href="/secteurs/therapeute">Thérapeutes</a></li>
-            <li><a href="/secteurs/gite">Gîtes</a></li>
-            <li><a href="/secteurs/auto-ecole">Auto-écoles</a></li>
-            <li><a href="/secteurs/plombier">Plombiers</a></li>
-            <li><a href="/secteurs/" style="color: var(--primary-light);">Tous les secteurs →</a></li>
+            <li><a href="/services">Site clé en main</a></li>
+            <li><a href="/secteurs/securite-privee">Sécurité privée</a></li>
+            <li><a href="/sur-mesure">Projets sur mesure</a></li>
+            <li><a href="/tarifs">Tarifs</a></li>
+            <li><a href="/realisations">Réalisations</a></li>
+            <li><a href="/secteurs/">Tous les secteurs</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h4>Entreprise</h4>
+          <h4>Villes</h4>
+          <ul>
+            <li><a href="/creation-site-internet/evreux">Évreux</a></li>
+            <li><a href="/creation-site-internet/vernon">Vernon</a></li>
+            <li><a href="/creation-site-internet/louviers">Louviers</a></li>
+            <li><a href="/creation-site-internet/rouen">Rouen</a></li>
+            <li><a href="/creation-site-internet/bernay">Bernay</a></li>
+            <li><a href="/zone-intervention">Toute la zone →</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Pertec</h4>
           <ul>
             <li><a href="/a-propos">À propos</a></li>
-            <li><a href="/realisations">Réalisations</a></li>
-            <li><a href="/tarifs">Tarifs</a></li>
-            <li><a href="/zone-intervention">Zone d'intervention</a></li>
             <li><a href="/conseils/">Conseils</a></li>
             <li><a href="/contact">Contact</a></li>
+            <li>Évreux, Normandie</li>
+            <li>contact@pertec.fr</li>
+            <li>Lun - Ven : 9h - 18h</li>
+            <li><a href="<?= GOOGLE_BUSINESS_URL ?>" target="_blank" rel="noopener">★ Avis Google</a></li>
           </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>Contact</h4>
-          <ul>
-            <li>📍 Évreux, Normandie</li>
-            <li>📧 contact@pertec.fr</li>
-            <li>🕒 Lun - Ven : 9h - 18h</li>
-            <li><a href="<?= GOOGLE_BUSINESS_URL ?>" target="_blank" rel="noopener">⭐ Avis et fiche Google</a></li>
-          </ul>
-          <a href="/contact" class="btn btn-primary" style="margin-top: 1rem; padding: 0.75rem 1.5rem; font-size: 0.875rem;">Demander un devis</a>
         </div>
       </div>
+
+      <nav class="footer-secteurs" aria-label="Sites par secteur">
+        <span>Sites par secteur :</span>
+        <a href="/secteurs/securite-privee">Sécurité privée</a><a href="/secteurs/artisan">Artisans</a><a href="/secteurs/plombier">Plombiers</a><a href="/secteurs/commerces">Commerces</a><a href="/secteurs/restaurant">Restaurants</a><a href="/secteurs/professions-liberales">Professions libérales</a><a href="/secteurs/coiffeur">Coiffeurs</a><a href="/secteurs/therapeute">Thérapeutes</a><a href="/secteurs/gite">Gîtes</a><a href="/secteurs/auto-ecole">Auto-écoles</a><a href="/secteurs/traiteur">Traiteurs</a><a href="/secteurs/">Tous</a>
+      </nav>
 
       <div class="footer-bottom">
         <p>© <?= date('Y') ?> Pertec.fr - Création de sites internet</p>

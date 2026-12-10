@@ -1,7 +1,14 @@
 <?php
 require_once dirname(__DIR__) . '/config/site.php';
 require_once __DIR__ . '/stats.php';
-stats_track_pageview();
+if (SITE_BASE === '') {
+    stats_track_pageview();
+} else {
+    // Aperçu : pas de statistiques ni d'indexation (liens réécrits par page_finaliser)
+    $noindex = true;
+    header('X-Robots-Tag: noindex, nofollow');
+}
+ob_start('page_finaliser');
 /**
  * Header partagé - Pertec.fr
  * Variables à définir avant inclusion :
@@ -55,6 +62,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
 
   <!-- CSS -->
   <link rel="stylesheet" href="<?= asset('/css/style.css') ?>">
+  <link rel="stylesheet" href="<?= asset('/css/v2.css') ?>">
 
 <?php if (!empty($schemaJson)): ?>
   <!-- Schema.org -->
@@ -78,28 +86,26 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
     <div class="container">
       <div class="header-inner">
         <a href="/" class="logo">
-          <img src="<?= asset('/images/logo-pertec.svg') ?>" alt="Pertec">
+          <img src="<?= asset('/images/logo-pertec-dark.svg') ?>" alt="Pertec" width="144" height="40">
         </a>
 
         <nav class="nav">
           <a href="/services" class="nav-link<?= ($activeMenu === 'services') ? ' active' : '' ?>">Services</a>
           <div class="nav-dropdown">
-            <a href="#" class="nav-link<?= ($activeMenu === 'secteurs') ? ' active' : '' ?>">Secteurs <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
+            <a href="/secteurs/" class="nav-link<?= ($activeMenu === 'secteurs') ? ' active' : '' ?>">Secteurs <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
             <div class="nav-dropdown-menu">
               <a href="/secteurs/artisan">Artisans</a>
-              <a href="/secteurs/restaurant">Restaurants</a>
-              <a href="/secteurs/coiffeur">Coiffeurs</a>
-              <a href="/secteurs/plombier">Plombiers</a>
-              <a href="/secteurs/therapeute">Thérapeutes</a>
-              <a href="/secteurs/gite">Gîtes</a>
-              <a href="/secteurs/auto-ecole">Auto-écoles</a>
               <a href="/secteurs/commerces">Commerces</a>
+              <a href="/secteurs/restaurant">Restaurants</a>
+              <a href="/secteurs/professions-liberales">Professions libérales</a>
+              <a href="/sur-mesure">Projets sur mesure</a>
+              <a href="/secteurs/">Tous les secteurs →</a>
             </div>
           </div>
+          <a href="/secteurs/securite-privee" class="nav-link nav-link-pilier<?= ($activeMenu === 'securite') ? ' active' : '' ?>">Sécurité privée</a>
           <a href="/tarifs" class="nav-link<?= ($activeMenu === 'tarifs') ? ' active' : '' ?>">Tarifs</a>
           <a href="/realisations" class="nav-link<?= ($activeMenu === 'realisations') ? ' active' : '' ?>">Réalisations</a>
           <a href="/conseils/" class="nav-link<?= ($activeMenu === 'conseils') ? ' active' : '' ?>">Conseils</a>
-          <a href="/contact" class="nav-link<?= ($activeMenu === 'contact') ? ' active' : '' ?>">Contact</a>
         </nav>
 
         <a href="/contact" class="btn btn-primary header-cta">Devis gratuit</a>
@@ -116,15 +122,14 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
   <!-- Mobile Menu -->
   <div class="mobile-menu">
     <a href="/services">Services</a>
+    <a href="/secteurs/securite-privee">Sécurité privée</a>
     <div class="mobile-menu-section">
       <span class="mobile-menu-title">Secteurs</span>
       <a href="/secteurs/artisan">Artisans</a>
+      <a href="/secteurs/commerces">Commerces</a>
       <a href="/secteurs/restaurant">Restaurants</a>
-      <a href="/secteurs/coiffeur">Coiffeurs</a>
-      <a href="/secteurs/plombier">Plombiers</a>
-      <a href="/secteurs/therapeute">Thérapeutes</a>
-      <a href="/secteurs/gite">Gîtes</a>
-      <a href="/secteurs/auto-ecole">Auto-écoles</a>
+      <a href="/secteurs/professions-liberales">Professions libérales</a>
+      <a href="/secteurs/">Tous les secteurs</a>
     </div>
     <a href="/tarifs">Tarifs</a>
     <a href="/realisations">Réalisations</a>

@@ -16,6 +16,7 @@
 if (!defined('PERTEC_SITE_ROOT')) {
     define('PERTEC_SITE_ROOT', dirname(__DIR__));
 }
+require_once __DIR__ . '/base.php';
 
 function pertec_data_dir(): string {
     static $dir = null;
@@ -27,7 +28,8 @@ function pertec_data_dir(): string {
     if (getenv('PERTEC_DATA_DIR')) {
         $candidats[] = rtrim(getenv('PERTEC_DATA_DIR'), '/');
     }
-    $candidats[] = dirname(PERTEC_SITE_ROOT) . '/pertec-data';
+    // En aperçu (/V2), le site est un sous-dossier du site actuel : mêmes données que lui
+    $candidats[] = dirname(PERTEC_SITE_ROOT, SITE_BASE === '' ? 1 : 2) . '/pertec-data';
 
     foreach ($candidats as $candidat) {
         if (is_dir($candidat) || @mkdir($candidat, 0750, true)) {
