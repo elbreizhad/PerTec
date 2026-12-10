@@ -100,8 +100,9 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
             </div>
           </div>
           <div class="nav-dropdown">
-            <a href="/secteurs/" class="nav-link<?= ($activeMenu === 'secteurs') ? ' active' : '' ?>">Secteurs <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
+            <a href="/secteurs/" class="nav-link<?= in_array($activeMenu, ['secteurs','securite'], true) ? ' active' : '' ?>">Secteurs <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
             <div class="nav-dropdown-menu">
+              <a href="/secteurs/securite-privee" class="nav-dropdown-pilier">Sécurité privée</a>
               <a href="/secteurs/artisan">Artisans</a>
               <a href="/secteurs/commerces">Commerces</a>
               <a href="/secteurs/restaurant">Restaurants</a>
@@ -110,7 +111,6 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
               <a href="/secteurs/">Tous les secteurs →</a>
             </div>
           </div>
-          <a href="/secteurs/securite-privee" class="nav-link nav-link-pilier<?= ($activeMenu === 'securite') ? ' active' : '' ?>">Sécurité privée</a>
           <div class="nav-dropdown">
             <a href="/outils/" class="nav-link<?= ($activeMenu === 'outils') ? ' active' : '' ?>">Outils gratuits <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
             <div class="nav-dropdown-menu">
@@ -144,9 +144,9 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
       <a href="/sur-mesure">Projets sur mesure</a>
       <a href="/tarifs">Tarifs</a>
     </div>
-    <a href="/secteurs/securite-privee">Sécurité privée</a>
     <div class="mobile-menu-section">
       <span class="mobile-menu-title">Secteurs</span>
+      <a href="/secteurs/securite-privee">Sécurité privée</a>
       <a href="/secteurs/artisan">Artisans</a>
       <a href="/secteurs/commerces">Commerces</a>
       <a href="/secteurs/restaurant">Restaurants</a>

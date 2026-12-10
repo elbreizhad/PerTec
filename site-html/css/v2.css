@@ -118,6 +118,8 @@ a { color: inherit; }
 .nav-link.active::after { background: var(--gradient); }
 .nav-link-pilier { color: var(--primary); font-weight: 600; }
 .nav-link-pilier::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 0.4rem; border-radius: 50%; background: var(--spark); vertical-align: middle; }
+.nav-dropdown-menu a.nav-dropdown-pilier { color: var(--primary) !important; font-weight: 600; }
+.nav-dropdown-menu a.nav-dropdown-pilier::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 0.45rem; border-radius: 50%; background: var(--spark); vertical-align: middle; }
 .nav-dropdown-menu { background: var(--surface) !important; border: 1px solid var(--line) !important; box-shadow: var(--shadow-lg) !important; border-radius: 16px !important; }
 .nav-dropdown-menu a { color: var(--ink-soft) !important; }
 .nav-dropdown-menu a:hover { background: var(--surface-2) !important; color: var(--ink) !important; }
