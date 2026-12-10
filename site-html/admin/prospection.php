@@ -40,6 +40,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             'siren' => preg_replace('/\D/', '', champ('siren', 9)),
             'nom' => champ('nom', 120), 'commune' => champ('commune', 80), 'cp' => preg_replace('/\D/', '', champ('cp', 5)),
             'naf' => champ('naf', 6), 'creation' => date_valide(champ('creation', 10)), 'effectif' => champ('effectif', 40),
+            'enseigne' => champ('enseigne', 80), 'adresse' => champ('adresse', 160),
             'email' => filter_var(champ('email', 120), FILTER_VALIDATE_EMAIL) ?: '',
             'site_url' => champ('site_url', 200),
         ];
@@ -57,6 +58,33 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             retour(http_build_query(array_intersect_key($_POST, array_flip(['naf_r', 'dep_r', 'q_r', 'page_r'])) + ['vue' => 'recherche', 'chercher' => 1]), $nouvel ? 'Ajouté au pipeline : ' . $champs['nom'] : 'Déjà dans le pipeline.');
         }
         retour($nouvel ? 'id=' . $nouvel : 'vue=recherche', $nouvel ? 'Fiche créée.' : 'Déjà dans le pipeline.');
+    }
+
+    // Recherche automatique du site et de l'e-mail (hors verrou : quelques secondes par fiche)
+    if ($action === 'analyser' || $action === 'analyser_lot') {
+        @set_time_limit(180);
+        $cibles = [];
+        foreach (prospection_charger()['prospects'] as $p) {
+            if ($action === 'analyser' ? $p['id'] === $id : (empty($p['analyse']) && $p['etape'] === 'todo')) $cibles[] = $p;
+        }
+        $cibles = array_slice($cibles, 0, $action === 'analyser' ? 1 : 5);
+        $resultats = [];
+        foreach ($cibles as $p) $resultats[$p['id']] = prospection_analyser($p);
+        $bilan = prospection_modifier(function (array &$d) use ($resultats) {
+            $n = ['emails' => 0, 'sites' => 0];
+            foreach ($d['prospects'] as &$p) {
+                if (!isset($resultats[$p['id']])) continue;
+                $r = $resultats[$p['id']];
+                $p['analyse'] = $r;
+                if ($p['site_url'] === '' && $r['url'] !== '') { $p['site_url'] = $r['url']; $n['sites']++; }
+                if ($r['etat'] && in_array($p['site'], ['inconnu', ''], true)) $p['site'] = $r['etat'];
+                if ($p['email'] === '' && $r['emails']) { $p['email'] = $r['emails'][0]; $n['emails']++; }
+                $p['historique'][] = ['t' => time(), 'x' => 'Recherche automatique : ' . ($r['url'] ? 'site trouvé' : 'pas de site') . ', ' . count($r['emails']) . ' e-mail(s)'];
+            }
+            return $n;
+        });
+        if ($action === 'analyser') retour('id=' . $id, 'Recherche terminée : vérifiez le site et l\'e-mail proposés.');
+        retour('', count($cibles) ? count($cibles) . ' fiche(s) analysée(s) : ' . $bilan['sites'] . ' site(s) et ' . $bilan['emails'] . ' e-mail(s) trouvés.' : 'Toutes les fiches « À contacter » sont déjà analysées.');
     }
 
     $trouve = false;
@@ -102,6 +130,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     if ($p['etape'] === 'todo') $p['etape'] = 'contact';
                     $p['action'] = date('Y-m-d', strtotime('+7 days'));
                     return 'Envoi noté. Relance prévue dans 7 jours.';
+
+                case 'utiliser_email':
+                    $em = filter_var(champ('email', 120), FILTER_VALIDATE_EMAIL);
+                    if (!$em) return 'Adresse invalide.';
+                    $p['email'] = $em;
+                    return 'E-mail retenu : ' . $em;
 
                 case 'note':
                     $x = champ('x', 300);
@@ -207,6 +241,14 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                     <p><a class="btn btn-primary" href="prospection.php?vue=recherche&amp;naf_r=80.10Z&amp;dep_r=27&amp;chercher=1">Chercher les sociétés de sécurité de l'Eure</a></p>
                 </div>
             <?php else: ?>
+                <?php $aAnalyser = count(array_filter($prospects, fn($p) => empty($p['analyse']) && $p['etape'] === 'todo'));
+                if ($aAnalyser): ?>
+                <form method="post" class="card pr-lot">
+                    <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="analyser_lot">
+                    <p><b><?= $aAnalyser ?> fiche(s) « À contacter » sans recherche automatique.</b> <span class="pr-gris-txt">L'outil cherche leur site, lit les pages contact et mentions légales, relève les e-mails affichés et note si le site est ancien.</span></p>
+                    <button class="btn btn-primary btn-small">Chercher sites et e-mails (<?= min(5, $aAnalyser) ?> fiche<?= min(5, $aAnalyser) > 1 ? 's' : '' ?>, environ 1 min)</button>
+                </form>
+                <?php endif; ?>
                 <?php if ($aFaire): ?>
                 <div class="card">
                     <h2>À faire aujourd'hui</h2>
@@ -279,7 +321,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                                         <?php if ($connu): ?><span class="pr-gris-txt">Déjà ajouté</span><?php else: ?>
                                         <form method="post">
                                             <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="ajouter">
-                                            <?php foreach (['siren', 'nom', 'commune', 'cp', 'naf', 'creation', 'effectif'] as $c): ?><input type="hidden" name="<?= $c ?>" value="<?= e($r[$c]) ?>"><?php endforeach; ?>
+                                            <?php foreach (['siren', 'nom', 'enseigne', 'adresse', 'commune', 'cp', 'naf', 'creation', 'effectif'] as $c): ?><input type="hidden" name="<?= $c ?>" value="<?= e($r[$c]) ?>"><?php endforeach; ?>
                                             <input type="hidden" name="naf_r" value="<?= e($rNaf) ?>"><input type="hidden" name="dep_r" value="<?= e($rDep) ?>"><input type="hidden" name="q_r" value="<?= e($rQ) ?>"><input type="hidden" name="page_r" value="<?= $rPage ?>">
                                             <button class="btn btn-small btn-secondary">Ajouter</button>
                                         </form>
@@ -370,6 +412,34 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                 </div>
 
                 <div>
+                    <div class="card">
+                        <h2>Site et e-mail</h2>
+                        <?php $an = $p['analyse'] ?? null; ?>
+                        <?php if ($an): ?>
+                            <p class="pr-gris-txt">Recherche du <?= e(quand_court($an['t'])) ?></p>
+                            <?php if ($an['url']): ?><p>Site : <a href="<?= e($an['url']) ?>" target="_blank" rel="noopener noreferrer"><?= e(preg_replace('#^https?://(www\.)?#', '', rtrim($an['url'], '/'))) ?> ↗</a><?= $an['devine'] ? ' <span class="pr-tag pr-gris">deviné d\'après le nom : à vérifier</span>' : '' ?></p><?php endif; ?>
+                            <?php if ($an['emails']): ?>
+                                <ul class="pr-crit">
+                                    <?php foreach ($an['emails'] as $em): ?>
+                                        <li><span><?= e($em) ?></span><span>
+                                            <?php if ($em === $p['email']): ?><span class="pr-ok">retenu</span><?php else: ?>
+                                            <form method="post" class="pr-inline"><input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="utiliser_email"><input type="hidden" name="id" value="<?= e($p['id']) ?>"><input type="hidden" name="email" value="<?= e($em) ?>"><button class="btn btn-small btn-secondary">Utiliser</button></form>
+                                            <?php endif; ?>
+                                        </span></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+                            <?php if ($an['constats']): ?><ul class="pr-constats"><?php foreach ($an['constats'] as $c): ?><li><?= e($c) ?></li><?php endforeach; ?></ul><?php endif; ?>
+                        <?php else: ?>
+                            <p class="pr-gris-txt">L'outil cherche son site (adresse connue ou devinée d'après le nom), lit les pages contact et mentions légales et relève les e-mails affichés.</p>
+                        <?php endif; ?>
+                        <form method="post"><input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="analyser"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
+                            <button class="btn btn-small <?= $an ? 'btn-secondary' : 'btn-primary' ?>"><?= $an ? 'Relancer la recherche' : 'Chercher le site et l\'e-mail' ?></button></form>
+                        <?php if (!$p['email']): ?>
+                            <p class="form-hint">Pas d'e-mail ? Le formulaire de contact de son site, sa fiche Google (téléphone), sa page Facebook ou LinkedIn<?= $p['adresse'] ? ', ou un courrier : ' . e($p['adresse']) : '' ?>. Avec le lien <b>pertec.fr/?r=<?= e($p['code']) ?></b>, sa visite sera reconnue quel que soit le canal.</p>
+                        <?php endif; ?>
+                    </div>
+
                     <div class="card">
                         <h2>Priorité <?= $score ?>/100</h2>
                         <ul class="pr-crit">

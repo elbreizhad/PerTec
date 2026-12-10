@@ -99,7 +99,7 @@ function prospection_fiche(array $champs, array $prospects): array {
     return $champs + [
         'id' => bin2hex(random_bytes(4)),
         'code' => prospection_nouveau_code($prospects),
-        'siren' => '', 'nom' => '', 'commune' => '', 'cp' => '', 'naf' => '', 'creation' => '', 'effectif' => '',
+        'siren' => '', 'nom' => '', 'enseigne' => '', 'adresse' => '', 'commune' => '', 'cp' => '', 'naf' => '', 'creation' => '', 'effectif' => '',
         'email' => '', 'site_url' => '', 'site' => 'inconnu',
         'etape' => 'todo', 'action' => date('Y-m-d'), 'offre' => 'vitrine', 'notes' => '',
         'historique' => [], 'envois' => [], 'ouvertures' => [], 'clics' => [],
@@ -231,6 +231,8 @@ function prospection_rechercher(string $naf, string $departement, string $texte 
             'naf' => (string) ($r['activite_principale'] ?? $siege['activite_principale'] ?? $naf),
             'creation' => (string) ($r['date_creation'] ?? $siege['date_creation'] ?? ''),
             'effectif' => prospection_effectif((string) ($r['tranche_effectif_salarie'] ?? '')),
+            'enseigne' => mb_substr((string) (($siege['liste_enseignes'] ?? [])[0] ?? $siege['nom_commercial'] ?? ''), 0, 80),
+            'adresse' => mb_substr((string) ($siege['adresse'] ?? ''), 0, 160),
         ];
     }
     return ['erreur' => null, 'resultats' => $resultats, 'total' => (int) ($json['total_results'] ?? count($resultats)), 'pages' => (int) ($json['total_pages'] ?? 1)];
@@ -274,7 +276,13 @@ function prospection_modele(array $p, array $tarifs): array {
     $prix = $tarifs['formule']['options'][$p['offre'] ?? 'vitrine']['mensuel'] ?? 59;
     $nom = $p['nom'] ?: 'votre entreprise';
 
-    $constat = match ($p['site'] ?? 'inconnu') {
+    $releves = implode(' ', $p['analyse']['constats'] ?? []);
+    $mobileOk = !str_contains($releves, 'Pas adapté au téléphone');
+    $constat = match (true) {
+        ($p['site'] ?? '') === 'vieux' && $mobileOk && preg_match('/© (\d{4})/', $releves, $a) => "En visitant votre site, j'ai remarqué qu'il ne semble plus avoir été mis à jour depuis {$a[1]}.",
+        ($p['site'] ?? '') === 'vieux' && $mobileOk && str_contains($releves, 'http, sans cadenas') => "En visitant votre site, j'ai remarqué qu'il n'est pas sécurisé : les navigateurs affichent « Non sécurisé » à vos visiteurs.",
+        default => null,
+    } ?? match ($p['site'] ?? 'inconnu') {
         'aucun' => "Je n'ai pas trouvé de site internet pour {$nom}.",
         'vieux' => "En visitant votre site, j'ai remarqué qu'il s'affiche mal sur téléphone, alors que la plupart des recherches se font aujourd'hui sur mobile.",
         default => "Je me permets de vous écrire au sujet de la présence en ligne de {$nom}.",
@@ -321,4 +329,168 @@ function prospection_texte(string $texte, array $p): string {
         $chemin = preg_replace('/[?&]r=p[a-z0-9]{6}/', '', $m[1] ?? '');
         return prospection_lien($p, $chemin === '' ? '/' : $chemin);
     }, $texte);
+}
+
+
+// ---------------------------------------------------------------------------
+// Recherche automatique du site et de l'e-mail
+// ---------------------------------------------------------------------------
+
+/** Adresses locales refusées (l'outil ne doit lire que des sites publics). */
+if (!defined('PROSPECTION_SITES_LOCAUX')) define('PROSPECTION_SITES_LOCAUX', false);
+
+function prospection_url_publique(string $url): bool {
+    $p = parse_url($url);
+    if (!in_array($p['scheme'] ?? '', ['http', 'https'], true) || empty($p['host'])) return false;
+    if (PROSPECTION_SITES_LOCAUX) return true;
+    $ip = gethostbyname($p['host']);
+    if ($ip === $p['host'] && !filter_var($ip, FILTER_VALIDATE_IP)) return false; // nom introuvable
+    return (bool) filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+}
+
+/**
+ * Télécharge une page (6 s maxi, 1,5 Mo maxi). Renvoie [url finale, html] ou null.
+ */
+function prospection_lire(string $url): ?array {
+    if (!prospection_url_publique($url)) return null;
+    if (function_exists('curl_init')) {
+        $c = curl_init($url);
+        $html = '';
+        curl_setopt_array($c, [
+            CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 4, CURLOPT_TIMEOUT => 6, CURLOPT_CONNECTTIMEOUT => 4,
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+            CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; Pertec-prospection; +https://pertec.fr)',
+            CURLOPT_HTTPHEADER => ['Accept: text/html', 'Accept-Language: fr'],
+            CURLOPT_ENCODING => '',
+            CURLOPT_WRITEFUNCTION => function ($c, $bloc) use (&$html) {
+                $html .= $bloc;
+                return strlen($html) > 1500000 ? 0 : strlen($bloc);
+            },
+        ]);
+        curl_exec($c);
+        $code = (int) curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+        $finale = (string) curl_getinfo($c, CURLINFO_EFFECTIVE_URL);
+        curl_close($c);
+        if ($code < 200 || $code >= 400 || $html === '') return null;
+        return [$finale ?: $url, $html];
+    }
+    $ctx = stream_context_create(['http' => ['timeout' => 6, 'follow_location' => 1, 'user_agent' => 'Mozilla/5.0 (compatible; Pertec-prospection)']]);
+    $html = @file_get_contents($url, false, $ctx, 0, 1500000);
+    return $html ? [$url, $html] : null;
+}
+
+/** Adresses possibles du site d'après le nom (ou l'enseigne) : nom.fr, nom.com… */
+function prospection_domaines_probables(array $p): array {
+    $noms = array_filter([$p['enseigne'] ?? '', $p['nom'] ?? '']);
+    $domaines = [];
+    foreach ($noms as $nom) {
+        $n = mb_strtolower($nom, 'UTF-8');
+        $n = preg_replace('/\((.*?)\)/', ' $1 ', $n);
+        $n = preg_replace('/\b(sarl|sas|sasu|eurl|sa|sci|snc|selarl|eirl|ei|entreprise|ets|etablissements|societe|ste)\b/u', ' ', $n);
+        $n = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $n) ?: $n;
+        $mots = array_values(array_filter(preg_split('/[^a-z0-9]+/', $n), fn($m) => $m !== '' && !in_array($m, ['de', 'la', 'le', 'les', 'du', 'des', 'et', 'l', 'd'], true)));
+        if (!$mots) continue;
+        foreach ([implode('', $mots), implode('-', $mots)] as $base) {
+            if (strlen($base) < 3 || strlen($base) > 40) continue;
+            foreach (['fr', 'com'] as $ext) $domaines[] = $base . '.' . $ext;
+        }
+    }
+    return array_slice(array_values(array_unique($domaines)), 0, 8);
+}
+
+/** E-mails trouvés dans une page (liens mailto, texte, adresses masquées « [at] »). */
+function prospection_extraire_emails(string $html): array {
+    $texte = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $texte = preg_replace('/\s*[\[\(\{]\s*(at|arobase)\s*[\]\)\}]\s*/i', '@', $texte);
+    $texte = preg_replace('/\s*[\[\(\{]\s*(dot|point)\s*[\]\)\}]\s*/i', '.', $texte);
+    $texte = rawurldecode(str_ireplace('mailto:', ' ', $texte));
+    preg_match_all('/[a-z0-9][a-z0-9._%+-]{0,63}@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,10}/i', $texte, $m);
+    $emails = [];
+    foreach ($m[0] as $e) {
+        $e = strtolower(trim($e, '.'));
+        if (preg_match('/\.(png|jpe?g|gif|webp|svg|css|js)$/', $e)) continue;
+        if (preg_match('/@(example\.|exemple\.|domain\.|domaine\.|email\.|sentry|wixpress|.*\.wix|mysite\.|votre-?site|monsite\.)/', $e)) continue;
+        if (preg_match('/^(nom|prenom|votre|your|name|user|email|exemple|example)[._@]/', $e)) continue;
+        $emails[$e] = true;
+    }
+    return array_keys($emails);
+}
+
+/**
+ * Cherche le site (adresse connue ou devinée), le lit avec ses pages contact et
+ * mentions légales, et renvoie les e-mails trouvés et un diagnostic du site.
+ */
+function prospection_analyser(array $p): array {
+    $res = ['t' => time(), 'url' => '', 'devine' => false, 'emails' => [], 'etat' => null, 'constats' => [], 'essais' => []];
+
+    $depart = null;
+    $url = trim((string) ($p['site_url'] ?? ''));
+    if ($url !== '') {
+        if (!preg_match('#^https?://#i', $url)) $url = 'https://' . $url;
+        $depart = prospection_lire($url) ?? prospection_lire(preg_replace('#^https://#i', 'http://', $url));
+        if (!$depart) $res['constats'][] = 'Le site indiqué ne répond pas.';
+    } else {
+        foreach (prospection_domaines_probables($p) as $domaine) {
+            $res['essais'][] = $domaine;
+            if (!PROSPECTION_SITES_LOCAUX && !checkdnsrr($domaine, 'A') && !checkdnsrr('www.' . $domaine, 'A')) continue;
+            $depart = prospection_lire('https://' . $domaine) ?? prospection_lire('https://www.' . $domaine) ?? prospection_lire('http://' . $domaine);
+            if ($depart) {
+                // Le site trouvé doit parler de l'entreprise (nom ou commune dans la page)
+                $mots = array_filter(preg_split('/\s+/', mb_strtolower(($p['enseigne'] ?: $p['nom']) . ' ' . $p['commune'], 'UTF-8')), fn($m) => mb_strlen($m) >= 4);
+                $page = mb_strtolower(strip_tags($depart[1]), 'UTF-8');
+                if ($mots && !array_filter($mots, fn($m) => str_contains($page, $m))) { $depart = null; continue; }
+                $res['devine'] = true;
+                break;
+            }
+        }
+        if (!$depart) {
+            $res['etat'] = 'aucun';
+            $res['constats'][] = 'Aucun site trouvé à une adresse évidente (' . implode(', ', array_slice($res['essais'], 0, 4)) . ($res['essais'] ? '…' : '') . '). À confirmer d\'une recherche Google.';
+            return $res;
+        }
+    }
+    if (!$depart) return $res;
+
+    [$finale, $html] = $depart;
+    $res['url'] = $finale;
+    $emails = prospection_extraire_emails($html);
+
+    // Pages où l'e-mail est le plus souvent : contact, mentions légales, à propos
+    preg_match_all('/<a\s[^>]*href=["\']([^"\'#]+)["\'][^>]*>(.*?)<\/a>/is', $html, $liens, PREG_SET_ORDER);
+    $hote = parse_url($finale, PHP_URL_HOST);
+    $aLire = [];
+    foreach ($liens as [, $href, $texte]) {
+        if (!preg_match('/contact|mention|legal|l[eé]gal|propos|qui-sommes|coordonn/i', $href . ' ' . strip_tags($texte))) continue;
+        if (preg_match('/^(mailto|tel|javascript):/i', $href)) continue;
+        $abs = preg_match('#^https?://#i', $href) ? $href : (str_starts_with($href, '/') ? preg_replace('#^(https?://[^/]+).*$#i', '$1', $finale) . $href : rtrim(preg_replace('#[^/]*$#', '', $finale), '/') . '/' . $href);
+        if (parse_url($abs, PHP_URL_HOST) !== $hote) continue;
+        $aLire[$abs] = true;
+        if (count($aLire) >= 3) break;
+    }
+    foreach (array_keys($aLire) as $page) {
+        if ($lu = prospection_lire($page)) $emails = array_merge($emails, prospection_extraire_emails($lu[1]));
+    }
+
+    // Les adresses du domaine du site d'abord, puis contact@ / info@…
+    $domaine = preg_replace('/^www\./', '', (string) $hote);
+    $emails = array_values(array_unique($emails));
+    usort($emails, function ($a, $b) use ($domaine) {
+        $sa = (str_ends_with($a, '@' . $domaine) ? 0 : 2) + (preg_match('/^(contact|info|accueil|bonjour|hello)@/', $a) ? 0 : 1);
+        $sb = (str_ends_with($b, '@' . $domaine) ? 0 : 2) + (preg_match('/^(contact|info|accueil|bonjour|hello)@/', $b) ? 0 : 1);
+        return $sa <=> $sb;
+    });
+    $res['emails'] = array_slice($emails, 0, 6);
+    if (!$res['emails']) $res['constats'][] = 'Aucune adresse e-mail affichée sur le site (formulaire de contact seulement ?).';
+
+    // Diagnostic rapide : de quoi personnaliser le message
+    $points = 0;
+    if (!preg_match('/<meta[^>]+name=["\']viewport["\']/i', $html)) { $res['constats'][] = 'Pas adapté au téléphone (aucune balise viewport).'; $points += 2; }
+    if (str_starts_with($finale, 'http://')) { $res['constats'][] = 'Pas de connexion sécurisée (http, sans cadenas).'; $points++; }
+    if (preg_match_all('/(?:©|&copy;|copyright)\s*(?:\d{4}\s*[-–]\s*)?(\d{4})/i', $html, $annees) && ($annee = max(array_map('intval', $annees[1]))) && $annee <= (int) date('Y') - 3) {
+        $res['constats'][] = 'Mention © ' . $annee . ' : site probablement pas mis à jour depuis.'; $points++;
+    }
+    if (preg_match('/<meta[^>]+name=["\']generator["\'][^>]+content=["\']([^"\']+)/i', $html, $g)) $res['constats'][] = 'Réalisé avec ' . mb_substr($g[1], 0, 40) . '.';
+    if (!preg_match('/<title>\s*\S/i', $html)) { $res['constats'][] = 'Pas de titre de page (mauvais pour Google).'; $points++; }
+    $res['etat'] = $points >= 2 ? 'vieux' : 'correct';
+    return $res;
 }
