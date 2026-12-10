@@ -55,15 +55,17 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <label>Cycle de vacations
             <select name="cycle">
               <option value="2x12" selected>24 h/24 en 2 × 12 h (7h-19h / 19h-7h)</option>
+              <option value="2x12b">24 h/24 en 2 × 12 h (6h-18h / 18h-6h)</option>
               <option value="3x8">24 h/24 en 3 × 8 h (6h-14h / 14h-22h / 22h-6h)</option>
               <option value="jour12">Jour seulement, 12 h (7h-19h)</option>
               <option value="nuit12">Nuit seulement, 12 h (19h-7h)</option>
               <option value="jour8">Journée, 8 h (8h-16h)</option>
-              <option value="perso">Vacation personnalisée</option>
+              <option value="perso">Autres horaires (à préciser)</option>
             </select>
           </label>
-          <label class="pl-perso" hidden>Début (heure)<input type="number" name="persoDebut" min="0" max="23.5" step="0.5" value="8"></label>
-          <label class="pl-perso" hidden>Durée (heures)<input type="number" name="persoDuree" min="1" max="14" step="0.5" value="10"></label>
+          <p class="pl-explication" aria-live="polite"></p>
+          <label class="pl-perso" hidden>Prise de poste<input type="time" name="persoDebut" value="08:00" step="900"></label>
+          <label class="pl-perso" hidden>Fin de poste<input type="time" name="persoFin" value="18:00" step="900"></label>
           <div class="pl-jours" role="group" aria-label="Jours à couvrir">
             <span>Jours à couvrir</span>
             <?php foreach ([1 => 'Lun', 2 => 'Mar', 3 => 'Mer', 4 => 'Jeu', 5 => 'Ven', 6 => 'Sam', 0 => 'Dim'] as $n => $j): ?>

@@ -585,8 +585,10 @@ a.ville-tag:hover { border-color: var(--primary); color: var(--primary); }
 .pl-form legend { font-weight: 800; font-size: 1.05rem; padding: 0 0.4rem; letter-spacing: -0.01em; }
 .pl-form label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); }
 .pl-form label small { font-weight: 400; color: var(--gray-500); }
-.pl-form label { min-width: 0; } .pl-form select, .pl-form textarea, .pl-form input[type=text], .pl-form input[type=number], .pl-form input[type=date] { width: 100%; max-width: 100%; }
-.pl-form input[type=text], .pl-form input[type=number], .pl-form input[type=date], .pl-form select, .pl-form textarea { font: inherit; font-weight: 400; font-size: 0.95rem; padding: 0.7rem 0.85rem; border-radius: 12px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); min-width: 0; }
+.pl-form label { min-width: 0; }
+.pl-form [hidden] { display: none !important; }
+.pl-explication { grid-column: 1 / -1; margin: -0.4rem 0 0; font-size: 0.82rem; color: var(--muted); background: var(--surface-2); border-radius: 10px; padding: 0.55rem 0.75rem; } .pl-form select, .pl-form textarea, .pl-form input[type=text], .pl-form input[type=number], .pl-form input[type=date], .pl-form input[type=time] { width: 100%; max-width: 100%; }
+.pl-form input[type=text], .pl-form input[type=number], .pl-form input[type=date], .pl-form input[type=time], .pl-form select, .pl-form textarea { font: inherit; font-weight: 400; font-size: 0.95rem; padding: 0.7rem 0.85rem; border-radius: 12px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); min-width: 0; }
 .pl-form input:focus, .pl-form select:focus, .pl-form textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(79,70,229,.14); }
 .pl-form label:has(select[name=cycle]), .pl-form label:has(textarea), .pl-form label:has(input[name=site]) { grid-column: 1 / -1; }
 .pl-jours { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; align-items: center; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); }

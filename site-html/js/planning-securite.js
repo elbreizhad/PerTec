@@ -21,6 +21,7 @@
   var CYCLES = {
     '2x12': [{ code: 'J', nom: 'Jour', debut: 7, duree: 12 }, { code: 'N', nom: 'Nuit', debut: 19, duree: 12 }],
     '3x8': [{ code: 'M', nom: 'Matin', debut: 6, duree: 8 }, { code: 'A', nom: 'Après-midi', debut: 14, duree: 8 }, { code: 'N', nom: 'Nuit', debut: 22, duree: 8 }],
+    '2x12b': [{ code: 'J', nom: 'Jour', debut: 6, duree: 12 }, { code: 'N', nom: 'Nuit', debut: 18, duree: 12 }],
     'jour12': [{ code: 'J', nom: 'Jour', debut: 7, duree: 12 }],
     'nuit12': [{ code: 'N', nom: 'Nuit', debut: 19, duree: 12 }],
     'jour8': [{ code: 'J', nom: 'Journée', debut: 8, duree: 8 }]
@@ -101,6 +102,11 @@
     return agents.slice(0, nb);
   }
 
+  function enHeures(v, defaut) {
+    var m = /^(\d{1,2}):(\d{2})/.exec(String(v || ''));
+    return m ? Math.min(23.75, +m[1] + +m[2] / 60) : defaut;
+  }
+
   function lire() {
     var f = new FormData(form);
     var nb = Math.max(1, Math.min(30, parseInt(f.get('nbAgents'), 10) || 5));
@@ -109,8 +115,10 @@
     var cycle = String(f.get('cycle'));
     var vacations = (CYCLES[cycle] || CYCLES['2x12']).map(function (v) { return Object.assign({}, v); });
     if (cycle === 'perso') {
-      var deb = parseFloat(f.get('persoDebut')), dur = parseFloat(f.get('persoDuree'));
-      vacations = [{ code: 'V', nom: 'Vacation', debut: isNaN(deb) ? 8 : deb, duree: isNaN(dur) ? 8 : dur }];
+      var deb = enHeures(f.get('persoDebut'), 8), fin = enHeures(f.get('persoFin'), 18);
+      var dur = fin - deb; if (dur <= 0) dur += 24;
+      var nuit = deb >= 18 || deb < 4;
+      vacations = [{ code: nuit ? 'N' : 'V', nom: nuit ? 'Nuit' : 'Vacation', debut: deb, duree: dur }];
     }
     return {
       site: String(f.get('site') || '').trim().slice(0, 60),
@@ -696,9 +704,28 @@
   function majPerso() {
     var perso = form.querySelector('select[name="cycle"]').value === 'perso';
     form.querySelectorAll('.pl-perso').forEach(function (el) { el.hidden = !perso; });
+    expliquer();
+  }
+  // Explication en clair du cycle choisi
+  function expliquer() {
+    var zone = form.querySelector('.pl-explication');
+    if (!zone) return;
+    var p = lire(), v = p.vacations;
+    var parJour = v.reduce(function (t, x) { return t + x.duree; }, 0);
+    var txt;
+    if (v.length > 1) {
+      txt = 'Chaque jour est découpé en ' + v.length + ' vacations : ' + v.map(function (x) { return x.nom.toLowerCase() + ' de ' + heure(x.debut) + ' à ' + heure(x.debut + x.duree); }).join(', ') +
+            '. Chaque poste demande donc ' + v.length + ' agents différents par jour (' + h(parJour) + ' de présence).';
+    } else {
+      txt = 'Une seule vacation par jour, de ' + heure(v[0].debut) + ' à ' + heure(v[0].debut + v[0].duree) + ' (' + h(v[0].duree) + ')' +
+            (v[0].debut + v[0].duree > 24 ? ', à cheval sur deux jours' : '') + '. Le site n\'est pas gardé le reste du temps.';
+      if (p.cycle === 'perso') txt += ' Indiquez ci-dessous l\'heure de prise et de fin de poste.';
+      if (v[0].duree > VACATION_MAX) txt += ' Attention : plus de 12 h.';
+    }
+    zone.textContent = txt;
   }
   form.querySelector('select[name="cycle"]').addEventListener('change', majPerso);
-  form.addEventListener('input', function () { sauver(!!dernier); });
+  form.addEventListener('input', function (ev) { if (ev.target.name === 'persoDebut' || ev.target.name === 'persoFin') expliquer(); sauver(!!dernier); });
   form.addEventListener('change', function () { sauver(!!dernier); });
   form.addEventListener('submit', function (ev) { ev.preventDefault(); calculer(true); });
 
