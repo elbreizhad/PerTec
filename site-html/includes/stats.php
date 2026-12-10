@@ -82,6 +82,7 @@ function stats_source(): ?string {
         if ($campagne !== '') return 'Campagne : ' . $campagne;
     }
     if (!empty($_GET['fbclid'])) return 'Réseaux sociaux';
+    if (preg_match('/^p[a-z0-9]{6}$/', (string) ($_GET['r'] ?? ''))) return 'E-mail de prospection';
 
     $referer = $_SERVER['HTTP_REFERER'] ?? '';
     if ($referer === '') return 'Accès direct';

@@ -23,5 +23,6 @@ Disallow: /contact-handler.php
 Disallow: /envoi-estimation.php
 Disallow: /deploy.php
 Disallow: /suivi.php
+Disallow: /ouvert.php
 
 Sitemap: https://pertec.fr/sitemap.xml

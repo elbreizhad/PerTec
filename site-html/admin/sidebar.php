@@ -17,6 +17,17 @@
             <span class="nav-icon">👣</span>
             Visiteurs
         </a>
+        <a href="prospection.php" class="nav-item <?= basename($_SERVER['PHP_SELF']) === 'prospection.php' ? 'active' : '' ?>">
+            <span class="nav-icon">🎯</span>
+            Prospection
+            <?php
+            $pf = pertec_data_file('prospection/prospects.json');
+            $pros = file_exists($pf) ? ((json_decode(file_get_contents($pf), true) ?: [])['prospects'] ?? []) : [];
+            $aFaireNb = count(array_filter($pros, fn($p) => ($p['action'] ?? '') !== '' && $p['action'] <= date('Y-m-d') && !in_array($p['etape'] ?? '', ['gagne', 'perdu'], true)));
+            if ($aFaireNb > 0): ?>
+                <span class="badge"><?= $aFaireNb ?></span>
+            <?php endif; ?>
+        </a>
         <a href="articles.php" class="nav-item <?= basename($_SERVER['PHP_SELF']) === 'articles.php' ? 'active' : '' ?>">
             <span class="nav-icon">📝</span>
             Articles

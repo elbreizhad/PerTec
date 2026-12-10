@@ -33,25 +33,40 @@ class PertecMailer {
     /**
      * Envoie un email
      */
-    public function send($to, $subject, $body, $replyTo = null) {
+    public function send($to, $subject, $body, $replyTo = null, $html = null) {
+        // Version HTML (prospection) : message en deux parties, texte et HTML
+        $contentType = "text/plain; charset=UTF-8";
+        if ($html !== null) {
+            $boundary = 'pertec_' . bin2hex(random_bytes(8));
+            $contentType = "multipart/alternative; boundary=\"$boundary\"";
+            $body = "--$boundary\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+                . chunk_split(base64_encode($body))
+                . "--$boundary\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+                . chunk_split(base64_encode($html))
+                . "--$boundary--";
+        }
+        if (preg_match('/[^\x20-\x7e]/', $subject)) {
+            $subject = mb_encode_mimeheader($subject, 'UTF-8', 'B', "\r\n");
+        }
+
         // Si SMTP pas configuré, utiliser mail()
         if (!$this->isConfigured()) {
-            return $this->sendWithMail($to, $subject, $body, $replyTo);
+            return $this->sendWithMail($to, $subject, $body, $replyTo, $contentType);
         }
 
         try {
-            return $this->sendWithSmtp($to, $subject, $body, $replyTo);
+            return $this->sendWithSmtp($to, $subject, $body, $replyTo, $contentType);
         } catch (Exception $e) {
             // Fallback sur mail() en cas d'erreur SMTP
             error_log("SMTP Error: " . $e->getMessage());
-            return $this->sendWithMail($to, $subject, $body, $replyTo);
+            return $this->sendWithMail($to, $subject, $body, $replyTo, $contentType);
         }
     }
 
     /**
      * Envoi via SMTP
      */
-    private function sendWithSmtp($to, $subject, $body, $replyTo = null) {
+    private function sendWithSmtp($to, $subject, $body, $replyTo = null, $contentType = 'text/plain; charset=UTF-8') {
         // Connexion
         $this->socket = @fsockopen(
             ($this->port == 465 ? 'ssl://' : '') . $this->host,
@@ -100,7 +115,7 @@ class PertecMailer {
             $headers .= "Reply-To: $replyTo\r\n";
         }
         $headers .= "MIME-Version: 1.0\r\n";
-        $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
+        $headers .= "Content-Type: $contentType\r\n";
         $headers .= "Date: " . date('r') . "\r\n";
         $headers .= "\r\n";
 
@@ -118,12 +133,13 @@ class PertecMailer {
     /**
      * Envoi via mail() (fallback)
      */
-    private function sendWithMail($to, $subject, $body, $replyTo = null) {
+    private function sendWithMail($to, $subject, $body, $replyTo = null, $contentType = 'text/plain; charset=UTF-8') {
         $headers = "From: {$this->fromName} <{$this->from}>\r\n";
         if ($replyTo) {
             $headers .= "Reply-To: $replyTo\r\n";
         }
-        $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
+        $headers .= "Content-Type: $contentType\r\n";
+        $headers .= "MIME-Version: 1.0\r\n";
         $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
 
         return @mail($to, $subject, $body, $headers);

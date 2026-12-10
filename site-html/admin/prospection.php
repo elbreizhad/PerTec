@@ -1,0 +1,442 @@
+<?php
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/mailer.php';
+require_once dirname(__DIR__) . '/includes/prospection.php';
+require_login();
+
+$tarifs = require dirname(__DIR__) . '/config/tarifs.php';
+$prix = array_map(fn($o) => (int) $o['mensuel'], $tarifs['formule']['options']);
+$_SESSION['jeton_admin'] ??= bin2hex(random_bytes(16));
+$jeton = $_SESSION['jeton_admin'];
+
+function retour(string $params, string $msg = ''): never {
+    if ($msg !== '') $_SESSION['prospection_msg'] = $msg;
+    header('Location: prospection.php' . ($params !== '' ? '?' . $params : ''));
+    exit;
+}
+function champ(string $nom, int $max = 200): string {
+    return mb_substr(trim((string) ($_POST[$nom] ?? '')), 0, $max);
+}
+function date_valide(string $d): string {
+    return preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) ? $d : '';
+}
+function quand_court(int $t): string {
+    $jours = (int) floor((strtotime('today') - strtotime(date('Y-m-d', $t))) / 86400);
+    return match (true) {
+        $jours === 0 => 'aujourd\'hui ' . date('H:i', $t),
+        $jours === 1 => 'hier ' . date('H:i', $t),
+        default => date('d/m/Y', $t),
+    };
+}
+
+// ---------- Actions ----------
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    if (!hash_equals($jeton, (string) ($_POST['jeton'] ?? ''))) retour('', 'Session expirée, recommencez.');
+    $action = (string) ($_POST['action'] ?? '');
+    $id = preg_replace('/[^a-f0-9]/', '', (string) ($_POST['id'] ?? ''));
+
+    if ($action === 'ajouter' || $action === 'ajouter_manuel') {
+        $champs = [
+            'siren' => preg_replace('/\D/', '', champ('siren', 9)),
+            'nom' => champ('nom', 120), 'commune' => champ('commune', 80), 'cp' => preg_replace('/\D/', '', champ('cp', 5)),
+            'naf' => champ('naf', 6), 'creation' => date_valide(champ('creation', 10)), 'effectif' => champ('effectif', 40),
+            'email' => filter_var(champ('email', 120), FILTER_VALIDATE_EMAIL) ?: '',
+            'site_url' => champ('site_url', 200),
+        ];
+        if ($champs['nom'] === '') retour('vue=recherche', 'Le nom de l\'entreprise est obligatoire.');
+        $nouvel = prospection_modifier(function (array &$d) use ($champs) {
+            foreach ($d['prospects'] as $p) {
+                if ($champs['siren'] !== '' && $p['siren'] === $champs['siren']) return null;
+            }
+            $f = prospection_fiche($champs, $d['prospects']);
+            $f['historique'][] = ['t' => time(), 'x' => 'Fiche créée'];
+            $d['prospects'][] = $f;
+            return $f['id'];
+        });
+        if ($action === 'ajouter') {
+            retour(http_build_query(array_intersect_key($_POST, array_flip(['naf_r', 'dep_r', 'q_r', 'page_r'])) + ['vue' => 'recherche', 'chercher' => 1]), $nouvel ? 'Ajouté au pipeline : ' . $champs['nom'] : 'Déjà dans le pipeline.');
+        }
+        retour($nouvel ? 'id=' . $nouvel : 'vue=recherche', $nouvel ? 'Fiche créée.' : 'Déjà dans le pipeline.');
+    }
+
+    $trouve = false;
+    $msg = prospection_modifier(function (array &$d) use ($action, $id, &$trouve, $prix, $tarifs) {
+        foreach ($d['prospects'] as $i => &$p) {
+            if ($p['id'] !== $id) continue;
+            $trouve = true;
+            switch ($action) {
+                case 'maj':
+                    $avant = $p['etape'];
+                    $p['nom'] = champ('nom', 120) ?: $p['nom'];
+                    $p['email'] = filter_var(champ('email', 120), FILTER_VALIDATE_EMAIL) ?: '';
+                    $p['site_url'] = champ('site_url', 200);
+                    $p['site'] = array_key_exists($_POST['site'] ?? '', PROSPECTION_SITES) ? $_POST['site'] : $p['site'];
+                    $p['etape'] = array_key_exists($_POST['etape'] ?? '', PROSPECTION_ETAPES) ? $_POST['etape'] : $p['etape'];
+                    $p['offre'] = isset($prix[$_POST['offre'] ?? '']) ? $_POST['offre'] : $p['offre'];
+                    $p['action'] = date_valide(champ('prochaine', 10));
+                    $p['notes'] = champ('notes', 4000);
+                    if ($avant !== $p['etape']) $p['historique'][] = ['t' => time(), 'x' => 'Étape : ' . PROSPECTION_ETAPES[$p['etape']]];
+                    return 'Fiche enregistrée.';
+
+                case 'envoyer':
+                    if ($p['desabonne']) return 'Ce prospect a demandé à ne plus être contacté.';
+                    if (!filter_var($p['email'], FILTER_VALIDATE_EMAIL)) return 'Ajoutez d\'abord une adresse e-mail valide.';
+                    $objet = champ('objet', 150);
+                    $texte = trim((string) ($_POST['texte'] ?? ''));
+                    if ($objet === '' || $texte === '') return 'Objet et message obligatoires.';
+                    $envoi = substr(bin2hex(random_bytes(4)), 0, 8);
+                    $pixel = !empty($_POST['pixel']) ? rtrim(SITE_URL, '/') . '/ouvert.php?c=' . $p['code'] . '&e=' . $envoi : null;
+                    $settings = get_settings();
+                    $ok = (new PertecMailer($settings))->send($p['email'], $objet, prospection_texte($texte, $p), $settings['contact_email'] ?? CONTACT_EMAIL, prospection_html($texte, $p, $pixel));
+                    if (!$ok) return 'L\'envoi a échoué. Vérifiez les réglages SMTP dans Paramètres.';
+                    $p['envois'][] = ['t' => time(), 'id' => $envoi, 'objet' => $objet, 'pixel' => (bool) $pixel, 'via' => 'admin'];
+                    $p['historique'][] = ['t' => time(), 'x' => 'E-mail envoyé : « ' . $objet . ' »'];
+                    if ($p['etape'] === 'todo') $p['etape'] = 'contact';
+                    elseif ($p['etape'] === 'contact') $p['etape'] = 'relance';
+                    $p['action'] = date('Y-m-d', strtotime('+7 days'));
+                    return 'E-mail envoyé à ' . $p['email'] . '. Relance prévue dans 7 jours.';
+
+                case 'envoye_manuel':
+                    $p['envois'][] = ['t' => time(), 'id' => substr(bin2hex(random_bytes(4)), 0, 8), 'objet' => champ('objet', 150), 'pixel' => false, 'via' => 'messagerie'];
+                    $p['historique'][] = ['t' => time(), 'x' => 'E-mail envoyé depuis ma messagerie'];
+                    if ($p['etape'] === 'todo') $p['etape'] = 'contact';
+                    $p['action'] = date('Y-m-d', strtotime('+7 days'));
+                    return 'Envoi noté. Relance prévue dans 7 jours.';
+
+                case 'note':
+                    $x = champ('x', 300);
+                    if ($x !== '') $p['historique'][] = ['t' => time(), 'x' => $x];
+                    return 'Échange noté.';
+
+                case 'desabonner':
+                    $p['desabonne'] = !$p['desabonne'];
+                    if ($p['desabonne']) { $p['etape'] = 'perdu'; $p['action'] = ''; }
+                    $p['historique'][] = ['t' => time(), 'x' => $p['desabonne'] ? 'Ne souhaite plus être contacté' : 'Opposition retirée'];
+                    return $p['desabonne'] ? 'Noté : plus aucun envoi possible vers ce prospect.' : 'Opposition retirée.';
+
+                case 'supprimer':
+                    array_splice($d['prospects'], $i, 1);
+                    return 'Fiche supprimée.';
+            }
+        }
+        return null;
+    });
+    if (!$trouve) retour('', 'Fiche introuvable.');
+    retour($action === 'supprimer' ? '' : 'id=' . $id, (string) $msg);
+}
+
+// ---------- Lecture ----------
+$nouveauxClics = prospection_synchroniser();
+$donnees = prospection_charger();
+$prospects = $donnees['prospects'];
+$message = $_SESSION['prospection_msg'] ?? '';
+unset($_SESSION['prospection_msg']);
+if ($nouveauxClics) $message = trim($message . ' ' . $nouveauxClics . ' nouveau(x) clic(s) sur vos liens.');
+
+$aujourdhui = date('Y-m-d');
+$actifs = array_filter($prospects, fn($p) => !in_array($p['etape'], ['gagne', 'perdu'], true));
+$aFaire = array_filter($actifs, fn($p) => $p['action'] !== '' && $p['action'] <= $aujourdhui);
+$envoyes = array_filter($prospects, fn($p) => !empty($p['envois']));
+$avecPixel = array_filter($envoyes, fn($p) => (bool) array_filter($p['envois'], fn($e) => $e['pixel']));
+$ouverts = array_filter($avecPixel, fn($p) => !empty($p['ouvertures']));
+$cliques = array_filter($envoyes, fn($p) => !empty($p['clics']));
+$pct = fn($a, $b) => $b ? round(count($a) / count($b) * 100) . ' %' : '–';
+$enDevis = array_sum(array_map(fn($p) => $prix[$p['offre']] ?? 0, array_filter($prospects, fn($p) => $p['etape'] === 'devis')));
+$signes = array_sum(array_map(fn($p) => $prix[$p['offre']] ?? 0, array_filter($prospects, fn($p) => $p['etape'] === 'gagne')));
+
+$fiche = null;
+if (isset($_GET['id'])) {
+    foreach ($prospects as $p) if ($p['id'] === $_GET['id']) $fiche = $p;
+}
+$vue = $fiche ? 'fiche' : (($_GET['vue'] ?? '') === 'recherche' ? 'recherche' : 'tableau');
+
+function interet(array $p): string {
+    if ($p['clics']) return '<span class="pr-tag pr-chaud">Cliqué ' . count($p['clics']) . '×</span>';
+    if ($p['ouvertures']) return '<span class="pr-tag pr-vu">Vu ' . count($p['ouvertures']) . '×</span>';
+    if ($p['envois']) return '<span class="pr-tag pr-gris">Pas encore ouvert</span>';
+    return '';
+}
+
+// Recherche dans l'annuaire des entreprises
+$recherche = null;
+$rNaf = (string) ($_GET['naf_r'] ?? '80.10Z');
+$rDep = preg_replace('/[^0-9AB]/', '', (string) ($_GET['dep_r'] ?? '27'));
+$rQ = mb_substr(trim((string) ($_GET['q_r'] ?? '')), 0, 60);
+$rPage = max(1, (int) ($_GET['page_r'] ?? 1));
+if ($vue === 'recherche' && isset($_GET['chercher'])) {
+    $recherche = prospection_rechercher(isset(PROSPECTION_NAF[$rNaf]) ? $rNaf : '', $rDep, $rQ, $rPage);
+}
+$sirensConnus = array_filter(array_column($prospects, 'siren'));
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prospection - Admin Pertec</title>
+    <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
+</head>
+<body>
+    <div class="admin-layout">
+        <?php include 'sidebar.php'; ?>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1>Prospection</h1>
+                <nav class="header-actions periode-switch" aria-label="Vues">
+                    <a href="prospection.php" class="btn btn-small <?= $vue === 'tableau' ? 'btn-primary' : 'btn-secondary' ?>">Pipeline</a>
+                    <a href="prospection.php?vue=recherche" class="btn btn-small <?= $vue === 'recherche' ? 'btn-primary' : 'btn-secondary' ?>">Trouver des entreprises</a>
+                </nav>
+            </header>
+
+            <?php if ($message !== ''): ?><div class="alert alert-success" role="status"><?= e($message) ?></div><?php endif; ?>
+
+            <div class="dashboard-grid pr-kpis">
+                <div class="stat-card"><div class="stat-content"><span class="stat-value"><?= count($actifs) ?></span><span class="stat-label">Prospects en cours</span></div></div>
+                <div class="stat-card"><div class="stat-content"><span class="stat-value"><?= count($aFaire) ?></span><span class="stat-label">Actions à faire aujourd'hui</span></div></div>
+                <div class="stat-card"><div class="stat-content"><span class="stat-value"><?= $pct($ouverts, $avecPixel) ?></span><span class="stat-label">E-mails ouverts (indicatif)</span></div></div>
+                <div class="stat-card"><div class="stat-content"><span class="stat-value"><?= $pct($cliques, $envoyes) ?></span><span class="stat-label">Ont cliqué sur un lien</span></div></div>
+                <div class="stat-card"><div class="stat-content"><span class="stat-value"><?= $enDevis ?> €</span><span class="stat-label">Par mois en devis</span></div></div>
+                <div class="stat-card"><div class="stat-content"><span class="stat-value"><?= $signes ?> €</span><span class="stat-label">Par mois signés</span></div></div>
+            </div>
+
+<?php if ($vue === 'tableau'): ?>
+            <?php if (!$prospects): ?>
+                <div class="card empty-state">
+                    <p>Aucun prospect pour l'instant.</p>
+                    <p><a class="btn btn-primary" href="prospection.php?vue=recherche&amp;naf_r=80.10Z&amp;dep_r=27&amp;chercher=1">Chercher les sociétés de sécurité de l'Eure</a></p>
+                </div>
+            <?php else: ?>
+                <?php if ($aFaire): ?>
+                <div class="card">
+                    <h2>À faire aujourd'hui</h2>
+                    <ul class="pr-afaire">
+                        <?php usort($aFaire, fn($a, $b) => prospection_score($b)[0] <=> prospection_score($a)[0]);
+                        foreach ($aFaire as $p): ?>
+                            <li><a href="?id=<?= e($p['id']) ?>"><?= e($p['nom']) ?></a> <span class="pr-gris-txt">· <?= e(PROSPECTION_ETAPES[$p['etape']]) ?><?= $p['action'] < $aujourdhui ? ' · prévu le ' . e(date('d/m', strtotime($p['action']))) : '' ?></span> <?= interet($p) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+                <?php endif; ?>
+
+                <div class="pr-board">
+                    <?php foreach (PROSPECTION_ETAPES as $k => $nom):
+                        $col = array_filter($prospects, fn($p) => $p['etape'] === $k);
+                        usort($col, fn($a, $b) => prospection_score($b)[0] <=> prospection_score($a)[0]); ?>
+                        <section class="pr-col pr-col-<?= $k ?>">
+                            <h2><?= e($nom) ?> <span><?= count($col) ?></span></h2>
+                            <?php foreach (array_slice($col, 0, 60) as $p): $retard = $p['action'] !== '' && $p['action'] <= $aujourdhui && !in_array($k, ['gagne', 'perdu'], true); ?>
+                                <a class="pr-carte" href="?id=<?= e($p['id']) ?>">
+                                    <span class="pr-score"><?= prospection_score($p)[0] ?></span>
+                                    <b><?= e($p['nom']) ?></b>
+                                    <small><?= e(trim($p['commune'] . ($p['cp'] ? ' (' . substr($p['cp'], 0, 2) . ')' : ''))) ?> · <?= e($p['naf']) ?></small>
+                                    <small>Site : <?= e(PROSPECTION_SITES[$p['site']] ?? '') ?></small>
+                                    <?= interet($p) ?>
+                                    <?php if ($p['desabonne']): ?><span class="pr-tag pr-stop">Ne plus contacter</span><?php endif; ?>
+                                    <?php if ($p['action'] !== '' && !in_array($k, ['gagne', 'perdu'], true)): ?><span class="pr-tag <?= $retard ? 'pr-retard' : '' ?>"><?= $retard ? 'À faire' : 'Prévu' ?> <?= e(date('d/m', strtotime($p['action']))) ?></span><?php endif; ?>
+                                </a>
+                            <?php endforeach; ?>
+                            <?php if (count($col) > 60): ?><p class="pr-gris-txt">+ <?= count($col) - 60 ?> autres</p><?php endif; ?>
+                        </section>
+                    <?php endforeach; ?>
+                </div>
+                <p class="stats-note">Score sur 100 : site absent ou ancien, secteur où vous avez des références, proximité, intérêt pour vos e-mails. Les visites venues de vos liens sont aussi dans <a href="visiteurs.php?vue=parcours&amp;jours=30&amp;source=<?= rawurlencode('E-mail de prospection') ?>">Visiteurs › Parcours</a>.</p>
+            <?php endif; ?>
+
+<?php elseif ($vue === 'recherche'): ?>
+            <div class="card">
+                <h2>Trouver des entreprises</h2>
+                <p class="stats-note">Annuaire public des entreprises (recherche-entreprises.api.gouv.fr) : entreprises en activité, siège, code NAF, date de création. L'annuaire n'indique ni e-mail ni site : à compléter sur la fiche.</p>
+                <form method="get" class="pr-recherche">
+                    <input type="hidden" name="vue" value="recherche">
+                    <input type="hidden" name="chercher" value="1">
+                    <div class="form-group"><label for="naf_r">Activité</label>
+                        <select id="naf_r" name="naf_r"><?php foreach (PROSPECTION_NAF as $code => $lib): ?><option value="<?= e($code) ?>"<?= $code === $rNaf ? ' selected' : '' ?>><?= e($code . ' · ' . $lib) ?></option><?php endforeach; ?></select></div>
+                    <div class="form-group"><label for="dep_r">Département</label><input id="dep_r" name="dep_r" value="<?= e($rDep) ?>" inputmode="numeric" maxlength="3"></div>
+                    <div class="form-group"><label for="q_r">Mot-clé (facultatif)</label><input id="q_r" name="q_r" value="<?= e($rQ) ?>" placeholder="gardiennage, cynophile…"></div>
+                    <div class="form-group"><button class="btn btn-primary">Rechercher</button></div>
+                </form>
+            </div>
+
+            <?php if ($recherche !== null): ?>
+                <div class="card">
+                    <?php if ($recherche['erreur']): ?>
+                        <div class="alert alert-error"><?= e($recherche['erreur']) ?></div>
+                    <?php elseif (!$recherche['resultats']): ?>
+                        <p>Aucune entreprise trouvée.</p>
+                    <?php else: ?>
+                        <h2><?= (int) $recherche['total'] ?> entreprise(s) · page <?= $rPage ?>/<?= max(1, $recherche['pages']) ?></h2>
+                        <div class="articles-table-wrap"><table class="data-table">
+                            <thead><tr><th>Entreprise</th><th>Commune</th><th>Créée</th><th>Effectif</th><th></th></tr></thead>
+                            <tbody>
+                            <?php foreach ($recherche['resultats'] as $r): $connu = in_array($r['siren'], $sirensConnus, true); ?>
+                                <tr>
+                                    <td><b><?= e($r['nom']) ?></b><br><a class="pr-gris-txt" href="https://www.google.com/search?q=<?= rawurlencode($r['nom'] . ' ' . $r['commune']) ?>" target="_blank" rel="noopener">Chercher son site ↗</a></td>
+                                    <td><?= e($r['commune']) ?> <span class="pr-gris-txt"><?= e($r['cp']) ?></span></td>
+                                    <td><?= $r['creation'] ? e(date('m/Y', strtotime($r['creation']))) : '' ?></td>
+                                    <td><?= e($r['effectif']) ?></td>
+                                    <td>
+                                        <?php if ($connu): ?><span class="pr-gris-txt">Déjà ajouté</span><?php else: ?>
+                                        <form method="post">
+                                            <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="ajouter">
+                                            <?php foreach (['siren', 'nom', 'commune', 'cp', 'naf', 'creation', 'effectif'] as $c): ?><input type="hidden" name="<?= $c ?>" value="<?= e($r[$c]) ?>"><?php endforeach; ?>
+                                            <input type="hidden" name="naf_r" value="<?= e($rNaf) ?>"><input type="hidden" name="dep_r" value="<?= e($rDep) ?>"><input type="hidden" name="q_r" value="<?= e($rQ) ?>"><input type="hidden" name="page_r" value="<?= $rPage ?>">
+                                            <button class="btn btn-small btn-secondary">Ajouter</button>
+                                        </form>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table></div>
+                        <?php if ($recherche['pages'] > 1): $base = ['vue' => 'recherche', 'chercher' => 1, 'naf_r' => $rNaf, 'dep_r' => $rDep, 'q_r' => $rQ]; ?>
+                            <p class="pr-pages">
+                                <?php if ($rPage > 1): ?><a class="btn btn-small btn-secondary" href="?<?= e(http_build_query($base + ['page_r' => $rPage - 1])) ?>">← Précédente</a><?php endif; ?>
+                                <?php if ($rPage < $recherche['pages']): ?><a class="btn btn-small btn-secondary" href="?<?= e(http_build_query($base + ['page_r' => $rPage + 1])) ?>">Suivante →</a><?php endif; ?>
+                            </p>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+
+            <div class="card">
+                <h2>Ajouter à la main</h2>
+                <form method="post" class="form-grid">
+                    <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="ajouter_manuel">
+                    <div class="form-group"><label for="m-nom">Entreprise *</label><input id="m-nom" name="nom" required maxlength="120"></div>
+                    <div class="form-group"><label for="m-email">E-mail professionnel</label><input id="m-email" name="email" type="email" maxlength="120"></div>
+                    <div class="form-group"><label for="m-commune">Commune</label><input id="m-commune" name="commune" maxlength="80"></div>
+                    <div class="form-group"><label for="m-cp">Code postal</label><input id="m-cp" name="cp" inputmode="numeric" maxlength="5"></div>
+                    <div class="form-group"><label for="m-naf">Activité</label><select id="m-naf" name="naf"><option value="">Autre</option><?php foreach (PROSPECTION_NAF as $code => $lib): ?><option value="<?= e($code) ?>"><?= e($code . ' · ' . $lib) ?></option><?php endforeach; ?></select></div>
+                    <div class="form-group"><label for="m-site">Site actuel (adresse)</label><input id="m-site" name="site_url" maxlength="200"></div>
+                    <div class="form-group"><button class="btn btn-primary">Créer la fiche</button></div>
+                </form>
+            </div>
+
+<?php else: /* fiche */
+    $p = $fiche;
+    [$score, $detail] = prospection_score($p);
+    $modele = prospection_modele($p, $tarifs);
+    $textePerso = prospection_texte($modele['texte'], $p); ?>
+            <p><a href="prospection.php" class="btn btn-small btn-secondary">← Pipeline</a></p>
+            <div class="pr-fiche">
+                <div>
+                    <div class="card">
+                        <h2><?= e($p['nom']) ?></h2>
+                        <p class="pr-gris-txt">
+                            <?= e(trim($p['commune'] . ' ' . $p['cp'])) ?> · NAF <?= e($p['naf'] ?: '–') ?><?= isset(PROSPECTION_NAF[$p['naf']]) ? ' (' . e(PROSPECTION_NAF[$p['naf']]) . ')' : '' ?>
+                            <?= $p['creation'] ? ' · créée en ' . e(date('m/Y', strtotime($p['creation']))) : '' ?><?= $p['effectif'] ? ' · ' . e($p['effectif']) : '' ?>
+                            <?= $p['siren'] ? ' · <a href="https://annuaire-entreprises.data.gouv.fr/entreprise/' . e($p['siren']) . '" target="_blank" rel="noopener">fiche officielle ↗</a>' : '' ?>
+                            · <a href="https://www.google.com/search?q=<?= rawurlencode($p['nom'] . ' ' . $p['commune']) ?>" target="_blank" rel="noopener">chercher sur Google ↗</a>
+                        </p>
+                        <?php if ($p['desabonne']): ?><div class="alert alert-error">A demandé à ne plus être contacté : aucun envoi possible.</div><?php endif; ?>
+                        <form method="post" class="form-grid">
+                            <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="maj"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
+                            <div class="form-group"><label for="f-nom">Entreprise</label><input id="f-nom" name="nom" value="<?= e($p['nom']) ?>" maxlength="120"></div>
+                            <div class="form-group"><label for="f-email">E-mail professionnel</label><input id="f-email" name="email" type="email" value="<?= e($p['email']) ?>" maxlength="120"></div>
+                            <div class="form-group"><label for="f-url">Site actuel</label><input id="f-url" name="site_url" value="<?= e($p['site_url']) ?>" maxlength="200" placeholder="aucun trouvé"></div>
+                            <div class="form-group"><label for="f-site">État du site</label><select id="f-site" name="site"><?php foreach (PROSPECTION_SITES as $k => $l): ?><option value="<?= $k ?>"<?= $k === $p['site'] ? ' selected' : '' ?>><?= e(ucfirst($l)) ?></option><?php endforeach; ?></select></div>
+                            <div class="form-group"><label for="f-etape">Étape</label><select id="f-etape" name="etape"><?php foreach (PROSPECTION_ETAPES as $k => $l): ?><option value="<?= $k ?>"<?= $k === $p['etape'] ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></div>
+                            <div class="form-group"><label for="f-action">Prochaine action</label><input id="f-action" name="prochaine" type="date" value="<?= e($p['action']) ?>"></div>
+                            <div class="form-group"><label for="f-offre">Offre visée</label><select id="f-offre" name="offre"><?php foreach ($prix as $k => $v): ?><option value="<?= $k ?>"<?= $k === $p['offre'] ? ' selected' : '' ?>><?= e($tarifs['formule']['options'][$k]['label'] . ' · ' . $v . ' €/mois') ?></option><?php endforeach; ?></select></div>
+                            <div class="form-group full-width"><label for="f-notes">Notes</label><textarea id="f-notes" name="notes" rows="4"><?= e($p['notes']) ?></textarea></div>
+                            <div class="form-group"><button class="btn btn-primary">Enregistrer</button></div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h2>Écrire au prospect</h2>
+                        <?php if ($p['site_url'] !== '' && $p['site'] === 'inconnu'): ?><p class="pr-gris-txt">Regardez d'abord son site (<a href="<?= e(preg_match('#^https?://#', $p['site_url']) ? $p['site_url'] : 'https://' . $p['site_url']) ?>" target="_blank" rel="noopener noreferrer">ouvrir ↗</a>) et indiquez son état : le message s'adapte.</p><?php endif; ?>
+                        <form method="post">
+                            <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="envoyer"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
+                            <div class="form-group"><label for="e-objet">Objet</label><input id="e-objet" name="objet" value="<?= e($modele['objet']) ?>" maxlength="150"></div>
+                            <div class="form-group"><label for="e-texte">Message</label><textarea id="e-texte" name="texte" rows="16"><?= e($modele['texte']) ?></textarea>
+                                <p class="form-hint">Chaque adresse « pertec.fr/… » du message devient un lien personnel (?r=<?= e($p['code']) ?>) : un clic est rattaché à cette fiche avec les pages vues.</p></div>
+                            <div class="form-group"><label class="pr-case"><input type="checkbox" name="pixel" value="1" checked> Suivre l'ouverture (image invisible, résultat indicatif)</label></div>
+                            <div class="form-actions">
+                                <button class="btn btn-primary"<?= ($p['desabonne'] || !$p['email']) ? ' disabled' : '' ?>>Envoyer à <?= e($p['email'] ?: '(ajoutez un e-mail)') ?></button>
+                            </div>
+                        </form>
+                        <details class="pr-details">
+                            <summary>Envoyer plutôt depuis ma messagerie</summary>
+                            <p class="pr-gris-txt">Copiez ce texte (les liens sont déjà personnalisés, seuls les clics seront suivis), puis notez l'envoi.</p>
+                            <textarea readonly rows="10" class="pr-copie" onclick="this.select()"><?= e($textePerso) ?></textarea>
+                            <form method="post">
+                                <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="envoye_manuel"><input type="hidden" name="id" value="<?= e($p['id']) ?>"><input type="hidden" name="objet" value="<?= e($modele['objet']) ?>">
+                                <button class="btn btn-small btn-secondary"<?= $p['desabonne'] ? ' disabled' : '' ?>>J'ai envoyé ce message</button>
+                            </form>
+                        </details>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="card">
+                        <h2>Priorité <?= $score ?>/100</h2>
+                        <ul class="pr-crit">
+                            <?php foreach ($detail as $l => $v): ?><li><span><?= e($l) ?></span><span><?= $v ? '+' . $v : '0' ?></span></li><?php endforeach; ?>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h2>Suivi des e-mails</h2>
+                        <?php if (!$p['envois']): ?>
+                            <p class="pr-gris-txt">Aucun e-mail envoyé.</p>
+                        <?php else: ?>
+                            <ul class="pr-suivi">
+                                <?php foreach (array_reverse($p['envois']) as $env):
+                                    $ouv = array_values(array_filter($p['ouvertures'], fn($o) => $o['envoi'] === $env['id'])); ?>
+                                    <li>
+                                        <b><?= e($env['objet'] ?: 'E-mail') ?></b>
+                                        <small>Envoyé <?= e(quand_court($env['t'])) ?> · <?= $env['via'] === 'admin' ? 'depuis l\'admin' : 'depuis ma messagerie' ?></small>
+                                        <?php if (!$env['pixel']): ?><small>Ouverture non suivie</small>
+                                        <?php elseif ($ouv): ?><small class="pr-ok">Ouvert <?= count($ouv) ?> fois · dernière <?= e(quand_court(end($ouv)['t'])) ?> (<?= e(end($ouv)['via']) ?>)</small>
+                                        <?php else: ?><small>Pas d'ouverture détectée</small><?php endif; ?>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                            <h3 class="pr-h3">Clics sur vos liens</h3>
+                            <?php if (!$p['clics']): ?><p class="pr-gris-txt">Aucun clic pour l'instant.</p><?php else: ?>
+                                <ul class="pr-suivi">
+                                    <?php foreach (array_reverse($p['clics']) as $c): ?>
+                                        <li>
+                                            <b class="pr-ok"><?= e(quand_court($c['t'])) ?> · <?= e($c['page']) ?></b>
+                                            <small><?= count($c['pages']) ?> page(s) vue(s) en <?= $c['duree'] >= 60 ? floor($c['duree'] / 60) . ' min' : $c['duree'] . ' s' ?> · <?= e($c['appareil']) ?><?= $c['demande'] ? ' · <b>a envoyé une demande</b>' : '' ?></small>
+                                            <small><?= e(implode(' → ', array_slice($c['pages'], 0, 8))) ?></small>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+                            <p class="form-hint">Les clics sont fiables (seules les vraies visites comptent, pas les antivirus de messagerie). Les ouvertures sont indicatives : images bloquées ou préchargées selon les messageries.</p>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="card">
+                        <h2>Historique</h2>
+                        <ol class="pr-histo">
+                            <?php foreach (array_reverse($p['historique']) as $h): ?><li><span><?= e(quand_court($h['t'])) ?></span> <?= e($h['x']) ?></li><?php endforeach; ?>
+                        </ol>
+                        <form method="post" class="pr-note">
+                            <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="note"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
+                            <label for="h-x" class="pr-gris-txt">Noter un échange (appel, réponse…)</label>
+                            <input id="h-x" name="x" maxlength="300" placeholder="A répondu : rappeler en mars">
+                            <button class="btn btn-small btn-secondary">Noter</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <form method="post" class="pr-inline">
+                            <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="desabonner"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
+                            <button class="btn btn-small btn-secondary"><?= $p['desabonne'] ? 'Retirer l\'opposition' : 'A répondu « stop » : ne plus contacter' ?></button>
+                        </form>
+                        <form method="post" class="pr-inline" onsubmit="return confirm('Supprimer définitivement cette fiche ?')">
+                            <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="supprimer"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
+                            <button class="btn btn-small btn-danger">Supprimer la fiche</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+<?php endif; ?>
+        </main>
+    </div>
+</body>
+</html>

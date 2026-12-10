@@ -132,6 +132,19 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <div class="legal-section glass" data-animate>
+          <h2>Prospection commerciale</h2>
+          <p>
+            Pertec peut écrire à des entreprises pour leur présenter ses services. Les informations utilisées sont celles de l'entreprise publiées dans l'annuaire officiel des entreprises (nom, commune, activité, date de création) et une adresse e-mail professionnelle. Base légale : l'intérêt légitime de Pertec à faire connaître ses services aux professionnels.
+          </p>
+          <p>
+            Les liens vers pertec.fr contenus dans ces e-mails sont personnels : une visite arrivée par ce lien est rattachée à l'entreprise destinataire (pages consultées, date). Certains e-mails contiennent aussi une petite image qui indique s'ils ont été ouverts. Ces informations ne servent qu'à adapter le suivi commercial, ne sont transmises à personne et sont supprimées sur simple demande.
+          </p>
+          <p>
+            Pour ne plus être contacté, il suffit de répondre « stop » à l'e-mail reçu ou d'écrire à <strong>contact@pertec.fr</strong> : plus aucun message ne vous sera envoyé.
+          </p>
+        </div>
+
+        <div class="legal-section glass" data-animate>
           <h2>Vos droits</h2>
           <p>
             Conformément au RGPD, vous disposez des droits suivants concernant vos données personnelles :

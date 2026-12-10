@@ -582,3 +582,58 @@ a:hover { text-decoration: underline; }
 .etape-action { color: #4f46e5; }
 .etape-ko { color: #dc2626; }
 .etape-section { opacity: .7; font-style: italic; }
+
+/* Prospection */
+.pr-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.pr-board { display: grid; grid-template-columns: repeat(6, minmax(210px, 1fr)); gap: 0.75rem; overflow-x: auto; padding-bottom: 0.5rem; margin-bottom: 1rem; }
+.pr-col { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-top: 3px solid var(--gray-400); border-radius: 10px; padding: 0.75rem; min-height: 160px; }
+.pr-col-contact { border-top-color: var(--primary); }
+.pr-col-relance { border-top-color: #f59e0b; }
+.pr-col-devis { border-top-color: var(--accent); }
+.pr-col-gagne { border-top-color: var(--success); }
+.pr-col-perdu { border-top-color: var(--danger); }
+.pr-col h2 { font-size: 0.9rem; margin-bottom: 0.6rem; display: flex; justify-content: space-between; }
+.pr-col h2 span { color: var(--gray-400); font-weight: 400; }
+.pr-carte { display: block; background: var(--dark-light); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 0.6rem 0.7rem; margin-bottom: 0.5rem; color: var(--white); }
+.pr-carte:hover, .pr-carte:focus-visible { border-color: var(--primary); outline: none; }
+.pr-carte b { display: block; font-size: 0.875rem; padding-right: 2rem; }
+.pr-carte small { display: block; color: var(--gray-400); font-size: 0.78rem; }
+.pr-score { float: right; font-weight: 700; color: var(--primary-light); font-variant-numeric: tabular-nums; }
+.pr-tag { display: inline-block; font-size: 0.72rem; padding: 0.1rem 0.5rem; border-radius: 9px; margin: 0.35rem 0.25rem 0 0; background: rgba(99,102,241,0.18); color: var(--primary-light); }
+.pr-chaud { background: rgba(34,197,94,0.18); color: #4ade80; }
+.pr-vu { background: rgba(99,102,241,0.18); color: var(--primary-light); }
+.pr-gris { background: rgba(255,255,255,0.06); color: var(--gray-400); }
+.pr-retard, .pr-stop { background: rgba(239,68,68,0.18); color: #f87171; }
+.pr-gris-txt { color: var(--gray-400); font-size: 0.85rem; }
+.pr-ok { color: #4ade80; }
+.pr-afaire { list-style: none; padding: 0; margin: 0; }
+.pr-afaire li { padding: 0.4rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.pr-recherche { display: grid; grid-template-columns: 2fr 1fr 2fr auto; gap: 0 1rem; align-items: end; }
+.pr-pages { display: flex; gap: 0.5rem; margin-top: 1rem; }
+.pr-fiche { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.pr-crit, .pr-suivi, .pr-histo { list-style: none; padding: 0; margin: 0; }
+.pr-crit li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.35rem 0; border-bottom: 1px dashed rgba(255,255,255,0.1); font-size: 0.9rem; }
+.pr-suivi li { padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.pr-suivi small { display: block; color: var(--gray-400); font-size: 0.8rem; }
+.pr-suivi small.pr-ok { color: #4ade80; }
+.pr-h3 { font-size: 0.95rem; margin: 1rem 0 0.25rem; }
+.pr-histo li { font-size: 0.875rem; padding: 0.25rem 0; }
+.pr-histo span { color: var(--gray-400); font-size: 0.8rem; margin-right: 0.4rem; }
+.pr-note { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.75rem; }
+.pr-note label { flex-basis: 100%; }
+.pr-note input { flex: 1; min-width: 0; padding: 0.5rem 0.75rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--white); }
+.pr-case { display: flex !important; gap: 0.5rem; align-items: center; color: var(--white) !important; }
+.pr-case input { width: auto !important; }
+.pr-details { margin-top: 1rem; }
+.pr-details summary { cursor: pointer; color: var(--primary-light); }
+.pr-copie { width: 100%; margin: 0.5rem 0; padding: 0.75rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--white); font: inherit; font-size: 0.85rem; }
+.pr-inline { display: inline-block; margin: 0 0.5rem 0.5rem 0; }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 1000px) {
+    .pr-fiche { grid-template-columns: minmax(0, 1fr); }
+    .pr-recherche { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+    .pr-recherche { grid-template-columns: minmax(0, 1fr); }
+}
+.pr-fiche textarea { font-family: inherit; line-height: 1.5; }
