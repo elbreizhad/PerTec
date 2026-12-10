@@ -42,7 +42,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             'naf' => champ('naf', 6), 'creation' => date_valide(champ('creation', 10)), 'effectif' => champ('effectif', 40),
             'enseigne' => champ('enseigne', 80), 'adresse' => champ('adresse', 160),
             'email' => filter_var(champ('email', 120), FILTER_VALIDATE_EMAIL) ?: '',
-            'site_url' => champ('site_url', 200),
+            'site_url' => champ('site_url', 200), 'telephone' => champ('telephone', 30),
         ];
         if ($champs['nom'] === '') retour('vue=recherche', 'Le nom de l\'entreprise est obligatoire.');
         $nouvel = prospection_modifier(function (array &$d) use ($champs) {
@@ -58,6 +58,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             retour(http_build_query(array_intersect_key($_POST, array_flip(['naf_r', 'dep_r', 'q_r', 'page_r'])) + ['vue' => 'recherche', 'chercher' => 1]), $nouvel ? 'Ajouté au pipeline : ' . $champs['nom'] : 'Déjà dans le pipeline.');
         }
         retour($nouvel ? 'id=' . $nouvel : 'vue=recherche', $nouvel ? 'Fiche créée.' : 'Déjà dans le pipeline.');
+    }
+
+    if ($action === 'importer') {
+        $f = $_FILES['fichier'] ?? null;
+        if (!$f || $f['error'] !== UPLOAD_ERR_OK || $f['size'] > 2000000) retour('vue=recherche', 'Fichier manquant ou trop lourd (2 Mo maxi).');
+        $lignes = prospection_lire_import((string) file_get_contents($f['tmp_name']));
+        if (!$lignes) retour('vue=recherche', 'Fichier illisible : JSON (tableau) ou CSV avec une ligne d\'en-tête.');
+        $b = prospection_importer($lignes);
+        retour('', $b['ajoutes'] . ' prospect(s) importé(s)' . ($b['doublons'] ? ', ' . $b['doublons'] . ' déjà présent(s)' : '') . ($b['ignores'] ? ', ' . $b['ignores'] . ' ignoré(s) (fermés ou sans nom)' : '') . '.');
     }
 
     // Recherche automatique du site et de l'e-mail (hors verrou : quelques secondes par fiche)
@@ -97,6 +106,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $avant = $p['etape'];
                     $p['nom'] = champ('nom', 120) ?: $p['nom'];
                     $p['email'] = filter_var(champ('email', 120), FILTER_VALIDATE_EMAIL) ?: '';
+                    $p['telephone'] = champ('telephone', 30);
                     $p['site_url'] = champ('site_url', 200);
                     $p['site'] = array_key_exists($_POST['site'] ?? '', PROSPECTION_SITES) ? $_POST['site'] : $p['site'];
                     $p['etape'] = array_key_exists($_POST['etape'] ?? '', PROSPECTION_ETAPES) ? $_POST['etape'] : $p['etape'];
@@ -273,6 +283,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                                     <b><?= e($p['nom']) ?></b>
                                     <small><?= e(trim($p['commune'] . ($p['cp'] ? ' (' . substr($p['cp'], 0, 2) . ')' : ''))) ?> · <?= e($p['naf']) ?></small>
                                     <small>Site : <?= e(PROSPECTION_SITES[$p['site']] ?? '') ?></small>
+                                    <?php if (($p['potentiel'] ?? '') !== ''): ?><span class="pr-tag pr-pot-<?= e($p['potentiel']) ?>">Potentiel <?= e($p['potentiel']) ?></span><?php endif; ?>
                                     <?= interet($p) ?>
                                     <?php if ($p['desabonne']): ?><span class="pr-tag pr-stop">Ne plus contacter</span><?php endif; ?>
                                     <?php if ($p['action'] !== '' && !in_array($k, ['gagne', 'perdu'], true)): ?><span class="pr-tag <?= $retard ? 'pr-retard' : '' ?>"><?= $retard ? 'À faire' : 'Prévu' ?> <?= e(date('d/m', strtotime($p['action']))) ?></span><?php endif; ?>
@@ -342,11 +353,22 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
             <?php endif; ?>
 
             <div class="card">
+                <h2>Importer une liste</h2>
+                <p class="stats-note">Fichier JSON ou CSV (séparateur ; ou ,) avec les colonnes : nom, siren, commune, cp, naf, email, telephone, site_url, site_etat (aucun, vieux, correct), audit, potentiel, accroche. Les entreprises déjà présentes sont ignorées.</p>
+                <form method="post" enctype="multipart/form-data" class="pr-note">
+                    <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="importer">
+                    <input type="file" name="fichier" accept=".json,.csv,text/csv,application/json" required>
+                    <button class="btn btn-small btn-primary">Importer</button>
+                </form>
+            </div>
+
+            <div class="card">
                 <h2>Ajouter à la main</h2>
                 <form method="post" class="form-grid">
                     <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="ajouter_manuel">
                     <div class="form-group"><label for="m-nom">Entreprise *</label><input id="m-nom" name="nom" required maxlength="120"></div>
                     <div class="form-group"><label for="m-email">E-mail professionnel</label><input id="m-email" name="email" type="email" maxlength="120"></div>
+                    <div class="form-group"><label for="m-tel">Téléphone</label><input id="m-tel" name="telephone" type="tel" maxlength="30"></div>
                     <div class="form-group"><label for="m-commune">Commune</label><input id="m-commune" name="commune" maxlength="80"></div>
                     <div class="form-group"><label for="m-cp">Code postal</label><input id="m-cp" name="cp" inputmode="numeric" maxlength="5"></div>
                     <div class="form-group"><label for="m-naf">Activité</label><select id="m-naf" name="naf"><option value="">Autre</option><?php foreach (PROSPECTION_NAF as $code => $lib): ?><option value="<?= e($code) ?>"><?= e($code . ' · ' . $lib) ?></option><?php endforeach; ?></select></div>
@@ -376,6 +398,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                             <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="maj"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
                             <div class="form-group"><label for="f-nom">Entreprise</label><input id="f-nom" name="nom" value="<?= e($p['nom']) ?>" maxlength="120"></div>
                             <div class="form-group"><label for="f-email">E-mail professionnel</label><input id="f-email" name="email" type="email" value="<?= e($p['email']) ?>" maxlength="120"></div>
+                            <div class="form-group"><label for="f-tel">Téléphone<?php if ($p['telephone'] ?? ''): ?> · <a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $p['telephone'])) ?>">appeler</a><?php endif; ?></label><input id="f-tel" name="telephone" type="tel" value="<?= e($p['telephone'] ?? '') ?>" maxlength="30"></div>
                             <div class="form-group"><label for="f-url">Site actuel</label><input id="f-url" name="site_url" value="<?= e($p['site_url']) ?>" maxlength="200" placeholder="aucun trouvé"></div>
                             <div class="form-group"><label for="f-site">État du site</label><select id="f-site" name="site"><?php foreach (PROSPECTION_SITES as $k => $l): ?><option value="<?= $k ?>"<?= $k === $p['site'] ? ' selected' : '' ?>><?= e(ucfirst($l)) ?></option><?php endforeach; ?></select></div>
                             <div class="form-group"><label for="f-etape">Étape</label><select id="f-etape" name="etape"><?php foreach (PROSPECTION_ETAPES as $k => $l): ?><option value="<?= $k ?>"<?= $k === $p['etape'] ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></div>

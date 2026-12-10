@@ -100,7 +100,7 @@ function prospection_fiche(array $champs, array $prospects): array {
         'id' => bin2hex(random_bytes(4)),
         'code' => prospection_nouveau_code($prospects),
         'siren' => '', 'nom' => '', 'enseigne' => '', 'adresse' => '', 'commune' => '', 'cp' => '', 'naf' => '', 'creation' => '', 'effectif' => '',
-        'email' => '', 'site_url' => '', 'site' => 'inconnu',
+        'email' => '', 'telephone' => '', 'site_url' => '', 'site' => 'inconnu', 'potentiel' => '',
         'etape' => 'todo', 'action' => date('Y-m-d'), 'offre' => 'vitrine', 'notes' => '',
         'historique' => [], 'envois' => [], 'ouvertures' => [], 'clics' => [],
         'desabonne' => false, 'cree' => time(),
@@ -117,6 +117,69 @@ function prospection_score(array $p): array {
     $detail['Dans l\'Eure'] = str_starts_with((string) ($p['cp'] ?? ''), '27') ? 15 : (preg_match('/^(76|14|28|78|95|61|50)/', (string) ($p['cp'] ?? '')) ? 5 : 0);
     $detail['Intérêt pour l\'e-mail'] = !empty($p['clics']) ? 15 : (!empty($p['ouvertures']) ? 5 : 0);
     return [min(100, 15 + array_sum($detail)), $detail];
+}
+
+/**
+ * Import d'une liste (JSON : tableau d'objets, ou CSV avec une ligne d'en-tête).
+ * Colonnes reconnues : nom, siren, commune, cp, naf, creation, email, telephone,
+ * site_url, site_etat (aucun|vieux|correct), audit (liste ou texte), potentiel,
+ * justification, accroche, adresse. Les doublons (même SIREN ou même nom) sont ignorés.
+ */
+function prospection_lire_import(string $contenu): array {
+    $contenu = preg_replace('/^\xEF\xBB\xBF/', '', trim($contenu));
+    $json = json_decode($contenu, true);
+    if (is_array($json)) return array_values(array_filter($json, 'is_array'));
+    $lignes = preg_split('/\r\n|\n|\r/', $contenu);
+    if (count($lignes) < 2) return [];
+    $sep = substr_count($lignes[0], ';') >= substr_count($lignes[0], ',') ? ';' : ',';
+    $entetes = array_map(fn($h) => strtolower(trim($h)), str_getcsv(array_shift($lignes), $sep));
+    $resultat = [];
+    foreach ($lignes as $l) {
+        if (trim($l) === '') continue;
+        $valeurs = str_getcsv($l, $sep);
+        $resultat[] = array_combine($entetes, array_pad(array_slice($valeurs, 0, count($entetes)), count($entetes), ''));
+    }
+    return $resultat;
+}
+
+function prospection_importer(array $lignes): array {
+    $txt = fn($v, $n) => mb_substr(trim(is_array($v) ? implode(' · ', $v) : (string) $v), 0, $n);
+    return prospection_modifier(function (array &$d) use ($lignes, $txt) {
+        $bilan = ['ajoutes' => 0, 'doublons' => 0, 'ignores' => 0];
+        foreach ($lignes as $l) {
+            $nom = $txt($l['nom'] ?? '', 120);
+            if ($nom === '' || in_array(strtolower((string) ($l['statut'] ?? '')), ['fermé', 'ferme', 'radié', 'radie'], true)) { $bilan['ignores']++; continue; }
+            $siren = preg_replace('/\D/', '', (string) ($l['siren'] ?? ''));
+            $siren = strlen($siren) === 9 ? $siren : '';
+            foreach ($d['prospects'] as $p) {
+                if (($siren !== '' && $p['siren'] === $siren) || mb_strtolower($p['nom']) === mb_strtolower($nom)) { $bilan['doublons']++; continue 2; }
+            }
+            $email = filter_var(trim((string) ($l['email'] ?? '')), FILTER_VALIDATE_EMAIL) ?: '';
+            $url = $txt($l['site_url'] ?? '', 200);
+            if (!preg_match('#^(https?://)?[a-z0-9.-]+\.[a-z]{2,}#i', $url)) $url = '';
+            $etat = (string) ($l['site_etat'] ?? $l['site'] ?? '');
+            $audit = $l['audit'] ?? [];
+            $audit = is_array($audit) ? array_map(fn($a) => $txt($a, 200), $audit) : array_filter(array_map('trim', preg_split('/\s*[|·]\s*/', (string) $audit)));
+            $notes = trim(implode("\n", array_filter([
+                ($l['potentiel'] ?? '') !== '' ? 'Potentiel : ' . $txt($l['potentiel'], 20) . (($l['justification'] ?? '') !== '' ? ' — ' . $txt($l['justification'], 400) : '') : '',
+                ($l['accroche'] ?? '') !== '' ? 'Accroche : ' . $txt($l['accroche'], 400) : '',
+                ($l['email_source'] ?? '') !== '' ? 'Source e-mail : ' . $txt($l['email_source'], 200) : '',
+            ])));
+            $f = prospection_fiche([
+                'siren' => $siren, 'nom' => $nom, 'commune' => $txt($l['commune'] ?? '', 80), 'cp' => preg_replace('/\D/', '', substr((string) ($l['cp'] ?? ''), 0, 5)),
+                'naf' => $txt($l['naf'] ?? '', 6), 'creation' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($l['creation'] ?? '')) ? $l['creation'] : '',
+                'adresse' => $txt($l['adresse'] ?? '', 160), 'email' => $email, 'telephone' => $txt($l['telephone'] ?? '', 30),
+                'site_url' => $url, 'site' => array_key_exists($etat, PROSPECTION_SITES) ? $etat : ($url === '' ? 'aucun' : 'inconnu'),
+                'potentiel' => in_array($l['potentiel'] ?? '', ['fort', 'moyen', 'faible'], true) ? $l['potentiel'] : '',
+                'notes' => $notes,
+            ], $d['prospects']);
+            if ($audit) $f['analyse'] = ['t' => time(), 'url' => $url, 'devine' => false, 'emails' => $email ? [$email] : [], 'etat' => $f['site'], 'constats' => array_values($audit), 'essais' => []];
+            $f['historique'][] = ['t' => time(), 'x' => 'Importé (liste)'];
+            $d['prospects'][] = $f;
+            $bilan['ajoutes']++;
+        }
+        return $bilan;
+    });
 }
 
 /** Ouverture d'un e-mail (appelé par /ouvert.php). */
