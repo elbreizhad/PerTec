@@ -159,7 +159,7 @@ $faqVille = [
       <div class="feature-card glass" data-animate><div class="feature-icon">🏠</div><h3>Site vitrine</h3><p>Présenter votre activité, vos services et vos coordonnées, et recevoir des demandes de devis. Jusqu'à 5 pages pour <?= $formulesVille['vitrine']['mensuel'] ?> €/mois, tout compris.</p></div>
       <div class="feature-card glass" data-animate><div class="feature-icon">🛒</div><h3>Site e-commerce ou catalogue</h3><p>Montrer vos produits, avec ou sans vente en ligne : catalogue consultable, click &amp; collect ou boutique complète, à partir de <?= $formulesVille['ecommerce']['mensuel'] ?> €/mois pour la boutique.</p></div>
       <div class="feature-card glass" data-animate><div class="feature-icon">🏛️</div><h3>Site institutionnel</h3><p>Pour une PME, une association ou une structure qui doit présenter son organisation, ses équipes et ses actualités. <?= htmlspecialchars($formulesVille['complet']['label']) ?>, jusqu'à 10 pages : <?= $formulesVille['complet']['mensuel'] ?> €/mois.</p></div>
-      <div class="feature-card glass" data-animate><div class="feature-icon">🔍</div><h3>Référencement local</h3><p>Pages pensées pour « votre métier <?= htmlspecialchars($v['a']) ?> », fiche Google reliée au site, suivi des recherches qui vous amènent des visites. Inclus dans chaque site.</p></div>
+      <div class="feature-card glass" data-animate><div class="feature-icon">🔍</div><h3>Référencement local</h3><p>Pages pensées pour « votre métier <?= htmlspecialchars($v['a']) ?> », fiche Google reliée au site, suivi des recherches qui vous amènent des visites. Inclus dans chaque site. <a href="/referencement" style="color: var(--primary); text-decoration: underline;">En savoir plus</a></p></div>
     </div>
   </div></section>
 

@@ -61,6 +61,7 @@ $url = 'https://pertec.fr';
 
 - Accueil : <?= $url ?>/
 - Site clé en main (services) : <?= $url ?>/services
+- Référencement naturel et performance : <?= $url ?>/referencement
 - Tarifs : <?= $url ?>/tarifs
 - Sécurité privée : <?= $url ?>/secteurs/securite-privee
 - Projets sur mesure : <?= $url ?>/sur-mesure

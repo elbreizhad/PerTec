@@ -91,6 +91,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
 
         <nav class="nav">
           <a href="/services" class="nav-link<?= ($activeMenu === 'services') ? ' active' : '' ?>">Services</a>
+          <a href="/referencement" class="nav-link<?= ($activeMenu === 'referencement') ? ' active' : '' ?>">Référencement</a>
           <div class="nav-dropdown">
             <a href="/secteurs/" class="nav-link<?= ($activeMenu === 'secteurs') ? ' active' : '' ?>">Secteurs <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
             <div class="nav-dropdown-menu">
@@ -122,6 +123,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
   <!-- Mobile Menu -->
   <div class="mobile-menu">
     <a href="/services">Services</a>
+    <a href="/referencement">Référencement</a>
     <a href="/secteurs/securite-privee">Sécurité privée</a>
     <div class="mobile-menu-section">
       <span class="mobile-menu-title">Secteurs</span>

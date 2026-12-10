@@ -10,6 +10,7 @@ $pages = [
     // [chemin, fréquence de mise à jour, priorité]
     ['/', 'weekly', '1.0'],
     ['/services', 'monthly', '0.9'],
+    ['/referencement', 'monthly', '0.9'],
     ['/tarifs', 'monthly', '0.9'],
     ['/realisations', 'monthly', '0.8'],
     ['/a-propos', 'monthly', '0.7'],

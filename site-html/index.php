@@ -68,10 +68,10 @@ require_once __DIR__ . '/includes/header.php';
           <svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="#eceae4" stroke-width="7"/><circle class="a-ring-arc" cx="32" cy="32" r="28" fill="none" stroke="#4f46e5" stroke-width="7" stroke-linecap="round" stroke-dasharray="176"/></svg>
           <span><strong class="a-mid">48 h</strong>Pour chaque modification : vous écrivez, c'est en ligne.</span>
         </div>
-        <div class="a-tile a-pin">
+        <a class="a-tile a-pin" href="/referencement">
           <span class="a-pin-ico" aria-hidden="true"><span></span><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></span>
           <span><strong class="a-mid">Trouvé à Évreux</strong>Pages par ville et fiche Google reliée au site.</span>
-        </div>
+        </a>
       </div>
     </div>
 
@@ -169,6 +169,22 @@ foreach ([false, true] as $copie):
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Référencement et performance -->
+  <section>
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title" data-animate>Trouvé sur Google, <span class="gradient-text">rapide sur téléphone</span></h2>
+        <p class="section-subtitle" data-animate>Le référencement et la performance ne sont pas une option : ils sont construits dans chaque site.</p>
+      </div>
+      <div class="v2-bento">
+        <div class="v2-tile w2" data-animate><span class="v2-kicker">SEO technique</span><h3>Un site que Google comprend</h3><p>Titres page par page, structure claire, données structurées, sitemap automatique, lisible par les IA.</p></div>
+        <div class="v2-tile tint w2" data-animate><span class="v2-kicker">SEO local</span><h3>Trouvé dans votre ville</h3><p>Une page par service et par ville, fiche Google reliée, méthode pour obtenir des avis.</p></div>
+        <div class="v2-tile dark w2" data-animate><span class="v2-kicker">Performance</span><h3>Léger par construction</h3><p>Code sur mesure, images WebP, cache et compression : pages servies en moins d'une seconde.</p></div>
+      </div>
+      <p class="v2-note" data-animate><a href="/referencement" style="text-decoration: underline;">Tout sur le référencement et la performance</a> · votre site existe déjà ? <a href="/contact?projet=refonte" style="text-decoration: underline;">faites-le analyser</a></p>
     </div>
   </section>
 

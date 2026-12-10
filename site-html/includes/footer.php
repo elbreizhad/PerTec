@@ -14,6 +14,7 @@
           <h4>Offres</h4>
           <ul>
             <li><a href="/services">Site clé en main</a></li>
+            <li><a href="/referencement">Référencement et performance</a></li>
             <li><a href="/secteurs/securite-privee">Sécurité privée</a></li>
             <li><a href="/sur-mesure">Projets sur mesure</a></li>
             <li><a href="/tarifs">Tarifs</a></li>

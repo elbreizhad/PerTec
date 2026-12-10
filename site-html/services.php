@@ -321,6 +321,17 @@ require_once __DIR__ . '/includes/header.php';
   <!-- FAQ -->
   <section>
     <div class="container">
+      <div class="v2-tile dark w6" style="padding: clamp(2rem, 4vw, 3rem);" data-animate>
+        <span class="v2-kicker">Référencement et performance</span>
+        <h2 class="section-title" style="color: #fff; text-align: left; margin-bottom: 1rem;">Chaque site est construit pour être trouvé, et pour être rapide</h2>
+        <p style="max-width: 50rem;">Titres et contenus rédigés pour vos recherches, pages par ville et par service, fiche Google reliée, données structurées, code léger et images optimisées. Pour les métiers très concurrentiels, l'option SEO renforcé ajoute le suivi des positions et un rapport mensuel.</p>
+        <a href="/referencement" class="btn btn-primary" style="margin-top: 1.5rem;">Le référencement en détail</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
       <div class="section-header">
         <h2 class="section-title" data-animate>Questions <span class="gradient-text">fréquentes</span></h2>
         <p class="section-subtitle" data-animate>Les réponses aux questions que vous vous posez.</p>
