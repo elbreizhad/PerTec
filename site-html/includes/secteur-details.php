@@ -274,6 +274,24 @@ $secteurs = [
             ['Peut-on afficher mon Instagram sur le site ?', 'Oui, vos dernières publications peuvent apparaître sur le site, ou on renvoie vers votre compte depuis la galerie.'],
         ],
     ],
+    'vtc-taxi' => [
+        'nom' => 'chauffeur VTC ou taxi',
+        'recherches' => ['taxi Évreux', 'VTC Vernon', 'taxi gare de Vernon', 'transfert aéroport Roissy', 'taxi conventionné', 'chauffeur privé mariage'],
+        'intro' => 'Un client qui cherche un taxi ou un VTC veut savoir trois choses tout de suite : êtes-vous disponible, combien ça coûte, et comment réserver. Il compare souvent deux ou trois chauffeurs depuis son téléphone. Celui qui permet de réserver en ligne en une minute, avec un prix clair, remporte la course, et le client n\'a plus besoin de passer par une plateforme qui prend une commission.',
+        'pages' => [
+            ['Réservation en ligne', 'Départ, arrivée, date, nombre de passagers et de bagages : vous recevez une demande complète, à confirmer en un clic.'],
+            ['Transferts gares et aéroports', 'Une page par trajet fréquent (gare, Roissy, Orly, Beauvais) pour ressortir sur ces recherches précises.'],
+            ['Vos prestations', 'Courses du quotidien, longues distances, événements, mise à disposition, transport conventionné si vous êtes agréé.'],
+            ['Véhicule, tarifs et zone', 'Photos du véhicule, tarifs indicatifs ou forfaits, communes desservies.'],
+        ],
+        'formule' => ['complet', 'Le site complet permet d\'ajouter le formulaire de réservation et une page par transfert. Le site vitrine suffit si vos clients vous appellent surtout.'],
+        'faq' => [
+            ['Peut-on calculer le prix de la course automatiquement ?', 'Oui, un estimateur peut calculer un prix indicatif à partir de la distance, avec vos forfaits (aéroports, gares) et vos majorations de nuit. C\'est un développement sur mesure, chiffré sur devis.'],
+            ['Faut-il un paiement en ligne ?', 'Ce n\'est pas indispensable : la plupart des chauffeurs confirment la réservation puis se font payer à bord. Un acompte en ligne peut être ajouté pour les longues distances ou les réservations à l\'avance.'],
+            ['Le site remplace-t-il les plateformes de VTC ?', 'Pas forcément, mais il vous apporte des clients directs, sans commission, et une clientèle fidèle (entreprises, habitués, transferts réguliers) qui réserve chez vous.'],
+            ['Quelles mentions afficher sur un site de taxi ou de VTC ?', 'Au minimum les mentions légales de votre entreprise. Selon votre statut, d\'autres informations peuvent être exigées (inscription au registre VTC, autorisation de stationnement pour un taxi) : vérifiez auprès de votre organisme de référence.'],
+        ],
+    ],
 ];
 
 $d = $secteurs[$secteurSlug] ?? null;

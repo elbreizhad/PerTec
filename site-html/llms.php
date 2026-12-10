@@ -70,6 +70,14 @@ $url = 'https://pertec.fr';
 - Zone d'intervention : <?= $url ?>/zone-intervention
 - À propos (Fabien Perrin) : <?= $url ?>/a-propos
 - Contact et devis : <?= $url ?>/contact
+- Site pour chauffeurs VTC et taxis : <?= $url ?>/secteurs/vtc-taxi
+
+## Outils gratuits (sans inscription)
+
+- Générateur de planning d'agents de sécurité (2×12, 3×8, 24h/24, repos 11 h, export Excel/PDF) : <?= $url ?>/outils/planning-agent-securite
+- Modèle de rapport de ronde à remplir et imprimer : <?= $url ?>/outils/rapport-de-ronde
+- Modèle de main courante de sécurité : <?= $url ?>/outils/main-courante
+- Tous les outils : <?= $url ?>/outils/
 
 ## Articles de conseils
 

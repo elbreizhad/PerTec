@@ -146,7 +146,7 @@ require_once __DIR__ . '/includes/header.php';
           <div class="secteur-icon">28</div>
           <div>
             <h3>Eure-et-Loir</h3>
-            <p>Dreux, Chartres, Nogent-le-Rotrou...</p>
+            <p><a href="/creation-site-internet/dreux">Dreux</a>, <a href="/creation-site-internet/chartres">Chartres</a>, Nogent-le-Rotrou...</p>
           </div>
         </div>
 

@@ -10,7 +10,7 @@ $complet = $formules['complet']['mensuel'];
 
 $article = article_debut(
     'location-site-internet',
-    'Location de site internet : bien choisir sa formule | Pertec',
+    'Location de site internet en abonnement mensuel | Pertec',
     'Location de site internet : <span class="gradient-text">bien choisir sa formule</span>',
     7
 );

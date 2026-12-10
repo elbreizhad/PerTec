@@ -1,6 +1,6 @@
 <?php
-$pageTitle = 'Site internet gîte et chambre d\'hôtes | Pertec';
-$pageDescription = 'Site internet pour gîte, chambre d\'hôtes ou location saisonnière. Photos, tarifs, réservation en ligne. À partir de 59€/mois.';
+$pageTitle = 'Site internet gîte et chambre d\'hôtes, Giverny | Pertec';
+$pageDescription = 'Site internet pour gîte, chambre d\'hôtes ou location saisonnière à Giverny, dans l\'Eure et en Normandie. Photos, tarifs, réservation en ligne. À partir de 59€/mois.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];

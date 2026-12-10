@@ -1,0 +1,69 @@
+<?php
+require_once dirname(__DIR__) . '/config/site.php';
+$pageTitle = 'Outils gratuits pour entreprises de sécurité privée | Pertec';
+$pageDescription = 'Outils en ligne gratuits pour les sociétés de sécurité : générateur de planning d\'agents, modèle de rapport de ronde, main courante. Sans inscription.';
+$canonicalUrl = '/outils/';
+$activeMenu = 'outils';
+$outils = [
+    ['/outils/planning-agent-securite', '📅', 'Générateur de planning d\'agents de sécurité', 'Planning 2×12 h, 3×8 h ou 24 h/24 en quelques secondes, avec vérification des 11 h de repos et du plafond d\'heures. Export Excel et PDF.'],
+    ['/outils/rapport-de-ronde', '🔦', 'Modèle de rapport de ronde', 'Points de contrôle, heures de passage, constats et actions : à remplir en ligne puis imprimer ou enregistrer en PDF.'],
+    ['/outils/main-courante', '📒', 'Modèle de main courante', 'Le journal de vacation du poste de sécurité : prise de service, appels, visiteurs, incidents, passation des consignes.'],
+];
+$items = [];
+foreach ($outils as $i => $o) {
+    $items[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $o[2], 'url' => 'https://pertec.fr' . $o[0]];
+}
+$schemaJson = json_encode([
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        ['@type' => 'CollectionPage', 'name' => 'Outils gratuits pour la sécurité privée', 'url' => 'https://pertec.fr/outils/', 'inLanguage' => 'fr-FR', 'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => $items]],
+        ['@type' => 'BreadcrumbList', 'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Accueil', 'item' => 'https://pertec.fr/'],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Outils', 'item' => 'https://pertec.fr/outils/'],
+        ]],
+    ],
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+
+require_once dirname(__DIR__) . '/includes/header.php';
+?>
+
+  <section class="page-header outil-header">
+    <div class="container">
+      <nav class="article-breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Outils</span></nav>
+      <div class="hero-badge" data-animate><span class="dot"></span>Gratuits · sans inscription</div>
+      <h1 data-animate>Outils gratuits pour <span class="gradient-text">les entreprises de sécurité</span></h1>
+      <p data-animate>Des outils simples pour gagner du temps au quotidien : planning des agents, rapports de ronde, main courante. Tout fonctionne dans votre navigateur, rien n'est enregistré.</p>
+    </div>
+  </section>
+
+  <section class="outil-zone">
+    <div class="container">
+      <div class="outils-grille">
+<?php foreach ($outils as [$url, $ico, $titre, $desc]): ?>
+        <a class="outil-carte" href="<?= $url ?>" data-animate>
+          <span class="outil-ico" aria-hidden="true"><?= $ico ?></span>
+          <h2><?= htmlspecialchars($titre) ?></h2>
+          <p><?= htmlspecialchars($desc) ?></p>
+          <span class="outil-lien">Ouvrir l'outil →</span>
+        </a>
+<?php endforeach; ?>
+        <a class="outil-carte" href="/#apercu" data-animate>
+          <span class="outil-ico" aria-hidden="true">✨</span>
+          <h2>Aperçu de votre futur site</h2>
+          <p>Choisissez votre métier et votre style : voyez en direct à quoi pourrait ressembler votre site internet.</p>
+          <span class="outil-lien">Essayer →</span>
+        </a>
+      </div>
+
+      <div class="article-cta glass-strong" style="margin-top: 3rem;">
+        <h2>Besoin d'un outil adapté à votre organisation ?</h2>
+        <p>Planning multi-sites, main courante partagée, application de ronde, espace client : je développe des outils sur mesure pour les entreprises, à partir de vos méthodes de travail.</p>
+        <div class="hero-buttons">
+          <a href="/sur-mesure" class="btn btn-primary">Projets sur mesure</a>
+          <a href="/contact?projet=application" class="btn btn-secondary">Demander un devis</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<?php require_once dirname(__DIR__) . '/includes/footer.php'; ?>

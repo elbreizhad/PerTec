@@ -13,6 +13,7 @@ $secteurs = [
     ['slug' => 'restaurant', 'icone' => '🍽️', 'label' => 'Restaurants', 'desc' => 'Carte en ligne, réservations, horaires'],
     ['slug' => 'professions-liberales', 'icone' => '⚖️', 'label' => 'Professions libérales', 'desc' => 'Avocats, notaires, comptables, architectes'],
     ['slug' => 'plombier', 'icone' => '🔧', 'label' => 'Plombiers', 'desc' => 'Chauffagistes, dépannage, entretien'],
+    ['slug' => 'vtc-taxi', 'icone' => '🚖', 'label' => 'VTC et taxis', 'desc' => 'Réservation en ligne, transferts gares et aéroports'],
     ['slug' => 'coiffeur', 'icone' => '✂️', 'label' => 'Coiffeurs', 'desc' => 'Salons de coiffure et barbiers'],
     ['slug' => 'therapeute', 'icone' => '🌿', 'label' => 'Thérapeutes', 'desc' => 'Sophrologues, naturopathes, praticiens bien-être'],
     ['slug' => 'gite', 'icone' => '🏡', 'label' => 'Gîtes et chambres d\'hôtes', 'desc' => 'Hébergements touristiques'],

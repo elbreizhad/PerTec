@@ -1,7 +1,7 @@
 <?php
 require_once dirname(__DIR__) . '/config/site.php';
-$pageTitle = 'Création site internet Évreux (27) | Dès 59 €/mois | Pertec';
-$pageDescription = 'Création de site internet à Évreux pour artisans, commerces et PME. Site clé en main dès 59 €/mois. Devis gratuit sous 24h. Webmaster local dans l\'Eure.';
+$pageTitle = 'Création site internet Évreux · Webdesigner dès 59 €/mois';
+$pageDescription = 'Création de site internet à Évreux pour artisans, commerces et PME. Site clé en main dès 59 €/mois. Devis gratuit sous 24h. Webdesigner et webmaster local dans l\'Eure.';
 $canonicalUrl = '/creation-site-internet/evreux';
 $activeMenu = '';
 
@@ -33,7 +33,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
         <p data-animate>
           Vous êtes artisan, commerçant ou chef d'entreprise à Evreux ?
-          Obtenez un site internet professionnel qui vous apporte de nouveaux clients.
+          Webdesigner installé dans l'Eure, je crée des sites internet professionnels qui vous apportent de nouveaux clients.
           Formule clé en main : domaine, hébergement, création et rédaction inclus.
         </p>
 

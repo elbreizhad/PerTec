@@ -68,3 +68,15 @@ function date_longue_fr(string $ymd): string {
     [$a, $m, $j] = array_map('intval', explode('-', $ymd));
     return $j . ' ' . $mois[$m] . ' ' . $a;
 }
+
+/**
+ * Lien vers un article s'il est déjà publié, sinon le texte seul
+ * (évite les liens vers un article programmé, qui renverrait une 404).
+ */
+function lien_conseil(string $slug, string $texte): string {
+    $article = conseils_tous()[$slug] ?? null;
+    if ($article === null || !conseil_est_publie($article)) {
+        return $texte;
+    }
+    return '<a href="/conseils/' . $slug . '">' . $texte . '</a>';
+}

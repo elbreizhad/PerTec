@@ -90,8 +90,15 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
         </a>
 
         <nav class="nav">
-          <a href="/services" class="nav-link<?= ($activeMenu === 'services') ? ' active' : '' ?>">Services</a>
-          <a href="/referencement" class="nav-link<?= ($activeMenu === 'referencement') ? ' active' : '' ?>">Référencement</a>
+          <div class="nav-dropdown">
+            <a href="/services" class="nav-link<?= in_array($activeMenu, ['services','referencement','tarifs'], true) ? ' active' : '' ?>">Services <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
+            <div class="nav-dropdown-menu">
+              <a href="/services">Site internet clé en main</a>
+              <a href="/referencement">Référencement et performance</a>
+              <a href="/sur-mesure">Projets sur mesure</a>
+              <a href="/tarifs">Tarifs</a>
+            </div>
+          </div>
           <div class="nav-dropdown">
             <a href="/secteurs/" class="nav-link<?= ($activeMenu === 'secteurs') ? ' active' : '' ?>">Secteurs <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
             <div class="nav-dropdown-menu">
@@ -99,12 +106,20 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
               <a href="/secteurs/commerces">Commerces</a>
               <a href="/secteurs/restaurant">Restaurants</a>
               <a href="/secteurs/professions-liberales">Professions libérales</a>
-              <a href="/sur-mesure">Projets sur mesure</a>
+              <a href="/secteurs/vtc-taxi">VTC et taxis</a>
               <a href="/secteurs/">Tous les secteurs →</a>
             </div>
           </div>
           <a href="/secteurs/securite-privee" class="nav-link nav-link-pilier<?= ($activeMenu === 'securite') ? ' active' : '' ?>">Sécurité privée</a>
-          <a href="/tarifs" class="nav-link<?= ($activeMenu === 'tarifs') ? ' active' : '' ?>">Tarifs</a>
+          <div class="nav-dropdown">
+            <a href="/outils/" class="nav-link<?= ($activeMenu === 'outils') ? ' active' : '' ?>">Outils gratuits <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
+            <div class="nav-dropdown-menu">
+              <a href="/outils/planning-agent-securite">Planning agents de sécurité</a>
+              <a href="/outils/rapport-de-ronde">Rapport de ronde</a>
+              <a href="/outils/main-courante">Main courante</a>
+              <a href="/outils/">Tous les outils →</a>
+            </div>
+          </div>
           <a href="/realisations" class="nav-link<?= ($activeMenu === 'realisations') ? ' active' : '' ?>">Réalisations</a>
           <a href="/conseils/" class="nav-link<?= ($activeMenu === 'conseils') ? ' active' : '' ?>">Conseils</a>
         </nav>
@@ -122,18 +137,29 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
 
   <!-- Mobile Menu -->
   <div class="mobile-menu">
-    <a href="/services">Services</a>
-    <a href="/referencement">Référencement</a>
+    <div class="mobile-menu-section">
+      <span class="mobile-menu-title">Services</span>
+      <a href="/services">Site internet clé en main</a>
+      <a href="/referencement">Référencement et performance</a>
+      <a href="/sur-mesure">Projets sur mesure</a>
+      <a href="/tarifs">Tarifs</a>
+    </div>
     <a href="/secteurs/securite-privee">Sécurité privée</a>
     <div class="mobile-menu-section">
       <span class="mobile-menu-title">Secteurs</span>
       <a href="/secteurs/artisan">Artisans</a>
       <a href="/secteurs/commerces">Commerces</a>
       <a href="/secteurs/restaurant">Restaurants</a>
-      <a href="/secteurs/professions-liberales">Professions libérales</a>
+      <a href="/secteurs/vtc-taxi">VTC et taxis</a>
       <a href="/secteurs/">Tous les secteurs</a>
     </div>
-    <a href="/tarifs">Tarifs</a>
+    <div class="mobile-menu-section">
+      <span class="mobile-menu-title">Outils gratuits</span>
+      <a href="/outils/planning-agent-securite">Planning agents de sécurité</a>
+      <a href="/outils/rapport-de-ronde">Rapport de ronde</a>
+      <a href="/outils/main-courante">Main courante</a>
+      <a href="/outils/">Tous les outils</a>
+    </div>
     <a href="/realisations">Réalisations</a>
     <a href="/conseils/">Conseils</a>
     <a href="/contact">Contact</a>

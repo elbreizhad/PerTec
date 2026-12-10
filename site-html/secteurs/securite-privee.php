@@ -221,6 +221,20 @@ require_once dirname(__DIR__) . '/includes/header.php';
     </div>
   </section>
 
+  <section>
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title" data-animate>Outils gratuits pour <span class="gradient-text">les sociétés de sécurité</span></h2>
+        <p class="section-subtitle" data-animate>Sans inscription, utilisables tout de suite. Rien n'est enregistré.</p>
+      </div>
+      <div class="outils-grille">
+        <a class="outil-carte" href="/outils/planning-agent-securite" data-animate><span class="outil-ico" aria-hidden="true">📅</span><h3>Planning d'agents de sécurité</h3><p>2×12 h, 3×8 h ou 24 h/24, repos de 11 h vérifiés, export Excel et PDF.</p><span class="outil-lien">Créer un planning →</span></a>
+        <a class="outil-carte" href="/outils/rapport-de-ronde" data-animate><span class="outil-ico" aria-hidden="true">🔦</span><h3>Rapport de ronde</h3><p>Modèle à remplir en ligne, puis imprimer ou enregistrer en PDF.</p><span class="outil-lien">Ouvrir le modèle →</span></a>
+        <a class="outil-carte" href="/outils/main-courante" data-animate><span class="outil-ico" aria-hidden="true">📒</span><h3>Main courante</h3><p>Le journal de vacation du poste, prêt à imprimer.</p><span class="outil-lien">Ouvrir le modèle →</span></a>
+      </div>
+    </div>
+  </section>
+
 <?php if (!empty($avisClients)): ?>
   <section>
     <div class="container">

@@ -6,6 +6,30 @@
  */
 
 $villesDetails = [
+    'dreux' => [
+        'nom' => 'Dreux',
+        'a' => 'à Dreux',
+        'de' => 'de Dreux',
+        'paragraphes' => [
+            'Sous-préfecture de l\'Eure-et-Loir, Dreux se trouve à la limite de l\'Eure, sur les axes qui relient la Normandie à l\'Île-de-France. Son centre-ville commerçant, sa chapelle royale et son agglomération en font un bassin de vie où beaucoup d\'habitants travaillent d\'un côté de la frontière et consomment de l\'autre.',
+            'Pour une entreprise du Drouais, la clientèle vient donc aussi bien de l\'Eure que de l\'Eure-et-Loir. Un site bien référencé sur « métier + Dreux » et sur les communes voisines vous rend visible des deux côtés.',
+        ],
+        'activites' => ['Artisans du bâtiment', 'Commerces du centre-ville', 'Restaurants', 'Garages et services auto', 'Professions de santé'],
+        'deplacement' => 'Oui. Dreux est à environ 45 minutes d\'Évreux : je peux venir vous rencontrer sur place pour le premier rendez-vous, ou on échange en visio si c\'est plus simple pour vous.',
+        'exemple' => 'plombier Dreux',
+    ],
+    'chartres' => [
+        'nom' => 'Chartres',
+        'a' => 'à Chartres',
+        'de' => 'de Chartres',
+        'paragraphes' => [
+            'Préfecture de l\'Eure-et-Loir, Chartres est connue pour sa cathédrale inscrite au patrimoine mondial de l\'UNESCO, qui attire des visiteurs toute l\'année. La ville et sa métropole accueillent aussi de nombreuses entreprises, notamment dans la cosmétique, et un tissu dense de commerces et d\'artisans.',
+            'Sur un marché de cette taille, il faut se démarquer sur sa spécialité et son quartier. Un site rapide, avec une page par service et un bon référencement local, vous aide à passer devant les annuaires et les enseignes nationales.',
+        ],
+        'activites' => ['Commerces et restaurants', 'Hébergements touristiques', 'Artisans', 'Entreprises et sous-traitants', 'Professions libérales'],
+        'deplacement' => 'Oui. Chartres est à environ une heure d\'Évreux : je peux me déplacer pour le premier rendez-vous, et la suite se fait très bien en visio et par e-mail.',
+        'exemple' => 'électricien Chartres',
+    ],
     'bernay' => [
         'nom' => 'Bernay',
         'a' => 'à Bernay',

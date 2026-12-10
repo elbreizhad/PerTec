@@ -31,6 +31,8 @@
             <li><a href="/creation-site-internet/louviers">Louviers</a></li>
             <li><a href="/creation-site-internet/rouen">Rouen</a></li>
             <li><a href="/creation-site-internet/bernay">Bernay</a></li>
+            <li><a href="/creation-site-internet/dreux">Dreux</a></li>
+            <li><a href="/creation-site-internet/chartres">Chartres</a></li>
             <li><a href="/zone-intervention">Toute la zone →</a></li>
           </ul>
         </div>
@@ -40,6 +42,8 @@
           <ul>
             <li><a href="/a-propos">À propos</a></li>
             <li><a href="/conseils/">Conseils</a></li>
+            <li><a href="/outils/">Outils gratuits</a></li>
+            <li><a href="/outils/planning-agent-securite">Planning agents de sécurité</a></li>
             <li><a href="/contact">Contact</a></li>
             <li>Évreux, Normandie</li>
             <li>contact@pertec.fr</li>
@@ -51,7 +55,7 @@
 
       <nav class="footer-secteurs" aria-label="Sites par secteur">
         <span>Sites par secteur :</span>
-        <a href="/secteurs/securite-privee">Sécurité privée</a><a href="/secteurs/artisan">Artisans</a><a href="/secteurs/plombier">Plombiers</a><a href="/secteurs/commerces">Commerces</a><a href="/secteurs/restaurant">Restaurants</a><a href="/secteurs/professions-liberales">Professions libérales</a><a href="/secteurs/coiffeur">Coiffeurs</a><a href="/secteurs/therapeute">Thérapeutes</a><a href="/secteurs/gite">Gîtes</a><a href="/secteurs/auto-ecole">Auto-écoles</a><a href="/secteurs/traiteur">Traiteurs</a><a href="/secteurs/">Tous</a>
+        <a href="/secteurs/securite-privee">Sécurité privée</a><a href="/secteurs/artisan">Artisans</a><a href="/secteurs/plombier">Plombiers</a><a href="/secteurs/commerces">Commerces</a><a href="/secteurs/restaurant">Restaurants</a><a href="/secteurs/professions-liberales">Professions libérales</a><a href="/secteurs/coiffeur">Coiffeurs</a><a href="/secteurs/therapeute">Thérapeutes</a><a href="/secteurs/gite">Gîtes</a><a href="/secteurs/auto-ecole">Auto-écoles</a><a href="/secteurs/vtc-taxi">VTC et taxis</a><a href="/secteurs/traiteur">Traiteurs</a><a href="/secteurs/">Tous</a>
       </nav>
 
       <div class="footer-bottom">

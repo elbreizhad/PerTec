@@ -10,6 +10,30 @@
  */
 
 return [
+    'trouver-clients-apres-autorisation-cnaps' => [
+        'titre' => 'Autorisation CNAPS obtenue : comment trouver ses premiers clients',
+        'description' => 'Après l\'autorisation CNAPS, trouver ses premiers clients en sécurité privée : choisir sa cible, prospecter localement, sous-traitance, site, fiche Google.',
+        'resume' => 'Choisir sa cible, prospecter autour de soi, travailler en sous-traitance, se rendre visible sur Google : le plan des premiers mois pour une nouvelle société de sécurité.',
+        'categorie' => 'Sécurité privée',
+        'date' => '2026-12-29',
+        'image' => '/images/portfolio/solution-securite.webp',
+    ],
+    'modele-rapport-ronde-main-courante' => [
+        'titre' => 'Rapport de ronde et main courante : modèles gratuits et bonnes pratiques',
+        'description' => 'Rapport de ronde et main courante en sécurité privée : différences, quoi noter, exemples de formulations, papier ou numérique. Modèles gratuits à imprimer.',
+        'resume' => 'Ce que doivent contenir un rapport de ronde et une main courante, comment les rédiger pour qu\'ils servent vraiment, et deux modèles gratuits à remplir en ligne.',
+        'categorie' => 'Sécurité privée',
+        'date' => '2026-12-22',
+        'image' => '/images/conseils/site-securite-point-par-point.webp',
+    ],
+    'repondre-appel-offre-gardiennage' => [
+        'titre' => 'Répondre à un appel d\'offres de gardiennage : la méthode',
+        'description' => 'Répondre à un appel d\'offres de gardiennage ou de sécurité privée : où les trouver, pièces du dossier, mémoire technique, prix, erreurs à éviter.',
+        'resume' => 'Où trouver les appels d\'offres de sécurité privée, quelles pièces préparer, comment rédiger un mémoire technique convaincant et fixer un prix tenable.',
+        'categorie' => 'Sécurité privée',
+        'date' => '2026-12-15',
+        'image' => '/images/portfolio/vigiprestance.webp',
+    ],
     'obtenir-avis-google' => [
         'titre' => 'Comment obtenir des avis Google quand on est artisan ou commerçant',
         'description' => 'Obtenir des avis Google quand on est artisan ou commerçant : lien direct, bon moment, réponses aux avis négatifs et pratiques interdites à éviter.',
