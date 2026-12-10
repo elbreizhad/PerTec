@@ -345,9 +345,10 @@
             r.etats.map(function (e, i) { return '<option value="' + i + '">' + esc(e.nom) + '</option>'; }).join('') + '</select>' +
             '<button type="button" class="btn btn-secondary btn-sm" data-act="copier">Copier le texte (SMS, WhatsApp)</button>' +
             (navigator.share ? '<button type="button" class="btn btn-secondary btn-sm" data-act="partager">Partager</button>' : '') +
+            '<button type="button" class="btn btn-secondary btn-sm" data-act="pdf-agent">PDF de l\'agent</button>' +
             '<button type="button" class="btn btn-secondary btn-sm" data-act="ics">Ajouter à son agenda (.ics)</button></div><p class="pl-copie" aria-live="polite"></p></div>';
 
-    html += '<div class="pl-actions"><button type="button" class="btn btn-primary" data-act="csv">Télécharger pour Excel</button><button type="button" class="btn btn-secondary" data-act="imprimer">Imprimer ou PDF</button>' +
+    html += '<div class="pl-actions"><button type="button" class="btn btn-primary" data-act="pdf">Télécharger le PDF</button><button type="button" class="btn btn-secondary" data-act="csv">Télécharger pour Excel</button>' +
             (nbVerrous ? '<button type="button" class="btn btn-secondary" data-act="effacer">Annuler mes modifications (' + nbVerrous + ')</button>' : '') + '</div>';
 
     resultat.innerHTML = html;
@@ -480,6 +481,152 @@
     telecharger(nomFichier('planning-' + slug(e.nom)) + '.ics', lignes.join('\r\n'), 'text/calendar;charset=utf-8');
   }
 
+  /* ---------- PDF ---------- */
+  var COUL_PDF = {
+    J: [[79, 70, 229], [255, 255, 255]], M: [[79, 70, 229], [255, 255, 255]], A: [[124, 58, 237], [255, 255, 255]],
+    N: [[16, 16, 24], [255, 255, 255]], V: [[14, 116, 144], [255, 255, 255]],
+    CP: [[217, 242, 228], [20, 83, 45]], ABS: [[253, 226, 226], [127, 29, 29]], F: [[254, 243, 199], [120, 53, 15]], R: [[236, 234, 228], [85, 86, 95]]
+  };
+  function periodeTexte(r) { return 'du ' + r.depart.toLocaleDateString('fr-FR') + ' au ' + r.dates[r.nbJours - 1].toLocaleDateString('fr-FR'); }
+  function editeLe() { return 'Édité le ' + new Date().toLocaleDateString('fr-FR'); }
+
+  function pdfPlanning(jsPDF) {
+    var P = window.PertecPDF, r = dernier, p = r.p, C = P.couleurs;
+    var doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    var H = doc.internal.pageSize.getHeight(), Lp = doc.internal.pageSize.getWidth();
+    var titre = 'Planning des agents' + (p.site ? ' · ' + p.site : '');
+    var sous = periodeTexte(r) + ' · ' + p.vacations.map(libelleVac).join(' / ') + ' · ' + p.postes + ' poste(s)';
+    var parPage = r.nbJours <= 28 ? r.nbJours : 28;
+    var nbPages = Math.ceil(r.nbJours / parPage);
+
+    for (var k = 0; k < nbPages; k++) {
+      if (k) doc.addPage();
+      var y = P.entete(doc, titre, sous + (nbPages > 1 ? ' · partie ' + (k + 1) + '/' + nbPages : ''), editeLe());
+      if (k === 0) {
+        var ok = !r.manques.length && !r.problemes.length;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor.apply(doc, ok ? C.vert : C.rouge);
+        doc.text(P.t(ok ? 'Planning complet : toutes les vacations sont couvertes en respectant les règles vérifiées.'
+          : [r.manques.length ? r.manques.length + ' vacation(s) non couverte(s)' : '', r.problemes.length ? r.problemes.length + ' point(s) à vérifier' : ''].filter(Boolean).join(' · ')), 12, y);
+        y += 4;
+      }
+      var d0 = k * parPage, d1 = Math.min(r.nbJours, d0 + parPage), n = d1 - d0;
+      var fs = n > 21 ? 7 : n > 14 ? 8 : 9;
+      var head = [{ content: 'Agent', styles: { halign: 'left' } }];
+      for (var d = d0; d < d1; d++) {
+        var dt = r.dates[d], fe = ferie(dt), we = dt.getDay() === 0 || dt.getDay() === 6;
+        head.push({ content: P.t(JOURS[dt.getDay()] + '\n' + dt.getDate() + '/' + (dt.getMonth() + 1) + (fe ? '\nférié' : '')),
+          styles: { fillColor: fe ? [255, 237, 213] : we ? [234, 232, 255] : C.fond, textColor: fe ? [154, 52, 18] : we ? C.primaire : C.encre } });
+      }
+      head.push('Heures');
+      var body = r.etats.map(function (e, i) {
+        var ligne = [P.t(e.nom + (e.pref ? ' (' + e.pref + ')' : ''))], heures = 0;
+        for (var d2 = d0; d2 < d1; d2++) {
+          var c = r.grille[i][d2], code = c.abs || (c.vacs[0] && c.vacs[0].code), cl = code && COUL_PDF[code];
+          c.vacs.forEach(function (v) { heures += v.duree; });
+          var txt = c.abs ? ABSENCES[c.abs].court : c.vacs.map(function (v) { return v.code; }).join('+');
+          ligne.push(cl ? { content: txt, styles: { fillColor: cl[0], textColor: cl[1], fontStyle: 'bold' } } : { content: '', styles: {} });
+        }
+        ligne.push({ content: h(heures), styles: { fontStyle: 'bold' } });
+        return ligne;
+      });
+      var manque = [{ content: 'Manque', styles: { fontStyle: 'bold', fontSize: fs - 1 } }];
+      for (var d3 = d0; d3 < d1; d3++) {
+        var m = r.couverture[d3];
+        manque.push(m ? { content: String(m), styles: { fillColor: C.rougeFond, textColor: C.rouge, fontStyle: 'bold' } } : { content: '', styles: {} });
+      }
+      manque.push('');
+      manque = manque.map(function (c) { c = typeof c === 'object' ? c : { content: c, styles: {} }; c.styles.minCellHeight = 6; return c; });
+      if (r.couverture.slice(d0, d1).some(Boolean)) body.push(manque);
+      var dispo = H - y - 30, hLigne = Math.max(7, Math.min(12, dispo / (r.etats.length + 3)));
+      var colonnes = {}; colonnes[0] = { halign: 'left', cellWidth: 36, fontStyle: 'bold' }; colonnes[n + 1] = { cellWidth: 15 };
+      doc.autoTable({
+        startY: y, head: [head], body: body, theme: 'grid', margin: { left: 12, right: 12, bottom: 14 },
+        styles: { font: 'helvetica', fontSize: fs, halign: 'center', valign: 'middle', cellPadding: 0.8, minCellHeight: hLigne, lineColor: C.ligne, lineWidth: 0.15, textColor: C.encre },
+        headStyles: { fontStyle: 'bold', fontSize: fs - 0.5, lineColor: C.ligne, lineWidth: 0.15, fillColor: C.fond, textColor: C.encre, minCellHeight: 9 },
+        columnStyles: colonnes,
+        didDrawCell: function (data) {
+          // Trait plus marqué au début de chaque semaine
+          var idx = data.column.index;
+          if (idx >= 1 && idx <= n && (d0 + idx - 1) % 7 === 0 && d0 + idx - 1 > 0) {
+            doc.setDrawColor(120, 120, 130); doc.setLineWidth(0.5);
+            doc.line(data.cell.x, data.cell.y, data.cell.x, data.cell.y + data.cell.height);
+          }
+        }
+      });
+      var yl = doc.lastAutoTable.finalY + 5;
+      if (yl < H - 16) {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc, C.gris);
+        var leg = p.vacations.map(function (v) { return v.code + ' = ' + libelleVac(v); }).join('   ') + '   CP = congé   AB = absence   F = formation   R = repos imposé';
+        doc.text(P.t(leg), 12, yl);
+      }
+    }
+
+    // Récapitulatif par agent
+    doc.addPage();
+    var y2 = P.entete(doc, 'Récapitulatif par agent', (p.site ? p.site + ' · ' : '') + periodeTexte(r) + ' · ' + p.semaines + ' semaine(s)', editeLe());
+    doc.autoTable({
+      startY: y2, theme: 'striped', margin: { left: 12, right: 12, bottom: 14 },
+      head: [['Agent', 'Heures', 'Moyenne / sem.', 'Contrat', 'Écart / sem.', 'Nuit 21h-6h', 'Dimanche', 'Férié', 'Nuits', 'Week-ends', 'Congés', 'Absences', 'Formation']],
+      body: r.etats.map(function (e) {
+        var moy = e.heures / p.semaines, ec = moy - e.contrat;
+        return [P.t(e.nom), h(e.heures), { content: h(moy), styles: moy > MOYENNE_REPERE ? { textColor: C.rouge, fontStyle: 'bold' } : {} }, h(e.contrat) + (e.contratDonne ? '' : '*'),
+          (ec > 0 ? '+' : '') + h(ec), h(e.hNuit), h(e.hDim), h(e.hFerie), String(e.nuits), String(Object.keys(e.weekends).length), String(e.nbAbs.CP || '-'), String(e.nbAbs.ABS || '-'), String(e.nbAbs.F || '-')];
+      }),
+      styles: { font: 'helvetica', fontSize: 9, halign: 'right', cellPadding: 2, textColor: C.encre },
+      headStyles: { fillColor: C.encre, textColor: 255, fontStyle: 'bold', halign: 'right' },
+      alternateRowStyles: { fillColor: [248, 247, 244] },
+      columnStyles: { 0: { halign: 'left', fontStyle: 'bold' } },
+      didParseCell: function (data) { if (data.section === 'head' && data.column.index === 0) data.cell.styles.halign = 'left'; }
+    });
+    var y3 = doc.lastAutoTable.finalY + 6;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc, C.gris);
+    var note = '* Contrat de 35 h par défaut. Heures de nuit comptées entre 21 h et 6 h ; repère de ' + MOYENNE_REPERE + ' h en moyenne par semaine sur 12 semaines. Les définitions exactes (nuit, majorations, jours fériés) dépendent de votre convention collective et de vos accords : vérifiez-les avant la paie.';
+    doc.text(doc.splitTextToSize(P.t(note), Lp - 24), 12, y3);
+    y3 += 12;
+    var aVoir = r.problemes.concat(r.manques.slice(0, 40).map(function (x) { return 'Non couvert : ' + x.date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + x.vacation.nom + ' · poste ' + x.poste; }));
+    if (aVoir.length) {
+      doc.autoTable({ startY: y3, theme: 'plain', margin: { left: 12, right: 12, bottom: 14 }, head: [['Points à vérifier']], body: aVoir.map(function (x) { return [P.t(x)]; }),
+        styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.2, textColor: C.encre }, headStyles: { textColor: C.rouge, fontStyle: 'bold', fontSize: 10 } });
+    }
+    P.pieds(doc, 'Planning' + (p.site ? ' · ' + p.site : '') + ' · ' + periodeTexte(r));
+    doc.save(P.nomFichier('planning ' + (p.site || 'agents') + ' ' + iso(r.depart)));
+  }
+
+  function pdfAgent(jsPDF, i) {
+    var P = window.PertecPDF, r = dernier, p = r.p, e = r.etats[i], C = P.couleurs;
+    var doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    var y = P.entete(doc, 'Planning de ' + e.nom, (p.site ? p.site + ' · ' : '') + periodeTexte(r), editeLe());
+    var body = [];
+    for (var d = 0; d < r.nbJours; d++) {
+      if (d % 7 === 0) body.push([{ content: P.t('Semaine du ' + r.dates[d].toLocaleDateString('fr-FR')), colSpan: 4, styles: { fillColor: C.fond, fontStyle: 'bold', textColor: C.gris, fontSize: 8.5 } }]);
+      var c = r.grille[i][d], dt = r.dates[d], fe = ferie(dt);
+      var jourTxt = P.t(dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + (fe ? ' (férié)' : ''));
+      if (c.abs && c.abs !== 'R') {
+        var ca = COUL_PDF[c.abs];
+        body.push([jourTxt, { content: P.t(ABSENCES[c.abs].nom), colSpan: 3, styles: { fillColor: ca[0], textColor: ca[1], fontStyle: 'bold' } }]);
+      } else if (c.vacs.length) {
+        c.vacs.forEach(function (v) {
+          var cv = COUL_PDF[v.code] || COUL_PDF.J;
+          body.push([jourTxt, { content: P.t(v.nom), styles: { fillColor: cv[0], textColor: cv[1], fontStyle: 'bold', halign: 'center' } }, P.t(heure(v.debut) + ' - ' + heure(v.debut + v.duree)), h(v.duree)]);
+        });
+      } else {
+        body.push([{ content: jourTxt, styles: { textColor: C.clair, fontSize: 8, cellPadding: 0.9 } }, { content: 'Repos', colSpan: 3, styles: { textColor: C.clair, fontSize: 8, cellPadding: 0.9 } }]);
+      }
+    }
+    doc.autoTable({
+      startY: y, theme: 'grid', margin: { left: 12, right: 12, bottom: 14 }, head: [['Jour', 'Vacation', 'Horaires', 'Durée']], body: body, rowPageBreak: 'avoid',
+      styles: { font: 'helvetica', fontSize: 9.5, cellPadding: 1.8, lineColor: C.ligne, lineWidth: 0.15, textColor: C.encre },
+      headStyles: { fillColor: C.encre, textColor: 255, fontStyle: 'bold' },
+      columnStyles: { 0: { cellWidth: 62 }, 1: { cellWidth: 40 }, 3: { cellWidth: 20, halign: 'right' } }
+    });
+    var y2 = doc.lastAutoTable.finalY + 6;
+    if (y2 > doc.internal.pageSize.getHeight() - 40) { doc.addPage(); y2 = 20; }
+    y2 = P.grille(doc, y2, [['Total sur la période', h(e.heures)], ['Moyenne par semaine', h(e.heures / p.semaines)], ['Nuits', String(e.nuits)],
+      ['Heures de nuit (21h-6h)', h(e.hNuit)], ['Heures le dimanche', h(e.hDim)], ['Heures les jours fériés', h(e.hFerie)]], 3);
+    P.pieds(doc, 'Planning de ' + e.nom + (p.site ? ' · ' + p.site : '') + ' · ' + periodeTexte(r));
+    doc.save(P.nomFichier('planning ' + e.nom + ' ' + iso(r.depart)));
+  }
+
   function copier(texte, message) {
     var zone = resultat.querySelector('.pl-copie');
     function ok() { if (zone) zone.textContent = message; }
@@ -500,7 +647,8 @@
     var choix = resultat.querySelector('#pl-agent-choix'), i = choix ? +choix.value : 0;
     switch (bt.dataset.act) {
       case 'csv': exporterCsv(); break;
-      case 'imprimer': window.print(); break;
+      case 'pdf': window.PertecPDF.fabriquer(bt, pdfPlanning); break;
+      case 'pdf-agent': window.PertecPDF.fabriquer(bt, function (jsPDF) { pdfAgent(jsPDF, i); }); break;
       case 'ics': exporterIcs(i); break;
       case 'copier': copier(texteAgent(i), 'Planning de ' + dernier.etats[i].nom + ' copié : collez-le dans un SMS, WhatsApp ou un e-mail.'); break;
       case 'partager': navigator.share({ title: 'Planning ' + dernier.etats[i].nom, text: texteAgent(i) }).catch(function () {}); break;

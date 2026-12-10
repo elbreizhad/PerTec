@@ -13,7 +13,7 @@ $article = article_debut(
 
         <div class="article-answer glass">
           <p class="article-answer-label">Modèles gratuits</p>
-          <p>Deux modèles à remplir en ligne puis imprimer ou enregistrer en PDF, sans inscription : le <a href="/outils/rapport-de-ronde">modèle de rapport de ronde</a> et le <a href="/outils/main-courante">modèle de main courante</a>.</p>
+          <p>Deux modèles à remplir en ligne puis télécharger en PDF, sans inscription : le <a href="/outils/rapport-de-ronde">modèle de rapport de ronde</a> et le <a href="/outils/main-courante">modèle de main courante</a>.</p>
         </div>
 
         <h2>Rapport de ronde ou main courante : quelle différence ?</h2>
@@ -64,7 +64,7 @@ $article = article_debut(
         <h2>Questions fréquentes</h2>
 <?php article_faq([
     ['Les modèles de rapport de ronde et de main courante sont-ils gratuits ?', 'Oui, gratuits et sans inscription. Ils se remplissent dans le navigateur, rien n\'est envoyé sur internet, tout est sauvegardé sur votre appareil, puis ils s\'impriment ou s\'enregistrent en PDF.'],
-    ['Peut-on imprimer des pages vierges ?', 'Oui : videz le modèle, ajoutez le nombre de lignes voulu, puis imprimez. Vous obtenez des pages A4 paysage à remplir à la main.'],
+    ['Peut-on imprimer des pages vierges ?', 'Oui : commencez un nouveau document puis téléchargez le PDF sans rien remplir. Vous obtenez des pages A4 à imprimer et remplir à la main.'],
     ['Le client peut-il demander à consulter la main courante ?', 'Cela dépend du contrat. Beaucoup de donneurs d\'ordre demandent un accès ou une transmission régulière des rapports : prévoyez-le dans vos documents et votre organisation.'],
 ]); ?>
 

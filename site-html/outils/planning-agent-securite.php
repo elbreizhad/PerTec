@@ -18,7 +18,7 @@ $schemaJson = json_encode([
             'isAccessibleForFree' => true,
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
             'description' => 'Outil gratuit en ligne pour créer le planning des agents de sécurité privée : cycles 2×12 h, 3×8 h, jour ou nuit, vérification des 11 h de repos, du plafond d\'heures hebdomadaire et du jour de repos, export Excel et PDF.',
-            'featureList' => ['Cycles 2×12 h et 3×8 h', 'Couverture 24 h/24 multi-postes', 'Vérification des 11 h de repos', 'Plafond d\'heures par semaine', 'Congés, absences et formations', 'Modification à la main avec recalcul automatique', 'Heures de nuit, de dimanche et de jours fériés', 'Contrat et préférence jour ou nuit par agent', 'Envoi du planning par SMS ou WhatsApp', 'Export agenda (.ics), Excel (CSV) et PDF', 'Sauvegarde automatique dans le navigateur'],
+            'featureList' => ['Cycles 2×12 h et 3×8 h', 'Couverture 24 h/24 multi-postes', 'Vérification des 11 h de repos', 'Plafond d\'heures par semaine', 'Congés, absences et formations', 'Modification à la main avec recalcul automatique', 'Heures de nuit, de dimanche et de jours fériés', 'Contrat et préférence jour ou nuit par agent', 'Envoi du planning par SMS ou WhatsApp', 'PDF mis en page pour l\'équipe et pour chaque agent', 'Export agenda (.ics) et Excel (CSV)', 'Sauvegarde automatique dans le navigateur'],
             'provider' => ['@id' => 'https://pertec.fr/#entreprise'],
         ],
         [
@@ -31,7 +31,7 @@ $schemaJson = json_encode([
         ],
     ],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-$extraScripts = '  <script src="' . asset('/js/planning-securite.js') . '" defer></script>' . "\n";
+$extraScripts = '  <script src="' . asset('/js/pdf-outils.js') . '" defer></script>' . "\n" . '  <script src="' . asset('/js/planning-securite.js') . '" defer></script>' . "\n";
 
 require_once dirname(__DIR__) . '/includes/header.php';
 ?>
@@ -145,6 +145,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <div class="faq-list">
 <?php foreach ([
     ['Le générateur de planning est-il vraiment gratuit ?', 'Oui, entièrement gratuit et sans inscription. Le calcul se fait dans votre navigateur : les noms des agents ne sont jamais envoyés sur internet.'],
+    ['Comment obtenir le planning en PDF ?', 'Cliquez sur « Télécharger le PDF » : vous obtenez un fichier A4 paysage en couleurs, avec le planning par période de 4 semaines, les jours fériés repérés et le récapitulatif des heures par agent. Chaque agent peut aussi recevoir son propre PDF, jour par jour.'],
     ['Comment exporter le planning vers Excel ?', 'Cliquez sur « Télécharger pour Excel » : vous obtenez un fichier CSV qui s\'ouvre directement dans Excel, LibreOffice ou Google Sheets, avec une ligne par agent et une colonne par jour.'],
     ['Que signifie « vacation non couverte » ?', 'C\'est une vacation que le générateur n\'a pu attribuer à aucun agent sans enfreindre une règle (repos de 11 h, plafond hebdomadaire, jour de repos). Ajoutez un agent, réduisez la couverture ou relevez le plafond si votre accord le permet.'],
     ['Comment poser un congé ou une absence ?', 'Une fois le planning généré, cliquez sur la case de l\'agent et du jour, puis choisissez Congé payé, Absence, Formation ou Repos imposé. Le planning est recalculé autour, et la case reste fixée même si vous régénérez.'],

@@ -4,7 +4,7 @@ $pageTitle = 'Main courante sécurité : modèle gratuit à remplir | Pertec';
 $pageDescription = 'Modèle de main courante pour agent de sécurité à remplir en ligne : prise de service, rondes, appels, visiteurs, incidents. Impression et PDF, gratuit.';
 $canonicalUrl = '/outils/main-courante';
 $activeMenu = 'outils';
-$ogData = ['title' => 'Modèle de main courante gratuit', 'description' => 'Main courante d\'agent de sécurité à remplir en ligne, imprimer ou enregistrer en PDF.'];
+$ogData = ['title' => 'Modèle de main courante gratuit', 'description' => 'Main courante d\'agent de sécurité à remplir en ligne puis télécharger en PDF.'];
 $schemaJson = json_encode([
     '@context' => 'https://schema.org',
     '@graph' => [
@@ -17,7 +17,7 @@ $schemaJson = json_encode([
             'inLanguage' => 'fr-FR',
             'isAccessibleForFree' => true,
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
-            'description' => 'Modèle gratuit de main courante pour agent de sécurité, à compléter dans le navigateur puis à imprimer ou enregistrer en PDF.',
+            'description' => 'Modèle gratuit de main courante pour agent de sécurité, à compléter dans le navigateur puis à télécharger en PDF.',
             'featureList' => ['Événement horodaté en un bouton', 'Alarmes et incidents mis en évidence', 'Sauvegarde automatique', 'Envoi par e-mail, export Excel et PDF', 'Utilisable sur téléphone'],
             'provider' => ['@id' => 'https://pertec.fr/#entreprise'],
         ],
@@ -31,7 +31,7 @@ $schemaJson = json_encode([
         ],
     ],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-$extraScripts = '  <script src="' . asset('/js/fiches.js') . '" defer></script>' . "\n";
+$extraScripts = '  <script src="' . asset('/js/pdf-outils.js') . '" defer></script>' . "\n" . '  <script src="' . asset('/js/fiches.js') . '" defer></script>' . "\n";
 
 $evenements = [['', 'Prise de service', 'Prise de poste, passation des consignes avec l\'équipe précédente'], ['', 'Ronde', ''], ['', 'Appel', ''], ['', 'Visiteur', ''], ['', '', ''], ['', '', ''], ['', '', ''], ['', 'Fin de service', 'Passation des consignes à l\'équipe suivante']];
 $natures = ['', 'Prise de service', 'Ronde', 'Appel', 'Visiteur', 'Livraison', 'Alarme', 'Incident', 'Intervention', 'Consigne', 'Fin de service'];
@@ -78,13 +78,13 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <p class="fiche-bilan" aria-live="polite"></p>
         <p class="fiche-astuce">« Événement maintenant » ajoute une ligne à l'heure actuelle. Touchez une case « Heure » vide pour l'horodater. Tout est enregistré automatiquement dans ce navigateur.</p>
         <div class="fiche-actions">
-          <button type="button" class="btn btn-primary btn-sm" data-fiche-maintenant>+ Événement maintenant</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-fiche-maintenant>+ Événement maintenant</button>
           <button type="button" class="btn btn-secondary btn-sm" data-fiche-ajout>+ Ligne vide</button>
           <button type="button" class="btn btn-secondary btn-sm" data-fiche-copier>Copier (e-mail, SMS)</button>
           <button type="button" class="btn btn-secondary btn-sm" data-fiche-email>Envoyer par e-mail</button>
           <button type="button" class="btn btn-secondary btn-sm" data-fiche-csv>Excel</button>
           <button type="button" class="btn btn-secondary btn-sm" data-fiche-vider>Nouvelle vacation</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-fiche-imprimer>Imprimer / PDF</button>
+          <button type="button" class="btn btn-primary btn-sm" data-fiche-pdf>Télécharger le PDF</button>
         </div>
         <p class="fiche-info" aria-live="polite"></p>
       </div>
@@ -117,15 +117,15 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <p>La durée de conservation et la forme exacte (registre papier relié, fichier, application) dépendent de votre contrat et des exigences du client : vérifiez-les dans le cahier des consignes du site.</p>
 
         <h2>Main courante papier ou électronique ?</h2>
-        <p>Ce modèle convient pour imprimer des pages vierges ou pour tenir une main courante numérique simple, enregistrée en PDF à chaque vacation. Pour plusieurs sites, une main courante électronique partagée (horodatage automatique, photos, consultation par le client) fait gagner du temps et renforce la confiance. Je développe ce type d'<a href="/sur-mesure">outil sur mesure</a>, et le <a href="/outils/planning-agent-securite">générateur de planning d'agents</a> est déjà disponible gratuitement.</p>
+        <p>Ce modèle convient pour tenir une main courante numérique simple, téléchargée en PDF à chaque vacation, ou pour obtenir des pages vierges à imprimer. Pour plusieurs sites, une main courante électronique partagée (horodatage automatique, photos, consultation par le client) fait gagner du temps et renforce la confiance. Je développe ce type d'<a href="/sur-mesure">outil sur mesure</a>, et le <a href="/outils/planning-agent-securite">générateur de planning d'agents</a> est déjà disponible gratuitement.</p>
 
         <h2>Questions fréquentes</h2>
         <div class="faq-list">
 <?php foreach ([
-    ['Le modèle de main courante est-il gratuit ?', 'Oui, gratuit et sans inscription. Vous pouvez le remplir en ligne ou imprimer des pages vierges.'],
+    ['Le modèle de main courante est-il gratuit ?', 'Oui, gratuit et sans inscription. Vous pouvez la remplir en ligne et la télécharger en PDF, ou obtenir des pages vierges.'],
     ['Que se passe-t-il si je ferme la page ?', 'Rien n\'est perdu : la main courante est enregistrée en continu dans votre navigateur et réapparaît quand vous revenez sur la page depuis le même appareil. Rien n\'est envoyé sur internet. Pour l\'archiver, envoyez-la par e-mail ou enregistrez-la en PDF.'],
     ['Peut-on la remplir sur un téléphone ?', 'Oui. Sur téléphone, chaque événement s\'affiche comme une fiche facile à remplir, et le bouton « Événement maintenant » ajoute une ligne à l\'heure actuelle.'],
-    ['Peut-on imprimer une main courante vierge ?', 'Oui : cliquez sur « Nouvelle vacation », ajoutez le nombre de lignes voulu avec « Ligne vide », puis « Imprimer ». Vous obtenez une page A4 paysage prête à être remplie à la main.'],
+    ['Peut-on imprimer une main courante vierge ?', 'Oui : cliquez sur « Nouvelle vacation », puis « Télécharger le PDF » sans remplir de ligne. Vous obtenez une page A4 avec des lignes vides, prête à être imprimée et remplie à la main.'],
     ['Quelle différence avec le rapport de ronde ?', 'La main courante est le journal de toute la vacation. Le rapport de ronde détaille un passage précis sur les points de contrôle du site.'],
 ] as [$q, $r]): ?>
           <div class="faq-item glass">

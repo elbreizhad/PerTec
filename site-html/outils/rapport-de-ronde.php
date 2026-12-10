@@ -2,10 +2,10 @@
 require_once dirname(__DIR__) . '/config/site.php';
 require_once dirname(__DIR__) . '/includes/conseils.php';
 $pageTitle = 'Modèle rapport de ronde gratuit (agent de sécurité) | Pertec';
-$pageDescription = 'Modèle de rapport de ronde à remplir en ligne puis imprimer ou enregistrer en PDF : points de contrôle, heures, anomalies, actions. Gratuit, sans inscription.';
+$pageDescription = 'Modèle de rapport de ronde à remplir en ligne, même sur téléphone, puis télécharger en PDF : points de contrôle, heures, anomalies, photos. Gratuit, sans inscription.';
 $canonicalUrl = '/outils/rapport-de-ronde';
 $activeMenu = 'outils';
-$ogData = ['title' => 'Modèle de rapport de ronde gratuit', 'description' => 'Rapport de ronde d\'agent de sécurité à remplir en ligne, imprimer ou enregistrer en PDF.'];
+$ogData = ['title' => 'Modèle de rapport de ronde gratuit', 'description' => 'Rapport de ronde d\'agent de sécurité à remplir en ligne puis télécharger en PDF.'];
 $schemaJson = json_encode([
     '@context' => 'https://schema.org',
     '@graph' => [
@@ -18,7 +18,7 @@ $schemaJson = json_encode([
             'inLanguage' => 'fr-FR',
             'isAccessibleForFree' => true,
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
-            'description' => 'Modèle gratuit de rapport de ronde pour agent de sécurité, à compléter dans le navigateur puis à imprimer ou enregistrer en PDF.',
+            'description' => 'Modèle gratuit de rapport de ronde pour agent de sécurité, à compléter dans le navigateur puis à télécharger en PDF.',
             'featureList' => ['Heure de passage en un toucher', 'Parcours enregistré par site', 'Anomalies mises en évidence', 'Photo par point de contrôle', 'Sauvegarde automatique', 'Envoi par e-mail, export Excel et PDF', 'Utilisable sur téléphone'],
             'provider' => ['@id' => 'https://pertec.fr/#entreprise'],
         ],
@@ -32,7 +32,7 @@ $schemaJson = json_encode([
         ],
     ],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-$extraScripts = '  <script src="' . asset('/js/fiches.js') . '" defer></script>' . "\n";
+$extraScripts = '  <script src="' . asset('/js/pdf-outils.js') . '" defer></script>' . "\n" . '  <script src="' . asset('/js/fiches.js') . '" defer></script>' . "\n";
 
 $points = ['Accès principal / portail', 'Issues de secours', 'Parking', 'Locaux techniques', 'Quais / zone de stockage', 'Bureaux', 'Clôture / périmètre', 'Éclairage extérieur'];
 
@@ -43,7 +43,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
     <div class="container">
       <nav class="article-breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/outils/">Outils</a> › <span>Rapport de ronde</span></nav>
       <div class="hero-badge" data-animate><span class="dot"></span>Modèle gratuit · à remplir en ligne</div>
-      <h1 data-animate>Modèle de rapport de ronde <span class="gradient-text">à remplir et imprimer</span></h1>
+      <h1 data-animate>Modèle de rapport de ronde <span class="gradient-text">à remplir et télécharger en PDF</span></h1>
       <p data-animate>Remplissez-le sur téléphone pendant la ronde : l'heure se met d'un toucher, les anomalies ressortent en rouge, une photo s'ajoute en un clic. Enregistrez le parcours de chaque site une fois pour toutes, puis envoyez le rapport par e-mail ou en PDF. Rien n'est envoyé sur internet.</p>
     </div>
   </section>
@@ -83,7 +83,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <button type="button" class="btn btn-secondary btn-sm" data-fiche-email>Envoyer par e-mail</button>
           <button type="button" class="btn btn-secondary btn-sm" data-fiche-csv>Excel</button>
           <button type="button" class="btn btn-secondary btn-sm" data-fiche-vider>Nouveau rapport</button>
-          <button type="button" class="btn btn-primary btn-sm" data-fiche-imprimer>Imprimer / PDF</button>
+          <button type="button" class="btn btn-primary btn-sm" data-fiche-pdf>Télécharger le PDF</button>
         </div>
         <p class="fiche-info" aria-live="polite"></p>
       </div>
@@ -110,7 +110,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <ol>
           <li>Indiquez le site, remplacez les points de contrôle proposés par ceux de votre parcours, puis cliquez sur « Enregistrer le parcours de ce site » : il sera rechargé automatiquement à chaque ronde.</li>
           <li>Pendant la ronde, touchez la case « Heure » à chaque point : l'heure actuelle s'inscrit. Choisissez « Anomalie » si besoin, décrivez-la et ajoutez une photo.</li>
-          <li>En fin de ronde, envoyez le rapport par e-mail, copiez-le dans un message, ou enregistrez-le en PDF pour l'archiver ou l'envoyer au client.</li>
+          <li>En fin de ronde, envoyez le rapport par e-mail, copiez-le dans un message, ou téléchargez-le en PDF pour l'archiver ou l'envoyer au client.</li>
         </ol>
         <p>Pour consigner tous les événements de la vacation (prise de poste, appels, visiteurs, incidents), utilisez le <a href="/outils/main-courante">modèle de main courante</a>. Pour organiser les vacations de vos agents, essayez le <a href="/outils/planning-agent-securite">générateur de planning gratuit</a>.</p>
 
@@ -120,10 +120,10 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <h2>Questions fréquentes</h2>
         <div class="faq-list">
 <?php foreach ([
-    ['Le modèle de rapport de ronde est-il gratuit ?', 'Oui, gratuit et sans inscription. Vous pouvez le remplir en ligne et l\'imprimer autant de fois que nécessaire.'],
+    ['Le modèle de rapport de ronde est-il gratuit ?', 'Oui, gratuit et sans inscription. Vous pouvez le remplir en ligne et le télécharger en PDF autant de fois que nécessaire.'],
     ['Que se passe-t-il si je ferme la page ?', 'Rien n\'est perdu : le rapport est enregistré en continu dans votre navigateur et réapparaît quand vous revenez sur la page depuis le même appareil. Rien n\'est envoyé sur internet. Seules les photos ne sont pas conservées : imprimez ou enregistrez le PDF avant de fermer.'],
     ['Comment ne pas retaper les points de contrôle à chaque ronde ?', 'Saisissez le nom du site et ses points de contrôle, puis cliquez sur « Enregistrer le parcours de ce site ». À la prochaine ronde, choisissez le site : son parcours se charge tout seul. Vous pouvez enregistrer autant de sites que nécessaire.'],
-    ['Comment obtenir le rapport en PDF ?', 'Cliquez sur « Imprimer / enregistrer en PDF », puis choisissez « Enregistrer au format PDF » comme imprimante. Le rapport est mis en page en A4 paysage.'],
+    ['Comment obtenir le rapport en PDF ?', 'Cliquez sur « Télécharger le PDF » : le fichier est créé directement sur votre appareil, mis en page en A4, avec les anomalies en évidence, la synthèse, la signature et les photos jointes. Il est prêt à être envoyé au client ou archivé.'],
     ['Quelle différence entre rapport de ronde et main courante ?', 'Le rapport de ronde décrit un passage précis sur des points de contrôle. La main courante est le journal chronologique de toute la vacation : prises de service, rondes, appels, visiteurs, incidents.'],
 ] as [$q, $r]): ?>
           <div class="faq-item glass">

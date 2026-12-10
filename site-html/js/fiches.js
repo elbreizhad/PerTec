@@ -174,6 +174,106 @@
       document.body.appendChild(a); a.click(); a.remove();
     }
 
+    /* ----- PDF ----- */
+    function pdf(jsPDF) {
+      var P = window.PertecPDF, C = P.couleurs, t = P.t;
+      var doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      var L = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), m = 12;
+      var titre = fiche.querySelector('.fiche-titre h2').textContent.trim();
+      var numero = fiche.querySelector('.fiche-titre input');
+      var droite = numero && numero.value.trim() ? fiche.querySelector('.fiche-titre span').firstChild.textContent.trim() + ' ' + numero.value.trim() : '';
+      var y = P.entete(doc, titre, '', droite);
+      var infos = [], date = '';
+      fiche.querySelectorAll('.fiche-entete label').forEach(function (lab) {
+        var c = lab.querySelector('input, select, textarea'); if (!c) return;
+        var v = c.value;
+        if (c.type === 'date' && v) { v = v.split('-').reverse().join('/'); date = v; }
+        infos.push([lab.firstChild.textContent.trim(), v]);
+      });
+      y = P.grille(doc, y + 2, infos, 3) + 1;
+
+      // Tableau
+      var lignes = [], styles = [], photos = [];
+      Array.prototype.forEach.call(corps.rows, function (tr) {
+        var vals = champs(tr).map(function (c) { return c.value.trim(); });
+        var pertinente = type === 'ronde' ? vals.some(Boolean) : vals.some(function (v, i) { return v && champs(tr)[i].tagName !== 'SELECT'; });
+        if (!pertinente) return;
+        lignes.push(vals.map(t));
+        styles.push(tr.classList.contains('fiche-anomalie') ? 'anomalie' : tr.classList.contains('fiche-nonvu') ? 'nonvu' : '');
+        tr.querySelectorAll('.fiche-photo img').forEach(function (img) {
+          var pt = tr.querySelector('[data-point]'), hr = tr.querySelector('input[type=time]');
+          photos.push({ img: img, legende: [hr && hr.value, pt && pt.value, vals[2]].filter(Boolean).join(' · ') });
+        });
+      });
+      // Bilan
+      var anomalies = corps.querySelectorAll('tr.fiche-anomalie').length;
+      if (bilans.length && lignes.length) {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor.apply(doc, anomalies ? C.rouge : C.vert);
+        doc.text(t(bilans[0].textContent), m, y + 2); y += 6;
+      }
+
+      var colonnes = type === 'ronde'
+        ? { 0: { cellWidth: 15, halign: 'center' }, 1: { cellWidth: 44, fontStyle: 'bold' }, 2: { cellWidth: 22, halign: 'center' } }
+        : { 0: { cellWidth: 15, halign: 'center' }, 1: { cellWidth: 31, fontStyle: 'bold' }, 4: { cellWidth: 16, halign: 'center' } };
+      var iEtat = type === 'ronde' ? 2 : 1;
+      doc.autoTable({
+        startY: y, theme: 'grid', margin: { left: m, right: m, bottom: 16 },
+        head: [entetes.map(t)], body: lignes.length ? lignes : Array.apply(null, Array(15)).map(function () { return entetes.map(function () { return { content: '', styles: { minCellHeight: 11 } }; }); }),
+        styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.8, valign: 'top', lineColor: C.ligne, lineWidth: 0.15, textColor: C.encre, minCellHeight: 8 },
+        headStyles: { fillColor: C.encre, textColor: 255, fontStyle: 'bold', fontSize: 8, valign: 'middle' },
+        columnStyles: colonnes,
+        didParseCell: function (data) {
+          if (data.section !== 'body') return;
+          var st = styles[data.row.index];
+          if (st === 'anomalie') { data.cell.styles.fillColor = C.rougeFond; if (data.column.index === iEtat) { data.cell.styles.textColor = C.rouge; data.cell.styles.fontStyle = 'bold'; } }
+          else if (st === 'nonvu') data.cell.styles.fillColor = [255, 251, 235];
+        }
+      });
+      y = doc.lastAutoTable.finalY + 6;
+
+      // Cadres du bas (synthèse, signature)
+      var cadres = Array.prototype.map.call(fiche.querySelectorAll('.fiche-pied label'), function (lab) {
+        var c = lab.querySelector('textarea, input');
+        return [lab.firstChild.textContent.trim(), c ? c.value.trim() : ''];
+      });
+      if (cadres.length) {
+        var largeur = (L - 2 * m - 6) / cadres.length;
+        var textes = cadres.map(function (c) { return doc.setFontSize(9.5) && doc.splitTextToSize(t(c[1]), largeur - 6); });
+        var haut = Math.max(28, 12 + Math.max.apply(null, textes.map(function (x) { return x.length; })) * 4.2);
+        if (y + haut > H - 18) { doc.addPage(); y = 18; }
+        cadres.forEach(function (c, k) {
+          var x = m + k * (largeur + 6);
+          doc.setDrawColor.apply(doc, C.ligne); doc.setLineWidth(0.3); doc.roundedRect(x, y, largeur, haut, 1.5, 1.5);
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor.apply(doc, C.gris); doc.text(t(c[0]).toUpperCase(), x + 3, y + 5);
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor.apply(doc, C.encre); doc.text(textes[k], x + 3, y + 11);
+        });
+        y += haut + 6;
+      }
+
+      // Photos jointes
+      if (photos.length) {
+        if (y > H - 60) { doc.addPage(); y = 18; }
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor.apply(doc, C.encre); doc.text('Photos jointes', m, y); y += 5;
+        var col = 0, lw = (L - 2 * m - 6) / 2, hauteurLigne = 0;
+        photos.forEach(function (ph) {
+          var ratio = ph.img.naturalHeight / ph.img.naturalWidth || 0.75;
+          var w = lw, hh = Math.min(lw * ratio, 85); w = hh / ratio;
+          if (y + hh + 8 > H - 16) { doc.addPage(); y = 18; col = 0; hauteurLigne = 0; }
+          var x = m + col * (lw + 6);
+          try { doc.addImage(ph.img.src, 'JPEG', x, y, w, hh); } catch (e) { /* image illisible */ }
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor.apply(doc, C.gris);
+          doc.text(doc.splitTextToSize(t(ph.legende), lw)[0] || '', x, y + hh + 4);
+          hauteurLigne = Math.max(hauteurLigne, hh + 8);
+          col++;
+          if (col === 2) { col = 0; y += hauteurLigne + 2; hauteurLigne = 0; }
+        });
+      }
+
+      var site = champSite ? champSite.value.trim() : '';
+      P.pieds(doc, [titre, site, date].filter(Boolean).join(' · '));
+      doc.save(P.nomFichier([titre, site, date.split('/').reverse().join('-') || aujourdhui()].filter(Boolean).join(' ')));
+    }
+
     /* ----- Photo (rapport de ronde) ----- */
     var entreePhoto = document.createElement('input');
     entreePhoto.type = 'file'; entreePhoto.accept = 'image/*'; entreePhoto.setAttribute('capture', 'environment'); entreePhoto.hidden = true;
@@ -194,7 +294,7 @@
         var cible = lignePhoto.querySelector('[data-photo-cible]') || lignePhoto.cells[lignePhoto.cells.length - 2];
         cible.appendChild(fig);
         URL.revokeObjectURL(img.src);
-        message('Photo ajoutée. Elle apparaît à l\'impression et dans le PDF (elle n\'est pas gardée si vous fermez la page).');
+        message('Photo ajoutée : elle sera jointe au PDF (elle n\'est pas gardée si vous fermez la page).');
       };
       img.src = URL.createObjectURL(f);
       entreePhoto.value = '';
@@ -219,6 +319,7 @@
         var d = l.querySelector('textarea'); if (d) d.focus();
         majBilan(); sauver();
       }
+      else if (b.hasAttribute('data-fiche-pdf')) window.PertecPDF.fabriquer(b, pdf);
       else if (b.hasAttribute('data-fiche-imprimer')) window.print();
       else if (b.hasAttribute('data-fiche-copier')) copier();
       else if (b.hasAttribute('data-fiche-email')) email();
