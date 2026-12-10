@@ -50,7 +50,7 @@ function stats_update(callable $update): void {
  */
 function stats_should_skip(): bool {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') return true;
-    if (!empty($_COOKIE[STATS_NOSTATS_COOKIE])) return true;
+    if (suivi_est_admin()) return true;
     if (($_SERVER['REDIRECT_STATUS'] ?? '') === '404') return true;
 
     $purpose = strtolower(($_SERVER['HTTP_SEC_PURPOSE'] ?? '') . ($_SERVER['HTTP_PURPOSE'] ?? ''));
@@ -118,7 +118,11 @@ function stats_track_pageview(): void {
  * Compte une conversion : 'devis' ou 'estimations'.
  */
 function stats_track_event(string $event): void {
-    if (!empty($_COOKIE[STATS_NOSTATS_COOKIE])) return;
+    // Le journal garde aussi les demandes de l'administrateur (marquées comme siennes)
+    if (suivi_est_admin()) {
+        suivi_conversion($event);
+        return;
+    }
 
     suivi_conversion($event);
     stats_update(function (array $day) use ($event) {

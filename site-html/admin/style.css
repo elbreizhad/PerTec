@@ -553,3 +553,18 @@ a:hover { text-decoration: underline; }
 .entonnoir-perte { color: #f87171; font-size: 0.82rem; margin-left: 0.3rem; }
 .entonnoir-barre { height: 10px; border-radius: 5px; background: rgba(255,255,255,0.07); overflow: hidden; }
 .entonnoir-barre span { display: block; height: 100%; min-width: 2px; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 5px; }
+
+/* Visiteurs : filtres, chemins, vos visites */
+.filtres-parcours { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; margin: 0 0 1.25rem; padding: 1rem; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); font-size: 0.85rem; color: var(--gray-400); }
+.filtres-parcours label { display: flex; flex-direction: column; gap: 0.3rem; }
+.filtres-parcours select, .filtres-parcours input[type=search] { background: var(--dark); color: var(--white); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 0.45rem 0.6rem; font: inherit; min-width: 180px; }
+.filtres-parcours .filtre-case { flex-direction: row; align-items: center; gap: 0.4rem; padding-bottom: 0.45rem; }
+.filtres-total { margin-left: auto; padding-bottom: 0.45rem; color: var(--white); font-weight: 600; }
+.chemins { margin-bottom: 1.5rem; }
+.chemins h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+.chemins .chemin { font-size: 0.85rem; overflow-wrap: anywhere; }
+.vos-visites { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 0.75rem; }
+.vos-visites p { margin-bottom: 0.6rem; font-size: 0.9rem; }
+.vos-visites code { font-size: 0.85rem; }
+.ip-ligne { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; }
+.btn-link { background: none; border: 0; color: var(--primary-light); padding: 0.3rem 0.4rem; cursor: pointer; text-decoration: underline; font: inherit; font-size: 0.85rem; }

@@ -136,12 +136,39 @@ function suivi_ecrire(array $ligne): void {
 }
 
 /**
+ * Adresses IP de l'administrateur (sa box, son bureau…), enregistrées depuis l'admin.
+ * Seul usage : reconnaître ses propres visites pour les mettre à part.
+ */
+function suivi_ips_admin_fichier(): string {
+    return pertec_data_subdir('stats') . '/admin-ips.json';
+}
+
+function suivi_ips_admin(): array {
+    $ips = json_decode((string) @file_get_contents(suivi_ips_admin_fichier()), true);
+    return is_array($ips) ? $ips : [];
+}
+
+function suivi_ips_admin_enregistrer(array $ips): void {
+    @file_put_contents(suivi_ips_admin_fichier(), json_encode(array_values(array_unique($ips))), LOCK_EX);
+}
+
+/**
+ * Cette visite est-elle celle de l'administrateur ? (appareil marqué ou adresse IP enregistrée)
+ */
+function suivi_est_admin(): bool {
+    static $admin = null;
+    if ($admin === null) {
+        $admin = !empty($_COOKIE[STATS_NOSTATS_COOKIE]) || in_array($_SERVER['REMOTE_ADDR'] ?? '', suivi_ips_admin(), true);
+    }
+    return $admin;
+}
+
+/**
  * Note la page vue (robots compris). Renvoie l'identifiant de la page pour le
  * script de suivi, ou null si le script ne doit pas être chargé.
  */
 function suivi_page(string $page, ?string $source): ?string {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') return null;
-    if (!empty($_COOKIE[STATS_NOSTATS_COOKIE])) return null;
     $purpose = strtolower(($_SERVER['HTTP_SEC_PURPOSE'] ?? '') . ($_SERVER['HTTP_PURPOSE'] ?? ''));
     if (strpos($purpose, 'prefetch') !== false) return null;
 
@@ -167,6 +194,7 @@ function suivi_page(string $page, ?string $source): ?string {
         'l' => empty($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? 0 : 1,
         'b' => $robot[0] ?? null,
         'c' => $robot[1] ?? null,
+        'a' => suivi_est_admin() ? 1 : 0,
     ]);
 
     return $robot === null ? $pv : null;
@@ -201,8 +229,7 @@ function suivi_evenement(array $e): void {
  * Demande de devis ou d'estimation envoyée pendant la visite.
  */
 function suivi_conversion(string $type): void {
-    if (!empty($_COOKIE[STATS_NOSTATS_COOKIE])) return;
-    suivi_ecrire(['k' => 'conv', 'x' => $type]);
+    suivi_ecrire(['k' => 'conv', 'x' => $type, 'a' => suivi_est_admin() ? 1 : 0]);
 }
 
 /**
@@ -223,7 +250,7 @@ function suivi_charger(DateTimeImmutable $debut, DateTimeImmutable $fin): array 
 
 /**
  * Regroupe le journal en visites (même visiteur, moins de 30 min entre deux actions)
- * et classe chaque visite : humain, robot connu ou robot suspect.
+ * et classe chaque visite : humain, administrateur (vous), robot connu ou robot suspect.
  */
 function suivi_visites(array $lignes): array {
     usort($lignes, fn($a, $b) => $a['t'] <=> $b['t']);
@@ -240,12 +267,13 @@ function suivi_visites(array $lignes): array {
                 $i = count($visites);
                 $visites[$i] = ['visiteur' => $v, 'debut' => $l['t'], 'fin' => $l['t'], 'pages' => [], 'js' => false, 'webdriver' => false,
                     'source' => null, 'appareil' => $l['d'] ?? '', 'navigateur' => $l['n'] ?? '', 'ua' => $l['ua'] ?? '',
-                    'langue' => (bool) ($l['l'] ?? 1), 'robot' => $l['b'] ?? null, 'categorie' => $l['c'] ?? null, 'conversions' => [], 'tConversion' => null, 'largeur' => null];
+                    'langue' => (bool) ($l['l'] ?? 1), 'robot' => $l['b'] ?? null, 'categorie' => $l['c'] ?? null, 'conversions' => [], 'tConversion' => null, 'largeur' => null, 'admin' => false];
                 $dernier[$v] = $i;
             }
             $visites[$i]['fin'] = $l['t'];
             if ($visites[$i]['source'] === null && !empty($l['src'])) $visites[$i]['source'] = $l['src'];
             if (!empty($l['b'])) { $visites[$i]['robot'] = $l['b']; $visites[$i]['categorie'] = $l['c']; }
+            if (!empty($l['a'])) $visites[$i]['admin'] = true;
             $visites[$i]['pages'][] = ['t' => $l['t'], 'u' => $l['u'], 'q' => $l['q'] ?? '', 's' => $l['s'] ?? 200, 'clics' => [], 'saisies' => [], 'sc' => null, 'du' => null];
             $pages[$l['p']] = [$i, count($visites[$i]['pages']) - 1];
             continue;
@@ -278,6 +306,10 @@ function suivi_visites(array $lignes): array {
 
     foreach ($visites as &$visite) {
         $visite['raisons'] = [];
+        if ($visite['admin'] && !$visite['robot']) {
+            $visite['type'] = 'admin';
+            continue;
+        }
         if ($visite['robot']) {
             $visite['type'] = 'robot';
             continue;

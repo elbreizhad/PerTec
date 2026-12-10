@@ -3,19 +3,40 @@ require_once __DIR__ . '/config.php';
 require_once dirname(__DIR__) . '/includes/stats.php';
 require_login();
 
+// Reconnaissance de vos propres visites (formulaires de l'encadré « Vos visites »)
+$_SESSION['jeton_admin'] ??= bin2hex(random_bytes(16));
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && hash_equals($_SESSION['jeton_admin'], (string) ($_POST['jeton'] ?? ''))) {
+    $ipActuelle = $_SERVER['REMOTE_ADDR'] ?? '';
+    $ips = suivi_ips_admin();
+    $cookie = ['path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax'];
+    switch ($_POST['action'] ?? '') {
+        case 'appareil_oui': setcookie(STATS_NOSTATS_COOKIE, '1', $cookie + ['expires' => time() + 365 * 86400]); break;
+        case 'appareil_non': setcookie(STATS_NOSTATS_COOKIE, '', $cookie + ['expires' => time() - 3600]); break;
+        case 'ip_ajouter': if ($ipActuelle !== '') { $ips[] = $ipActuelle; suivi_ips_admin_enregistrer($ips); } break;
+        case 'ip_retirer': suivi_ips_admin_enregistrer(array_diff($ips, [(string) ($_POST['ip'] ?? '')])); break;
+    }
+    header('Location: visiteurs.php?' . http_build_query(array_intersect_key($_GET, array_flip(['jours', 'vue', 'type']))) . '#vos-visites');
+    exit;
+}
+
 $periodes = [1 => 'Aujourd\'hui', 7 => '7 jours', 30 => '30 jours'];
 $jours = (int) ($_GET['jours'] ?? 7);
 if (!isset($periodes[$jours])) $jours = 7;
 $vues = ['parcours' => 'Parcours', 'entonnoirs' => 'Étapes vers le devis', 'interets' => 'Ce qui intéresse', 'robots' => 'Robots'];
 $vue = $_GET['vue'] ?? 'parcours';
 if (!isset($vues[$vue])) $vue = 'parcours';
-$filtre = ($_GET['type'] ?? '') === 'suspect' ? 'suspect' : 'humain';
+$filtre = in_array($_GET['type'] ?? '', ['suspect', 'admin'], true) ? $_GET['type'] : 'humain';
+// Filtres d'analyse des parcours
+$fSource = (string) ($_GET['source'] ?? '');
+$fEntree = trim((string) ($_GET['entree'] ?? ''));
+$fContact = !empty($_GET['contact']);
+$fDemande = !empty($_GET['demande']);
 
 $fin = new DateTimeImmutable('today');
 $debut = $fin->modify('-' . ($jours - 1) . ' days');
 $visites = suivi_visites(suivi_charger($debut, $fin));
 
-$parType = ['humain' => [], 'robot' => [], 'suspect' => []];
+$parType = ['humain' => [], 'admin' => [], 'robot' => [], 'suspect' => []];
 foreach ($visites as $v) $parType[$v['type']][] = $v;
 $humains = $parType['humain'];
 $nbDemandes = array_sum(array_map(fn($v) => count($v['conversions']), $humains));
@@ -120,7 +141,38 @@ foreach ($visites as $v) {
 arsort($scans);
 uasort($introuvables, fn($a, $b) => [$b['personnes'], $b['n']] <=> [$a['personnes'], $a['n']]);
 $suspects = array_reverse($parType['suspect']);
-$liste = array_slice(array_reverse($filtre === 'suspect' ? $parType['suspect'] : $humains), 0, 150);
+// Liste des parcours selon le type et les filtres
+$aContacte = fn($v) => (bool) array_filter($v['pages'], fn($p) => array_filter($p['clics'], fn($c) => in_array($c['h'], ['tel:', 'mailto:', 'formulaire'], true) || str_starts_with($c['h'], '/contact')));
+$sourcesDispo = array_values(array_unique(array_map(fn($v) => $v['source'] ?? 'Navigation interne', $parType[$filtre])));
+sort($sourcesDispo);
+$selection = array_values(array_filter($parType[$filtre], function ($v) use ($fSource, $fEntree, $fContact, $fDemande, $aContacte) {
+    if ($fSource !== '' && ($v['source'] ?? 'Navigation interne') !== $fSource) return false;
+    if ($fEntree !== '' && stripos($v['pages'][0]['u'], $fEntree) === false) return false;
+    if ($fContact && !$aContacte($v)) return false;
+    if ($fDemande && !$v['conversions']) return false;
+    return true;
+}));
+$liste = array_slice(array_reverse($selection), 0, 150);
+
+// Chemins les plus fréquents (3 premières pages) parmi la sélection
+$chemins = [];
+foreach ($selection as $v) {
+    $etapes = [];
+    foreach ($v['pages'] as $p) {
+        if (end($etapes) !== $p['u']) $etapes[] = $p['u'];
+        if (count($etapes) === 3) break;
+    }
+    $cle = implode(' → ', $etapes);
+    $chemins[$cle] ??= ['n' => 0, 'contact' => 0, 'demande' => 0];
+    $chemins[$cle]['n']++;
+    if ($aContacte($v)) $chemins[$cle]['contact']++;
+    if ($v['conversions']) $chemins[$cle]['demande']++;
+}
+uasort($chemins, fn($a, $b) => $b['n'] <=> $a['n']);
+$chemins = array_slice($chemins, 0, 8, true);
+$ipActuelle = $_SERVER['REMOTE_ADDR'] ?? '';
+$ipsAdmin = suivi_ips_admin();
+$appareilMarque = !empty($_COOKIE[STATS_NOSTATS_COOKIE]);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -169,7 +221,14 @@ $liste = array_slice(array_reverse($filtre === 'suspect' ? $parType['suspect'] :
                         <span class="stat-label">Visites suspectes (robots probables)</span>
                     </div>
                 </a>
+                <a class="stat-card stat-link" href="<?= e(lien(['vue' => 'parcours', 'type' => 'admin'])) ?>">
+                    <div class="stat-content">
+                        <span class="stat-value"><?= nb(count($parType['admin'])) ?></span>
+                        <span class="stat-label">Mes visites (mises à part)</span>
+                    </div>
+                </a>
             </div>
+            <p class="stats-note" style="margin: -1rem 0 1.5rem;">Les chiffres, étapes et intérêts ne comptent que les personnes : vos visites et les robots sont toujours mis à part.</p>
 
             <nav class="vue-tabs" aria-label="Affichage">
                 <?php foreach ($vues as $cle => $label): ?>
@@ -181,16 +240,49 @@ $liste = array_slice(array_reverse($filtre === 'suspect' ? $parType['suspect'] :
             <div class="card">
                 <div class="trend-head">
                     <div>
-                        <h2><?= $filtre === 'suspect' ? 'Visites suspectes' : 'Parcours des visiteurs' ?></h2>
+                        <h2><?= ['humain' => 'Parcours des visiteurs', 'suspect' => 'Visites suspectes', 'admin' => 'Mes visites'][$filtre] ?></h2>
                         <p class="trend-sub">
-                            <?= $filtre === 'suspect' ? 'Navigateurs qui se font passer pour des personnes : à vérifier, mais très probablement des robots.' : 'Une ligne par visite, la plus récente en haut. Cliquez pour voir les pages et les clics dans l\'ordre.' ?>
+                            <?= ['humain' => 'Une ligne par visite, la plus récente en haut. Cliquez pour voir les pages et les clics dans l\'ordre.', 'suspect' => 'Navigateurs qui se font passer pour des personnes : à vérifier, mais très probablement des robots.', 'admin' => 'Vos propres passages sur le site, reconnus par votre appareil ou votre adresse IP. Ils ne comptent dans aucun chiffre.'][$filtre] ?>
                         </p>
                     </div>
                     <div class="periode-switch">
                         <a href="<?= e(lien(['type' => null])) ?>" class="btn btn-small <?= $filtre === 'humain' ? 'btn-primary' : 'btn-secondary' ?>">Personnes (<?= count($humains) ?>)</a>
                         <a href="<?= e(lien(['type' => 'suspect'])) ?>" class="btn btn-small <?= $filtre === 'suspect' ? 'btn-primary' : 'btn-secondary' ?>">Suspects (<?= count($parType['suspect']) ?>)</a>
+                        <a href="<?= e(lien(['type' => 'admin'])) ?>" class="btn btn-small <?= $filtre === 'admin' ? 'btn-primary' : 'btn-secondary' ?>">Mes visites (<?= count($parType['admin']) ?>)</a>
                     </div>
                 </div>
+
+                <form method="get" class="filtres-parcours">
+                    <input type="hidden" name="jours" value="<?= $jours ?>"><input type="hidden" name="vue" value="parcours"><input type="hidden" name="type" value="<?= e($filtre) ?>">
+                    <label>Provenance
+                        <select name="source" onchange="this.form.submit()">
+                            <option value="">Toutes</option>
+                            <?php foreach ($sourcesDispo as $src): ?><option value="<?= e($src) ?>"<?= $src === $fSource ? ' selected' : '' ?>><?= e($src) ?></option><?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label>Page d'arrivée contient
+                        <input type="search" name="entree" value="<?= e($fEntree) ?>" placeholder="ex. vernon, conseils">
+                    </label>
+                    <label class="filtre-case"><input type="checkbox" name="contact" value="1"<?= $fContact ? ' checked' : '' ?> onchange="this.form.submit()"> A cliqué pour contacter</label>
+                    <label class="filtre-case"><input type="checkbox" name="demande" value="1"<?= $fDemande ? ' checked' : '' ?> onchange="this.form.submit()"> A envoyé une demande</label>
+                    <button type="submit" class="btn btn-small btn-secondary">Filtrer</button>
+                    <?php if ($fSource !== '' || $fEntree !== '' || $fContact || $fDemande): ?><a href="<?= e(lien(['type' => $filtre === 'humain' ? null : $filtre])) ?>" class="btn btn-small btn-link">Effacer les filtres</a><?php endif; ?>
+                    <span class="filtres-total"><?= nb(count($selection)) ?> visite<?= count($selection) > 1 ? 's' : '' ?></span>
+                </form>
+
+                <?php if ($chemins && $filtre !== 'suspect'): ?>
+                <div class="chemins">
+                    <h3>Chemins les plus fréquents</h3>
+                    <table class="data-table">
+                        <thead><tr><th>Pages vues dans l'ordre (3 premières)</th><th class="num">Visites</th><th class="num">Ont cliqué pour contacter</th><th class="num">Demandes</th></tr></thead>
+                        <tbody>
+                        <?php foreach ($chemins as $chemin => $c): ?>
+                            <tr><td class="chemin"><?= e($chemin) ?></td><td class="num"><?= nb($c['n']) ?></td><td class="num"><?= $c['contact'] ? nb($c['contact']) . ' (' . round($c['contact'] / $c['n'] * 100) . ' %)' : '-' ?></td><td class="num"><?= $c['demande'] ? nb($c['demande']) : '-' ?></td></tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+                <?php endif; ?>
 
                 <?php if (!$liste): ?>
                     <p class="empty-state">Aucune visite sur cette période pour le moment.</p>
@@ -418,7 +510,36 @@ $liste = array_slice(array_reverse($filtre === 'suspect' ? $parType['suspect'] :
             </div>
 <?php endif; ?>
 
-            <p class="stats-note">Sans cookie et sans adresse IP enregistrée : une visite est reconnue le temps d'une journée par une empreinte chiffrée qui change chaque jour. Les visiteurs qui ont activé « Ne pas me suivre » ne sont pas suivis. Vos propres visites ne sont pas comptées. Journal conservé <?= SUIVI_JOURS_CONSERVES ?> jours.</p>
+            <div class="card" id="vos-visites">
+                <h2>Vos visites</h2>
+                <p class="trend-sub" style="margin-bottom: 1rem;">Pour que vos passages sur le site ne faussent pas les chiffres, ils sont reconnus et mis à part (filtre « Mes visites »). Un appareil est reconnu dès que vous vous connectez à l'admin depuis lui ; une adresse IP enregistrée reconnaît tous les appareils de cet endroit, par exemple votre téléphone sur le Wi-Fi de la maison.</p>
+                <div class="vos-visites">
+                    <form method="post">
+                        <input type="hidden" name="jeton" value="<?= e($_SESSION['jeton_admin']) ?>">
+                        <p><strong>Cet appareil</strong> : <?= $appareilMarque ? '<span class="status status-live">reconnu comme le vôtre</span>' : '<span class="status status-scheduled">non reconnu</span>' ?></p>
+                        <button type="submit" name="action" value="<?= $appareilMarque ? 'appareil_non' : 'appareil_oui' ?>" class="btn btn-small btn-secondary"><?= $appareilMarque ? 'Ne plus le reconnaître' : 'Le reconnaître comme le mien' ?></button>
+                    </form>
+                    <form method="post">
+                        <input type="hidden" name="jeton" value="<?= e($_SESSION['jeton_admin']) ?>">
+                        <p><strong>Votre adresse IP actuelle</strong> : <code><?= e($ipActuelle) ?></code> <?= in_array($ipActuelle, $ipsAdmin, true) ? '<span class="status status-live">enregistrée</span>' : '' ?></p>
+                        <?php if (!in_array($ipActuelle, $ipsAdmin, true)): ?><button type="submit" name="action" value="ip_ajouter" class="btn btn-small btn-secondary">Enregistrer cette adresse comme la mienne</button><?php endif; ?>
+                    </form>
+                    <?php if ($ipsAdmin): ?>
+                    <div>
+                        <p><strong>Adresses enregistrées</strong></p>
+                        <?php foreach ($ipsAdmin as $ip): ?>
+                        <form method="post" class="ip-ligne">
+                            <input type="hidden" name="jeton" value="<?= e($_SESSION['jeton_admin']) ?>"><input type="hidden" name="ip" value="<?= e($ip) ?>">
+                            <code><?= e($ip) ?></code> <button type="submit" name="action" value="ip_retirer" class="btn btn-small btn-link">Retirer</button>
+                        </form>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php endif; ?>
+                </div>
+                <p class="stats-note">Une box internet change parfois d'adresse : si vos visites réapparaissent parmi les personnes, enregistrez la nouvelle adresse.</p>
+            </div>
+
+            <p class="stats-note">Sans cookie de mesure et sans adresse IP de visiteur enregistrée : une visite est reconnue le temps d'une journée par une empreinte chiffrée qui change chaque jour. Les visiteurs qui ont activé « Ne pas me suivre » ne sont pas suivis. Vos propres visites sont mises à part (seules vos adresses IP, si vous les enregistrez, sont conservées). Journal conservé <?= SUIVI_JOURS_CONSERVES ?> jours.</p>
         </main>
     </div>
 </body>
