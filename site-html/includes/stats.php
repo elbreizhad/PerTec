@@ -75,6 +75,14 @@ function stats_page_path(): string {
  * Provenance d'une visite, ou null si le visiteur navigue déjà sur le site.
  */
 function stats_source(): ?string {
+    // Liens de campagne : ?utm_source=flyer, publicité Google (gclid), Facebook (fbclid)
+    if (!empty($_GET['gclid']) || !empty($_GET['gbraid']) || !empty($_GET['wbraid'])) return 'Google Ads';
+    if (!empty($_GET['utm_source'])) {
+        $campagne = preg_replace('/[^\p{L}\p{N} ._-]/u', '', mb_substr((string) $_GET['utm_source'], 0, 30));
+        if ($campagne !== '') return 'Campagne : ' . $campagne;
+    }
+    if (!empty($_GET['fbclid'])) return 'Réseaux sociaux';
+
     $referer = $_SERVER['HTTP_REFERER'] ?? '';
     if ($referer === '') return 'Accès direct';
 

@@ -201,12 +201,13 @@ function suivi_page(string $page, ?string $source): ?string {
 }
 
 /**
- * Événement envoyé par le navigateur (js/suivi.js) : 'js', 'clic' ou 'fin'.
+ * Événement envoyé par le navigateur (js/suivi.js) : 'js', 'clic', 'saisie', 'fin',
+ * 'action' (outils), 'erreur' (JavaScript) ou 'rage' (clics répétés sans effet).
  */
 function suivi_evenement(array $e): void {
     $pv = (string) ($e['p'] ?? '');
     $k = (string) ($e['k'] ?? '');
-    if (!preg_match('/^[a-f0-9]{10}$/', $pv) || !in_array($k, ['js', 'clic', 'fin', 'saisie'], true)) return;
+    if (!preg_match('/^[a-f0-9]{10}$/', $pv) || !in_array($k, ['js', 'clic', 'fin', 'saisie', 'action', 'erreur', 'rage'], true)) return;
 
     $propre = fn($s, $n) => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) $s)), 0, $n);
     $ligne = ['k' => $k, 'p' => $pv];
@@ -215,12 +216,17 @@ function suivi_evenement(array $e): void {
         $ligne['wd'] = !empty($e['wd']) ? 1 : 0;
     } elseif ($k === 'saisie') {
         $ligne['x'] = $propre($e['x'] ?? '', 60);
+    } elseif ($k === 'action' || $k === 'erreur' || $k === 'rage') {
+        $ligne['x'] = $propre($e['x'] ?? '', $k === 'erreur' ? 120 : 60);
+        $ligne['y'] = $propre($e['y'] ?? '', 60);
     } elseif ($k === 'clic') {
         $ligne['x'] = $propre($e['x'] ?? '', 80);
         $ligne['h'] = $propre($e['h'] ?? '', 120);
     } else {
         $ligne['sc'] = min(100, max(0, (int) ($e['sc'] ?? 0)));
         $ligne['du'] = min(7200, max(0, (int) ($e['du'] ?? 0)));
+        if (!empty($e['se'])) $ligne['se'] = $propre($e['se'], 60);
+        if (!empty($e['ch'])) $ligne['ch'] = min(60000, max(0, (int) $e['ch']));
     }
     suivi_ecrire($ligne);
 }
@@ -230,6 +236,13 @@ function suivi_evenement(array $e): void {
  */
 function suivi_conversion(string $type): void {
     suivi_ecrire(['k' => 'conv', 'x' => $type, 'a' => suivi_est_admin() ? 1 : 0]);
+}
+
+/**
+ * Le formulaire commencé est-il une demande (contact, devis) plutôt qu'un outil ?
+ */
+function suivi_saisie_contact(string $formulaire): bool {
+    return $formulaire === 'contact-form' || str_contains($formulaire, 'handler') || str_contains($formulaire, 'estimation') || $formulaire === 'formulaire';
 }
 
 /**
@@ -265,7 +278,7 @@ function suivi_visites(array $lignes): array {
             $i = $dernier[$v] ?? null;
             if ($i === null || $l['t'] - $visites[$i]['fin'] > 1800) {
                 $i = count($visites);
-                $visites[$i] = ['visiteur' => $v, 'debut' => $l['t'], 'fin' => $l['t'], 'pages' => [], 'js' => false, 'webdriver' => false,
+                $visites[$i] = ['visiteur' => $v, 'debut' => $l['t'], 'fin' => $l['t'], 'pages' => [], 'js' => false, 'webdriver' => false, 'actions' => [],
                     'source' => null, 'appareil' => $l['d'] ?? '', 'navigateur' => $l['n'] ?? '', 'ua' => $l['ua'] ?? '',
                     'langue' => (bool) ($l['l'] ?? 1), 'robot' => $l['b'] ?? null, 'categorie' => $l['c'] ?? null, 'conversions' => [], 'tConversion' => null, 'largeur' => null, 'admin' => false];
                 $dernier[$v] = $i;
@@ -274,7 +287,8 @@ function suivi_visites(array $lignes): array {
             if ($visites[$i]['source'] === null && !empty($l['src'])) $visites[$i]['source'] = $l['src'];
             if (!empty($l['b'])) { $visites[$i]['robot'] = $l['b']; $visites[$i]['categorie'] = $l['c']; }
             if (!empty($l['a'])) $visites[$i]['admin'] = true;
-            $visites[$i]['pages'][] = ['t' => $l['t'], 'u' => $l['u'], 'q' => $l['q'] ?? '', 's' => $l['s'] ?? 200, 'clics' => [], 'saisies' => [], 'sc' => null, 'du' => null];
+            $visites[$i]['pages'][] = ['t' => $l['t'], 'u' => $l['u'], 'q' => $l['q'] ?? '', 's' => $l['s'] ?? 200, 'clics' => [], 'saisies' => [], 'sc' => null, 'du' => null,
+                'actions' => [], 'erreurs' => [], 'rages' => [], 'se' => null, 'ch' => null];
             $pages[$l['p']] = [$i, count($visites[$i]['pages']) - 1];
             continue;
         }
@@ -301,6 +315,15 @@ function suivi_visites(array $lignes): array {
         } elseif ($l['k'] === 'fin') {
             $visites[$i]['pages'][$j]['sc'] = max($visites[$i]['pages'][$j]['sc'] ?? 0, $l['sc'] ?? 0);
             $visites[$i]['pages'][$j]['du'] = ($visites[$i]['pages'][$j]['du'] ?? 0) + ($l['du'] ?? 0);
+            if (!empty($l['se'])) $visites[$i]['pages'][$j]['se'] = $l['se'];
+            if (!empty($l['ch']) && $visites[$i]['pages'][$j]['ch'] === null) $visites[$i]['pages'][$j]['ch'] = $l['ch'];
+        } elseif ($l['k'] === 'action') {
+            $visites[$i]['pages'][$j]['actions'][] = ['t' => $l['t'], 'x' => $l['x'] ?? '', 'y' => $l['y'] ?? ''];
+            $visites[$i]['actions'][] = $l['x'] ?? '';
+        } elseif ($l['k'] === 'erreur') {
+            $visites[$i]['pages'][$j]['erreurs'][] = ['t' => $l['t'], 'x' => $l['x'] ?? '', 'y' => $l['y'] ?? ''];
+        } elseif ($l['k'] === 'rage') {
+            $visites[$i]['pages'][$j]['rages'][] = ['t' => $l['t'], 'x' => $l['x'] ?? '', 'y' => $l['y'] ?? ''];
         }
     }
 
@@ -338,17 +361,32 @@ function suivi_entonnoirs(): array {
     $aClique = fn(callable $test) => fn(array $v) => (bool) array_filter($v['pages'], fn($p) => array_filter($p['clics'], $test));
     $versDevis = fn($c) => in_array($c['h'], ['/contact', 'tel:', 'mailto:'], true) || str_starts_with($c['h'], '/contact');
     $demande = fn(array $v) => in_array('devis', $v['conversions'], true);
+    $aAgi = fn(string $motif) => fn(array $v) => (bool) array_filter($v['actions'], fn($a) => preg_match($motif, $a));
 
     return [
         'Demande de devis' => [
             'Visite du site' => fn(array $v) => true,
             'A ouvert la page Contact' => $aVu('#^/contact$#'),
-            'A commencé à remplir le formulaire' => fn(array $v) => (bool) array_filter($v['pages'], fn($p) => $p['saisies']),
+            'A commencé à remplir le formulaire' => fn(array $v) => (bool) array_filter($v['pages'], fn($p) => array_filter($p['saisies'], fn($sa) => suivi_saisie_contact($sa['x']))),
             'A cliqué « Envoyer »' => $aClique(fn($c) => $c['h'] === 'formulaire'),
             'Demande reçue' => $demande,
         ],
         'Tarifs' => [
             'A ouvert la page Tarifs' => $aVu('#^/tarifs$#'),
+            'A cliqué vers le devis ou le contact' => $aClique($versDevis),
+            'Demande reçue' => $demande,
+        ],
+        'Outils gratuits' => [
+            'A ouvert un outil' => $aVu('#^/outils/.+#'),
+            'L\'a utilisé (planning généré, fiche remplie)' => fn(array $v) => (bool) $v['actions'],
+            'A téléchargé un fichier (PDF, Excel, agenda)' => $aAgi('#^Téléchargement#u'),
+            'A visité une page sur la création de site' => $aVu('#^/(secteurs/|services|tarifs|realisations|sur-mesure)#'),
+            'A cliqué vers le devis ou le contact' => $aClique($versDevis),
+            'Demande reçue' => $demande,
+        ],
+        'Sécurité privée' => [
+            'A ouvert une page sécurité privée' => $aVu('#^/secteurs/(securite-privee|societe-gardiennage|centre-formation-securite)$#'),
+            'A regardé les réalisations ou une page détaillée' => fn(array $v) => (bool) array_filter($v['pages'], fn($p) => preg_match('#^/(secteurs/(societe-gardiennage|centre-formation-securite)|realisations)$#', $p['u']) || array_filter($p['clics'], fn($c) => preg_match('#(securite|cfssis|vigiprestance)#', $c['h']))),
             'A cliqué vers le devis ou le contact' => $aClique($versDevis),
             'Demande reçue' => $demande,
         ],

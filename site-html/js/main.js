@@ -108,9 +108,13 @@ document.addEventListener('DOMContentLoaded', function() {
             </div>
           `;
         } else {
-          throw new Error('Erreur');
+          let detail = 'HTTP ' + response.status;
+          try { detail = (await response.json()).message || detail; } catch (_) { /* réponse non JSON */ }
+          throw new Error(detail);
         }
       } catch (error) {
+        // Suivi : un envoi qui échoue est une demande perdue, à repérer dans l'admin
+        if (window.pertecSuivi) window.pertecSuivi('Formulaire contact : échec', error && error.message);
         submitBtn.innerHTML = originalText;
         submitBtn.disabled = false;
         alert('Une erreur est survenue. Veuillez réessayer ou me contacter par email.');

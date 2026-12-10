@@ -10,6 +10,7 @@
   var AVIS = (document.currentScript && document.currentScript.getAttribute('data-avis')) || '';
   var CLE_AVIS = 'pertec-avis';
   var RELANCE_JOURS = 21;
+  function suivre(nom, detail) { if (window.pertecSuivi) window.pertecSuivi(nom, detail); }
 
   /**
    * Après un téléchargement réussi, propose (discrètement, une fois) de laisser un avis Google.
@@ -36,9 +37,10 @@
         '<button type="button" class="btn btn-secondary avis-plus-tard">Plus tard</button>' +
       '</div>';
     function fermer() { boite.classList.remove('visible'); setTimeout(function () { boite.remove(); }, 250); }
-    boite.querySelector('a').addEventListener('click', function () { memoriser({ fait: Date.now() }); fermer(); });
-    boite.querySelector('.avis-plus-tard').addEventListener('click', function () { memoriser({ plusTard: Date.now() }); fermer(); });
-    boite.querySelector('.avis-fermer').addEventListener('click', function () { memoriser({ plusTard: Date.now() }); fermer(); });
+    boite.querySelector('a').addEventListener('click', function () { memoriser({ fait: Date.now() }); suivre('Avis Google : clic'); fermer(); });
+    boite.querySelector('.avis-plus-tard').addEventListener('click', function () { memoriser({ plusTard: Date.now() }); suivre('Avis Google : plus tard'); fermer(); });
+    boite.querySelector('.avis-fermer').addEventListener('click', function () { memoriser({ plusTard: Date.now() }); suivre('Avis Google : fermé'); fermer(); });
+    suivre('Avis Google : proposé');
     document.body.appendChild(boite);
     setTimeout(function () { boite.classList.add('visible'); }, 600);
   }
@@ -123,7 +125,8 @@
     var texte = bouton ? bouton.textContent : '';
     if (bouton) { bouton.disabled = true; bouton.textContent = 'Préparation du PDF…'; }
     var reussi = false;
-    return charger().then(function (jsPDF) { return fn(jsPDF); }).then(function () { reussi = true; }).catch(function (e) {
+    return charger().then(function (jsPDF) { return fn(jsPDF); }).then(function () { reussi = true; suivre('Téléchargement PDF', texte); }).catch(function (e) {
+      suivre('PDF impossible', e && e.message);
       window.alert('Le PDF n\'a pas pu être créé. Vérifiez votre connexion puis réessayez.');
       if (window.console) console.error(e);
     }).then(function () {

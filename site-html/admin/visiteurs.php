@@ -22,9 +22,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && hash_equals($_SESSION['jeto
 $periodes = [1 => 'Aujourd\'hui', 7 => '7 jours', 30 => '30 jours'];
 $jours = (int) ($_GET['jours'] ?? 7);
 if (!isset($periodes[$jours])) $jours = 7;
-$vues = ['parcours' => 'Parcours', 'entonnoirs' => 'Étapes vers le devis', 'interets' => 'Ce qui intéresse', 'robots' => 'Robots'];
-$vue = $_GET['vue'] ?? 'parcours';
-if (!isset($vues[$vue])) $vue = 'parcours';
+$vues = ['diagnostic' => 'Ce qui marche ou pas', 'parcours' => 'Parcours', 'entonnoirs' => 'Étapes vers le devis', 'interets' => 'Ce qui intéresse', 'robots' => 'Robots'];
+$vue = $_GET['vue'] ?? 'diagnostic';
+if (!isset($vues[$vue])) $vue = 'diagnostic';
 $filtre = in_array($_GET['type'] ?? '', ['suspect', 'admin'], true) ? $_GET['type'] : 'humain';
 // Filtres d'analyse des parcours
 $fSource = (string) ($_GET['source'] ?? '');
@@ -74,6 +74,7 @@ function destination(string $h): string {
         $h === 'tel:' => '📞 Appel',
         $h === 'mailto:' => '✉️ E-mail',
         $h === 'formulaire' => '📨 Envoi du formulaire',
+        $h === 'outil' => '⚙ Lancement d\'un outil',
         $h === '' => '',
         default => $h,
     };
@@ -110,6 +111,114 @@ uasort($clics, fn($a, $b) => $b['n'] <=> $a['n']);
 arsort($entrees);
 arsort($sorties);
 $contacts = array_sum(array_map(fn($c) => in_array($c['h'], ['tel:', 'mailto:', '/contact', 'formulaire'], true) ? $c['n'] : 0, $clics));
+
+// Ce qui marche ou pas (visiteurs humains)
+$aContacteV = fn($v) => (bool) array_filter($v['pages'], fn($p) => array_filter($p['clics'], fn($c) => in_array($c['h'], ['tel:', 'mailto:', 'formulaire'], true) || str_starts_with($c['h'], '/contact')));
+$rebond = fn($v) => count($v['pages']) === 1 && !$v['pages'][0]['clics'] && !$v['actions'] && ($v['pages'][0]['du'] ?? 0) < 30;
+$segment = function (array $groupes) use ($aContacteV, $rebond) {
+    $res = [];
+    foreach ($groupes as $cle => $liste) {
+        $n = count($liste);
+        $res[$cle] = [
+            'n' => $n,
+            'rebond' => count(array_filter($liste, $rebond)),
+            'pages' => $n ? array_sum(array_map(fn($v) => count($v['pages']), $liste)) / $n : 0,
+            'contact' => count(array_filter($liste, $aContacteV)),
+            'demandes' => count(array_filter($liste, fn($v) => (bool) $v['conversions'])),
+        ];
+    }
+    uasort($res, fn($a, $b) => $b['n'] <=> $a['n']);
+    return $res;
+};
+$grouper = function (callable $cle) use ($humains) {
+    $g = [];
+    foreach ($humains as $v) $g[$cle($v)][] = $v;
+    return $g;
+};
+$parEntree = $segment($grouper(fn($v) => $v['pages'][0]['u']));
+$parSource = $segment($grouper(fn($v) => $v['source'] ?? 'Navigation interne'));
+$parAppareil = $segment($grouper(fn($v) => $v['appareil'] ?: 'Inconnu'));
+
+$actionsOutils = [];
+$erreursJs = [];
+$rages = [];
+$chargements = [];
+$decrochages = [];
+$formCommences = 0;
+$formEchecs = 0;
+foreach ($humains as $v) {
+    $vuesAction = [];
+    $derniere = end($v['pages']);
+    if ($derniere && !empty($derniere['se']) && !$v['conversions']) {
+        $decrochages[$derniere['u']][$derniere['se']] = ($decrochages[$derniere['u']][$derniere['se']] ?? 0) + 1;
+    }
+    foreach ($v['pages'] as $p) {
+        if (array_filter($p['saisies'], fn($sa) => suivi_saisie_contact($sa['x']))) $formCommences++;
+        foreach ($p['actions'] as $a) {
+            if ($a['x'] === 'Formulaire contact : échec') $formEchecs++;
+            $actionsOutils[$a['x']] ??= ['n' => 0, 'visites' => 0, 'pages' => [], 'details' => []];
+            $actionsOutils[$a['x']]['n']++;
+            $actionsOutils[$a['x']]['pages'][$p['u']] = true;
+            if ($a['y'] !== '') $actionsOutils[$a['x']]['details'][$a['y']] = ($actionsOutils[$a['x']]['details'][$a['y']] ?? 0) + 1;
+            if (empty($vuesAction[$a['x']])) { $actionsOutils[$a['x']]['visites']++; $vuesAction[$a['x']] = true; }
+        }
+        foreach ($p['erreurs'] as $er) {
+            $cle = $er['x'] . '|' . $er['y'];
+            $erreursJs[$cle] ??= ['x' => $er['x'], 'y' => $er['y'], 'n' => 0, 'pages' => [], 'navigateurs' => []];
+            $erreursJs[$cle]['n']++;
+            $erreursJs[$cle]['pages'][$p['u']] = true;
+            $erreursJs[$cle]['navigateurs'][$v['navigateur'] . ' ' . $v['appareil']] = true;
+        }
+        foreach ($p['rages'] as $r) {
+            $cle = $p['u'] . '|' . $r['x'];
+            $rages[$cle] ??= ['page' => $p['u'], 'x' => $r['x'], 'n' => 0];
+            $rages[$cle]['n']++;
+        }
+        if (!empty($p['ch'])) $chargements[$p['u']][] = $p['ch'];
+    }
+}
+uasort($actionsOutils, fn($a, $b) => $b['n'] <=> $a['n']);
+uasort($erreursJs, fn($a, $b) => $b['n'] <=> $a['n']);
+uasort($rages, fn($a, $b) => $b['n'] <=> $a['n']);
+$mediane = function (array $t) { sort($t); return $t ? $t[intdiv(count($t), 2)] : 0; };
+$lentes = [];
+foreach ($chargements as $u => $t) {
+    if (count($t) >= 3) $lentes[$u] = ['ms' => $mediane($t), 'n' => count($t)];
+}
+uasort($lentes, fn($a, $b) => $b['ms'] <=> $a['ms']);
+foreach ($decrochages as $u => &$secs) arsort($secs);
+unset($secs);
+uksort($decrochages, fn($a, $b) => array_sum($decrochages[$b]) <=> array_sum($decrochages[$a]));
+
+// Constats automatiques : ce qui marche (✓) et ce qui ne marche pas (!)
+$constats = [];
+$pct = fn($a, $b) => $b ? round($a / $b * 100) : 0;
+$totalH = count($humains);
+$tauxContactGlobal = $pct(count(array_filter($humains, $aContacteV)), $totalH);
+foreach ($parEntree as $u => $e) {
+    if ($e['n'] < 5) continue;
+    if ($pct($e['rebond'], $e['n']) >= 70) $constats[] = ['!', "Arrivée sur {$u} : {$pct($e['rebond'], $e['n'])} % repartent sans rien faire ({$e['n']} visites). Le haut de page ne répond pas à ce qu'ils cherchaient."];
+    elseif ($e['contact'] === 0 && $e['n'] >= 10) $constats[] = ['!', "{$u} amène {$e['n']} visites mais aucun clic pour vous contacter. Ajoutez un appel à l'action visible."];
+    elseif ($e['n'] >= 5 && $pct($e['contact'], $e['n']) >= max(10, $tauxContactGlobal * 2)) $constats[] = ['✓', "{$u} marche bien : {$pct($e['contact'], $e['n'])} % des visiteurs qui arrivent là cliquent pour vous contacter."];
+}
+foreach ($parSource as $src => $e) {
+    if ($e['n'] >= 5 && $e['demandes'] > 0) $constats[] = ['✓', "{$src} vous a apporté {$e['demandes']} demande(s) sur {$e['n']} visites."];
+}
+if (isset($parAppareil['Mobile'], $parAppareil['Ordinateur']) && $parAppareil['Mobile']['n'] >= 10 && $parAppareil['Ordinateur']['n'] >= 10) {
+    $tm = $pct($parAppareil['Mobile']['contact'], $parAppareil['Mobile']['n']);
+    $to = $pct($parAppareil['Ordinateur']['contact'], $parAppareil['Ordinateur']['n']);
+    if ($to >= 2 * max(1, $tm)) $constats[] = ['!', "Sur mobile, {$tm} % des visiteurs cliquent pour contacter, contre {$to} % sur ordinateur : vérifiez le site sur téléphone."];
+}
+if ($erreursJs) $constats[] = ['!', count($erreursJs) . ' erreur(s) JavaScript différente(s) rencontrée(s) par des visiteurs : une fonction du site a peut-être planté pour eux (détail plus bas).'];
+if ($rages) $constats[] = ['!', count($rages) . ' endroit(s) où des visiteurs cliquent plusieurs fois de suite sans effet : un élément qui a l\'air cliquable et ne l\'est pas (détail plus bas).'];
+foreach ($lentes as $u => $l) if ($l['ms'] > 3000) $constats[] = ['!', "{$u} met " . round($l['ms'] / 1000, 1) . " s à charger (médiane). Au-delà de 3 s, beaucoup de visiteurs partent."];
+if ($formEchecs) $constats[] = ['!', "{$formEchecs} envoi(s) du formulaire de contact ont échoué : des demandes perdues."];
+if ($formCommences >= 3 && $pct($nbDemandes, $formCommences) < 50) $constats[] = ['!', "{$formCommences} personnes ont commencé le formulaire de contact, {$nbDemandes} l'ont envoyé. Le formulaire est peut-être trop long."];
+$avisProp = $actionsOutils['Avis Google : proposé']['n'] ?? 0;
+$avisClic = $actionsOutils['Avis Google : clic']['n'] ?? 0;
+if ($avisProp) $constats[] = [$avisClic ? '✓' : '·', "Avis Google proposé {$avisProp} fois après un téléchargement, {$avisClic} clic(s) vers la fiche."];
+$telechargements = array_sum(array_map(fn($a) => $a['n'], array_filter($actionsOutils, fn($a, $k) => str_starts_with($k, 'Téléchargement'), ARRAY_FILTER_USE_BOTH)));
+if ($telechargements) $constats[] = ['✓', "Les outils gratuits ont servi : {$telechargements} fichier(s) téléchargé(s)."];
 
 // Robots
 $robots = [];
@@ -236,7 +345,124 @@ $appareilMarque = !empty($_COOKIE[STATS_NOSTATS_COOKIE]);
                 <?php endforeach; ?>
             </nav>
 
-<?php if ($vue === 'parcours'): ?>
+<?php if ($vue === 'diagnostic'): ?>
+            <div class="card">
+                <h2>Constats</h2>
+                <p class="trend-sub">Repérés automatiquement sur les <?= nb($totalH) ?> visites de personnes de la période. Les constats ne portent que sur les pages et provenances qui ont assez de visites pour être fiables.</p>
+                <?php if (!$constats): ?><p class="empty-state">Rien de marquant pour l'instant : il faut quelques dizaines de visites pour tirer des conclusions.</p><?php else: ?>
+                <ul class="constats">
+                    <?php foreach ($constats as [$signe, $texte]): ?>
+                        <li class="constat constat-<?= $signe === '!' ? 'ko' : ($signe === '✓' ? 'ok' : 'neutre') ?>"><span><?= $signe ?></span><?= e($texte) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+                <?php endif; ?>
+            </div>
+
+            <?php
+            $tableSegments = function (string $titre, string $col, array $lignes, string $note = '') use ($pct) { ?>
+                <div class="card">
+                    <h2><?= e($titre) ?></h2>
+                    <?php if (!$lignes): ?><p class="empty-state">Pas encore de données.</p><?php else: ?>
+                    <div class="articles-table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th><?= e($col) ?></th><th class="num">Visites</th><th class="num">Repartent aussitôt</th><th class="num">Pages / visite</th><th class="num">Cliquent pour contacter</th><th class="num">Demandes</th></tr></thead>
+                        <tbody>
+                        <?php foreach (array_slice($lignes, 0, 25, true) as $cle => $l): ?>
+                            <tr>
+                                <td><?= e((string) $cle) ?></td>
+                                <td class="num"><?= nb($l['n']) ?></td>
+                                <td class="num<?= $l['n'] >= 5 && $pct($l['rebond'], $l['n']) >= 70 ? ' cellule-ko' : '' ?>"><?= $pct($l['rebond'], $l['n']) ?> %</td>
+                                <td class="num"><?= number_format($l['pages'], 1, ',', ' ') ?></td>
+                                <td class="num<?= $l['contact'] ? ' cellule-ok' : '' ?>"><?= $l['contact'] ? nb($l['contact']) . ' (' . $pct($l['contact'], $l['n']) . ' %)' : '-' ?></td>
+                                <td class="num<?= $l['demandes'] ? ' cellule-ok' : '' ?>"><?= $l['demandes'] ? nb($l['demandes']) : '-' ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                    </div>
+                    <?php if ($note): ?><p class="stats-note"><?= e($note) ?></p><?php endif; ?>
+                    <?php endif; ?>
+                </div>
+            <?php };
+            $tableSegments('Pages d\'arrivée : lesquelles font contacter', 'Page d\'arrivée', $parEntree, '« Repartent aussitôt » : une seule page vue, aucun clic, moins de 30 secondes.');
+            $tableSegments('Provenances : d\'où viennent les bons visiteurs', 'Provenance', $parSource, 'Pour suivre un flyer, un e-mail ou une publication, ajoutez ?utm_source=nom à la fin du lien (ex. pertec.fr/?utm_source=flyer).');
+            $tableSegments('Appareils', 'Appareil', $parAppareil);
+            ?>
+
+            <div class="card">
+                <h2>Outils gratuits et actions</h2>
+                <?php if (!$actionsOutils): ?><p class="empty-state">Aucune action enregistrée sur la période.</p><?php else: ?>
+                <div class="articles-table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Action</th><th class="num">Fois</th><th class="num">Visites</th><th>Détails les plus fréquents</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($actionsOutils as $nom => $a): arsort($a['details']); ?>
+                        <tr>
+                            <td><?= e($nom) ?><span class="clic-pages"><?= e(implode(', ', array_slice(array_keys($a['pages']), 0, 3))) ?></span></td>
+                            <td class="num"><?= nb($a['n']) ?></td>
+                            <td class="num"><?= nb($a['visites']) ?></td>
+                            <td><?= e(implode(' · ', array_map(fn($d, $n) => $d . ' (' . $n . ')', array_slice(array_keys($a['details']), 0, 3), array_slice($a['details'], 0, 3)))) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+                </div>
+                <?php endif; ?>
+            </div>
+
+            <div class="card">
+                <h2>Ce qui ne marche pas</h2>
+                <h3>Erreurs rencontrées par les visiteurs</h3>
+                <?php if (!$erreursJs): ?><p class="empty-state">Aucune erreur JavaScript remontée. ✓</p><?php else: ?>
+                <table class="data-table">
+                    <thead><tr><th>Erreur</th><th>Pages · navigateurs</th><th class="num">Fois</th></tr></thead>
+                    <tbody>
+                    <?php foreach (array_slice($erreursJs, 0, 20) as $er): ?>
+                        <tr><td><?= e($er['x']) ?><span class="clic-pages"><?= e($er['y']) ?></span></td><td><?= e(implode(', ', array_slice(array_keys($er['pages']), 0, 3))) ?><span class="clic-pages"><?= e(implode(', ', array_slice(array_keys($er['navigateurs']), 0, 3))) ?></span></td><td class="num"><?= nb($er['n']) ?></td></tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+                <?php endif; ?>
+
+                <h3>Clics répétés sans effet</h3>
+                <?php if (!$rages): ?><p class="empty-state">Aucun clic répété détecté. ✓</p><?php else: ?>
+                <table class="data-table">
+                    <thead><tr><th>Élément cliqué plusieurs fois de suite</th><th>Page</th><th class="num">Fois</th></tr></thead>
+                    <tbody>
+                    <?php foreach (array_slice($rages, 0, 20) as $r): ?>
+                        <tr><td><?= e($r['x']) ?></td><td><?= e($r['page']) ?></td><td class="num"><?= nb($r['n']) ?></td></tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+                <?php endif; ?>
+
+                <h3>Temps de chargement</h3>
+                <?php if (!$lentes): ?><p class="empty-state">Pas encore assez de mesures (3 par page minimum).</p><?php else: ?>
+                <table class="data-table">
+                    <thead><tr><th>Page</th><th class="num">Chargement (médiane)</th><th class="num">Mesures</th></tr></thead>
+                    <tbody>
+                    <?php foreach (array_slice($lentes, 0, 15, true) as $u => $l): ?>
+                        <tr><td><?= e($u) ?></td><td class="num<?= $l['ms'] > 3000 ? ' cellule-ko' : ($l['ms'] < 1500 ? ' cellule-ok' : '') ?>"><?= number_format($l['ms'] / 1000, 1, ',', ' ') ?> s</td><td class="num"><?= nb($l['n']) ?></td></tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+                <?php endif; ?>
+
+                <h3>Où ils décrochent</h3>
+                <p class="trend-sub">Pour les visites terminées sans demande : la dernière page vue, et le dernier titre de section atteint avant de partir.</p>
+                <?php if (!$decrochages): ?><p class="empty-state">Pas encore de données.</p><?php else: ?>
+                <table class="data-table">
+                    <thead><tr><th>Dernière page</th><th>Dernière section lue</th><th class="num">Visites</th></tr></thead>
+                    <tbody>
+                    <?php foreach (array_slice($decrochages, 0, 12, true) as $u => $secs): $premiere = array_key_first($secs); ?>
+                        <tr><td><?= e($u) ?></td><td><?= e($premiere) ?><?php if (count($secs) > 1): ?><span class="clic-pages">puis <?= e(implode(', ', array_slice(array_keys($secs), 1, 2))) ?></span><?php endif; ?></td><td class="num"><?= nb(array_sum($secs)) ?></td></tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+                <?php endif; ?>
+            </div>
+
+<?php elseif ($vue === 'parcours'): ?>
             <div class="card">
                 <div class="trend-head">
                     <div>
@@ -321,11 +547,23 @@ $appareilMarque = !empty($_COOKIE[STATS_NOSTATS_COOKIE]);
                                     </span>
                                 </div>
                                 <?php foreach ($p['saisies'] as $sa): ?>
-                                    <div class="etape-clic etape-saisie">✎ <?= date('H:i:s', $sa['t']) ?> commence à remplir le formulaire</div>
+                                    <div class="etape-clic etape-saisie">✎ <?= date('H:i:s', $sa['t']) ?> <?= suivi_saisie_contact($sa['x']) ? 'commence à remplir le formulaire de contact' : 'remplit le formulaire « ' . e($sa['x']) . ' »' ?></div>
                                 <?php endforeach; ?>
                                 <?php foreach ($p['clics'] as $c): ?>
                                     <div class="etape-clic">↳ <?= date('H:i:s', $c['t']) ?> clic sur « <?= e($c['x'] ?: '(sans texte)') ?> »<?= $c['h'] !== '' ? ' → ' . e(destination($c['h'])) : '' ?></div>
                                 <?php endforeach; ?>
+                                <?php foreach ($p['actions'] ?? [] as $a): ?>
+                                    <div class="etape-clic etape-action">⚙ <?= date('H:i:s', $a['t']) ?> <?= e($a['x']) ?><?= $a['y'] !== '' ? ' · ' . e($a['y']) : '' ?></div>
+                                <?php endforeach; ?>
+                                <?php foreach ($p['rages'] ?? [] as $r): ?>
+                                    <div class="etape-clic etape-ko">⚠ <?= date('H:i:s', $r['t']) ?> clique plusieurs fois sur « <?= e($r['x']) ?> » sans effet</div>
+                                <?php endforeach; ?>
+                                <?php foreach ($p['erreurs'] ?? [] as $er): ?>
+                                    <div class="etape-clic etape-ko">⚠ <?= date('H:i:s', $er['t']) ?> erreur : <?= e($er['x']) ?> (<?= e($er['y']) ?>)</div>
+                                <?php endforeach; ?>
+                                <?php if (!empty($p['se'])): ?>
+                                    <div class="etape-clic etape-section">Dernière section lue : « <?= e($p['se']) ?> »<?= !empty($p['ch']) ? ' · chargée en ' . number_format($p['ch'] / 1000, 1, ',', ' ') . ' s' : '' ?></div>
+                                <?php endif; ?>
                             </li>
                             <?php endforeach; ?>
                         </ol>

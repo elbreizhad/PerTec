@@ -16,6 +16,7 @@
   function relire(cle) { try { return JSON.parse(localStorage.getItem(cle) || 'null'); } catch (e) { return null; } }
   function champs(racine) { return Array.prototype.slice.call(racine.querySelectorAll('input, select, textarea')).filter(function (c) { return c.type !== 'file'; }); }
   function valeur(c) { return c.type === 'checkbox' ? c.checked : c.value; }
+  function suivre(nom, detail) { if (window.pertecSuivi) window.pertecSuivi(nom, detail); }
   function definir(c, v) { if (c.type === 'checkbox') c.checked = !!v; else if (v != null) c.value = v; }
 
   document.querySelectorAll('[data-fiche]').forEach(function (fiche) {
@@ -321,10 +322,10 @@
       }
       else if (b.hasAttribute('data-fiche-pdf')) window.PertecPDF.fabriquer(b, pdf);
       else if (b.hasAttribute('data-fiche-imprimer')) window.print();
-      else if (b.hasAttribute('data-fiche-copier')) copier();
-      else if (b.hasAttribute('data-fiche-email')) email();
-      else if (b.hasAttribute('data-fiche-csv')) { csv(); window.PertecPDF.avis('Votre fichier Excel est téléchargé'); }
-      else if (b.hasAttribute('data-fiche-parcours')) enregistrerParcours();
+      else if (b.hasAttribute('data-fiche-copier')) { copier(); suivre('Fiche copiée', type); }
+      else if (b.hasAttribute('data-fiche-email')) { email(); suivre('Fiche envoyée par e-mail', type); }
+      else if (b.hasAttribute('data-fiche-csv')) { csv(); suivre('Téléchargement Excel', type); window.PertecPDF.avis('Votre fichier Excel est téléchargé'); }
+      else if (b.hasAttribute('data-fiche-parcours')) { enregistrerParcours(); suivre('Parcours de ronde enregistré', type); }
       else if (b.hasAttribute('data-fiche-vider')) {
         if (!window.confirm('Commencer un nouveau document ? La société, le site et l\'agent sont conservés, le reste est effacé.')) return;
         corps.innerHTML = '';
