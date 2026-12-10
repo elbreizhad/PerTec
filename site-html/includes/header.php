@@ -103,6 +103,8 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
             <a href="/secteurs/" class="nav-link<?= in_array($activeMenu, ['secteurs','securite'], true) ? ' active' : '' ?>">Secteurs <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
             <div class="nav-dropdown-menu">
               <a href="/secteurs/securite-privee" class="nav-dropdown-pilier">Sécurité privée</a>
+              <a href="/secteurs/societe-gardiennage" class="nav-dropdown-sous">Gardiennage</a>
+              <a href="/secteurs/centre-formation-securite" class="nav-dropdown-sous">Centres de formation</a>
               <a href="/secteurs/artisan">Artisans</a>
               <a href="/secteurs/commerces">Commerces</a>
               <a href="/secteurs/restaurant">Restaurants</a>
@@ -147,6 +149,8 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
     <div class="mobile-menu-section">
       <span class="mobile-menu-title">Secteurs</span>
       <a href="/secteurs/securite-privee">Sécurité privée</a>
+      <a href="/secteurs/societe-gardiennage" class="mobile-sous">↳ Gardiennage et surveillance</a>
+      <a href="/secteurs/centre-formation-securite" class="mobile-sous">↳ Centres de formation</a>
       <a href="/secteurs/artisan">Artisans</a>
       <a href="/secteurs/commerces">Commerces</a>
       <a href="/secteurs/restaurant">Restaurants</a>

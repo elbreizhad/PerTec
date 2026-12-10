@@ -1,6 +1,6 @@
 <?php
-$pageTitle = 'Site internet pour société de sécurité privée | Pertec';
-$pageDescription = 'Site internet pour société de sécurité, de gardiennage ou centre de formation, partout en France. 4 sites réalisés dans le secteur, dès 59 €/mois.';
+$pageTitle = 'Création de site internet pour société de sécurité | Pertec';
+$pageDescription = 'Développeur web spécialisé sécurité privée : création et refonte de sites pour société de sécurité, gardiennage, centre de formation. 4 sites réalisés, dès 59 €/mois.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
@@ -14,7 +14,8 @@ $canonicalUrl = '/secteurs/securite-privee';
 $activeMenu = 'securite';
 
 require_once dirname(__DIR__) . '/config/site.php';
-$schemaJson = schema_service_metier('entreprises de sécurité privée', '/secteurs/securite-privee');
+require_once dirname(__DIR__) . '/includes/conseils.php';
+$schemaJson = schema_service_metier('entreprises de sécurité privée', '/secteurs/securite-privee', 'France');
 require_once dirname(__DIR__) . '/includes/header.php';
 ?>
 
@@ -23,10 +24,10 @@ require_once dirname(__DIR__) . '/includes/header.php';
     <div class="container">
       <div class="hero-badge glass" data-animate>
         <span class="dot"></span>
-        Site pour la sécurité privée
+        Développeur web spécialisé sécurité privée
       </div>
-      <h1 data-animate>Site internet pour <span class="gradient-text">société de sécurité privée</span></h1>
-      <p data-animate>Gardiennage, surveillance, agents de sécurité, centres de formation : j'ai déjà créé 4 sites dans le secteur, de Rouen à Nantes en passant par Cholet. Un site qui inspire confiance aux donneurs d'ordre, partout en France.</p>
+      <h1 data-animate>Création de site internet pour <span class="gradient-text">société de sécurité privée</span></h1>
+      <p data-animate>Gardiennage, surveillance, sécurité événementielle, centres de formation : je suis développeur web et j'ai déjà créé 4 sites dans le secteur, de Rouen à Nantes en passant par Cholet. Je conçois et code moi-même votre site, pour qu'il inspire confiance aux donneurs d'ordre et ressorte sur Google, partout en France.</p>
       <div class="hero-buttons" style="justify-content: center; margin-top: 2rem;" data-animate>
         <a href="/contact" class="btn btn-primary">Demander un devis gratuit</a>
         <a href="#realisations-securite" class="btn btn-secondary">Voir les 4 sites</a>
@@ -133,43 +134,17 @@ require_once dirname(__DIR__) . '/includes/header.php';
   <section>
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title" data-animate>Pour tous les <span class="gradient-text">métiers</span> de la sécurité</h2>
-        <p class="section-subtitle" data-animate>Quel que soit votre domaine d'activité.</p>
+        <h2 class="section-title" data-animate>Un site adapté à <span class="gradient-text">votre métier</span></h2>
+        <p class="section-subtitle" data-animate>Une société de gardiennage, un centre SSIAP et une équipe cynophile n'ont pas les mêmes clients. Le site non plus.</p>
       </div>
-
-      <div class="advantages" data-animate>
-        <div class="advantage-item glass">
-          <span>🏢</span>
-          <div><strong>Gardiennage</strong></div>
-        </div>
-        <div class="advantage-item glass">
-          <span>🎪</span>
-          <div><strong>Événementiel</strong></div>
-        </div>
-        <div class="advantage-item glass">
-          <span>🔒</span>
-          <div><strong>Surveillance</strong></div>
-        </div>
-        <div class="advantage-item glass">
-          <span>🚗</span>
-          <div><strong>Rondes</strong></div>
-        </div>
-        <div class="advantage-item glass">
-          <span>🛡️</span>
-          <div><strong>Protection</strong></div>
-        </div>
-        <div class="advantage-item glass">
-          <span>📹</span>
-          <div><strong>Vidéosurveillance</strong></div>
-        </div>
-        <div class="advantage-item glass">
-          <span>🏬</span>
-          <div><strong>Commerce</strong></div>
-        </div>
-        <div class="advantage-item glass">
-          <span>🏗️</span>
-          <div><strong>Chantiers</strong></div>
-        </div>
+      <div class="outils-grille">
+        <a class="outil-carte" href="/secteurs/societe-gardiennage" data-animate><span class="outil-ico" aria-hidden="true">🏢</span><h3>Gardiennage et surveillance</h3><p>Sociétés de gardiennage, rondes, surveillance de chantiers et de magasins, agences de sécurité. 3 sites réalisés.</p><span class="outil-lien">Site pour société de gardiennage →</span></a>
+        <a class="outil-carte" href="/secteurs/centre-formation-securite" data-animate><span class="outil-ico" aria-hidden="true">🎓</span><h3>Centres de formation</h3><p>SSIAP 1, 2 et 3, agent de prévention et de sécurité, SST : catalogue, sessions, financement, Qualiopi.</p><span class="outil-lien">Site pour centre de formation →</span></a>
+      </div>
+      <div class="features-grid" style="margin-top: 2rem;">
+        <div class="feature-card glass" id="evenementiel" data-animate><div class="feature-icon">🎪</div><h3>Sécurité événementielle</h3><p>Les organisateurs cherchent souvent au dernier moment. Le site met en avant les types d'événements couverts (concerts, salons, sport, mariages), la capacité à mobiliser une équipe vite, et un formulaire de devis par événement : date, lieu, jauge, nombre d'agents.</p></div>
+        <div class="feature-card glass" id="telesurveillance" data-animate><div class="feature-icon">📹</div><h3>Télésurveillance et vidéoprotection</h3><p>Ici, le client achète de la confiance dans une organisation qu'il ne voit pas : le site explique le fonctionnement du centre de surveillance, les levées de doute, les délais d'intervention et les engagements, en mots simples.</p></div>
+        <div class="feature-card glass" id="cynophile" data-animate><div class="feature-icon">🐕</div><h3>Maître-chien et cynophile</h3><p>Chantiers, parkings, entrepôts : le site présente les équipes cynophiles, les qualifications, les sites protégés et la zone couverte, avec des photos réelles plutôt que des images de banque.</p></div>
       </div>
     </div>
   </section>
@@ -197,6 +172,16 @@ require_once dirname(__DIR__) . '/includes/header.php';
     </div>
   </section>
 
+  <!-- Refonte et référencement -->
+  <section>
+    <div class="container">
+      <div class="features-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+        <div class="feature-card glass" id="refonte" data-animate><div class="feature-icon">🔁</div><h3>Refonte du site de votre société de sécurité</h3><p>Un site d'une page créé au lancement n'apparaît sur aucune recherche. La refonte garde votre nom de domaine et ce que Google connaît déjà, ajoute une page par prestation et par ville, les mentions CNAPS et un vrai formulaire de devis, et redirige les anciennes adresses. Envoyez-moi votre site actuel : je vous dis gratuitement ce qui bloque.</p></div>
+        <div class="feature-card glass" id="referencement" data-animate><div class="feature-icon">📈</div><h3>Référencement d'une société de sécurité</h3><p>Les clients tapent « gardiennage + ville » ou « agent de sécurité événementiel + ville ». Chaque site est construit pour ces recherches : une page par prestation et par ville, des textes écrits pour vos clients, une fiche Google reliée, un site rapide sur mobile. <a href="/referencement" style="color: var(--primary-light);">Le référencement en détail →</a></p></div>
+      </div>
+    </div>
+  </section>
+
   <!-- Tarifs -->
   <section>
     <div class="container">
@@ -217,7 +202,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         </div>
       </div>
       <p class="home-pricing-note" data-animate>Engagement 24 mois, tout inclus. <a href="/tarifs" style="color: var(--primary);">Voir tous les tarifs →</a></p>
-      <p style="color: var(--gray-400); text-align: center; max-width: 700px; margin: 2rem auto 0;" data-animate>Avant de vous lancer : <a href="/conseils/site-internet-entreprise-securite-privee" style="color: var(--primary-light);">ce que doit contenir le site d'une entreprise de sécurité</a> (mentions CNAPS, devis, recrutement), et <a href="/conseils/faire-connaitre-entreprise-securite-privee" style="color: var(--primary-light);">comment faire connaître son entreprise de sécurité</a>.</p>
+      <p style="color: var(--gray-400); text-align: center; max-width: 700px; margin: 2rem auto 0;" data-animate>Avant de vous lancer : <a href="/conseils/site-internet-entreprise-securite-privee" style="color: var(--primary-light);">la checklist du site d'une entreprise de sécurité</a> (mentions CNAPS, devis, recrutement), et <a href="/conseils/faire-connaitre-entreprise-securite-privee" style="color: var(--primary-light);">comment trouver des clients pour sa société de sécurité</a>.</p>
     </div>
   </section>
 
@@ -225,12 +210,12 @@ require_once dirname(__DIR__) . '/includes/header.php';
     <div class="container">
       <div class="section-header">
         <h2 class="section-title" data-animate>Outils gratuits pour <span class="gradient-text">les sociétés de sécurité</span></h2>
-        <p class="section-subtitle" data-animate>Sans inscription, utilisables tout de suite. Rien n'est envoyé sur internet.</p>
+        <p class="section-subtitle" data-animate>Développés par Pertec, sans inscription, utilisables tout de suite. Rien n'est envoyé sur internet.</p>
       </div>
       <div class="outils-grille">
         <a class="outil-carte" href="/outils/planning-agent-securite" data-animate><span class="outil-ico" aria-hidden="true">📅</span><h3>Planning d'agents de sécurité</h3><p>2×12 h, 3×8 h ou 24 h/24, repos de 11 h vérifiés, export Excel et PDF.</p><span class="outil-lien">Créer un planning →</span></a>
-        <a class="outil-carte" href="/outils/rapport-de-ronde" data-animate><span class="outil-ico" aria-hidden="true">🔦</span><h3>Rapport de ronde</h3><p>Modèle à remplir en ligne, puis imprimer ou enregistrer en PDF.</p><span class="outil-lien">Ouvrir le modèle →</span></a>
-        <a class="outil-carte" href="/outils/main-courante" data-animate><span class="outil-ico" aria-hidden="true">📒</span><h3>Main courante</h3><p>Le journal de vacation du poste, prêt à imprimer.</p><span class="outil-lien">Ouvrir le modèle →</span></a>
+        <a class="outil-carte" href="/outils/rapport-de-ronde" data-animate><span class="outil-ico" aria-hidden="true">🔦</span><h3>Rapport de ronde</h3><p>Parcours enregistré par site, anomalies en rouge, photos, PDF à envoyer au client.</p><span class="outil-lien">Ouvrir le modèle →</span></a>
+        <a class="outil-carte" href="/outils/main-courante" data-animate><span class="outil-ico" aria-hidden="true">📒</span><h3>Main courante</h3><p>Un événement horodaté en un clic, bilan de vacation, PDF propre.</p><span class="outil-lien">Ouvrir le modèle →</span></a>
       </div>
     </div>
   </section>
@@ -255,15 +240,24 @@ require_once dirname(__DIR__) . '/includes/header.php';
   <section>
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title" data-animate>Les guides pour <span class="gradient-text">trouver des clients</span></h2>
-        <p class="section-subtitle" data-animate>Ce que j'ai appris en créant des sites pour la sécurité privée.</p>
+        <h2 class="section-title" data-animate>Les guides pour <span class="gradient-text">développer votre société</span></h2>
+        <p class="section-subtitle" data-animate>Ce que j'ai appris en créant des sites pour la sécurité privée. <a href="/conseils/" style="color: var(--primary-light);">Tous les conseils →</a></p>
       </div>
       <div class="v2-bento">
-<?php foreach ([
-    ['/conseils/faire-connaitre-entreprise-securite-privee', 'Plan d\'action', 'Comment faire connaître son entreprise de sécurité privée ?', 'Site, référencement local, fiche Google, réseau, appels d\'offres : le plan sur 3 mois.'],
-    ['/conseils/site-internet-entreprise-securite-privee', 'Contenu du site', 'Ce qui rassure vos clients sur votre site', 'Autorisation CNAPS, prestations, zone d\'intervention, recrutement : la check-list.'],
-    ['/conseils/site-internet-centre-formation-securite', 'Formation', 'Site pour centre de formation : SSIAP, CPF, Qualiopi', 'Une page par formation, des sessions à jour, le financement expliqué simplement.'],
-] as [$url, $kicker, $titre, $texte]): ?>
+<?php
+$guides = [
+    ['faire-connaitre-entreprise-securite-privee', 'Développement', 'Trouver des clients pour sa société de sécurité', 'Site, référencement local, fiche Google, réseau, appels d\'offres : le plan sur 3 mois.'],
+    ['site-internet-entreprise-securite-privee', 'Checklist', 'Que mettre sur le site d\'une entreprise de sécurité', 'Autorisation CNAPS, prestations, zone d\'intervention, recrutement.'],
+    ['repondre-appel-offre-gardiennage', 'Appels d\'offres', 'Répondre à un appel d\'offres de gardiennage', 'Pièces, mémoire technique, prix tenable, erreurs à éviter.'],
+    ['trouver-clients-apres-autorisation-cnaps', 'Démarrage', 'Autorisation CNAPS obtenue : les premiers clients', 'Cible, prospection, contrats de gardiennage, sous-traitance.'],
+    ['mentions-obligatoires-site-societe-securite', 'Réglementation', 'Mentions obligatoires et règles CNAPS', 'Numéro d\'autorisation, article L. 612-14, déontologie.'],
+    ['recruter-agents-de-securite', 'Recrutement', 'Recruter des agents de sécurité rapidement', 'Carte professionnelle, page recrutement, vivier, fidélisation.'],
+    ['creer-societe-securite-privee', 'Création', 'Créer une société de sécurité privée', 'Agrément du dirigeant, autorisation d\'exercice, cartes professionnelles.'],
+    ['site-internet-centre-formation-securite', 'Formation', 'Le site d\'un centre de formation SSIAP ou APS', 'Une page par formation, des sessions à jour, Qualiopi.'],
+];
+$tousConseils = conseils_tous();
+$guides = array_slice(array_values(array_filter($guides, fn($g) => isset($tousConseils[$g[0]]) && conseil_est_publie($tousConseils[$g[0]]))), 0, 6);
+foreach ($guides as [$slugGuide, $kicker, $titre, $texte]): $url = '/conseils/' . $slugGuide; ?>
         <a href="<?= $url ?>" class="v2-tile w2" style="text-decoration: none;" data-animate>
           <span class="v2-kicker"><?= htmlspecialchars($kicker) ?></span>
           <h3><?= htmlspecialchars($titre) ?></h3>
@@ -283,6 +277,9 @@ require_once dirname(__DIR__) . '/includes/header.php';
     ['Connaissez-vous les obligations propres au secteur ?', 'Oui : affichage de l\'autorisation CNAPS, mentions sur les prestations et les zones d\'intervention, attentes des donneurs d\'ordre et des centres de formation (Qualiopi, SSIAP, CPF). Le site est rédigé en conséquence, et vous gardez le dernier mot sur chaque texte.'],
     ['Le site peut-il m\'aider à recruter des agents ?', 'Oui. Une page recrutement avec les profils recherchés (SSIAP, APS, maître-chien…) et un formulaire de candidature vous évite de multiplier les annonces.'],
     ['Combien de temps faut-il pour être en ligne ?', 'Comptez 3 à 4 semaines entre le premier échange et la mise en ligne, selon la rapidité des validations.'],
+    ['Pouvez-vous refaire le site actuel de ma société de sécurité ?', 'Oui. La refonte garde votre nom de domaine et votre ancienneté sur Google, ajoute les pages qui manquent (prestations, villes, recrutement), les mentions CNAPS et un formulaire de devis adapté, et redirige les anciennes adresses.'],
+    ['Faites-vous aussi des sites pour la sécurité événementielle ou les équipes cynophiles ?', 'Oui. Le site est construit autour de vos prestations : types d\'événements couverts et devis par événement pour l\'événementiel, équipes, qualifications et sites protégés pour le cynophile.'],
+    ['Êtes-vous une agence web ?', 'Je suis développeur web indépendant : je conçois, code et maintiens moi-même chaque site, sans sous-traitance. Vous avez un seul interlocuteur, du premier échange aux modifications après la mise en ligne.'],
 ] as [$q, $r]): ?>
         <div class="faq-item glass" data-animate>
           <button class="faq-question"><span><?= htmlspecialchars($q) ?></span><span>+</span></button>

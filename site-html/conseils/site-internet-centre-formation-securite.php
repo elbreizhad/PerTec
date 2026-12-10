@@ -9,14 +9,14 @@ $complet = $formules['complet']['mensuel'];
 
 $article = article_debut(
     'site-internet-centre-formation-securite',
-    'Site internet pour centre de formation sécurité | Pertec',
-    'Site internet pour un centre de formation <span class="gradient-text">en sécurité</span> : SSIAP, CPF et Qualiopi',
+    'Site d\'un centre de formation SSIAP : Qualiopi, sessions, CPF | Pertec',
+    'Site d\'un centre de formation <span class="gradient-text">SSIAP ou APS</span> : Qualiopi, sessions, inscriptions',
     7
 );
 ?>
 
         <p>Un centre de formation aux métiers de la sécurité ne recrute pas ses stagiaires comme une entreprise trouve ses clients. Ses visiteurs sont des demandeurs d'emploi, des salariés en reconversion, des agents qui doivent renouveler leur carte professionnelle, des entreprises qui forment leurs équipes. Tous cherchent la même chose : la bonne formation, à la bonne date, avec un financement possible.</p>
-        <p>J'ai créé le site de <strong>CFSSIS</strong>, centre de formation en sécurité privée, sécurité incendie et secourisme. Voici ce qu'un site de centre de formation doit faire, et ce qui fait la différence face aux grands organismes nationaux.</p>
+        <p>J'ai créé le site de <strong>CFSSIS</strong>, centre de formation en sécurité privée, sécurité incendie et secourisme. Voici ce qu'un site de centre de formation doit faire, et ce qui fait la différence face aux grands organismes nationaux. Pour mon offre de création de site, voir la page <a href="/secteurs/centre-formation-securite">site internet pour centre de formation sécurité</a>.</p>
 
         <div class="article-answer glass">
           <p class="article-answer-label">L'essentiel</p>
@@ -40,7 +40,7 @@ $article = article_debut(
         <p>C'est aussi ce qui fait le référencement : une page « Formation SSIAP 1 » détaillée sera bien mieux classée qu'une simple ligne dans une liste.</p>
 
         <h2>2. Les sessions à jour</h2>
-        <p>La page des prochaines sessions est souvent la plus consultée. Une session passée encore affichée donne l'impression d'un centre à l'abandon. Il faut pouvoir la mettre à jour facilement, ou me l'envoyer pour une mise à jour sous 48 h.</p>
+        <p>La page des prochaines sessions est souvent la plus consultée. Une session passée encore affichée donne l'impression d'un centre à l'abandon. Il faut pouvoir la mettre à jour facilement, ou me l'envoyer pour une mise à jour sous 48 h. Pour aller plus loin : <?= lien_conseil('remplir-sessions-formation-ssiap', 'comment remplir ses sessions de formation SSIAP et APS') ?>.</p>
 
         <h2>3. Le financement expliqué simplement</h2>
         <p>Pour beaucoup de stagiaires, c'est la question décisive. Le site doit expliquer clairement les possibilités selon la situation : compte personnel de formation (pour les formations éligibles), France Travail pour les demandeurs d'emploi, OPCO et plan de développement des compétences pour les salariés, financement personnel. Pour les formations proposées sur Mon Compte Formation, un lien direct vers la fiche simplifie l'inscription.</p>
@@ -49,7 +49,7 @@ $article = article_debut(
         <p>La certification Qualiopi conditionne l'accès aux financements publics et mutualisés. Son référentiel demande de rendre accessibles certaines informations : conditions d'accès, délais, tarifs, modalités d'évaluation, accessibilité aux personnes en situation de handicap, indicateurs de résultats. Le site est l'endroit naturel pour les publier, et un auditeur appréciera de les trouver facilement. Pour la liste exacte, référez-vous au référentiel national qualité en vigueur.</p>
 
         <h2>5. L'autorisation CNAPS</h2>
-        <p>Les organismes qui forment aux activités privées de sécurité doivent être autorisés par le CNAPS. Afficher ce numéro rassure les stagiaires comme les entreprises qui envoient leurs salariés.</p>
+        <p>Les prestataires qui forment aux activités privées de sécurité (formation d'agent, renouvellement de carte professionnelle) doivent être autorisés par le CNAPS (article L. 625-7 du Code de la sécurité intérieure). Leurs documents informatifs, contractuels ou publicitaires doivent reproduire l'identification de cette autorisation (article R. 625-21) : le site en fait partie. C'est aussi un argument, car afficher ce numéro rassure les stagiaires comme les entreprises qui envoient leurs salariés. Le SSIAP relève d'un régime distinct, avec un agrément délivré par la préfecture. Les étapes sont détaillées dans <?= lien_conseil('creer-centre-formation-ssiap', 'créer un centre de formation SSIAP ou APS') ?>.</p>
 
         <h2>Se démarquer des grands organismes</h2>
         <p>Les réseaux nationaux ont des budgets publicitaires importants. Un centre local a d'autres atouts, à mettre en avant sur son site :</p>

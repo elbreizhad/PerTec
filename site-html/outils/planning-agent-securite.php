@@ -39,7 +39,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
   <section class="page-header outil-header">
     <div class="container">
       <nav class="article-breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/outils/">Outils</a> › <span>Planning agent de sécurité</span></nav>
-      <div class="hero-badge" data-animate><span class="dot"></span>Outil gratuit · sans inscription</div>
+      <div class="hero-badge" data-animate><span class="dot"></span>Outil gratuit · sans inscription · développé par Pertec</div>
       <h1 data-animate>Planning agent de sécurité : <span class="gradient-text">générateur gratuit</span></h1>
       <p data-animate>Indiquez vos postes, votre cycle (2×12 h, 3×8 h, jour ou nuit) et vos agents : le planning se construit en une seconde, en respectant les 11 h de repos et votre plafond d'heures. Posez les congés d'un clic, récupérez les heures de nuit, de dimanche et de fériés pour la paie, et envoyez son planning à chaque agent par SMS ou dans son agenda.</p>
     </div>
@@ -165,7 +165,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
         <div class="article-cta glass-strong">
           <h2>Vous dirigez une société de sécurité ?</h2>
-          <p>Je crée des sites qui rassurent les donneurs d'ordre et des outils de planning sur mesure. Déjà 4 sites réalisés dans la sécurité privée.</p>
+          <p>Cet outil est développé par Pertec : je suis développeur web à Évreux. Je crée des sites qui rassurent les donneurs d'ordre (déjà 4 dans la sécurité privée) et des outils sur mesure pour votre organisation.</p>
           <div class="hero-buttons">
             <a href="/secteurs/securite-privee" class="btn btn-primary">Sites pour la sécurité privée</a>
             <a href="/outils/" class="btn btn-secondary">Les autres outils</a>

@@ -8,6 +8,8 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
 $secteurs = [
     ['slug' => 'securite-privee', 'icone' => '🛡️', 'label' => 'Sécurité privée', 'desc' => 'Gardiennage, surveillance, centres de formation : ma spécialité, partout en France'],
+    ['slug' => 'societe-gardiennage', 'icone' => '🏢', 'label' => 'Sociétés de gardiennage', 'desc' => 'Surveillance, rondes, chantiers : 3 sites réalisés'],
+    ['slug' => 'centre-formation-securite', 'icone' => '🎓', 'label' => 'Centres de formation sécurité', 'desc' => 'SSIAP, APS, SST : catalogue, sessions, Qualiopi'],
     ['slug' => 'artisan', 'icone' => '🔨', 'label' => 'Artisans', 'desc' => 'Plombiers, électriciens, maçons, menuisiers...'],
     ['slug' => 'commerces', 'icone' => '🛍️', 'label' => 'Commerces', 'desc' => 'Boutiques, épiceries, fleuristes...'],
     ['slug' => 'restaurant', 'icone' => '🍽️', 'label' => 'Restaurants', 'desc' => 'Carte en ligne, réservations, horaires'],

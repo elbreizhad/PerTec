@@ -42,7 +42,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
   <section class="page-header outil-header">
     <div class="container">
       <nav class="article-breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/outils/">Outils</a> › <span>Main courante</span></nav>
-      <div class="hero-badge" data-animate><span class="dot"></span>Modèle gratuit · à remplir en ligne</div>
+      <div class="hero-badge" data-animate><span class="dot"></span>Modèle gratuit · à remplir en ligne · développé par Pertec</div>
       <h1 data-animate>Main courante de sécurité : <span class="gradient-text">modèle à remplir</span></h1>
       <p data-animate>Le journal de vacation de vos agents, utilisable sur téléphone : un bouton ajoute un événement à l'heure actuelle, les alarmes et incidents ressortent en rouge, et tout est sauvegardé en continu. En fin de vacation, envoyez-la par e-mail ou en PDF. Rien n'est envoyé sur internet.</p>
     </div>
@@ -137,7 +137,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
         <div class="article-cta glass-strong">
           <h2>Vous dirigez une société de sécurité ?</h2>
-          <p>Un site qui inspire confiance aux donneurs d'ordre, et des outils numériques adaptés à vos sites : je m'occupe des deux.</p>
+          <p>Cet outil est développé par Pertec : je suis développeur web à Évreux. Je crée des sites qui rassurent les donneurs d'ordre (déjà 4 dans la sécurité privée) et des outils sur mesure pour votre organisation.</p>
           <div class="hero-buttons">
             <a href="/secteurs/securite-privee" class="btn btn-primary">Sites pour la sécurité privée</a>
             <a href="/outils/" class="btn btn-secondary">Les autres outils</a>

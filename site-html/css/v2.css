@@ -745,3 +745,22 @@ td.v-CP { background: #d9f2e4; color: #14532d; } td.v-ABS { background: #fde2e2;
   .fiche-suppr, .fiche-photo-btn, .fiche-photo-suppr, .fiche-astuce, .fiche-info, .fiche-rapide { display: none !important; }
   .fiche-table tr.fiche-anomalie td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Encadré auteur en fin d'article (identité développeur web) */
+.article-signature { margin-top: 3rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line, rgba(0,0,0,.1)); border-left: 4px solid var(--primary); border-radius: 12px; background: var(--surface, #fff); font-size: .98rem; }
+.article-signature p { margin: 0 0 .5rem; }
+.article-signature p:last-child { margin-bottom: 0; }
+.article-signature-titre { font-size: 1.05rem; }
+.article-signature-outils { list-style: none; padding: 0; margin: .75rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.article-signature-outils li { margin: 0; }
+.article-signature-outils a { display: inline-block; padding: .35rem .75rem; border-radius: 999px; background: rgba(79,70,229,.08); text-decoration: none; font-size: .92rem; }
+/* Encadré « outil gratuit » dans le corps d'un article */
+.article-outil { display: flex; gap: 1rem; align-items: flex-start; margin: 1.75rem 0; padding: 1rem 1.25rem; border-radius: 12px; border: 1px dashed var(--primary); }
+.article-outil > span { font-size: 1.75rem; line-height: 1; }
+.article-outil p { margin: 0; }
+.nav-dropdown-menu a.nav-dropdown-sous { white-space: nowrap; padding-left: 1.75rem; font-size: 0.9em; color: var(--muted); }
+.mobile-menu a.mobile-sous { padding-left: 1rem; font-size: 0.95em; }
+.article-prose .article-signature-outils { list-style: none; padding-left: 0; margin-left: 0; }
+.article-prose .article-signature-outils li { padding-left: 0; margin: 0; }
+.article-prose .article-signature-outils li::before, .article-prose .article-signature-outils li::marker { content: none; }
+.article-prose .article-signature-outils li { list-style: none; }

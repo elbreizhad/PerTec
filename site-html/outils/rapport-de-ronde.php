@@ -42,7 +42,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
   <section class="page-header outil-header">
     <div class="container">
       <nav class="article-breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/outils/">Outils</a> › <span>Rapport de ronde</span></nav>
-      <div class="hero-badge" data-animate><span class="dot"></span>Modèle gratuit · à remplir en ligne</div>
+      <div class="hero-badge" data-animate><span class="dot"></span>Modèle gratuit · à remplir en ligne · développé par Pertec</div>
       <h1 data-animate>Modèle de rapport de ronde <span class="gradient-text">à remplir et télécharger en PDF</span></h1>
       <p data-animate>Remplissez-le sur téléphone pendant la ronde : l'heure se met d'un toucher, les anomalies ressortent en rouge, une photo s'ajoute en un clic. Enregistrez le parcours de chaque site une fois pour toutes, puis envoyez le rapport par e-mail ou en PDF. Rien n'est envoyé sur internet.</p>
     </div>
@@ -135,7 +135,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
         <div class="article-cta glass-strong">
           <h2>Vous dirigez une société de sécurité ?</h2>
-          <p>Un site qui inspire confiance aux donneurs d'ordre, et des outils numériques adaptés à vos sites : je m'occupe des deux.</p>
+          <p>Cet outil est développé par Pertec : je suis développeur web à Évreux. Je crée des sites qui rassurent les donneurs d'ordre (déjà 4 dans la sécurité privée) et des outils sur mesure pour votre organisation.</p>
           <div class="hero-buttons">
             <a href="/secteurs/securite-privee" class="btn btn-primary">Sites pour la sécurité privée</a>
             <a href="/outils/" class="btn btn-secondary">Les autres outils</a>

@@ -2,7 +2,7 @@
 require_once dirname(__DIR__) . '/config/site.php';
 
 $slug = 'site-internet-entreprise-securite-privee';
-require_once dirname(__DIR__) . '/includes/conseils.php';
+require_once dirname(__DIR__) . '/includes/article.php';
 $article = conseil($slug);
 
 // Prix lus depuis la grille tarifaire (source unique)
@@ -19,7 +19,7 @@ $realisations = [
     ['nom' => 'CFSSIS', 'url' => 'https://cfssis.fr', 'image' => 'cfssis.webp', 'type' => 'Centre de formation sécurité incendie et sûreté', 'texte' => 'Site multi-pages pour présenter les formations et recevoir les demandes d\'inscription.'],
 ];
 
-$pageTitle = 'Site internet pour entreprise de sécurité privée | Pertec';
+$pageTitle = 'Site d\'entreprise de sécurité : la checklist du contenu | Pertec';
 $pageDescription = $article['description'];
 $canonicalUrl = '/conseils/' . $slug;
 $activeMenu = 'conseils';
@@ -47,7 +47,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
     <header class="page-header article-header">
       <div class="container">
         <nav class="article-breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/conseils/">Conseils</a> › <span><?= htmlspecialchars($article['categorie']) ?></span></nav>
-        <h1 data-animate>Site internet pour une entreprise <span class="gradient-text">de sécurité privée</span> : ce qui rassure vos clients</h1>
+        <h1 data-animate>Que mettre sur le site d'une entreprise <span class="gradient-text">de sécurité privée</span> : la checklist</h1>
         <p class="article-meta" data-animate>Par <a href="/a-propos">Fabien Perrin</a>, créateur de sites à Évreux · <time datetime="<?= $article['date'] ?>"><?= date_longue_fr($article['date']) ?></time> · 8 min de lecture</p>
       </div>
     </header>
@@ -55,7 +55,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
     <div class="container">
       <div class="article-prose">
 
-        <p>J'ai créé les sites de plusieurs structures de la sécurité privée : trois entreprises d'agents de sécurité, de gardiennage et de surveillance, <strong>STS Sécurité</strong>, <strong>Vigiprestance</strong> et <strong>Solution Sécurité</strong>, et un centre de formation en sécurité incendie et sûreté, <strong>CFSSIS</strong>. Ce secteur a ses propres règles, ses propres clients et ses propres questions. Voici ce que j'en ai retenu, et ce qu'un site doit faire pour une société de sécurité ou un organisme de formation.</p>
+        <p>J'ai créé les sites de plusieurs structures de la sécurité privée : trois entreprises d'agents de sécurité, de gardiennage et de surveillance, <strong>STS Sécurité</strong>, <strong>Vigiprestance</strong> et <strong>Solution Sécurité</strong>, et un centre de formation en sécurité incendie et sûreté, <strong>CFSSIS</strong>. Ce secteur a ses propres règles, ses propres clients et ses propres questions. Voici, point par point, ce que le site d'une société de sécurité doit contenir pour rassurer un donneur d'ordre. Si vous cherchez plutôt quelqu'un pour le créer, tout est sur la page <a href="/secteurs/securite-privee">création de site pour société de sécurité</a>.</p>
 
         <div class="article-answer glass">
           <p class="article-answer-label">L'essentiel</p>
@@ -74,8 +74,8 @@ require_once dirname(__DIR__) . '/includes/header.php';
         </figure>
 
         <h3>1. Les mentions liées à votre autorisation CNAPS</h3>
-        <p>Le Code de la sécurité intérieure impose de faire figurer sur les documents de l'entreprise, y compris ses supports commerciaux, le numéro de l'autorisation d'exercice délivrée par le CNAPS ainsi qu'une mention rappelant que cette autorisation ne confère aucun caractère officiel à l'entreprise. Sur un site, on les place dans le pied de page et dans les mentions légales, pour qu'elles soient visibles sur toutes les pages.</p>
-        <p>C'est aussi un argument commercial : un prospect qui voit le numéro d'autorisation sait qu'il a affaire à une entreprise en règle. Je l'intègre sur chaque site du secteur. Pour la formulation exacte, référez-vous aux textes en vigueur ou au CNAPS.</p>
+        <p>L'article L. 612-15 du Code de la sécurité intérieure impose que tout document informatif, contractuel ou publicitaire de l'entreprise reproduise l'identification de son autorisation d'exercice CNAPS ainsi que les dispositions de l'article L. 612-14 : « L'autorisation d'exercice ne confère aucune prérogative de puissance publique à l'entreprise ou aux personnes qui en bénéficient. » Sur un site, on place ces mentions dans le pied de page et dans les mentions légales, pour qu'elles soient visibles sur toutes les pages.</p>
+        <p>C'est aussi un argument commercial : un prospect qui voit le numéro d'autorisation sait qu'il a affaire à une entreprise en règle. Je l'intègre sur chaque site du secteur. Le détail est dans <?= lien_conseil('mentions-obligatoires-site-societe-securite', 'mon guide sur les mentions obligatoires et les règles de communication d\'une société de sécurité') ?>.</p>
 
         <h3>2. Une page par prestation</h3>
         <p>Gardiennage, rondes et intervention sur alarme, sécurité événementielle, sécurité incendie (SSIAP), maître-chien, accueil et filtrage, protection de chantiers… Chaque prestation correspond à des recherches différentes sur Google et à des clients différents. Une page dédiée par prestation explique ce que vous faites, pour qui, avec quels agents de sécurité et quelles qualifications. C'est meilleur pour le référencement et plus clair pour le client.</p>
@@ -88,9 +88,10 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
         <h3>5. Des preuves de sérieux</h3>
         <p>Références clients (avec leur accord), types de sites déjà sécurisés, certifications éventuelles, assurance responsabilité civile professionnelle, ancienneté de l'entreprise, présentation de l'encadrement. Pas besoin d'en faire trop : quelques éléments vérifiables valent mieux que des superlatifs.</p>
+        <p>Montrer votre organisation rassure aussi : un exemple de planning de poste, un modèle de rapport de ronde ou de main courante tels que vous les transmettez au client. Vous pouvez les préparer avec mes outils gratuits : le <a href="/outils/planning-agent-securite">générateur de planning d'agents de sécurité</a>, le <a href="/outils/rapport-de-ronde">rapport de ronde</a> et la <a href="/outils/main-courante">main courante</a>, téléchargeables en PDF.</p>
 
         <h3>6. Une page recrutement</h3>
-        <p>Postes ouverts, qualifications demandées (carte professionnelle, SSIAP, SST…), secteurs concernés et formulaire de candidature. Les candidatures arrivent directement par e-mail, et les données sont traitées dans le respect du RGPD, ce que le site doit expliquer.</p>
+        <p>Postes ouverts, qualifications demandées (carte professionnelle, SSIAP, SST…), secteurs concernés et formulaire de candidature. Les candidatures arrivent directement par e-mail, et les données sont traitées dans le respect du RGPD, ce que le site doit expliquer. Une page recrutement bien référencée attire des candidatures toute l'année : voir aussi <?= lien_conseil('recruter-agents-de-securite', 'comment recruter des agents de sécurité rapidement') ?>.</p>
 
         <h3>7. Un contact immédiat</h3>
         <p>Si vous avez une permanence téléphonique, votre numéro doit être visible et cliquable sur mobile, en haut de chaque page. Une demande de sécurité est souvent urgente.</p>
@@ -106,6 +107,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <li><strong>L'autorisation CNAPS</strong> : les organismes qui forment aux activités privées de sécurité doivent eux aussi être autorisés. Le numéro a sa place sur le site.</li>
           <li><strong>Une demande d'inscription simple</strong> : formation visée, situation (salarié, demandeur d'emploi, entreprise), mode de financement envisagé.</li>
         </ul>
+        <p>Le détail est dans <a href="/conseils/site-internet-centre-formation-securite">le site d'un centre de formation SSIAP : Qualiopi, sessions, inscriptions</a>, et mon offre dédiée sur la page <a href="/secteurs/centre-formation-securite">site internet pour centre de formation sécurité</a>.</p>
 
         <h2>Les erreurs que je vois le plus souvent</h2>
         <ol>
@@ -152,6 +154,8 @@ require_once dirname(__DIR__) . '/includes/header.php';
             <div class="faq-answer"><p>Oui. Je suis basé à Évreux et je rencontre volontiers les entreprises de Normandie sur place. Pour les autres régions, tout se fait très bien en visio et par e-mail.</p></div>
           </div>
         </div>
+
+<?php article_signature('Sécurité privée'); ?>
 
         <div class="article-cta glass-strong">
           <h2>Un projet de site pour votre entreprise de sécurité ?</h2>

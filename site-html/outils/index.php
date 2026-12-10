@@ -30,7 +30,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
   <section class="page-header outil-header">
     <div class="container">
       <nav class="article-breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Outils</span></nav>
-      <div class="hero-badge" data-animate><span class="dot"></span>Gratuits · sans inscription</div>
+      <div class="hero-badge" data-animate><span class="dot"></span>Gratuits · sans inscription · développés par Pertec</div>
       <h1 data-animate>Outils gratuits pour <span class="gradient-text">les entreprises de sécurité</span></h1>
       <p data-animate>Des outils simples pour gagner du temps au quotidien : planning des agents, rapports de ronde, main courante. Tout fonctionne dans votre navigateur, même sur téléphone : rien n'est envoyé sur internet, et votre travail est sauvegardé automatiquement sur votre appareil.</p>
     </div>
@@ -57,7 +57,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
       <div class="article-cta glass-strong" style="margin-top: 3rem;">
         <h2>Besoin d'un outil adapté à votre organisation ?</h2>
-        <p>Planning multi-sites, main courante partagée, application de ronde, espace client : je développe des outils sur mesure pour les entreprises, à partir de vos méthodes de travail.</p>
+        <p>Ces outils sont développés par Pertec : je suis développeur web à Évreux. Planning multi-sites, main courante partagée, application de ronde, espace client : je développe aussi des outils sur mesure, à partir de vos méthodes de travail, et des <a href="/secteurs/securite-privee" style="color:#fff;text-decoration:underline">sites internet pour les sociétés de sécurité</a>.</p>
         <div class="hero-buttons">
           <a href="/sur-mesure" class="btn btn-primary">Projets sur mesure</a>
           <a href="/contact?projet=application" class="btn btn-secondary">Demander un devis</a>

@@ -100,14 +100,14 @@ function schema_service_ville(string $ville, string $slug): string {
 /**
  * JSON-LD d'une page métier ou secteur : le service proposé à ce métier.
  */
-function schema_service_metier(string $metier, string $chemin): string {
+function schema_service_metier(string $metier, string $chemin, string $zone = 'Normandie'): string {
     return json_encode([
         '@context' => 'https://schema.org',
         '@type' => 'Service',
         'name' => 'Création de site internet pour ' . $metier,
         'serviceType' => 'Création de site internet',
         'url' => 'https://pertec.fr' . $chemin,
-        'areaServed' => ['@type' => 'AdministrativeArea', 'name' => 'Normandie'],
+        'areaServed' => $zone === 'France' ? ['@type' => 'Country', 'name' => 'France'] : ['@type' => 'AdministrativeArea', 'name' => $zone],
         'offers' => [
             '@type' => 'Offer',
             'price' => '59',

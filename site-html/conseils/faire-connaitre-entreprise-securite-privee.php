@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/config/site.php';
-require_once dirname(__DIR__) . '/includes/conseils.php';
+require_once dirname(__DIR__) . '/includes/article.php';
 
 $slug = 'faire-connaitre-entreprise-securite-privee';
 $article = conseil($slug);
@@ -12,7 +12,7 @@ $maintenance = $tarifs['maintenance']['mensuel'];
 $vitrine = $formules['vitrine']['mensuel'];
 $complet = $formules['complet']['mensuel'];
 
-$pageTitle = 'Faire connaître son entreprise de sécurité privée | Pertec';
+$pageTitle = 'Trouver des clients pour sa société de sécurité privée | Pertec';
 $pageDescription = $article['description'];
 $canonicalUrl = '/conseils/' . $slug;
 $activeMenu = 'conseils';
@@ -49,7 +49,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
     <header class="page-header article-header">
       <div class="container">
         <nav class="article-breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/conseils/">Conseils</a> › <span><?= htmlspecialchars($article['categorie']) ?></span></nav>
-        <h1 data-animate>Comment faire connaître <span class="gradient-text">son entreprise de sécurité privée</span> ?</h1>
+        <h1 data-animate>Trouver des clients et développer <span class="gradient-text">son entreprise de sécurité privée</span></h1>
         <p class="article-meta" data-animate>Par <a href="/a-propos">Fabien Perrin</a>, créateur de sites à Évreux · <time datetime="<?= $article['date'] ?>"><?= date_longue_fr($article['date']) ?></time> · 8 min de lecture</p>
       </div>
     </header>
@@ -58,7 +58,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
       <div class="article-prose">
 
         <p>Vous avez votre autorisation CNAPS, des agents de sécurité qualifiés, peut-être déjà quelques clients. La question suivante arrive vite : comment trouver les prochains ? Dans la sécurité privée, beaucoup d'entreprises vivent du bouche-à-oreille et des appels d'offres. Ça fonctionne, mais ça rend dépendant de quelques contrats et ça laisse passer tous les clients qui cherchent un prestataire sur Google.</p>
-        <p>J'ai créé les sites de plusieurs entreprises du secteur (STS Sécurité, Vigiprestance, Solution Sécurité) et d'un centre de formation (CFSSIS). Voici les leviers qui marchent pour se faire connaître, et pourquoi le site internet en est le socle.</p>
+        <p>J'ai créé les sites de plusieurs entreprises du secteur (STS Sécurité, Vigiprestance, Solution Sécurité) et d'un centre de formation (CFSSIS). Voici les leviers qui marchent pour trouver des clients et développer une société de sécurité, et pourquoi le site internet en est le socle. Vous venez d'obtenir votre autorisation ? Commencez plutôt par <?= lien_conseil('trouver-clients-apres-autorisation-cnaps', 'le plan des premiers mois après l\'autorisation CNAPS') ?>.</p>
 
         <div class="article-answer glass">
           <p class="article-answer-label">La réponse courte</p>
@@ -107,7 +107,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <p>Votre numéro d'autorisation CNAPS, vos prestations précises, votre zone d'intervention, vos références : un site professionnel rassure un donneur d'ordre en quelques secondes. Le détail de ce qu'il doit contenir est dans <a href="/conseils/site-internet-entreprise-securite-privee">ce que doit contenir le site d'une entreprise de sécurité</a>.</p>
 
         <h3>Il vous aide aussi à recruter</h3>
-        <p>Trouver des agents de sécurité qualifiés est un défi permanent. Une page recrutement claire sur votre site attire des candidatures, et un site sérieux donne envie aux bons profils de vous rejoindre plutôt qu'un concurrent.</p>
+        <p>Trouver des agents de sécurité qualifiés est un défi permanent. Une page recrutement claire sur votre site attire des candidatures, et un site sérieux donne envie aux bons profils de vous rejoindre plutôt qu'un concurrent. Voir aussi <?= lien_conseil('recruter-agents-de-securite', 'comment recruter des agents de sécurité rapidement') ?>.</p>
 
         <h2>Le référencement (SEO) d'une entreprise de sécurité, concrètement</h2>
         <p>Avoir un site ne suffit pas : il faut qu'il apparaisse sur les bonnes recherches. Voici ce qui fonctionne pour une entreprise de sécurité privée.</p>
@@ -122,6 +122,9 @@ require_once dirname(__DIR__) . '/includes/header.php';
         </ol>
         <p>Le référencement prend du temps : comptez généralement quelques semaines à quelques mois pour voir les premières positions, selon la concurrence dans votre zone. Aucun prestataire sérieux ne peut vous promettre la première place. En revanche, une fois en place, il vous apporte des demandes chaque mois, sans payer à chaque clic comme avec la publicité.</p>
 
+        <h2>Refaire un site qui n'apporte rien</h2>
+        <p>Beaucoup de sociétés de sécurité ont déjà un site, souvent une seule page créée au lancement. La refonte d'un site de société de sécurité ne veut pas forcément dire tout jeter : on garde le nom de domaine et ce qui fonctionne, on ajoute une page par prestation et par ville, les mentions CNAPS, un formulaire de devis adapté, et on redirige les anciennes adresses pour ne pas perdre ce que Google connaît déjà.</p>
+
         <h2>Et la publicité Google ?</h2>
         <p>Les annonces Google Ads donnent une visibilité immédiate, utile pour lancer une activité ou une nouvelle prestation. Mais chaque clic se paie, et la visibilité s'arrête le jour où vous arrêtez de payer. Elles complètent un site bien référencé, elles ne le remplacent pas. Et elles renvoient de toute façon vers votre site : s'il ne convainc pas, l'argent est perdu.</p>
 
@@ -132,8 +135,17 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <li><strong>Mois 3 : mesurer et ajuster.</strong> Search Console pour voir les recherches qui vous amènent des visites, ajustement des pages, ajout d'un article ou d'une prestation selon les demandes reçues.</li>
         </ol>
 
+        <h2>Développer l'entreprise : décrocher des contrats plus gros</h2>
+        <p>Une fois les premiers clients trouvés, le développement passe par des contrats plus réguliers et plus importants : sites multiples, appels d'offres, grands comptes. Ces donneurs d'ordre regardent votre organisation autant que votre prix : qui planifie les agents, comment les rondes sont tracées, comment l'incident est remonté au client.</p>
+        <p>C'est pour ça que j'ai créé des outils gratuits pour les sociétés de sécurité, utilisables sans inscription :</p>
+        <ul>
+          <li>le <a href="/outils/planning-agent-securite">générateur de planning d'agents de sécurité</a> (2×12 h, 3×8 h, repos de 11 h vérifiés, export PDF et Excel), pour chiffrer un poste et montrer un planning type dans un mémoire technique ;</li>
+          <li>le <a href="/outils/rapport-de-ronde">rapport de ronde</a> et la <a href="/outils/main-courante">main courante</a>, à remplir en ligne et télécharger en PDF, pour montrer au client des comptes rendus propres.</li>
+        </ul>
+        <p>Pour la méthode complète : <?= lien_conseil('repondre-appel-offre-gardiennage', 'répondre à un appel d\'offres de gardiennage') ?>.</p>
+
         <h2>Ce que je propose aux entreprises de sécurité</h2>
-        <p>Je crée des sites pour les entreprises de sécurité privée et les centres de formation, en tenant compte des spécificités du secteur : mentions CNAPS, une page par prestation, pages locales, formulaire de devis adapté, page recrutement, fiche Google reliée. Les textes sont écrits pour être trouvés sur Google et pour rassurer vos clients.</p>
+        <p>Je crée des sites pour les entreprises de sécurité privée et les centres de formation, en tenant compte des spécificités du secteur : mentions CNAPS, une page par prestation, pages locales, formulaire de devis adapté, page recrutement, fiche Google reliée. Les textes sont écrits pour être trouvés sur Google et pour rassurer vos clients. Je suis développeur web : je code moi-même les sites, et je peux aller plus loin avec un <a href="/sur-mesure">outil sur mesure</a> (planning, main courante numérique, espace client).</p>
         <p>Pour une entreprise de sécurité, comptez <strong><?= $vitrine ?> €/mois</strong> pour un Site Vitrine (jusqu'à 5 pages) ou <strong><?= $complet ?> €/mois</strong> pour un Site Complet (jusqu'à 10 pages, une page par prestation ou par secteur). Engagement de 24 mois, tout compris : hébergement, nom de domaine, mises à jour et modifications. Après cette période, le site vous est transféré ou vous continuez à <?= $maintenance ?> €/mois. Vous pouvez voir <a href="/secteurs/securite-privee">les sites déjà réalisés dans la sécurité</a>.</p>
 
         <h2>Questions fréquentes</h2>
@@ -152,6 +164,8 @@ require_once dirname(__DIR__) . '/includes/header.php';
           </div>
         </div>
 
+<?php article_signature('Sécurité privée'); ?>
+
         <div class="article-cta glass-strong">
           <h2>Faire connaître votre entreprise de sécurité</h2>
           <p>Décrivez votre activité et votre zone : je vous réponds sous 24 h avec une proposition de site pensé pour le référencement.</p>
@@ -161,7 +175,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
           </div>
         </div>
 
-        <p class="article-related">À lire aussi : <a href="/conseils/site-internet-entreprise-securite-privee">Site internet pour entreprise de sécurité : ce qui rassure vos clients</a> · <a href="/conseils/prix-site-internet-artisan">Combien coûte un site internet ?</a></p>
+        <p class="article-related">À lire aussi : <a href="/conseils/site-internet-entreprise-securite-privee">Que mettre sur le site d'une entreprise de sécurité : la checklist</a> · <a href="/secteurs/societe-gardiennage">Site internet pour société de gardiennage</a> · <a href="/outils/">Outils gratuits pour la sécurité privée</a></p>
       </div>
     </div>
   </article>
