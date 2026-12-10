@@ -225,7 +225,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
     <div class="container">
       <div class="section-header">
         <h2 class="section-title" data-animate>Outils gratuits pour <span class="gradient-text">les sociétés de sécurité</span></h2>
-        <p class="section-subtitle" data-animate>Sans inscription, utilisables tout de suite. Rien n'est enregistré.</p>
+        <p class="section-subtitle" data-animate>Sans inscription, utilisables tout de suite. Rien n'est envoyé sur internet.</p>
       </div>
       <div class="outils-grille">
         <a class="outil-carte" href="/outils/planning-agent-securite" data-animate><span class="outil-ico" aria-hidden="true">📅</span><h3>Planning d'agents de sécurité</h3><p>2×12 h, 3×8 h ou 24 h/24, repos de 11 h vérifiés, export Excel et PDF.</p><span class="outil-lien">Créer un planning →</span></a>

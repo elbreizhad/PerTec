@@ -5,9 +5,9 @@ $pageDescription = 'Outils en ligne gratuits pour les sociétés de sécurité :
 $canonicalUrl = '/outils/';
 $activeMenu = 'outils';
 $outils = [
-    ['/outils/planning-agent-securite', '📅', 'Générateur de planning d\'agents de sécurité', 'Planning 2×12 h, 3×8 h ou 24 h/24 en quelques secondes, avec vérification des 11 h de repos et du plafond d\'heures. Export Excel et PDF.'],
-    ['/outils/rapport-de-ronde', '🔦', 'Modèle de rapport de ronde', 'Points de contrôle, heures de passage, constats et actions : à remplir en ligne puis imprimer ou enregistrer en PDF.'],
-    ['/outils/main-courante', '📒', 'Modèle de main courante', 'Le journal de vacation du poste de sécurité : prise de service, appels, visiteurs, incidents, passation des consignes.'],
+    ['/outils/planning-agent-securite', '📅', 'Générateur de planning d\'agents de sécurité', 'Planning 2×12 h, 3×8 h ou 24 h/24 en quelques secondes. Congés en un clic, heures de nuit, dimanche et fériés pour la paie, envoi à chaque agent par SMS ou dans son agenda.'],
+    ['/outils/rapport-de-ronde', '🔦', 'Modèle de rapport de ronde', 'À remplir sur téléphone pendant la ronde : heure en un toucher, photos des anomalies, parcours enregistré par site, envoi par e-mail ou PDF.'],
+    ['/outils/main-courante', '📒', 'Modèle de main courante', 'Le journal de vacation du poste : événement horodaté en un bouton, alarmes et incidents mis en évidence, sauvegarde continue, envoi en fin de vacation.'],
 ];
 $items = [];
 foreach ($outils as $i => $o) {
@@ -32,7 +32,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
       <nav class="article-breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Outils</span></nav>
       <div class="hero-badge" data-animate><span class="dot"></span>Gratuits · sans inscription</div>
       <h1 data-animate>Outils gratuits pour <span class="gradient-text">les entreprises de sécurité</span></h1>
-      <p data-animate>Des outils simples pour gagner du temps au quotidien : planning des agents, rapports de ronde, main courante. Tout fonctionne dans votre navigateur, rien n'est enregistré.</p>
+      <p data-animate>Des outils simples pour gagner du temps au quotidien : planning des agents, rapports de ronde, main courante. Tout fonctionne dans votre navigateur, même sur téléphone : rien n'est envoyé sur internet, et votre travail est sauvegardé automatiquement sur votre appareil.</p>
     </div>
   </section>
 

@@ -18,6 +18,7 @@ $schemaJson = json_encode([
             'isAccessibleForFree' => true,
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
             'description' => 'Modèle gratuit de main courante pour agent de sécurité, à compléter dans le navigateur puis à imprimer ou enregistrer en PDF.',
+            'featureList' => ['Événement horodaté en un bouton', 'Alarmes et incidents mis en évidence', 'Sauvegarde automatique', 'Envoi par e-mail, export Excel et PDF', 'Utilisable sur téléphone'],
             'provider' => ['@id' => 'https://pertec.fr/#entreprise'],
         ],
         [
@@ -43,28 +44,29 @@ require_once dirname(__DIR__) . '/includes/header.php';
       <nav class="article-breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/outils/">Outils</a> › <span>Main courante</span></nav>
       <div class="hero-badge" data-animate><span class="dot"></span>Modèle gratuit · à remplir en ligne</div>
       <h1 data-animate>Main courante de sécurité : <span class="gradient-text">modèle à remplir</span></h1>
-      <p data-animate>Le journal de vacation de vos agents, prêt à l'emploi : notez chaque événement avec son heure, sa nature et la suite donnée, puis imprimez la page ou enregistrez-la en PDF. Rien n'est envoyé ni enregistré.</p>
+      <p data-animate>Le journal de vacation de vos agents, utilisable sur téléphone : un bouton ajoute un événement à l'heure actuelle, les alarmes et incidents ressortent en rouge, et tout est sauvegardé en continu. En fin de vacation, envoyez-la par e-mail ou en PDF. Rien n'est envoyé sur internet.</p>
     </div>
   </section>
 
   <section class="outil-zone">
     <div class="container">
-      <div class="fiche fiche-print" data-fiche>
+      <div class="fiche fiche-print" data-fiche="main-courante">
         <div class="fiche-titre"><h2>Main courante</h2><span>Page <input type="text" style="width:4rem" aria-label="Numéro de page"></span></div>
         <div class="fiche-entete">
-          <label>Société<input type="text"></label>
-          <label>Site / poste<input type="text"></label>
+          <label>Société<input type="text" data-garder autocomplete="organization"></label>
+          <label>Site / poste<input type="text" data-champ="site" data-garder></label>
           <label>Date<input type="date" data-aujourdhui></label>
-          <label>Agent(s) en service<input type="text"></label>
+          <label>Agent(s) en service<input type="text" data-garder></label>
           <label>Vacation<input type="text" placeholder="ex. 19h - 7h"></label>
           <label>Chef de poste<input type="text"></label>
         </div>
+        <div class="fiche-rapide"><button type="button" class="btn btn-primary btn-sm" data-fiche-maintenant>+ Événement maintenant</button><span class="fiche-bilan" aria-live="polite"></span></div>
         <div class="fiche-table-wrap">
           <table class="fiche-table">
             <thead><tr><th class="c-heure">Heure</th><th class="c-court">Nature</th><th>Description de l'événement</th><th>Suite donnée</th><th class="c-init">Visa</th></tr></thead>
             <tbody>
 <?php foreach ($evenements as [$h, $nat, $desc]): ?>
-              <tr><td><input type="time" aria-label="Heure"></td><td><select aria-label="Nature"><?php foreach ($natures as $n): ?><option<?= $n === $nat ? ' selected' : '' ?>><?= htmlspecialchars($n) ?></option><?php endforeach; ?></select></td><td><textarea rows="1" aria-label="Description"><?= htmlspecialchars($desc) ?></textarea></td><td><textarea rows="1" aria-label="Suite donnée"></textarea></td><td><input type="text" aria-label="Visa"></td></tr>
+              <tr><td><input type="time" aria-label="Heure"></td><td><select aria-label="Nature" data-etat><?php foreach ($natures as $n): ?><option<?= $n === $nat ? ' selected' : '' ?>><?= htmlspecialchars($n) ?></option><?php endforeach; ?></select></td><td><textarea rows="1" aria-label="Description"><?= htmlspecialchars($desc) ?></textarea></td><td><textarea rows="1" aria-label="Suite donnée"></textarea></td><td><input type="text" aria-label="Visa"></td></tr>
 <?php endforeach; ?>
             </tbody>
           </table>
@@ -73,12 +75,18 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <label>Consignes particulières / passation<textarea></textarea></label>
           <label>Visa du chef de poste<textarea></textarea></label>
         </div>
+        <p class="fiche-bilan" aria-live="polite"></p>
+        <p class="fiche-astuce">« Événement maintenant » ajoute une ligne à l'heure actuelle. Touchez une case « Heure » vide pour l'horodater. Tout est enregistré automatiquement dans ce navigateur.</p>
         <div class="fiche-actions">
-          <button type="button" class="btn btn-secondary btn-sm" data-fiche-ajout>+ Ajouter une ligne</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-fiche-retrait>− Retirer la dernière ligne</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-fiche-vider>Vider</button>
-          <button type="button" class="btn btn-primary btn-sm" data-fiche-imprimer>Imprimer / enregistrer en PDF</button>
+          <button type="button" class="btn btn-primary btn-sm" data-fiche-maintenant>+ Événement maintenant</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-fiche-ajout>+ Ligne vide</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-fiche-copier>Copier (e-mail, SMS)</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-fiche-email>Envoyer par e-mail</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-fiche-csv>Excel</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-fiche-vider>Nouvelle vacation</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-fiche-imprimer>Imprimer / PDF</button>
         </div>
+        <p class="fiche-info" aria-live="polite"></p>
       </div>
     </div>
   </section>
@@ -115,8 +123,9 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <div class="faq-list">
 <?php foreach ([
     ['Le modèle de main courante est-il gratuit ?', 'Oui, gratuit et sans inscription. Vous pouvez le remplir en ligne ou imprimer des pages vierges.'],
-    ['Mes informations sont-elles enregistrées ?', 'Non. Tout se passe dans votre navigateur : rien n\'est envoyé à un serveur. Imprimez ou enregistrez en PDF avant de fermer la page.'],
-    ['Peut-on imprimer une main courante vierge ?', 'Oui : cliquez sur « Vider », ajoutez le nombre de lignes voulu, puis « Imprimer ». Vous obtenez une page A4 paysage prête à être remplie à la main.'],
+    ['Que se passe-t-il si je ferme la page ?', 'Rien n\'est perdu : la main courante est enregistrée en continu dans votre navigateur et réapparaît quand vous revenez sur la page depuis le même appareil. Rien n\'est envoyé sur internet. Pour l\'archiver, envoyez-la par e-mail ou enregistrez-la en PDF.'],
+    ['Peut-on la remplir sur un téléphone ?', 'Oui. Sur téléphone, chaque événement s\'affiche comme une fiche facile à remplir, et le bouton « Événement maintenant » ajoute une ligne à l\'heure actuelle.'],
+    ['Peut-on imprimer une main courante vierge ?', 'Oui : cliquez sur « Nouvelle vacation », ajoutez le nombre de lignes voulu avec « Ligne vide », puis « Imprimer ». Vous obtenez une page A4 paysage prête à être remplie à la main.'],
     ['Quelle différence avec le rapport de ronde ?', 'La main courante est le journal de toute la vacation. Le rapport de ronde détaille un passage précis sur les points de contrôle du site.'],
 ] as [$q, $r]): ?>
           <div class="faq-item glass">

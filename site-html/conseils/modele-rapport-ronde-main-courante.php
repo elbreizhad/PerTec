@@ -63,7 +63,7 @@ $article = article_debut(
 
         <h2>Questions fréquentes</h2>
 <?php article_faq([
-    ['Les modèles de rapport de ronde et de main courante sont-ils gratuits ?', 'Oui, gratuits et sans inscription. Ils se remplissent dans le navigateur, rien n\'est envoyé ni enregistré, puis s\'impriment ou s\'enregistrent en PDF.'],
+    ['Les modèles de rapport de ronde et de main courante sont-ils gratuits ?', 'Oui, gratuits et sans inscription. Ils se remplissent dans le navigateur, rien n\'est envoyé sur internet, tout est sauvegardé sur votre appareil, puis ils s\'impriment ou s\'enregistrent en PDF.'],
     ['Peut-on imprimer des pages vierges ?', 'Oui : videz le modèle, ajoutez le nombre de lignes voulu, puis imprimez. Vous obtenez des pages A4 paysage à remplir à la main.'],
     ['Le client peut-il demander à consulter la main courante ?', 'Cela dépend du contrat. Beaucoup de donneurs d\'ordre demandent un accès ou une transmission régulière des rapports : prévoyez-le dans vos documents et votre organisation.'],
 ]); ?>

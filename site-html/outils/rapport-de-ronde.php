@@ -19,6 +19,7 @@ $schemaJson = json_encode([
             'isAccessibleForFree' => true,
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
             'description' => 'Modèle gratuit de rapport de ronde pour agent de sécurité, à compléter dans le navigateur puis à imprimer ou enregistrer en PDF.',
+            'featureList' => ['Heure de passage en un toucher', 'Parcours enregistré par site', 'Anomalies mises en évidence', 'Photo par point de contrôle', 'Sauvegarde automatique', 'Envoi par e-mail, export Excel et PDF', 'Utilisable sur téléphone'],
             'provider' => ['@id' => 'https://pertec.fr/#entreprise'],
         ],
         [
@@ -43,18 +44,18 @@ require_once dirname(__DIR__) . '/includes/header.php';
       <nav class="article-breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/outils/">Outils</a> › <span>Rapport de ronde</span></nav>
       <div class="hero-badge" data-animate><span class="dot"></span>Modèle gratuit · à remplir en ligne</div>
       <h1 data-animate>Modèle de rapport de ronde <span class="gradient-text">à remplir et imprimer</span></h1>
-      <p data-animate>Complétez le rapport directement sur cette page, ajoutez autant de points de contrôle que nécessaire, puis imprimez-le ou enregistrez-le en PDF. Rien n'est envoyé ni enregistré : tout reste dans votre navigateur.</p>
+      <p data-animate>Remplissez-le sur téléphone pendant la ronde : l'heure se met d'un toucher, les anomalies ressortent en rouge, une photo s'ajoute en un clic. Enregistrez le parcours de chaque site une fois pour toutes, puis envoyez le rapport par e-mail ou en PDF. Rien n'est envoyé sur internet.</p>
     </div>
   </section>
 
   <section class="outil-zone">
     <div class="container">
-      <div class="fiche fiche-print" data-fiche>
+      <div class="fiche fiche-print" data-fiche="ronde">
         <div class="fiche-titre"><h2>Rapport de ronde</h2><span>N° <input type="text" style="width:6rem" aria-label="Numéro de rapport"></span></div>
         <div class="fiche-entete">
-          <label>Société<input type="text"></label>
-          <label>Site / client<input type="text"></label>
-          <label>Agent(s)<input type="text"></label>
+          <label>Société<input type="text" data-garder autocomplete="organization"></label>
+          <label>Site / client<input type="text" data-champ="site" data-garder list="fiche-sites" placeholder="ex. Entrepôt Nord"><datalist id="fiche-sites"></datalist></label>
+          <label>Agent(s)<input type="text" data-garder></label>
           <label>Date<input type="date" data-aujourdhui></label>
           <label>Début de ronde<input type="time"></label>
           <label>Fin de ronde<input type="time"></label>
@@ -64,7 +65,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
             <thead><tr><th class="c-heure">Heure</th><th>Point de contrôle</th><th class="c-court">Constat</th><th>Observations</th><th>Action / personne prévenue</th></tr></thead>
             <tbody>
 <?php foreach ($points as $i => $p): ?>
-              <tr><td><input type="time" aria-label="Heure"></td><td><input type="text" value="<?= htmlspecialchars($p) ?>" aria-label="Point de contrôle"></td><td><select aria-label="Constat"><option>RAS</option><option>Anomalie</option><option>Non vérifié</option></select></td><td><textarea rows="1" aria-label="Observations"></textarea></td><td><textarea rows="1" aria-label="Action"></textarea></td></tr>
+              <tr><td><input type="time" aria-label="Heure"></td><td><input type="text" value="<?= htmlspecialchars($p) ?>" aria-label="Point de contrôle" data-point></td><td><select aria-label="Constat" data-etat><option>RAS</option><option>Anomalie</option><option>Non vérifié</option></select></td><td data-photo-cible><textarea rows="1" aria-label="Observations"></textarea><button type="button" class="fiche-photo-btn">📷 Photo</button></td><td><textarea rows="1" aria-label="Action"></textarea></td></tr>
 <?php endforeach; ?>
             </tbody>
           </table>
@@ -73,12 +74,18 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <label>Synthèse / consignes transmises<textarea></textarea></label>
           <label>Signature de l'agent<textarea></textarea></label>
         </div>
+        <p class="fiche-bilan" aria-live="polite"></p>
+        <p class="fiche-astuce">Touchez une case « Heure » vide pour y mettre l'heure actuelle. Tout est enregistré automatiquement dans ce navigateur.</p>
         <div class="fiche-actions">
           <button type="button" class="btn btn-secondary btn-sm" data-fiche-ajout>+ Ajouter un point</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-fiche-retrait>− Retirer la dernière ligne</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-fiche-vider>Vider</button>
-          <button type="button" class="btn btn-primary btn-sm" data-fiche-imprimer>Imprimer / enregistrer en PDF</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-fiche-parcours>Enregistrer le parcours de ce site</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-fiche-copier>Copier (e-mail, SMS)</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-fiche-email>Envoyer par e-mail</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-fiche-csv>Excel</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-fiche-vider>Nouveau rapport</button>
+          <button type="button" class="btn btn-primary btn-sm" data-fiche-imprimer>Imprimer / PDF</button>
         </div>
+        <p class="fiche-info" aria-live="polite"></p>
       </div>
     </div>
   </section>
@@ -101,9 +108,9 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
         <h2>Comment utiliser ce modèle</h2>
         <ol>
-          <li>Remplacez les points de contrôle proposés par ceux de votre site, et ajoutez des lignes si besoin.</li>
-          <li>Remplissez le rapport pendant ou juste après la ronde, en notant l'heure réelle de passage.</li>
-          <li>Cliquez sur « Imprimer / enregistrer en PDF » et choisissez « Enregistrer au format PDF » pour l'archiver ou l'envoyer au client.</li>
+          <li>Indiquez le site, remplacez les points de contrôle proposés par ceux de votre parcours, puis cliquez sur « Enregistrer le parcours de ce site » : il sera rechargé automatiquement à chaque ronde.</li>
+          <li>Pendant la ronde, touchez la case « Heure » à chaque point : l'heure actuelle s'inscrit. Choisissez « Anomalie » si besoin, décrivez-la et ajoutez une photo.</li>
+          <li>En fin de ronde, envoyez le rapport par e-mail, copiez-le dans un message, ou enregistrez-le en PDF pour l'archiver ou l'envoyer au client.</li>
         </ol>
         <p>Pour consigner tous les événements de la vacation (prise de poste, appels, visiteurs, incidents), utilisez le <a href="/outils/main-courante">modèle de main courante</a>. Pour organiser les vacations de vos agents, essayez le <a href="/outils/planning-agent-securite">générateur de planning gratuit</a>.</p>
 
@@ -114,7 +121,8 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <div class="faq-list">
 <?php foreach ([
     ['Le modèle de rapport de ronde est-il gratuit ?', 'Oui, gratuit et sans inscription. Vous pouvez le remplir en ligne et l\'imprimer autant de fois que nécessaire.'],
-    ['Mes informations sont-elles enregistrées ?', 'Non. Le rapport se remplit dans votre navigateur : rien n\'est envoyé à un serveur. Pensez à l\'imprimer ou à l\'enregistrer en PDF avant de fermer la page.'],
+    ['Que se passe-t-il si je ferme la page ?', 'Rien n\'est perdu : le rapport est enregistré en continu dans votre navigateur et réapparaît quand vous revenez sur la page depuis le même appareil. Rien n\'est envoyé sur internet. Seules les photos ne sont pas conservées : imprimez ou enregistrez le PDF avant de fermer.'],
+    ['Comment ne pas retaper les points de contrôle à chaque ronde ?', 'Saisissez le nom du site et ses points de contrôle, puis cliquez sur « Enregistrer le parcours de ce site ». À la prochaine ronde, choisissez le site : son parcours se charge tout seul. Vous pouvez enregistrer autant de sites que nécessaire.'],
     ['Comment obtenir le rapport en PDF ?', 'Cliquez sur « Imprimer / enregistrer en PDF », puis choisissez « Enregistrer au format PDF » comme imprimante. Le rapport est mis en page en A4 paysage.'],
     ['Quelle différence entre rapport de ronde et main courante ?', 'Le rapport de ronde décrit un passage précis sur des points de contrôle. La main courante est le journal chronologique de toute la vacation : prises de service, rondes, appels, visiteurs, incidents.'],
 ] as [$q, $r]): ?>

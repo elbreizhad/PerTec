@@ -18,7 +18,7 @@ $schemaJson = json_encode([
             'isAccessibleForFree' => true,
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
             'description' => 'Outil gratuit en ligne pour créer le planning des agents de sécurité privée : cycles 2×12 h, 3×8 h, jour ou nuit, vérification des 11 h de repos, du plafond d\'heures hebdomadaire et du jour de repos, export Excel et PDF.',
-            'featureList' => ['Cycles 2×12 h et 3×8 h', 'Couverture 24 h/24 multi-postes', 'Vérification des 11 h de repos', 'Plafond d\'heures par semaine', 'Export Excel (CSV) et PDF'],
+            'featureList' => ['Cycles 2×12 h et 3×8 h', 'Couverture 24 h/24 multi-postes', 'Vérification des 11 h de repos', 'Plafond d\'heures par semaine', 'Congés, absences et formations', 'Modification à la main avec recalcul automatique', 'Heures de nuit, de dimanche et de jours fériés', 'Contrat et préférence jour ou nuit par agent', 'Envoi du planning par SMS ou WhatsApp', 'Export agenda (.ics), Excel (CSV) et PDF', 'Sauvegarde automatique dans le navigateur'],
             'provider' => ['@id' => 'https://pertec.fr/#entreprise'],
         ],
         [
@@ -41,7 +41,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
       <nav class="article-breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/outils/">Outils</a> › <span>Planning agent de sécurité</span></nav>
       <div class="hero-badge" data-animate><span class="dot"></span>Outil gratuit · sans inscription</div>
       <h1 data-animate>Planning agent de sécurité : <span class="gradient-text">générateur gratuit</span></h1>
-      <p data-animate>Indiquez vos postes, votre cycle (2×12 h, 3×8 h, jour ou nuit) et vos agents : le planning se construit en une seconde, en respectant les 11 h de repos entre deux vacations, votre plafond d'heures par semaine et un jour de repos sur sept. Export Excel et PDF.</p>
+      <p data-animate>Indiquez vos postes, votre cycle (2×12 h, 3×8 h, jour ou nuit) et vos agents : le planning se construit en une seconde, en respectant les 11 h de repos et votre plafond d'heures. Posez les congés d'un clic, récupérez les heures de nuit, de dimanche et de fériés pour la paie, et envoyez son planning à chaque agent par SMS ou dans son agenda.</p>
     </div>
   </section>
 
@@ -74,13 +74,13 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <fieldset>
           <legend>2 · Les agents et la période</legend>
           <label>Nombre d'agents<input type="number" name="nbAgents" min="1" max="30" value="5"></label>
-          <label>Noms des agents <small>(un par ligne, facultatif)</small><textarea name="agents" rows="5" placeholder="Agent 1&#10;Agent 2&#10;…"></textarea></label>
+          <label>Noms des agents <small>(un par ligne, facultatif)</small><textarea name="agents" rows="5" placeholder="Martin&#10;Durand ; 39&#10;Leroy ; nuit&#10;Petit ; 28 ; jour"></textarea><small class="pl-aide">Option après un point-virgule : heures du contrat (« ; 39 », 35 h par défaut) et « ; jour » ou « ; nuit » pour un agent qui ne fait que le jour ou la nuit.</small></label>
           <label>Premier jour<input type="date" name="debut"></label>
           <label>Durée
-            <select name="semaines"><option value="1">1 semaine</option><option value="2">2 semaines</option><option value="4" selected>4 semaines</option><option value="8">8 semaines</option></select>
+            <select name="semaines"><option value="1">1 semaine</option><option value="2">2 semaines</option><option value="4" selected>4 semaines</option><option value="8">8 semaines</option><option value="12">12 semaines</option></select>
           </label>
           <label>Plafond d'heures par semaine<input type="number" name="plafond" min="35" max="60" value="48"></label>
-          <p class="pl-note">Les noms restent dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+          <p class="pl-note">Rien n'est envoyé sur internet : votre dernier planning est gardé uniquement dans ce navigateur, pour le retrouver la prochaine fois.</p>
           <button type="submit" class="btn btn-primary">Générer le planning</button>
         </fieldset>
       </form>
@@ -99,7 +99,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <li><strong>Répartir en respectant les repos</strong> : 11 h minimum entre deux vacations, un jour de repos par semaine, plafond d'heures hebdomadaire.</li>
           <li><strong>Communiquer et ajuster</strong> : diffuser le planning à l'avance, puis gérer les absences et les remplacements.</li>
         </ol>
-        <p>Le générateur ci-dessus fait les étapes 3 et 4 à votre place : il répartit les vacations entre les agents en équilibrant les heures, et signale les vacations qu'il n'a pas pu couvrir sans enfreindre une règle.</p>
+        <p>Le générateur ci-dessus fait les étapes 3 à 5 à votre place : il répartit les vacations en équilibrant les heures, les nuits et les week-ends, signale ce qu'il n'a pas pu couvrir, et prépare un message par agent.</p>
 
         <h2>Les règles à respecter pour un planning de sécurité privée</h2>
         <p>Les principales règles viennent du Code du travail et de la convention collective nationale des entreprises de prévention et de sécurité (IDCC 1351). Les plus courantes :</p>
@@ -114,6 +114,17 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
         <h2>Combien d'agents pour un poste 24 h/24 ?</h2>
         <p>Une semaine compte 168 heures. Pour tenir <strong>un seul poste jour et nuit, 7 jours sur 7</strong>, avec des agents qui font en moyenne 40 à 44 heures par semaine, il faut donc au moins <strong>4 à 5 agents</strong>, sans compter les congés, les formations et les absences. Deux postes simultanés demandent le double. C'est le calcul que le générateur affiche en repère au-dessus du planning.</p>
+
+        <h2>Ce que le générateur fait pour vous</h2>
+        <ul>
+          <li><strong>Congés et absences en un clic</strong> : cliquez sur une case pour poser un congé, une absence, une formation ou un repos, ou pour imposer une vacation. Le reste du planning se réorganise autour, en respectant toujours les règles de repos.</li>
+          <li><strong>Contrats et préférences</strong> : indiquez les heures du contrat de chaque agent (« Durand ; 39 ») et ceux qui ne font que le jour ou que la nuit (« Leroy ; nuit »). Les heures sont réparties en proportion.</li>
+          <li><strong>Équité</strong> : les nuits et les week-ends sont répartis entre les agents, sans casser les séries de nuits.</li>
+          <li><strong>Préparation de la paie</strong> : pour chaque agent, les heures totales, la moyenne par semaine, l'écart avec le contrat, les heures de nuit (21 h - 6 h), de dimanche et de jours fériés, qui sont repérés automatiquement.</li>
+          <li><strong>Contrôle permanent</strong> : après chaque modification, les cases qui posent problème (repos trop court, trop de jours d'affilée, plafond dépassé) sont signalées en rouge, et une ligne indique les vacations non couvertes jour par jour.</li>
+          <li><strong>Diffusion aux agents</strong> : copiez le planning d'un agent pour l'envoyer par SMS ou WhatsApp, ou téléchargez-le au format agenda (.ics) pour qu'il apparaisse sur son téléphone.</li>
+          <li><strong>Sauvegarde automatique</strong> : votre dernier planning est gardé dans votre navigateur. Revenez demain, il sera toujours là.</li>
+        </ul>
 
         <h2>2 × 12 h ou 3 × 8 h : quel cycle choisir ?</h2>
         <div class="article-table-wrap">
@@ -133,10 +144,13 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <h2>Questions fréquentes</h2>
         <div class="faq-list">
 <?php foreach ([
-    ['Le générateur de planning est-il vraiment gratuit ?', 'Oui, entièrement gratuit et sans inscription. Le calcul se fait dans votre navigateur : les noms des agents ne sont ni envoyés ni enregistrés.'],
+    ['Le générateur de planning est-il vraiment gratuit ?', 'Oui, entièrement gratuit et sans inscription. Le calcul se fait dans votre navigateur : les noms des agents ne sont jamais envoyés sur internet.'],
     ['Comment exporter le planning vers Excel ?', 'Cliquez sur « Télécharger pour Excel » : vous obtenez un fichier CSV qui s\'ouvre directement dans Excel, LibreOffice ou Google Sheets, avec une ligne par agent et une colonne par jour.'],
     ['Que signifie « vacation non couverte » ?', 'C\'est une vacation que le générateur n\'a pu attribuer à aucun agent sans enfreindre une règle (repos de 11 h, plafond hebdomadaire, jour de repos). Ajoutez un agent, réduisez la couverture ou relevez le plafond si votre accord le permet.'],
-    ['Le générateur tient-il compte des qualifications SSIAP ou cynophiles ?', 'Pas encore : il répartit les vacations entre des agents interchangeables. Pour gérer les qualifications, plusieurs sites ou les remplacements, un outil sur mesure est plus adapté.'],
+    ['Comment poser un congé ou une absence ?', 'Une fois le planning généré, cliquez sur la case de l\'agent et du jour, puis choisissez Congé payé, Absence, Formation ou Repos imposé. Le planning est recalculé autour, et la case reste fixée même si vous régénérez.'],
+    ['Comment envoyer son planning à chaque agent ?', 'Sous le planning, choisissez l\'agent puis « Copier le texte » pour le coller dans un SMS, WhatsApp ou un e-mail, ou « Ajouter à son agenda » pour obtenir un fichier .ics qui s\'ouvre dans l\'agenda du téléphone.'],
+    ['Mon planning est-il sauvegardé ?', 'Oui, dans votre navigateur uniquement : en revenant sur la page depuis le même ordinateur, vous retrouvez votre dernier planning et vos modifications. Rien n\'est envoyé sur nos serveurs. Pour l\'archiver, exportez-le en Excel ou en PDF.'],
+    ['Le générateur tient-il compte des qualifications SSIAP ou cynophiles ?', 'Pas encore : il répartit les vacations entre des agents interchangeables. Vous pouvez imposer à la main les vacations d\'un agent qualifié. Pour gérer les qualifications, plusieurs sites ou les remplacements, un outil sur mesure est plus adapté.'],
     ['Les règles utilisées sont-elles à jour ?', 'Elles reprennent les règles les plus courantes du Code du travail et de la convention collective de la prévention-sécurité. Elles peuvent être adaptées par accord d\'entreprise : vérifiez toujours le texte en vigueur.'],
 ] as [$q, $r]): ?>
           <div class="faq-item glass">
