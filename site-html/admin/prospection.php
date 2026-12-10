@@ -466,7 +466,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                     <div class="card">
                         <h2>Priorité <?= $score ?>/100</h2>
                         <ul class="pr-crit">
-                            <?php foreach ($detail as $l => $v): ?><li><span><?= e($l) ?></span><span><?= $v ? '+' . $v : '0' ?></span></li><?php endforeach; ?>
+                            <?php foreach ($detail as $l => $v): ?><li><span><?= e($l) ?></span><span><?= $v > 0 ? '+' . $v : (string) $v ?></span></li><?php endforeach; ?>
                         </ul>
                     </div>
 
