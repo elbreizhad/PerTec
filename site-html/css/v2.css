@@ -764,3 +764,15 @@ td.v-CP { background: #d9f2e4; color: #14532d; } td.v-ABS { background: #fde2e2;
 .article-prose .article-signature-outils li { padding-left: 0; margin: 0; }
 .article-prose .article-signature-outils li::before, .article-prose .article-signature-outils li::marker { content: none; }
 .article-prose .article-signature-outils li { list-style: none; }
+
+/* Proposition d'avis Google après un téléchargement (outils gratuits) */
+.avis-toast { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 1000; width: min(360px, calc(100vw - 2rem)); padding: 1.1rem 1.25rem 1rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 16px; box-shadow: 0 18px 50px rgba(14,14,22,.18); opacity: 0; transform: translateY(16px); transition: opacity .25s, transform .25s; }
+.avis-toast.visible { opacity: 1; transform: none; }
+.avis-toast p { margin: 0 0 .5rem; font-size: .95rem; color: var(--muted); }
+.avis-toast .avis-titre { color: var(--ink); font-weight: 600; font-size: 1rem; padding-right: 1.5rem; }
+.avis-toast .avis-signature { font-size: .85rem; }
+.avis-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
+.avis-actions .btn { padding: .55rem 1rem; font-size: .92rem; }
+.avis-fermer { position: absolute; top: .5rem; right: .6rem; border: 0; background: none; font-size: 1.4rem; line-height: 1; color: var(--muted); cursor: pointer; padding: .25rem; }
+@media (max-width: 600px) { .avis-toast { right: 1rem; left: 1rem; bottom: 1rem; width: auto; } }
+@media print { .avis-toast { display: none !important; } }

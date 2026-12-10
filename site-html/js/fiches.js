@@ -323,7 +323,7 @@
       else if (b.hasAttribute('data-fiche-imprimer')) window.print();
       else if (b.hasAttribute('data-fiche-copier')) copier();
       else if (b.hasAttribute('data-fiche-email')) email();
-      else if (b.hasAttribute('data-fiche-csv')) csv();
+      else if (b.hasAttribute('data-fiche-csv')) { csv(); window.PertecPDF.avis('Votre fichier Excel est téléchargé'); }
       else if (b.hasAttribute('data-fiche-parcours')) enregistrerParcours();
       else if (b.hasAttribute('data-fiche-vider')) {
         if (!window.confirm('Commencer un nouveau document ? La société, le site et l\'agent sont conservés, le reste est effacé.')) return;

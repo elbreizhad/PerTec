@@ -31,7 +31,7 @@ $schemaJson = json_encode([
         ],
     ],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-$extraScripts = '  <script src="' . asset('/js/pdf-outils.js') . '" defer></script>' . "\n" . '  <script src="' . asset('/js/planning-securite.js') . '" defer></script>' . "\n";
+$extraScripts = '  <script src="' . asset('/js/pdf-outils.js') . '" data-avis="' . htmlspecialchars(GOOGLE_AVIS_URL) . '" defer></script>' . "\n" . '  <script src="' . asset('/js/planning-securite.js') . '" defer></script>' . "\n";
 
 require_once dirname(__DIR__) . '/includes/header.php';
 ?>

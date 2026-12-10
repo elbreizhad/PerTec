@@ -7,6 +7,41 @@
   'use strict';
   var SCRIPTS = ['/js/vendor/jspdf-2.5.1.umd.min.js', '/js/vendor/jspdf-autotable-3.8.2.min.js'];
   var chargement = null;
+  var AVIS = (document.currentScript && document.currentScript.getAttribute('data-avis')) || '';
+  var CLE_AVIS = 'pertec-avis';
+  var RELANCE_JOURS = 21;
+
+  /**
+   * Après un téléchargement réussi, propose (discrètement, une fois) de laisser un avis Google.
+   * Jamais si l'avis a été laissé ; de nouveau 3 semaines après « Plus tard ».
+   */
+  function proposerAvis(quoi) {
+    if (!AVIS || document.querySelector('.avis-toast')) return;
+    var etat = {};
+    try { etat = JSON.parse(localStorage.getItem(CLE_AVIS) || '{}') || {}; } catch (e) { etat = {}; }
+    if (etat.fait) return;
+    if (etat.plusTard && Date.now() - etat.plusTard < RELANCE_JOURS * 864e5) return;
+    function memoriser(v) { try { localStorage.setItem(CLE_AVIS, JSON.stringify(v)); } catch (e) { /* rien */ } }
+
+    var boite = document.createElement('div');
+    boite.className = 'avis-toast';
+    boite.setAttribute('role', 'status');
+    boite.innerHTML =
+      '<button type="button" class="avis-fermer" aria-label="Fermer">×</button>' +
+      '<p class="avis-titre">✅ ' + (quoi || 'Votre fichier est prêt') + '</p>' +
+      '<p>Cet outil vous fait gagner du temps ? Un avis Google m\'aide beaucoup à le faire connaître et à l\'améliorer. Merci !</p>' +
+      '<p class="avis-signature">Fabien, développeur de l\'outil · Pertec</p>' +
+      '<div class="avis-actions">' +
+        '<a class="btn btn-primary" href="' + AVIS + '" target="_blank" rel="noopener">★ Laisser un avis</a>' +
+        '<button type="button" class="btn btn-secondary avis-plus-tard">Plus tard</button>' +
+      '</div>';
+    function fermer() { boite.classList.remove('visible'); setTimeout(function () { boite.remove(); }, 250); }
+    boite.querySelector('a').addEventListener('click', function () { memoriser({ fait: Date.now() }); fermer(); });
+    boite.querySelector('.avis-plus-tard').addEventListener('click', function () { memoriser({ plusTard: Date.now() }); fermer(); });
+    boite.querySelector('.avis-fermer').addEventListener('click', function () { memoriser({ plusTard: Date.now() }); fermer(); });
+    document.body.appendChild(boite);
+    setTimeout(function () { boite.classList.add('visible'); }, 600);
+  }
 
   function script(src) {
     return new Promise(function (ok, ko) {
@@ -87,11 +122,15 @@
   function fabriquer(bouton, fn) {
     var texte = bouton ? bouton.textContent : '';
     if (bouton) { bouton.disabled = true; bouton.textContent = 'Préparation du PDF…'; }
-    return charger().then(function (jsPDF) { return fn(jsPDF); }).catch(function (e) {
+    var reussi = false;
+    return charger().then(function (jsPDF) { return fn(jsPDF); }).then(function () { reussi = true; }).catch(function (e) {
       window.alert('Le PDF n\'a pas pu être créé. Vérifiez votre connexion puis réessayez.');
       if (window.console) console.error(e);
-    }).then(function () { if (bouton) { bouton.disabled = false; bouton.textContent = texte; } });
+    }).then(function () {
+      if (bouton) { bouton.disabled = false; bouton.textContent = texte; }
+      if (reussi) proposerAvis('Votre PDF est téléchargé');
+    });
   }
 
-  window.PertecPDF = { charger: charger, entete: entete, pieds: pieds, grille: grille, t: t, couleurs: COULEURS, nomFichier: nomFichier, fabriquer: fabriquer };
+  window.PertecPDF = { charger: charger, entete: entete, pieds: pieds, grille: grille, t: t, couleurs: COULEURS, nomFichier: nomFichier, fabriquer: fabriquer, avis: proposerAvis };
 })();

@@ -31,7 +31,7 @@ $schemaJson = json_encode([
         ],
     ],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-$extraScripts = '  <script src="' . asset('/js/pdf-outils.js') . '" defer></script>' . "\n" . '  <script src="' . asset('/js/fiches.js') . '" defer></script>' . "\n";
+$extraScripts = '  <script src="' . asset('/js/pdf-outils.js') . '" data-avis="' . htmlspecialchars(GOOGLE_AVIS_URL) . '" defer></script>' . "\n" . '  <script src="' . asset('/js/fiches.js') . '" defer></script>' . "\n";
 
 $evenements = [['', 'Prise de service', 'Prise de poste, passation des consignes avec l\'équipe précédente'], ['', 'Ronde', ''], ['', 'Appel', ''], ['', 'Visiteur', ''], ['', '', ''], ['', '', ''], ['', '', ''], ['', 'Fin de service', 'Passation des consignes à l\'équipe suivante']];
 $natures = ['', 'Prise de service', 'Ronde', 'Appel', 'Visiteur', 'Livraison', 'Alarme', 'Incident', 'Intervention', 'Consigne', 'Fin de service'];

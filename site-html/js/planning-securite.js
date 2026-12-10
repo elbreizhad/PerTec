@@ -654,10 +654,10 @@
     if (!bt || !dernier) return;
     var choix = resultat.querySelector('#pl-agent-choix'), i = choix ? +choix.value : 0;
     switch (bt.dataset.act) {
-      case 'csv': exporterCsv(); break;
+      case 'csv': exporterCsv(); window.PertecPDF.avis('Votre fichier Excel est téléchargé'); break;
       case 'pdf': window.PertecPDF.fabriquer(bt, pdfPlanning); break;
       case 'pdf-agent': window.PertecPDF.fabriquer(bt, function (jsPDF) { pdfAgent(jsPDF, i); }); break;
-      case 'ics': exporterIcs(i); break;
+      case 'ics': exporterIcs(i); window.PertecPDF.avis('Le planning est prêt pour l\'agenda'); break;
       case 'copier': copier(texteAgent(i), 'Planning de ' + dernier.etats[i].nom + ' copié : collez-le dans un SMS, WhatsApp ou un e-mail.'); break;
       case 'partager': navigator.share({ title: 'Planning ' + dernier.etats[i].nom, text: texteAgent(i) }).catch(function () {}); break;
       case 'effacer': verrous = {}; calculer(false); break;

@@ -5,6 +5,11 @@ require_once dirname(__DIR__) . '/includes/base.php';
  */
 define('GOOGLE_BUSINESS_URL', 'https://share.google/1zmYXb6xcFvamXHV8');
 
+// Lien proposé aux utilisateurs des outils gratuits pour laisser un avis.
+// Idéalement le lien direct « Demander des avis » de la fiche Google Business Profile
+// (forme https://g.page/r/.../review) : il ouvre directement la fenêtre de notation.
+define('GOOGLE_AVIS_URL', GOOGLE_BUSINESS_URL);
+
 // Code de vérification Google Search Console (méthode « balise HTML »).
 // Inutile si le domaine est vérifié par DNS. Exemple : 'AbC123...'
 define('GOOGLE_SITE_VERIFICATION', '');
