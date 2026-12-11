@@ -32,9 +32,11 @@ const PROSPECTION_SITES = [
 /** Codes NAF proposés dans la recherche (secteurs où Pertec a des références en premier). */
 const PROSPECTION_NAF = [
     '80.10Z' => 'Sécurité privée',
+    '80.20Z' => 'Systèmes de sécurité (alarme, vidéo, télésurveillance)',
+    '80.30Z' => 'Détectives privés (recherches privées)',
     '85.59A' => 'Formation continue d\'adultes',
     '85.59B' => 'Autres enseignements',
-    '80.20Z' => 'Systèmes de sécurité (télésurveillance)',
+    '43.32B' => 'Serrurerie, métallerie',
     '43.21A' => 'Électricité',
     '43.22A' => 'Plomberie',
     '43.32A' => 'Menuiserie',
@@ -47,7 +49,20 @@ const PROSPECTION_NAF = [
     '45.20A' => 'Garages',
 ];
 
-const PROSPECTION_REFERENCES = ['80.10Z', '80.20Z', '85.59A'];
+/** Métiers de la sécurité (et de sa formation) : le cœur de cible de Pertec. */
+const PROSPECTION_REFERENCES = ['80.10Z', '80.20Z', '80.30Z', '85.59A', '85.59B'];
+
+/**
+ * Le prospect fait-il partie des métiers de la sécurité ? Par son code NAF, ou,
+ * pour les installateurs d'alarme et de vidéo souvent classés en électricité
+ * ou en serrurerie, par les mots de son nom.
+ */
+function prospection_metier_securite(array $p): bool {
+    $naf = $p['naf'] ?? '';
+    if (in_array($naf, PROSPECTION_REFERENCES, true)) return true;
+    return in_array($naf, ['43.21A', '43.29B', '43.32B'], true)
+        && preg_match('/alarme|vid[ée]o|surveillance|s[ée]curit|protection|contr[ôo]le d.acc[èe]s/iu', ($p['nom'] ?? '') . ' ' . ($p['enseigne'] ?? ''));
+}
 
 function prospection_fichier(): string {
     return pertec_data_subdir('prospection') . '/prospects.json';
@@ -113,7 +128,7 @@ function prospection_fiche(array $champs, array $prospects): array {
 function prospection_score(array $p): array {
     $detail = [];
     $detail['Site web'] = ['aucun' => 35, 'vieux' => 25, 'inconnu' => 10, 'correct' => 0][$p['site'] ?? 'inconnu'] ?? 0;
-    $detail['Secteur où j\'ai des références'] = in_array($p['naf'] ?? '', PROSPECTION_REFERENCES, true) ? 20 : 0;
+    $detail['Métier de la sécurité'] = prospection_metier_securite($p) ? 20 : 0;
     $detail['Dans l\'Eure'] = str_starts_with((string) ($p['cp'] ?? ''), '27') ? 15 : (preg_match('/^(76|14|28|78|95|61|50)/', (string) ($p['cp'] ?? '')) ? 5 : 0);
     if (!empty($p['potentiel'])) $detail['Potentiel (audit)'] = ['fort' => 10, 'moyen' => 0, 'faible' => -25][$p['potentiel']] ?? 0;
     $detail['Intérêt pour l\'e-mail'] = !empty($p['clics']) ? 15 : (!empty($p['ouvertures']) ? 5 : 0);
@@ -350,11 +365,13 @@ function prospection_lien(array $p, string $chemin): string {
 
 /** Page de réalisations la plus parlante selon le secteur. */
 function prospection_page_secteur(array $p): string {
+    if (prospection_metier_securite($p) && !in_array($p['naf'] ?? '', ['85.59A', '85.59B'], true)) {
+        return '/secteurs/securite-privee';
+    }
     return match ($p['naf'] ?? '') {
-        '80.10Z', '80.20Z' => '/secteurs/securite-privee',
         '85.59A', '85.59B' => '/secteurs/centre-formation-securite',
         '43.22A' => '/secteurs/plombier',
-        '43.21A', '43.32A', '43.34Z', '45.20A' => '/secteurs/artisan',
+        '43.21A', '43.32A', '43.32B', '43.34Z', '45.20A' => '/secteurs/artisan',
         '86.90E' => '/secteurs/professions-liberales',
         '96.02A', '96.02B' => '/secteurs/coiffeur',
         '56.10A', '56.10C' => '/secteurs/restaurant',
@@ -386,7 +403,9 @@ function prospection_modele(array $p, array $tarifs): array {
         default => "Je me permets de vous écrire au sujet de la présence en ligne de {$nom}.",
     };
     $accroche = match (true) {
-        in_array($naf, ['80.10Z', '80.20Z'], true) => "Je suis développeur web à Évreux et j'ai réalisé plusieurs sites pour des sociétés de sécurité privée. J'ai aussi développé des outils gratuits pour le métier : planning d'agents, rapport de ronde et main courante.",
+        $naf === '80.10Z' => "Je suis développeur web à Évreux et j'ai réalisé plusieurs sites pour des sociétés de sécurité privée. J'ai aussi développé des outils gratuits pour le métier : planning d'agents, rapport de ronde et main courante.",
+        $naf === '80.30Z' => "Je suis développeur web à Évreux et je travaille avec des professionnels de la sécurité privée. Pour une agence de recherches privées, le site fait souvent tout : il doit rassurer, être discret et afficher clairement vos autorisations CNAPS.",
+        prospection_metier_securite($p) => "Je suis développeur web à Évreux et je travaille avec plusieurs sociétés de sécurité de la région. Pour un installateur, ce qui convainc en ligne, ce sont les réalisations en photos, les certifications et une demande de devis simple.",
         in_array($naf, ['85.59A', '85.59B'], true) => "Je suis développeur web à Évreux et je travaille avec un centre de formation SSIAP : catalogue, calendrier des sessions et demandes d'inscription en ligne.",
         default => "Je suis développeur web à Évreux et je conçois des sites professionnels pour les entreprises locales : visibles sur Google, lisibles sur mobile, avec un formulaire de demande de devis.",
     };
