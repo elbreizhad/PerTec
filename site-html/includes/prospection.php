@@ -174,6 +174,9 @@ function prospection_importer(array $lignes): array {
                 'site_url' => $url, 'site' => array_key_exists($etat, PROSPECTION_SITES) ? $etat : ($url === '' ? 'aucun' : 'inconnu'),
                 'potentiel' => in_array($l['potentiel'] ?? '', ['fort', 'moyen', 'faible'], true) ? $l['potentiel'] : '',
                 'notes' => $notes,
+                // E-mail déjà rédigé pour ce prospect (prérempli dans « Écrire au prospect »)
+                'mail_objet' => $txt($l['mail_objet'] ?? '', 150),
+                'mail_texte' => mb_substr(trim(str_replace("\r\n", "\n", (string) ($l['mail_texte'] ?? ''))), 0, 6000),
             ], $d['prospects']);
             if ($audit) $f['analyse'] = ['t' => time(), 'url' => $url, 'devine' => false, 'emails' => $email ? [$email] : [], 'etat' => $f['site'], 'constats' => array_values($audit), 'essais' => []];
             if ($existant !== null) {
@@ -187,6 +190,7 @@ function prospection_importer(array $lignes): array {
                 if (empty($p['envois'])) {
                     if ($f['potentiel'] !== '') $p['potentiel'] = $f['potentiel'];
                     if (isset($f['analyse'])) $p['analyse'] = $f['analyse'];
+                    if ($f['mail_texte'] !== '') { $p['mail_objet'] = $f['mail_objet']; $p['mail_texte'] = $f['mail_texte']; }
                     if ($f['notes'] !== '') {
                         $p['notes'] = ($p['notes'] === '' || str_starts_with($p['notes'], 'Potentiel :')) ? $f['notes']
                             : (str_contains($p['notes'], $f['notes']) ? $p['notes'] : $p['notes'] . "\n\n" . $f['notes']);
@@ -362,6 +366,10 @@ function prospection_page_secteur(array $p): string {
  * Modèle d'e-mail adapté au secteur (texte modifiable avant l'envoi).
  */
 function prospection_modele(array $p, array $tarifs): array {
+    // E-mail rédigé sur mesure (import) : utilisé tant qu'aucun e-mail n'a été envoyé
+    if (!empty($p['mail_texte']) && empty($p['envois'])) {
+        return ['objet' => $p['mail_objet'] ?: 'Votre site', 'texte' => $p['mail_texte']];
+    }
     $naf = $p['naf'] ?? '';
     $prix = $tarifs['formule']['options'][$p['offre'] ?? 'vitrine']['mensuel'] ?? 59;
     $nom = $p['nom'] ?: 'votre entreprise';
