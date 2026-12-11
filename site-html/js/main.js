@@ -19,17 +19,23 @@ document.addEventListener('DOMContentLoaded', function() {
   const mobileMenu = document.querySelector('.mobile-menu');
 
   if (menuToggle && mobileMenu) {
-    menuToggle.addEventListener('click', () => {
-      mobileMenu.classList.toggle('active');
-      document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : '';
-    });
+    const basculer = (ouvrir) => {
+      mobileMenu.classList.toggle('active', ouvrir);
+      menuToggle.classList.toggle('ouvert', ouvrir);
+      menuToggle.setAttribute('aria-expanded', ouvrir ? 'true' : 'false');
+      menuToggle.setAttribute('aria-label', ouvrir ? 'Fermer le menu' : 'Ouvrir le menu');
+      document.body.style.overflow = ouvrir ? 'hidden' : '';
+      if (ouvrir) mobileMenu.scrollTop = 0;
+    };
+    menuToggle.addEventListener('click', () => basculer(!mobileMenu.classList.contains('active')));
 
-    // Close menu on link click
-    mobileMenu.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        mobileMenu.classList.remove('active');
-        document.body.style.overflow = '';
-      });
+    // Fermer en choisissant un lien, avec Échap, ou si l'écran s'élargit
+    mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => basculer(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileMenu.classList.contains('active')) { basculer(false); menuToggle.focus(); }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 1060 && mobileMenu.classList.contains('active')) basculer(false);
     });
   }
 

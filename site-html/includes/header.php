@@ -128,7 +128,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
 
         <a href="/contact" class="btn btn-primary header-cta">Devis gratuit</a>
 
-        <button class="menu-toggle" aria-label="Menu">
+        <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-mobile">
           <span></span>
           <span></span>
           <span></span>
@@ -138,7 +138,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
   </header>
 
   <!-- Mobile Menu -->
-  <div class="mobile-menu">
+  <div class="mobile-menu" id="menu-mobile">
     <div class="mobile-menu-section">
       <span class="mobile-menu-title">Services</span>
       <a href="/services">Site internet clé en main</a>
