@@ -53,15 +53,17 @@ const PROSPECTION_NAF = [
 const PROSPECTION_REFERENCES = ['80.10Z', '80.20Z', '80.30Z', '85.59A', '85.59B'];
 
 /**
- * Le prospect fait-il partie des métiers de la sécurité ? Par son code NAF, ou,
- * pour les installateurs d'alarme et de vidéo souvent classés en électricité
- * ou en serrurerie, par les mots de son nom.
+ * Le prospect fait-il partie des métiers de la sécurité ? Par son code NAF, par
+ * le métier indiqué dans la liste importée, ou, pour les installateurs d'alarme
+ * et de vidéo souvent classés en électricité ou en serrurerie, par son nom.
  */
 function prospection_metier_securite(array $p): bool {
     $naf = $p['naf'] ?? '';
     if (in_array($naf, PROSPECTION_REFERENCES, true)) return true;
+    $mots = '/alarm|vid[ée]o|surveillance|s[ée]curit|protection|contr[ôo]le d.acc[èe]s|d[ée]tective|investigation/iu';
+    if (($p['metier'] ?? '') !== '' && preg_match($mots, $p['metier'])) return true;
     return in_array($naf, ['43.21A', '43.29B', '43.32B'], true)
-        && preg_match('/alarme|vid[ée]o|surveillance|s[ée]curit|protection|contr[ôo]le d.acc[èe]s/iu', ($p['nom'] ?? '') . ' ' . ($p['enseigne'] ?? ''));
+        && preg_match($mots, ($p['nom'] ?? '') . ' ' . ($p['enseigne'] ?? ''));
 }
 
 function prospection_fichier(): string {
@@ -114,7 +116,7 @@ function prospection_fiche(array $champs, array $prospects): array {
     return $champs + [
         'id' => bin2hex(random_bytes(4)),
         'code' => prospection_nouveau_code($prospects),
-        'siren' => '', 'nom' => '', 'enseigne' => '', 'adresse' => '', 'commune' => '', 'cp' => '', 'naf' => '', 'creation' => '', 'effectif' => '',
+        'siren' => '', 'nom' => '', 'enseigne' => '', 'adresse' => '', 'commune' => '', 'cp' => '', 'naf' => '', 'metier' => '', 'creation' => '', 'effectif' => '',
         'email' => '', 'telephone' => '', 'site_url' => '', 'site' => 'inconnu', 'potentiel' => '',
         'etape' => 'todo', 'action' => date('Y-m-d'), 'offre' => 'vitrine', 'notes' => '',
         'historique' => [], 'envois' => [], 'ouvertures' => [], 'clics' => [],
@@ -137,7 +139,7 @@ function prospection_score(array $p): array {
 
 /**
  * Import d'une liste (JSON : tableau d'objets, ou CSV avec une ligne d'en-tête).
- * Colonnes reconnues : nom, siren, commune, cp, naf, creation, email, telephone,
+ * Colonnes reconnues : nom, siren, commune, cp, naf, metier, creation, email, telephone,
  * site_url, site_etat (aucun|vieux|correct), audit (liste ou texte), potentiel,
  * justification, accroche, adresse. Les doublons (même SIREN ou même nom) sont ignorés.
  */
@@ -177,6 +179,7 @@ function prospection_importer(array $lignes): array {
             $etat = (string) ($l['site_etat'] ?? $l['site'] ?? '');
             $audit = $l['audit'] ?? [];
             $audit = is_array($audit) ? array_map(fn($a) => $txt($a, 200), $audit) : array_filter(array_map('trim', preg_split('/\s*[|·]\s*/', (string) $audit)));
+            $metier = $txt($l['metier'] ?? $l['theme'] ?? '', 60);
             $notes = trim(implode("\n", array_filter([
                 ($l['potentiel'] ?? '') !== '' ? 'Potentiel : ' . $txt($l['potentiel'], 20) . (($l['justification'] ?? '') !== '' ? ' — ' . $txt($l['justification'], 400) : '') : '',
                 ($l['accroche'] ?? '') !== '' ? 'Accroche : ' . $txt($l['accroche'], 400) : '',
@@ -184,7 +187,7 @@ function prospection_importer(array $lignes): array {
             ])));
             $f = prospection_fiche([
                 'siren' => $siren, 'nom' => $nom, 'commune' => $txt($l['commune'] ?? '', 80), 'cp' => preg_replace('/\D/', '', substr((string) ($l['cp'] ?? ''), 0, 5)),
-                'naf' => $txt($l['naf'] ?? '', 6), 'creation' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($l['creation'] ?? '')) ? $l['creation'] : '',
+                'naf' => $txt($l['naf'] ?? '', 6), 'metier' => $metier, 'creation' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($l['creation'] ?? '')) ? $l['creation'] : '',
                 'adresse' => $txt($l['adresse'] ?? '', 160), 'email' => $email, 'telephone' => $txt($l['telephone'] ?? '', 30),
                 'site_url' => $url, 'site' => array_key_exists($etat, PROSPECTION_SITES) ? $etat : ($url === '' ? 'aucun' : 'inconnu'),
                 'potentiel' => in_array($l['potentiel'] ?? '', ['fort', 'moyen', 'faible'], true) ? $l['potentiel'] : '',
@@ -198,7 +201,7 @@ function prospection_importer(array $lignes): array {
                 // Déjà dans le pipeline : on complète la fiche sans écraser ce qui a été saisi
                 $p = &$d['prospects'][$existant];
                 $avant = $p;
-                foreach (['email', 'telephone', 'siren', 'commune', 'cp', 'naf', 'adresse'] as $c) {
+                foreach (['email', 'telephone', 'siren', 'commune', 'cp', 'naf', 'metier', 'adresse'] as $c) {
                     if (($p[$c] ?? '') === '' && $f[$c] !== '') $p[$c] = $f[$c];
                 }
                 if (($p['site_url'] ?? '') === '' && $f['site_url'] !== '') { $p['site_url'] = $f['site_url']; $p['site'] = $f['site']; }

@@ -281,7 +281,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                                 <a class="pr-carte" href="?id=<?= e($p['id']) ?>">
                                     <span class="pr-score"><?= prospection_score($p)[0] ?></span>
                                     <b><?= e($p['nom']) ?></b>
-                                    <small><?= e(trim($p['commune'] . ($p['cp'] ? ' (' . substr($p['cp'], 0, 2) . ')' : ''))) ?> · <?= e($p['naf']) ?></small>
+                                    <small><?= e(trim($p['commune'] . ($p['cp'] ? ' (' . substr($p['cp'], 0, 2) . ')' : ''))) ?> · <?= e(($p['metier'] ?? '') ?: $p['naf']) ?></small>
                                     <small>Site : <?= e(PROSPECTION_SITES[$p['site']] ?? '') ?></small>
                                     <?php if (($p['potentiel'] ?? '') !== ''): ?><span class="pr-tag pr-pot-<?= e($p['potentiel']) ?>">Potentiel <?= e($p['potentiel']) ?></span><?php endif; ?>
                                     <?= interet($p) ?>
@@ -388,7 +388,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                     <div class="card">
                         <h2><?= e($p['nom']) ?></h2>
                         <p class="pr-gris-txt">
-                            <?= e(trim($p['commune'] . ' ' . $p['cp'])) ?> · NAF <?= e($p['naf'] ?: '–') ?><?= isset(PROSPECTION_NAF[$p['naf']]) ? ' (' . e(PROSPECTION_NAF[$p['naf']]) . ')' : '' ?>
+                            <?= e(trim($p['commune'] . ' ' . $p['cp'])) ?> · NAF <?= e($p['naf'] ?: '–') ?><?= isset(PROSPECTION_NAF[$p['naf']]) ? ' (' . e(PROSPECTION_NAF[$p['naf']]) . ')' : '' ?><?= ($p['metier'] ?? '') !== '' ? ' · ' . e($p['metier']) : '' ?>
                             <?= $p['creation'] ? ' · créée en ' . e(date('m/Y', strtotime($p['creation']))) : '' ?><?= $p['effectif'] ? ' · ' . e($p['effectif']) : '' ?>
                             <?= $p['siren'] ? ' · <a href="https://annuaire-entreprises.data.gouv.fr/entreprise/' . e($p['siren']) . '" target="_blank" rel="noopener">fiche officielle ↗</a>' : '' ?>
                             · <a href="https://www.google.com/search?q=<?= rawurlencode($p['nom'] . ' ' . $p['commune']) ?>" target="_blank" rel="noopener">chercher sur Google ↗</a>
