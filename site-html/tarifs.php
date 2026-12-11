@@ -1,14 +1,17 @@
 <?php
 /**
  * Pertec - Page Tarifs
- * Modèle abonnement 24 mois
+ * Deux modes : location (abonnement 24 mois) ou achat (paiement unique + maintenance)
  */
 
 $tarifs = require __DIR__ . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
+$engagement = $tarifs['formule']['engagement'];
+$maintenance = $tarifs['maintenance'];
+$euros = fn(int $n) => number_format($n, 0, ',', ' ');
 
-$pageTitle = 'Tarifs création site internet | Dès 59 €/mois | Pertec';
-$pageDescription = 'Créez votre site internet à partir de 59€/mois sur 24 mois. Site vitrine, site complet ou e-commerce. Tout inclus : design, hébergement, maintenance.';
+$pageTitle = 'Tarifs création site internet | Dès ' . $formules['vitrine']['mensuel'] . ' €/mois ou à l\'achat | Pertec';
+$pageDescription = 'Site internet en location dès ' . $formules['vitrine']['mensuel'] . ' €/mois ou à l\'achat dès ' . $euros($formules['vitrine']['achat']) . ' €. Site vitrine, pro, complet ou e-commerce. Hébergement, maintenance et modifications compris.';
 $canonicalUrl = '/tarifs';
 $activeMenu = 'tarifs';
 
@@ -21,15 +24,15 @@ require_once __DIR__ . '/includes/header.php';
         <span class="dot"></span>
         Tarifs transparents
       </div>
-      <h1 data-animate>Votre site internet <span class="gradient-text">tout compris</span></h1>
-      <p data-animate>Abonnement 24 mois, puis maintenance. Pas de frais cachés, pas de surprise.</p>
+      <h1 data-animate>Votre site internet <span class="gradient-text">en location ou à l'achat</span></h1>
+      <p data-animate>Payez chaque mois sans rien avancer, ou achetez votre site en une fois. Même site, même qualité, vous choisissez.</p>
     </div>
   </section>
 
   <!-- Grille tarifaire -->
   <section>
     <div class="container">
-      <div class="pricing-grid">
+      <div class="pricing-grid cols-4">
         <?php foreach ($formules as $id => $formule): ?>
         <div class="pricing-card glass<?= $formule['badge'] ? ' pricing-featured' : '' ?>" data-animate>
           <?php if ($formule['badge']): ?>
@@ -41,16 +44,47 @@ require_once __DIR__ . '/includes/header.php';
             <span class="pricing-amount"><?= $formule['mensuel'] ?></span>
             <span class="pricing-unit">€/mois</span>
           </div>
-          <p class="pricing-engagement">Engagement 24 mois</p>
+          <p class="pricing-engagement">Location, engagement <?= $engagement ?> mois</p>
+          <p class="pricing-achat">ou <strong><?= $euros($formule['achat']) ?> €</strong> à l'achat<br>+ maintenance <?= $maintenance['mensuel'] ?> €/mois</p>
           <a href="/contact" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Demander un devis</a>
         </div>
         <?php endforeach; ?>
       </div>
 
       <p class="pricing-note" data-animate>
-        Après 24 mois : maintenance à <strong><?= $tarifs['maintenance']['mensuel'] ?>€/mois</strong>, résiliable à tout moment.<br>
         <small style="color: var(--gray-500);"><?= htmlspecialchars($tarifs['config']['tva_mention']) ?></small>
       </p>
+    </div>
+  </section>
+
+  <!-- Location ou achat -->
+  <section>
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title" data-animate>Location ou achat : <span class="gradient-text">que choisir ?</span></h2>
+      </div>
+
+      <div class="modes-grid">
+        <div class="mode-card glass" data-animate>
+          <h3>🔄 Location</h3>
+          <p>Vous ne sortez rien au départ. Tout est compris dans le loyer mensuel.</p>
+          <ul>
+            <li>Engagement de <?= $engagement ?> mois</li>
+            <li>Hébergement, nom de domaine, sécurité, sauvegardes</li>
+            <li>Modifications illimitées, faites sous 48 h</li>
+            <li><?= htmlspecialchars($tarifs['location']['apres']) ?></li>
+          </ul>
+        </div>
+        <div class="mode-card glass" data-animate>
+          <h3>💰 Achat</h3>
+          <p>Vous payez votre site une fois, il vous appartient dès sa mise en ligne.</p>
+          <ul>
+            <li>Paiement unique, à partir de <?= $euros($formules['vitrine']['achat']) ?> €</li>
+            <li>Maintenance <?= $maintenance['mensuel'] ?> €/mois, <?= $maintenance['minimum'] ?> mois minimum : <?= htmlspecialchars(lcfirst($maintenance['description'])) ?></li>
+            <li>Ensuite, maintenance résiliable avec un mois de préavis : vous récupérez alors les fichiers de votre site</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -70,6 +104,7 @@ require_once __DIR__ . '/includes/header.php';
               <th class="<?= $formule['badge'] ? 'col-featured' : '' ?>">
                 <?= htmlspecialchars($formule['label']) ?>
                 <span class="comparateur-price"><?= $formule['mensuel'] ?>€/mois</span>
+                <small><?= $euros($formule['achat']) ?> € à l'achat</small>
               </th>
               <?php endforeach; ?>
             </tr>
@@ -78,7 +113,7 @@ require_once __DIR__ . '/includes/header.php';
             <?php foreach ($tarifs['comparatif'] as $feature => $values): ?>
             <tr>
               <td class="feature-name"><?= htmlspecialchars($feature) ?></td>
-              <?php foreach (['vitrine', 'complet', 'ecommerce'] as $plan): ?>
+              <?php foreach (array_keys($formules) as $plan): ?>
               <td class="<?= $formules[$plan]['badge'] ? 'col-featured' : '' ?>">
                 <?php
                 $val = $values[$plan];
@@ -121,12 +156,47 @@ require_once __DIR__ . '/includes/header.php';
     </div>
   </section>
 
+  <!-- Options de montée en gamme -->
+  <section>
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title" data-animate>Compléter le <span class="gradient-text">Site Vitrine ou le Site Pro</span></h2>
+        <p class="section-subtitle" data-animate>Besoin d'un seul élément de la formule du dessus ? Ajoutez-le à la carte. Au-delà de deux ou trois options, la formule du dessus revient moins cher.</p>
+      </div>
+
+      <div class="comparateur-wrapper" data-animate>
+        <table class="comparateur options-table">
+          <thead>
+            <tr><th>Option</th><th>Location</th><th>Achat</th></tr>
+          </thead>
+          <tbody>
+            <?php foreach ($tarifs['options_montee']['groupes'] as $base => $groupe):
+                $vers = $formules[$groupe['vers']];
+            ?>
+            <tr class="options-total"><td colspan="3"><?= htmlspecialchars($groupe['label']) ?> (<?= $formules[$base]['mensuel'] ?> €/mois)</td></tr>
+            <?php foreach ($groupe['options'] as $opt): ?>
+            <tr>
+              <td><?= htmlspecialchars($opt['label']) ?><small><?= htmlspecialchars($opt['description']) ?></small></td>
+              <td>+ <?= $opt['mensuel'] ?> €/mois</td>
+              <td>+ <?= $euros($opt['achat']) ?> €</td>
+            </tr>
+            <?php endforeach; ?>
+            <tr>
+              <td colspan="3"><small>Toutes ces options sont comprises dans le <?= htmlspecialchars($vers['label']) ?>, à <?= $vers['mensuel'] ?> €/mois ou <?= $euros($vers['achat']) ?> € à l'achat.</small></td>
+            </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- Options mensuelles -->
   <section>
     <div class="container">
       <div class="section-header">
         <h2 class="section-title" data-animate>Options <span class="gradient-text">mensuelles</span></h2>
-        <p class="section-subtitle" data-animate>Ajoutez des services récurrents à votre abonnement.</p>
+        <p class="section-subtitle" data-animate>Des services récurrents, en location comme à l'achat.</p>
       </div>
 
       <div class="features-grid">
@@ -142,12 +212,32 @@ require_once __DIR__ . '/includes/header.php';
     </div>
   </section>
 
-  <!-- Options uniques -->
+  <!-- Pour aller plus loin -->
   <section>
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title" data-animate>Options <span class="gradient-text">à la carte</span></h2>
-        <p class="section-subtitle" data-animate>Prestations ponctuelles pour compléter votre site.</p>
+        <h2 class="section-title" data-animate>Pour aller <span class="gradient-text">plus loin</span></h2>
+        <p class="section-subtitle" data-animate>Pour les entreprises qui couvrent plusieurs villes, plusieurs agences ou plusieurs langues.</p>
+      </div>
+
+      <div class="features-grid">
+        <?php foreach ($tarifs['options_plus']['options'] as $id => $opt): ?>
+        <div class="feature-card glass" data-animate>
+          <h3><?= htmlspecialchars($opt['label']) ?></h3>
+          <p><?= htmlspecialchars($opt['description']) ?></p>
+          <p class="option-price">+ <?= $opt['mensuel'] ?> €/mois <small>ou <?= $euros($opt['achat']) ?> € à l'achat</small></p>
+        </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </section>
+
+  <!-- Prestations ponctuelles -->
+  <section>
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title" data-animate>Prestations <span class="gradient-text">ponctuelles</span></h2>
+        <p class="section-subtitle" data-animate>Pour compléter votre site, payées une fois.</p>
       </div>
 
       <div class="features-grid">
@@ -175,7 +265,7 @@ require_once __DIR__ . '/includes/header.php';
             <div class="how-number">1</div>
             <div>
               <h4>On échange</h4>
-              <p>Vous me décrivez votre projet, je vous envoie un devis personnalisé sous 24h.</p>
+              <p>Vous me décrivez votre projet, je vous envoie un devis personnalisé sous 24h, en location et à l'achat.</p>
             </div>
           </div>
           <div class="how-step">
@@ -188,15 +278,15 @@ require_once __DIR__ . '/includes/header.php';
           <div class="how-step">
             <div class="how-number">3</div>
             <div>
-              <h4>Vous payez chaque mois</h4>
-              <p>Prélèvement mensuel pendant 24 mois. Hébergement et modifications inclus.</p>
+              <h4>Vous payez</h4>
+              <p>En location : prélèvement mensuel, engagement <?= $engagement ?> mois. À l'achat : paiement du site, puis maintenance mensuelle (<?= $maintenance['minimum'] ?> mois minimum).</p>
             </div>
           </div>
           <div class="how-step">
             <div class="how-number">4</div>
             <div>
-              <h4>Après 24 mois</h4>
-              <p>Vous passez en maintenance (<?= $tarifs['maintenance']['mensuel'] ?>€/mois) ou vous récupérez votre site.</p>
+              <h4>Je reste votre contact</h4>
+              <p>Hébergement, sécurité, mises à jour et modifications : je m'en occupe tant que vous restez avec moi.</p>
             </div>
           </div>
         </div>
@@ -214,42 +304,53 @@ require_once __DIR__ . '/includes/header.php';
       <div class="faq-list">
         <div class="faq-item glass" data-animate>
           <button class="faq-question">
-            <span>Pourquoi un abonnement plutôt qu'un paiement unique ?</span>
+            <span>Location ou achat : lequel est le plus avantageux ?</span>
             <span class="faq-toggle">+</span>
           </button>
           <div class="faq-answer">
-            <p>L'abonnement rend le site accessible à tous les budgets : 59€/mois au lieu de 1400€ d'un coup. Et tout est inclus : hébergement, maintenance, modifications. Pas de mauvaise surprise.</p>
+            <p>La location ne demande aucune avance et comprend les modifications illimitées : <?= $formules['vitrine']['mensuel'] ?> €/mois au lieu de <?= $euros($formules['vitrine']['achat']) ?> € d'un coup pour un Site Vitrine. L'achat demande un investissement au départ mais revient moins cher si vous gardez votre site plusieurs années. Je vous chiffre les deux dans le devis.</p>
           </div>
         </div>
 
         <div class="faq-item glass" data-animate>
           <button class="faq-question">
-            <span>Que se passe-t-il après 24 mois ?</span>
+            <span>Que se passe-t-il après <?= $engagement ?> mois de location ?</span>
             <span class="faq-toggle">+</span>
           </button>
           <div class="faq-answer">
-            <p>Vous passez en maintenance à <?= $tarifs['maintenance']['mensuel'] ?>€/mois (hébergement + modifications). Résiliable à tout moment. Vous pouvez aussi récupérer votre site et l'héberger ailleurs.</p>
+            <p><?= htmlspecialchars($tarifs['location']['apres']) ?> Vous gardez tout ce qui était compris : hébergement, sécurité et modifications illimitées.</p>
           </div>
         </div>
 
         <div class="faq-item glass" data-animate>
           <button class="faq-question">
-            <span>Puis-je résilier avant 24 mois ?</span>
+            <span>Pourquoi une maintenance avec l'achat ?</span>
             <span class="faq-toggle">+</span>
           </button>
           <div class="faq-answer">
-            <p>L'engagement de 24 mois couvre le coût de création du site. Une résiliation anticipée implique le paiement des mensualités restantes.</p>
+            <p>Un site sans maintenance se dégrade : failles de sécurité, certificat qui expire, sauvegardes absentes, perte de positions sur Google. La maintenance (<?= $maintenance['mensuel'] ?> €/mois, <?= $maintenance['minimum'] ?> mois minimum) comprend l'hébergement et le nom de domaine, que vous devriez de toute façon payer ailleurs. Ensuite, elle est résiliable avec un mois de préavis.</p>
           </div>
         </div>
 
         <div class="faq-item glass" data-animate>
           <button class="faq-question">
-            <span>Qu'est-ce qui différencie Vitrine et Complet ?</span>
+            <span>Puis-je résilier la location avant <?= $engagement ?> mois ?</span>
             <span class="faq-toggle">+</span>
           </button>
           <div class="faq-answer">
-            <p><strong>Vitrine</strong> (59€/mois) : jusqu'à 5 pages, idéal pour présenter votre activité.<br>
-            <strong>Complet</strong> (149€/mois) : jusqu'à 10 pages + blog, galerie photos et réservation en ligne inclus.</p>
+            <p>L'engagement de <?= $engagement ?> mois couvre le coût de création du site. Une résiliation anticipée implique le paiement des mensualités restantes.</p>
+          </div>
+        </div>
+
+        <div class="faq-item glass" data-animate>
+          <button class="faq-question">
+            <span>Quelle formule choisir ?</span>
+            <span class="faq-toggle">+</span>
+          </button>
+          <div class="faq-answer">
+            <p><strong><?= htmlspecialchars($formules['vitrine']['label']) ?></strong> (<?= $formules['vitrine']['mensuel'] ?> €/mois) : jusqu'à 5 pages, pour présenter votre activité.<br>
+            <strong><?= htmlspecialchars($formules['pro']['label']) ?></strong> (<?= $formules['pro']['mensuel'] ?> €/mois) : jusqu'à 10 pages, une page par prestation et des textes rédigés pour Google.<br>
+            <strong><?= htmlspecialchars($formules['complet']['label']) ?></strong> (<?= $formules['complet']['mensuel'] ?> €/mois) : jusqu'à 15 pages, avec zones d'intervention, recrutement, avis Google et FAQ. Le bon choix si vous couvrez plusieurs villes ou recrutez régulièrement.</p>
           </div>
         </div>
 
@@ -259,7 +360,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="faq-toggle">+</span>
           </button>
           <div class="faq-answer">
-            <p>Oui, illimitées. Changement de texte, ajout de photos, mise à jour des tarifs... Je m'en occupe sous 48h. Seules les refontes complètes ou ajouts de fonctionnalités majeures sont en supplément.</p>
+            <p>En location, oui, illimitées : changement de texte, ajout de photos, mise à jour des tarifs... Je m'en occupe sous 48h. À l'achat, la maintenance comprend 2 h de modifications par mois. Seules les refontes complètes ou ajouts de fonctionnalités majeures sont en supplément.</p>
           </div>
         </div>
 
@@ -279,7 +380,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="faq-toggle">+</span>
           </button>
           <div class="faq-answer">
-            <p>Oui. Après les 24 mois d'engagement, vous êtes propriétaire de votre site. Vous pouvez continuer en maintenance avec moi, ou récupérer l'intégralité des fichiers pour les transférer chez l'hébergeur de votre choix.</p>
+            <p>À l'achat, oui, dès sa mise en ligne. En location, il vous est transféré gratuitement si vous résiliez après les <?= $engagement ?> mois d'engagement : vous récupérez l'intégralité des fichiers pour les confier à l'hébergeur de votre choix.</p>
           </div>
         </div>
       </div>

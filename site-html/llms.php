@@ -26,13 +26,15 @@ $url = 'https://pertec.fr';
 - Aussi : applications web et outils métier sur mesure.
 - Contact : <?= $tarifs['config']['contact_email'] ?> · formulaire sur <?= $url ?>/contact · devis gratuit sous 24 h · du lundi au vendredi, 9h-18h.
 
-## Formules (abonnement, sans frais de création)
+## Formules (location ou achat)
 
 <?php foreach ($formules as $f): ?>
-- <?= $f['label'] ?> : <?= $f['mensuel'] ?> €/mois. <?= $f['description'] ?>
+- <?= $f['label'] ?> : <?= $f['mensuel'] ?> €/mois en location, ou <?= number_format($f['achat'], 0, ',', ' ') ?> € à l'achat. <?= $f['description'] ?>
 
 <?php endforeach; ?>
-- Engagement <?= $tarifs['formule']['engagement'] ?> mois, puis maintenance <?= $tarifs['maintenance']['mensuel'] ?> €/mois résiliable, ou transfert du site au client.
+- Location : engagement <?= $tarifs['formule']['engagement'] ?> mois, sans frais de création. <?= $tarifs['location']['apres'] ?>
+
+- Achat : paiement unique, puis maintenance <?= $tarifs['maintenance']['mensuel'] ?> €/mois obligatoire pendant <?= $tarifs['maintenance']['minimum'] ?> mois, résiliable ensuite.
 - Inclus : design sur mesure adapté au mobile, rédaction des textes, référencement local, nom de domaine, hébergement, sécurité, sauvegardes, modifications sous 48 h.
 - <?= $tarifs['config']['tva_mention'] ?>.
 

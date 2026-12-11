@@ -330,7 +330,7 @@ $formuleConseillee = $formulesSecteur[$d['formule'][0]];
     <div class="zone-card glass-strong" style="margin-top: 2rem;" data-animate>
       <div>
         <h3 style="margin-bottom: 0.5rem;">Combien ça coûte ?</h3>
-        <p style="color: var(--gray-400);">Formule conseillée : <strong style="color: var(--white);"><?= htmlspecialchars($formuleConseillee['label']) ?>, <?= $formuleConseillee['mensuel'] ?> €/mois</strong> tout compris (création, hébergement, nom de domaine, mises à jour et modifications), engagement <?= $tarifsSecteur['formule']['engagement'] ?> mois. <?= htmlspecialchars($d['formule'][1]) ?> <a href="/tarifs" style="color: var(--primary-light);">Voir les trois formules</a><?php if (!empty($d['lien'])): ?> · <a href="<?= htmlspecialchars($d['lien'][0]) ?>" style="color: var(--primary-light);"><?= htmlspecialchars($d['lien'][1]) ?></a><?php endif; ?>.</p>
+        <p style="color: var(--gray-400);">Formule conseillée : <strong style="color: var(--white);"><?= htmlspecialchars($formuleConseillee['label']) ?>, <?= $formuleConseillee['mensuel'] ?> €/mois</strong> tout compris (création, hébergement, nom de domaine, mises à jour et modifications), engagement <?= $tarifsSecteur['formule']['engagement'] ?> mois. <?= htmlspecialchars($d['formule'][1]) ?> <a href="/tarifs" style="color: var(--primary-light);">Voir toutes les formules</a><?php if (!empty($d['lien'])): ?> · <a href="<?= htmlspecialchars($d['lien'][0]) ?>" style="color: var(--primary-light);"><?= htmlspecialchars($d['lien'][1]) ?></a><?php endif; ?>.</p>
       </div>
     </div>
   </div></section>

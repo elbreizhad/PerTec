@@ -100,7 +100,7 @@ $faq = [
         <div class="feature-card glass portfolio-featured" data-animate>
           <h3>Site Complet</h3>
           <p class="home-price"><?= $formules['complet']['mensuel'] ?> €<span style="font-size: 1rem; font-weight: 400;">/mois</span></p>
-          <p>Jusqu'à 10 pages : une page par formation ou par lieu.</p>
+          <p>Jusqu'à 15 pages : une page par formation et par lieu.</p>
         </div>
       </div>
       <p class="home-pricing-note" data-animate>Engagement 24 mois : hébergement, nom de domaine, mises à jour des sessions et modifications compris. <a href="/tarifs" style="color: var(--primary);">Voir tous les tarifs →</a></p>

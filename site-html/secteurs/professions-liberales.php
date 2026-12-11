@@ -25,7 +25,7 @@ $metiers = [
 $faq = [
     ['Ma profession encadre la communication. Est-ce compatible ?', 'Oui. Un site de profession libérale reste informatif : présentation, domaines d\'intervention, informations pratiques. J\'écris des textes sobres, sans superlatifs ni promesses de résultat, et vous validez chaque page avant la mise en ligne. Pour les règles propres à votre ordre, c\'est vous qui avez le dernier mot.'],
     ['J\'utilise déjà Doctolib ou un agenda en ligne. Faut-il changer ?', 'Non. Le site renvoie vers votre outil de réservation actuel (bouton ou intégration). Le site vous donne en plus une présence à votre nom sur Google, que vous maîtrisez.'],
-    ['Combien coûte un site pour un cabinet ?', 'Un site vitrine de 5 pages est à 59 €/mois tout compris : création, hébergement, nom de domaine, mises à jour et vos modifications. Avec la prise de rendez-vous en ligne et plus de pages, le site complet est à 149 €/mois. Engagement 24 mois, puis 49 €/mois de maintenance.'],
+    ['Combien coûte un site pour un cabinet ?', 'Un site vitrine de 5 pages est à 59 €/mois tout compris : création, hébergement, nom de domaine, mises à jour et vos modifications. Avec la prise de rendez-vous en ligne et plus de pages, le site complet est à 139 €/mois. Engagement 24 mois, puis même tarif sans engagement. Le site peut aussi être acheté en une fois.'],
     ['Je n\'ai pas de temps à y consacrer.', 'Un échange de 30 minutes suffit pour que je comprenne votre activité. Je rédige les textes, vous relisez, je mets en ligne. Les modifications ensuite se font par simple e-mail.'],
 ];
 

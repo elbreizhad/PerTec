@@ -69,7 +69,7 @@ $article = article_debut(
         </div>
 
         <h2>Le point commun : être trouvé</h2>
-        <p>Quel que soit le type de site, il ne sert à rien s'il n'apparaît pas sur Google. Une page par service ou par catégorie de produits, des textes qui répondent aux questions de vos clients, une fiche Google reliée : le référencement se prévoit dès la création, pas après. C'est inclus dans tous les sites que je réalise : hébergement, nom de domaine, mises à jour et modifications sont compris dans l'abonnement mensuel (engagement 24 mois). Après cette période, la maintenance continue à <?= $maintenance ?> €/mois, ou vous récupérez votre site.</p>
+        <p>Quel que soit le type de site, il ne sert à rien s'il n'apparaît pas sur Google. Une page par service ou par catégorie de produits, des textes qui répondent aux questions de vos clients, une fiche Google reliée : le référencement se prévoit dès la création, pas après. C'est inclus dans tous les sites que je réalise : hébergement, nom de domaine, mises à jour et modifications sont compris dans l'abonnement mensuel (engagement 24 mois). Après cette période, l'abonnement continue au même tarif sans engagement, ou le site vous est transféré. Vous pouvez aussi acheter votre site en une fois, avec une maintenance à <?= $maintenance ?> €/mois.</p>
 
         <h2>Questions fréquentes</h2>
 <?php article_faq([
