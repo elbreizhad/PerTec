@@ -81,6 +81,8 @@ function prospection_famille(array $p): string {
     return match (true) {
         $naf === '80.30Z' || preg_match('/d[ée]tective|investigation/iu', $m) => 'detective',
         in_array($naf, ['85.59A', '85.59B'], true) || preg_match('/formation/iu', $m) => 'formation',
+        // Société de gardiennage déclarée en 80.20Z (ex. TBS) : son nom la trahit
+        $m === '' && preg_match('/s[ée]curit[ée] priv[ée]e|gardiennage/iu', $p['nom'] ?? '') => 'securite',
         $naf === '80.20Z' || preg_match('/install|alarm|vid[ée]o/iu', $m) => 'installateur',
         $naf === '80.10Z' => 'securite',
         prospection_metier_securite($p) => 'installateur',
