@@ -66,6 +66,28 @@ function prospection_metier_securite(array $p): bool {
         && preg_match($mots, ($p['nom'] ?? '') . ' ' . ($p['enseigne'] ?? ''));
 }
 
+/** Grandes familles de métiers, pour filtrer la liste d'un coup d'œil. */
+const PROSPECTION_FAMILLES = [
+    'securite' => 'Sécurité privée',
+    'formation' => 'Formation sécurité',
+    'installateur' => 'Installateur alarme/vidéo',
+    'detective' => 'Détective privé',
+    'autre' => 'Autre métier',
+];
+
+function prospection_famille(array $p): string {
+    $naf = $p['naf'] ?? '';
+    $m = $p['metier'] ?? '';
+    return match (true) {
+        $naf === '80.30Z' || preg_match('/d[ée]tective|investigation/iu', $m) => 'detective',
+        in_array($naf, ['85.59A', '85.59B'], true) || preg_match('/formation/iu', $m) => 'formation',
+        $naf === '80.20Z' || preg_match('/install|alarm|vid[ée]o/iu', $m) => 'installateur',
+        $naf === '80.10Z' => 'securite',
+        prospection_metier_securite($p) => 'installateur',
+        default => 'autre',
+    };
+}
+
 function prospection_fichier(): string {
     return pertec_data_subdir('prospection') . '/prospects.json';
 }
@@ -116,7 +138,7 @@ function prospection_fiche(array $champs, array $prospects): array {
     return $champs + [
         'id' => bin2hex(random_bytes(4)),
         'code' => prospection_nouveau_code($prospects),
-        'siren' => '', 'nom' => '', 'enseigne' => '', 'adresse' => '', 'commune' => '', 'cp' => '', 'naf' => '', 'metier' => '', 'creation' => '', 'effectif' => '',
+        'siren' => '', 'nom' => '', 'enseigne' => '', 'adresse' => '', 'commune' => '', 'cp' => '', 'km' => 0, 'naf' => '', 'metier' => '', 'creation' => '', 'effectif' => '',
         'email' => '', 'telephone' => '', 'site_url' => '', 'site' => 'inconnu', 'potentiel' => '',
         'etape' => 'todo', 'action' => date('Y-m-d'), 'offre' => 'vitrine', 'notes' => '',
         'historique' => [], 'envois' => [], 'ouvertures' => [], 'clics' => [],
@@ -187,6 +209,7 @@ function prospection_importer(array $lignes): array {
             ])));
             $f = prospection_fiche([
                 'siren' => $siren, 'nom' => $nom, 'commune' => $txt($l['commune'] ?? '', 80), 'cp' => preg_replace('/\D/', '', substr((string) ($l['cp'] ?? ''), 0, 5)),
+                'km' => max(0, min(999, (int) ($l['km'] ?? $l['distance_km_evreux'] ?? 0))),
                 'naf' => $txt($l['naf'] ?? '', 6), 'metier' => $metier, 'creation' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($l['creation'] ?? '')) ? $l['creation'] : '',
                 'adresse' => $txt($l['adresse'] ?? '', 160), 'email' => $email, 'telephone' => $txt($l['telephone'] ?? '', 30),
                 'site_url' => $url, 'site' => array_key_exists($etat, PROSPECTION_SITES) ? $etat : ($url === '' ? 'aucun' : 'inconnu'),
@@ -204,6 +227,7 @@ function prospection_importer(array $lignes): array {
                 foreach (['email', 'telephone', 'siren', 'commune', 'cp', 'naf', 'metier', 'adresse'] as $c) {
                     if (($p[$c] ?? '') === '' && $f[$c] !== '') $p[$c] = $f[$c];
                 }
+                if (empty($p['km']) && $f['km']) $p['km'] = $f['km'];
                 if (($p['site_url'] ?? '') === '' && $f['site_url'] !== '') { $p['site_url'] = $f['site_url']; $p['site'] = $f['site']; }
                 if (empty($p['envois'])) {
                     if ($f['potentiel'] !== '') $p['potentiel'] = $f['potentiel'];

@@ -192,7 +192,7 @@ $fiche = null;
 if (isset($_GET['id'])) {
     foreach ($prospects as $p) if ($p['id'] === $_GET['id']) $fiche = $p;
 }
-$vue = $fiche ? 'fiche' : (($_GET['vue'] ?? '') === 'recherche' ? 'recherche' : 'tableau');
+$vue = $fiche ? 'fiche' : (in_array($_GET['vue'] ?? '', ['recherche', 'colonnes'], true) ? $_GET['vue'] : 'tableau');
 
 function interet(array $p): string {
     if ($p['clics']) return '<span class="pr-tag pr-chaud">Cliqué ' . count($p['clics']) . '×</span>';
@@ -228,7 +228,8 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
             <header class="admin-header">
                 <h1>Prospection</h1>
                 <nav class="header-actions periode-switch" aria-label="Vues">
-                    <a href="prospection.php" class="btn btn-small <?= $vue === 'tableau' ? 'btn-primary' : 'btn-secondary' ?>">Pipeline</a>
+                    <a href="prospection.php" class="btn btn-small <?= $vue === 'tableau' ? 'btn-primary' : 'btn-secondary' ?>">Liste</a>
+                    <a href="prospection.php?vue=colonnes" class="btn btn-small <?= $vue === 'colonnes' ? 'btn-primary' : 'btn-secondary' ?>">Colonnes</a>
                     <a href="prospection.php?vue=recherche" class="btn btn-small <?= $vue === 'recherche' ? 'btn-primary' : 'btn-secondary' ?>">Trouver des entreprises</a>
                 </nav>
             </header>
@@ -244,7 +245,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                 <div class="stat-card"><div class="stat-content"><span class="stat-value"><?= $signes ?> €</span><span class="stat-label">Par mois signés</span></div></div>
             </div>
 
-<?php if ($vue === 'tableau'): ?>
+<?php if ($vue === 'tableau' || $vue === 'colonnes'): ?>
             <?php if (!$prospects): ?>
                 <div class="card empty-state">
                     <p>Aucun prospect pour l'instant.</p>
@@ -259,18 +260,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                     <button class="btn btn-primary btn-small">Chercher sites et e-mails (<?= min(5, $aAnalyser) ?> fiche<?= min(5, $aAnalyser) > 1 ? 's' : '' ?>, environ 1 min)</button>
                 </form>
                 <?php endif; ?>
-                <?php if ($aFaire): ?>
-                <div class="card">
-                    <h2>À faire aujourd'hui</h2>
-                    <ul class="pr-afaire">
-                        <?php usort($aFaire, fn($a, $b) => prospection_score($b)[0] <=> prospection_score($a)[0]);
-                        foreach ($aFaire as $p): ?>
-                            <li><a href="?id=<?= e($p['id']) ?>"><?= e($p['nom']) ?></a> <span class="pr-gris-txt">· <?= e(PROSPECTION_ETAPES[$p['etape']]) ?><?= $p['action'] < $aujourdhui ? ' · prévu le ' . e(date('d/m', strtotime($p['action']))) : '' ?></span> <?= interet($p) ?></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
-                <?php endif; ?>
-
+                <?php if ($vue === 'tableau'): include __DIR__ . '/prospection-liste.php'; else: ?>
                 <div class="pr-board">
                     <?php foreach (PROSPECTION_ETAPES as $k => $nom):
                         $col = array_filter($prospects, fn($p) => $p['etape'] === $k);
@@ -293,7 +283,8 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                         </section>
                     <?php endforeach; ?>
                 </div>
-                <p class="stats-note">Score sur 100 : site absent ou ancien, secteur où vous avez des références, proximité, intérêt pour vos e-mails. Les visites venues de vos liens sont aussi dans <a href="visiteurs.php?vue=parcours&amp;jours=30&amp;source=<?= rawurlencode('E-mail de prospection') ?>">Visiteurs › Parcours</a>.</p>
+                <?php endif; ?>
+                <p class="stats-note">Score sur 100 : site absent ou ancien, métier de la sécurité, proximité, potentiel relevé à l'audit, intérêt pour vos e-mails. Les visites venues de vos liens sont aussi dans <a href="visiteurs.php?vue=parcours&amp;jours=30&amp;source=<?= rawurlencode('E-mail de prospection') ?>">Visiteurs › Parcours</a>.</p>
             <?php endif; ?>
 
 <?php elseif ($vue === 'recherche'): ?>
@@ -382,7 +373,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
     [$score, $detail] = prospection_score($p);
     $modele = prospection_modele($p, $tarifs);
     $textePerso = prospection_texte($modele['texte'], $p); ?>
-            <p><a href="prospection.php" class="btn btn-small btn-secondary">← Pipeline</a></p>
+            <p><a href="prospection.php" class="btn btn-small btn-secondary">← Liste des prospects</a></p>
             <div class="pr-fiche">
                 <div>
                     <div class="card">
