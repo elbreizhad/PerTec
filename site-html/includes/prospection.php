@@ -146,14 +146,15 @@ function prospection_lire_import(string $contenu): array {
 function prospection_importer(array $lignes): array {
     $txt = fn($v, $n) => mb_substr(trim(is_array($v) ? implode(' · ', $v) : (string) $v), 0, $n);
     return prospection_modifier(function (array &$d) use ($lignes, $txt) {
-        $bilan = ['ajoutes' => 0, 'doublons' => 0, 'ignores' => 0];
+        $bilan = ['ajoutes' => 0, 'mis_a_jour' => 0, 'doublons' => 0, 'ignores' => 0];
         foreach ($lignes as $l) {
             $nom = $txt($l['nom'] ?? '', 120);
             if ($nom === '' || in_array(strtolower((string) ($l['statut'] ?? '')), ['fermé', 'ferme', 'radié', 'radie'], true)) { $bilan['ignores']++; continue; }
             $siren = preg_replace('/\D/', '', (string) ($l['siren'] ?? ''));
             $siren = strlen($siren) === 9 ? $siren : '';
-            foreach ($d['prospects'] as $p) {
-                if (($siren !== '' && $p['siren'] === $siren) || mb_strtolower($p['nom']) === mb_strtolower($nom)) { $bilan['doublons']++; continue 2; }
+            $existant = null;
+            foreach ($d['prospects'] as $i => $p) {
+                if (($siren !== '' && $p['siren'] === $siren) || mb_strtolower($p['nom']) === mb_strtolower($nom)) { $existant = $i; break; }
             }
             $email = filter_var(trim((string) ($l['email'] ?? '')), FILTER_VALIDATE_EMAIL) ?: '';
             $url = $txt($l['site_url'] ?? '', 200);
@@ -175,6 +176,31 @@ function prospection_importer(array $lignes): array {
                 'notes' => $notes,
             ], $d['prospects']);
             if ($audit) $f['analyse'] = ['t' => time(), 'url' => $url, 'devine' => false, 'emails' => $email ? [$email] : [], 'etat' => $f['site'], 'constats' => array_values($audit), 'essais' => []];
+            if ($existant !== null) {
+                // Déjà dans le pipeline : on complète la fiche sans écraser ce qui a été saisi
+                $p = &$d['prospects'][$existant];
+                $avant = $p;
+                foreach (['email', 'telephone', 'siren', 'commune', 'cp', 'naf', 'adresse'] as $c) {
+                    if (($p[$c] ?? '') === '' && $f[$c] !== '') $p[$c] = $f[$c];
+                }
+                if (($p['site_url'] ?? '') === '' && $f['site_url'] !== '') { $p['site_url'] = $f['site_url']; $p['site'] = $f['site']; }
+                if (empty($p['envois'])) {
+                    if ($f['potentiel'] !== '') $p['potentiel'] = $f['potentiel'];
+                    if (isset($f['analyse'])) $p['analyse'] = $f['analyse'];
+                    if ($f['notes'] !== '') {
+                        $p['notes'] = ($p['notes'] === '' || str_starts_with($p['notes'], 'Potentiel :')) ? $f['notes']
+                            : (str_contains($p['notes'], $f['notes']) ? $p['notes'] : $p['notes'] . "\n\n" . $f['notes']);
+                    }
+                }
+                if ($p != $avant) {
+                    $p['historique'][] = ['t' => time(), 'x' => 'Complétée par import (liste)'];
+                    $bilan['mis_a_jour']++;
+                } else {
+                    $bilan['doublons']++;
+                }
+                unset($p);
+                continue;
+            }
             $f['historique'][] = ['t' => time(), 'x' => 'Importé (liste)'];
             $d['prospects'][] = $f;
             $bilan['ajoutes']++;

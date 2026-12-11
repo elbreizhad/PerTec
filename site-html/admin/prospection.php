@@ -66,7 +66,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $lignes = prospection_lire_import((string) file_get_contents($f['tmp_name']));
         if (!$lignes) retour('vue=recherche', 'Fichier illisible : JSON (tableau) ou CSV avec une ligne d\'en-tête.');
         $b = prospection_importer($lignes);
-        retour('', $b['ajoutes'] . ' prospect(s) importé(s)' . ($b['doublons'] ? ', ' . $b['doublons'] . ' déjà présent(s)' : '') . ($b['ignores'] ? ', ' . $b['ignores'] . ' ignoré(s) (fermés ou sans nom)' : '') . '.');
+        retour('', $b['ajoutes'] . ' prospect(s) importé(s)' . ($b['mis_a_jour'] ? ', ' . $b['mis_a_jour'] . ' fiche(s) complétée(s)' : '') . ($b['doublons'] ? ', ' . $b['doublons'] . ' déjà à jour' : '') . ($b['ignores'] ? ', ' . $b['ignores'] . ' ignoré(s) (fermés ou sans nom)' : '') . '.');
     }
 
     // Recherche automatique du site et de l'e-mail (hors verrou : quelques secondes par fiche)
@@ -354,7 +354,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
 
             <div class="card">
                 <h2>Importer une liste</h2>
-                <p class="stats-note">Fichier JSON ou CSV (séparateur ; ou ,) avec les colonnes : nom, siren, commune, cp, naf, email, telephone, site_url, site_etat (aucun, vieux, correct), audit, potentiel, accroche. Les entreprises déjà présentes sont ignorées.</p>
+                <p class="stats-note">Fichier JSON ou CSV (séparateur ; ou ,) avec les colonnes : nom, siren, commune, cp, naf, email, telephone, site_url, site_etat (aucun, vieux, correct), audit, potentiel, accroche. Une entreprise déjà présente est complétée (e-mail, téléphone, site manquants) sans écraser ce que vous avez saisi.</p>
                 <form method="post" enctype="multipart/form-data" class="pr-note">
                     <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="importer">
                     <input type="file" name="fichier" accept=".json,.csv,text/csv,application/json" required>
