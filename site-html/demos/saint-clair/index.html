@@ -128,6 +128,26 @@ p{margin:0 0 12px}
 .notice i{font-style:normal;font-weight:800;font-size:13px;background:var(--ink);color:#fff;border-radius:6px;padding:4px 9px;white-space:nowrap}
 .notice p{margin:0;font-size:15px}
 .tag{display:inline-block;font-size:13px;font-weight:700;background:#fff8e1;border:1px solid #f1d27a;border-radius:999px;padding:4px 12px;margin:26px 0 10px}
+.plans{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+.plans th,.plans td{padding:13px 16px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+.plans th:first-child,.plans td:first-child{text-align:left}
+.plans thead th{font-size:18px;padding-top:26px;position:relative}
+.plans .pr td{font-size:15px;color:var(--soft)}
+.plans .pr b{display:block;white-space:nowrap;font-family:"Instrument Serif",serif;font-weight:400;font-size:44px;line-height:1;color:var(--ink)}
+.plans .rec{background:#eefaf3}
+.plans .flag{position:absolute;top:6px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--green);color:var(--ink);font-size:12px;font-weight:700;padding:2px 9px;border-radius:4px}
+.plans td.y{color:var(--green-t);font-weight:700}
+.plans td.n{color:#9aa1a8}
+.plans tbody tr:last-child td{border-bottom:0}
+.reason{margin-top:22px;border-left:4px solid var(--green);padding:6px 0 6px 18px;max-width:80ch}
+.reason b{display:block;font-size:18px;margin-bottom:4px}
+.reason p{margin:0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.facts div{background:var(--panel);border-radius:12px;padding:18px}
+.facts b{display:block;font-size:16px;margin-bottom:4px}
+.facts p{font-size:15px;color:#3c434c;margin:0}
+@media(max-width:820px){.facts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.plans{font-size:14px}.plans th,.plans td{padding:11px 8px}.plans .pr b{font-size:30px}.plans thead th{font-size:15px}}
 </style>
 </head>
 <body>
@@ -152,7 +172,7 @@ p{margin:0 0 12px}
       </div>
       <div class="ask">
         <strong>Au sommaire</strong>
-        <span class="small">1. Le style proposé · 2. Votre site actuel, point par point · 3. La performance mesurée · 4. La direction sur Google et les pages · 5. Les formules possibles</span>
+        <span class="small">1. Le style proposé · 2. Votre site actuel, point par point · 3. La performance mesurée · 4. La direction sur Google et les pages · 5. Les formules et les prix</span>
       </div>
     </div>
 
@@ -264,66 +284,38 @@ p{margin:0 0 12px}
 <section class="band">
   <div class="wrap">
     <div class="head">
-      <h2>Pourquoi le Site Complet plutôt que le Site Pro</h2>
-      <p>Le Pro fait un très bon site. Le Complet garde ce que votre site actuel a de bon sur Google, vos pages villes, et l'améliore. Quatre différences comptent pour vous.</p>
-    </div>
-    <div class="why">
-      <div><b>Les pages villes</b><p>Votre site actuel a déjà des pages Le Havre, Rouen et Calvados. Le Pro n'en a pas : vous perdriez ces pages et leur place sur Google.</p></div>
-      <div><b>Les avis et la FAQ</b><p>On ne confie pas une affaire personnelle à un inconnu. Vos témoignages clients et les réponses aux questions rassurent avant l'appel.</p></div>
-      <div><b>Le bouton d'appel fixe</b><p>Sur téléphone, le bouton reste visible en permanence. Le visiteur décidé appelle sans chercher.</p></div>
-      <div><b>15 pages au lieu de 10</b><p>De la place pour vos villes, et pour ajouter une enquête ou une page actualités sans changer de formule.</p></div>
+      <h2>Les formules possibles</h2>
+      <p>Deux formules conviennent à votre cabinet. Dans les deux cas, vous payez un prix fixe par mois, qui comprend la création du site, l'hébergement, la sécurité et les modifications.</p>
     </div>
 
-    <div class="math">
-      <div class="sum">
-        <h3>Le Pro, complété pour faire la même chose</h3>
-        <div class="row"><span>Site Pro, 10 pages</span><span>99 €</span></div>
-        <div class="row"><span>+ 5 pages</span><span>19 €</span></div>
-        <div class="row"><span>+ 5 pages villes</span><span>19 €</span></div>
-        <div class="row"><span>+ Avis Google et FAQ</span><span>9 €</span></div>
-        <div class="row tot"><span>Total</span><span>146 €/mois</span></div>
-      </div>
-      <div class="sum win">
-        <h3>Le Site Complet</h3>
-        <div class="row"><span>15 pages, pages villes, avis Google, FAQ</span><span>139 €</span></div>
-        <div class="row"><span>Bouton d'appel fixe, espace actualités</span><span>inclus</span></div>
-        <div class="row"><span>Réservation de rappel en ligne</span><span>inclus</span></div>
-        <div class="row tot"><span>Total</span><span>139 €/mois</span></div>
-      </div>
+    <div class="scroll">
+      <table class="plans">
+        <thead>
+          <tr><th></th><th>Site Pro</th><th class="rec"><span class="flag">Conseillé</span>Site Complet</th></tr>
+          <tr class="pr"><td>Prix par mois</td><td><b>99 €</b></td><td class="rec"><b>139 €</b></td></tr>
+        </thead>
+        <tbody>
+          <tr><td>Nouveau logo et design sur mesure</td><td class="y">Oui</td><td class="y rec">Oui</td></tr>
+          <tr><td>Nombre de pages</td><td>10</td><td class="rec">15</td></tr>
+          <tr><td>Une page par type d'enquête, textes écrits pour Google</td><td class="y">Oui</td><td class="y rec">Oui</td></tr>
+          <tr><td>Sortie rapide et rappel discret</td><td class="y">Oui</td><td class="y rec">Oui</td></tr>
+          <tr><td>Hébergement, sécurité, sauvegardes, modifications</td><td class="y">Oui</td><td class="y rec">Oui</td></tr>
+          <tr><td>Pages villes : Le Havre, Rouen, Caen, Deauville, Paris</td><td class="n">Non</td><td class="y rec">Oui</td></tr>
+          <tr><td>Vos témoignages clients et une FAQ</td><td class="n">Non</td><td class="y rec">Oui</td></tr>
+          <tr><td>Bouton d'appel toujours visible sur téléphone</td><td class="n">Non</td><td class="y rec">Oui</td></tr>
+        </tbody>
+      </table>
     </div>
-    <p class="note">Avec le Pro, chaque ajout se paie à part, et l'ensemble revient plus cher que le Complet.</p>
 
-    <div class="offer">
-      <div class="plan best">
-        <span class="stamp">Recommandé</span>
-        <h3>Site Complet + SEO renforcé</h3>
-        <div class="price">178 €<small> /mois</small></div>
-        <p class="small">Location sur 24 mois, soit 4 272 €. Ensuite, même tarif sans engagement, ou site transféré gratuitement.</p>
-        <div class="row"><span>Site Complet</span><span>139 €</span></div>
-        <div class="row"><span>SEO renforcé : suivi des positions, rapport mensuel</span><span>39 €</span></div>
-        <ul class="check">
-          <li>Nouveau logo et design sur mesure</li>
-          <li>Textes rédigés pour Google, une page par enquête</li>
-          <li>5 pages villes, avis Google, FAQ</li>
-          <li>Sortie rapide, rappel discret, bouton d'appel fixe</li>
-          <li>Hébergement, sécurité, sauvegardes, modifications illimitées</li>
-        </ul>
-        <p class="small" style="margin:14px 0 0">À l'achat : 2 890 € une fois, puis maintenance 49 €/mois (12 mois minimum) et SEO renforcé 39 €/mois.</p>
-      </div>
-      <div class="plan">
-        <h3>Site Pro</h3>
-        <div class="price">99 €<small> /mois</small></div>
-        <p class="small">Pour démarrer plus simplement. Location sur 24 mois, soit 2 376 €.</p>
-        <ul class="check">
-          <li>Nouveau logo et design sur mesure</li>
-          <li>10 pages, une par type d'enquête</li>
-          <li>Textes rédigés pour Google</li>
-          <li class="no">Pas de pages villes : vos pages Le Havre, Rouen et Calvados disparaissent</li>
-          <li class="no">Pas d'avis Google ni de FAQ</li>
-          <li class="no">Pas de bouton d'appel fixe</li>
-        </ul>
-        <p class="small" style="margin:14px 0 0">Le SEO renforcé peut s'ajouter (+39 €/mois). À l'achat : 2 090 € puis maintenance 49 €/mois.</p>
-      </div>
+    <div class="reason">
+      <b>Pourquoi je vous conseille le Site Complet</b>
+      <p>Votre site actuel a déjà des pages pour Le Havre, Rouen et le Calvados. Le Site Pro n'a pas de pages villes : en le choisissant, ces pages disparaîtraient, avec la place qu'elles ont sur Google. Les ajouter au Pro en option coûterait plus cher que de prendre directement le Complet.</p>
+    </div>
+
+    <div class="facts">
+      <div><b>Engagement</b><p>24 mois. Ensuite, l'abonnement continue au même prix, sans engagement, avec un mois de préavis. Si vous arrêtez, le site vous est transféré gratuitement.</p></div>
+      <div><b>En option</b><p>Suivi Google renforcé : 39 € par mois de plus. Je suis vos positions sur Google et vous envoie un rapport chaque mois.</p></div>
+      <div><b>Vous préférez acheter ?</b><p>C'est possible : 2 090 € pour le Pro ou 2 890 € pour le Complet, payés une fois. S'ajoute la maintenance à 49 € par mois, pendant 12 mois minimum.</p></div>
     </div>
     <p class="note">Prix HT, TVA non applicable (article 293 B du CGI).</p>
   </div>
