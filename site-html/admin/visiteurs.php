@@ -19,6 +19,134 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && hash_equals($_SESSION['jeto
     exit;
 }
 
+// ---------- Export pour analyse (JSON) ----------
+// Parcours des personnes, erreurs (404, JavaScript, clics sans effet), robots et compteurs.
+// Sans adresse IP ni navigateur complet ; les codes de prospection (?r=) sont remplacés par « prospect ».
+if (isset($_GET['export'])) {
+    $nbJours = in_array((int) $_GET['export'], [7, 30, 90], true) ? (int) $_GET['export'] : 30;
+    $finE = new DateTimeImmutable('today');
+    $debutE = $finE->modify('-' . ($nbJours - 1) . ' days');
+    $lignesE = suivi_charger($debutE, $finE);
+    $visitesE = suivi_visites($lignesE);
+    $d = fn(int $t) => date('Y-m-d H:i:s', $t);
+    $requete = fn(string $q) => $q === '' ? '' : preg_replace('/(^|&)r=p[a-z0-9]{6}/', '$1r=prospect', $q);
+
+    // Parcours des personnes
+    $parcours = [];
+    $humainsE = array_values(array_filter($visitesE, fn($v) => $v['type'] === 'humain'));
+    foreach ($humainsE as $v) {
+        $parcours[] = [
+            'debut' => $d($v['debut']), 'duree_s' => $v['fin'] - $v['debut'], 'source' => $v['source'],
+            'appareil' => $v['appareil'], 'navigateur' => $v['navigateur'], 'largeur_ecran' => $v['largeur'],
+            'via_prospection' => (bool) array_filter($v['pages'], fn($p) => preg_match('/(^|&)r=p[a-z0-9]{6}/', $p['q'])),
+            'demandes' => $v['conversions'],
+            'pages' => array_map(fn($p) => array_filter([
+                'heure' => date('H:i:s', $p['t']), 'page' => $p['u'], 'parametres' => $requete($p['q']), 'statut' => $p['s'],
+                'temps_actif_s' => $p['du'], 'defilement_pct' => $p['sc'], 'derniere_section' => $p['se'], 'chargement_ms' => $p['ch'],
+                'clics' => array_map(fn($c) => ['texte' => $c['x'], 'lien' => $c['h']], $p['clics']),
+                'formulaires_commences' => array_values(array_unique(array_map(fn($s) => $s['x'], $p['saisies']))),
+                'actions' => array_map(fn($a) => trim($a['x'] . ' ' . $a['y']), $p['actions']),
+                'erreurs_js' => array_map(fn($e) => ['message' => $e['x'], 'ou' => $e['y']], $p['erreurs']),
+                'clics_sans_effet' => array_map(fn($r) => ['element' => $r['x'], 'detail' => $r['y']], $p['rages']),
+            ], fn($x) => $x !== null && $x !== [] && $x !== ''), $v['pages']),
+        ];
+    }
+
+    // Erreurs
+    $e404 = [];
+    foreach ($lignesE as $l) {
+        if (($l['k'] ?? '') !== 'page' || (int) ($l['s'] ?? 200) < 400) continue;
+        $type = !empty($l['b']) ? 'robot' : (preg_match(SUIVI_MOTIF_SCAN, $l['u']) ? 'scan de failles' : (!empty($l['a']) ? 'vous' : 'visiteur'));
+        $cle = $l['u'];
+        $e404[$cle] ??= ['page' => $l['u'], 'statut' => (int) $l['s'], 'fois' => 0, 'par' => [], 'venant_de' => [], 'derniere' => ''];
+        $e404[$cle]['fois']++;
+        $e404[$cle]['par'][$type] = ($e404[$cle]['par'][$type] ?? 0) + 1;
+        if (!empty($l['ref'])) $e404[$cle]['venant_de'][$l['ref']] = ($e404[$cle]['venant_de'][$l['ref']] ?? 0) + 1;
+        $e404[$cle]['derniere'] = $d($l['t']);
+    }
+    usort($e404, fn($a, $b) => [isset($b['par']['visiteur']), $b['fois']] <=> [isset($a['par']['visiteur']), $a['fois']]);
+    $js = []; $rages = []; $lents = [];
+    foreach ($visitesE as $v) {
+        if (!in_array($v['type'], ['humain', 'suspect'], true)) continue;
+        foreach ($v['pages'] as $p) {
+            foreach ($p['erreurs'] as $e) {
+                $k = $p['u'] . ' | ' . $e['x'];
+                $js[$k] ??= ['page' => $p['u'], 'message' => $e['x'], 'ou' => $e['y'], 'fois' => 0, 'navigateurs' => [], 'derniere' => ''];
+                $js[$k]['fois']++; $js[$k]['navigateurs'][$v['navigateur'] . ' ' . $v['appareil']] = true; $js[$k]['derniere'] = $d($e['t']);
+            }
+            foreach ($p['rages'] as $r) {
+                $k = $p['u'] . ' | ' . $r['x'];
+                $rages[$k] ??= ['page' => $p['u'], 'element' => $r['x'], 'detail' => $r['y'], 'fois' => 0, 'appareils' => []];
+                $rages[$k]['fois']++; $rages[$k]['appareils'][$v['appareil']] = true;
+            }
+            if ($v['type'] === 'humain' && ($p['ch'] ?? 0) > 0) $lents[$p['u']][] = $p['ch'];
+        }
+    }
+    $js = array_map(fn($x) => ['navigateurs' => array_keys($x['navigateurs'])] + $x, array_values($js));
+    $rages = array_map(fn($x) => ['appareils' => array_keys($x['appareils'])] + $x, array_values($rages));
+    usort($js, fn($a, $b) => $b['fois'] <=> $a['fois']);
+    usort($rages, fn($a, $b) => $b['fois'] <=> $a['fois']);
+    $chargement = [];
+    foreach ($lents as $u => $ms) {
+        sort($ms);
+        $chargement[] = ['page' => $u, 'mesures' => count($ms), 'median_ms' => $ms[intdiv(count($ms), 2)], 'max_ms' => end($ms)];
+    }
+    usort($chargement, fn($a, $b) => $b['median_ms'] <=> $a['median_ms']);
+
+    // Robots et visites suspectes
+    $robots = []; $suspects = [];
+    foreach ($visitesE as $v) {
+        if ($v['type'] === 'robot') {
+            $robots[$v['robot']] ??= ['categorie' => $v['categorie'], 'visites' => 0, 'pages' => 0];
+            $robots[$v['robot']]['visites']++; $robots[$v['robot']]['pages'] += count($v['pages']);
+        } elseif ($v['type'] === 'suspect') {
+            $k = implode(' + ', $v['raisons']);
+            $suspects[$k] ??= ['raisons' => $v['raisons'], 'visites' => 0, 'exemples_de_pages' => []];
+            $suspects[$k]['visites']++;
+            foreach (array_slice($v['pages'], 0, 3) as $p) if (count($suspects[$k]['exemples_de_pages']) < 8) $suspects[$k]['exemples_de_pages'][] = $p['u'];
+        }
+    }
+    uasort($robots, fn($a, $b) => $b['visites'] <=> $a['visites']);
+
+    // Compteurs jour par jour (statistiques agrégées, hors robots)
+    $compteurs = [];
+    foreach (stats_load($debutE, $finE) as $jour => $s) {
+        foreach (['pages', 'sources', 'entrees'] as $c) { $s[$c] = (array) ($s[$c] ?? []); arsort($s[$c]); }
+        $compteurs[$jour] = ['pages_vues' => $s['vues'] ?? 0, 'visites' => $s['visites'] ?? 0, 'devis' => $s['devis'] ?? 0, 'estimations' => $s['estimations'] ?? 0,
+            'sources' => $s['sources'] ?? [], 'pages_d_entree' => array_slice($s['entrees'] ?? [], 0, 15, true), 'pages' => array_slice($s['pages'] ?? [], 0, 25, true)];
+    }
+    $nbType = array_count_values(array_column($visitesE, 'type'));
+
+    $export = [
+        'export' => 'Pertec · site et visiteurs', 'date' => $d(time()), 'fuseau' => date_default_timezone_get(),
+        'periode' => ['du' => $debutE->format('Y-m-d'), 'au' => $finE->format('Y-m-d'), 'jours' => $nbJours],
+        'notes' => [
+            'visites' => 'une visite = même visiteur, moins de 30 min entre deux actions ; empreinte anonyme qui change chaque jour',
+            'types' => 'humain, admin (vous), robot (déclaré), suspect (comportement de robot)',
+            'temps_actif_s' => 'temps où l\'onglet était au premier plan',
+            'clics_sans_effet' => 'clics répétés rapidement sur un élément qui ne réagit pas (frustration)',
+            'journal' => 'le journal détaillé est gardé ' . SUIVI_JOURS_CONSERVES . ' jours',
+        ],
+        'resume' => [
+            'visites' => $nbType, 'demandes_recues' => array_sum(array_map(fn($v) => count($v['conversions']), $humainsE)),
+            'visites_via_prospection' => count(array_filter($parcours, fn($p) => $p['via_prospection'])),
+            'entonnoirs' => suivi_entonnoirs_compter($humainsE),
+        ],
+        'erreurs' => [
+            'pages_introuvables' => array_values($e404),
+            'erreurs_javascript' => $js, 'clics_sans_effet' => $rages, 'temps_de_chargement' => $chargement,
+        ],
+        'parcours_des_personnes' => $parcours,
+        'robots' => $robots, 'visites_suspectes' => array_values($suspects),
+        'compteurs_par_jour' => (object) $compteurs,
+    ];
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="site-visiteurs-' . $nbJours . 'j-' . date('Y-m-d') . '.json"');
+    header('Cache-Control: no-store');
+    echo json_encode($export, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR);
+    exit;
+}
+
 $periodes = [1 => 'Aujourd\'hui', 7 => '7 jours', 30 => '30 jours'];
 $jours = (int) ($_GET['jours'] ?? 7);
 if (!isset($periodes[$jours])) $jours = 7;
@@ -302,6 +430,8 @@ $appareilMarque = !empty($_COOKIE[STATS_NOSTATS_COOKIE]);
                     <?php foreach ($periodes as $n => $label): ?>
                         <a href="<?= e(lien(['jours' => $n])) ?>" class="btn btn-small <?= $n === $jours ? 'btn-primary' : 'btn-secondary' ?>"<?= $n === $jours ? ' aria-current="page"' : '' ?>><?= $label ?></a>
                     <?php endforeach; ?>
+                    <a href="visiteurs.php?export=30" class="btn btn-small btn-secondary" download title="Parcours, erreurs, robots et compteurs des 30 derniers jours (JSON, à donner à Claude)">⬇ Exporter 30 j</a>
+                    <a href="visiteurs.php?export=90" class="btn btn-small btn-secondary" download title="Idem sur 90 jours (fichier plus lourd)">90 j</a>
                 </nav>
             </header>
 
