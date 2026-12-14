@@ -11,10 +11,11 @@ $formules = $tarifs['formule']['options'];
 $engagement = $tarifs['formule']['engagement']; // 24 mois
 $maintenance = $tarifs['maintenance']['mensuel'];
 $vitrine = $formules['vitrine']['mensuel'];
+$pro = $formules['pro']['mensuel'];
 $complet = $formules['complet']['mensuel'];
 $ecommerce = $formules['ecommerce']['mensuel'];
-// Coût total sur 3 ans : 24 mois d'engagement + 12 mois de maintenance
-$total3ans = fn(int $mensuel) => number_format($mensuel * 24 + $maintenance * 12, 0, ',', ' ');
+// Coût total sur 3 ans en location : 24 mois d'engagement puis 12 mois au même tarif
+$total3ans = fn(int $mensuel) => number_format($mensuel * 36, 0, ',', ' ');
 
 $pageTitle = 'Prix d\'un site internet pour artisan en 2026 | Pertec';
 $pageDescription = $article['description'];
@@ -108,20 +109,20 @@ require_once dirname(__DIR__) . '/includes/header.php';
               <tr><td><strong>Électricien</strong></td><td>Services (rénovation, mise aux normes, dépannage), qualifications</td><td>Site Vitrine (<?= $vitrine ?> €/mois)</td></tr>
               <tr><td><strong>Menuisier, maçon, couvreur</strong></td><td>Photos de réalisations, types de travaux, zone</td><td>Site Vitrine (<?= $vitrine ?> €/mois) avec galerie de chantiers</td></tr>
               <tr><td><strong>Coiffeur, esthéticienne</strong></td><td>Prestations et tarifs, prise de rendez-vous en ligne</td><td>Site Complet (<?= $complet ?> €/mois) avec réservation en ligne</td></tr>
-              <tr><td><strong>Artisan multi-services ou multi-sites</strong></td><td>Une page par service ou par ville pour être trouvé partout</td><td>Site Complet (<?= $complet ?> €/mois) jusqu'à 10 pages</td></tr>
+              <tr><td><strong>Artisan multi-services ou multi-sites</strong></td><td>Une page par service ou par ville pour être trouvé partout</td><td>Site Complet (<?= $complet ?> €/mois) jusqu'à 15 pages, avec pages villes</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Ces tarifs incluent l'hébergement, le nom de domaine, les mises à jour de sécurité et vos modifications pendant la durée de l'engagement (24 mois). Après cette période, le site vous est transféré ou vous pouvez continuer avec la maintenance à <?= $maintenance ?> €/mois.</p>
+        <p>Ces tarifs incluent l'hébergement, le nom de domaine, les mises à jour de sécurité et vos modifications pendant la durée de l'engagement (24 mois). Après cette période, l'abonnement continue au même tarif sans engagement, ou le site vous est transféré. Vous pouvez aussi acheter votre site en une fois : voir <a href="/tarifs">les tarifs à l'achat</a>.</p>
 
         <h3>Prix d'un site internet de plombier ou chauffagiste</h3>
         <p>Vos clients cherchent souvent dans l'urgence : « fuite d'eau », « chaudière en panne », « plombier » suivi du nom de leur ville. Le site doit afficher le numéro en grand, cliquable sur téléphone, dire clairement dans quelles communes vous intervenez et séparer dépannage et installation (chauffe-eau, salle de bains, pompe à chaleur). Un site vitrine de 5 pages suffit dans la plupart des cas : <strong><?= $vitrine ?> €/mois</strong>. Si vous êtes RGE, une page dédiée aux aides à la rénovation attire des demandes à plus forte valeur.</p>
 
         <h3>Prix d'un site internet d'électricien</h3>
-        <p>Un électricien a intérêt à présenter chaque type d'intervention sur sa propre page : rénovation électrique, mise aux normes, dépannage, borne de recharge, domotique. Chacune correspond à une recherche différente sur Google. Ajoutez vos qualifications et quelques chantiers en photo. Comptez un site vitrine à <strong><?= $vitrine ?> €/mois</strong>, ou le site complet à <strong><?= $complet ?> €/mois</strong> si vous voulez une page par service et par ville.</p>
+        <p>Un électricien a intérêt à présenter chaque type d'intervention sur sa propre page : rénovation électrique, mise aux normes, dépannage, borne de recharge, domotique. Chacune correspond à une recherche différente sur Google. Ajoutez vos qualifications et quelques chantiers en photo. Comptez un site vitrine à <strong><?= $vitrine ?> €/mois</strong>, le site pro à <strong><?= $pro ?> €/mois</strong> pour une page par service, ou le site complet à <strong><?= $complet ?> €/mois</strong> pour ajouter une page par ville.</p>
 
         <h3>Prix d'un site internet de menuisier, ébéniste ou charpentier</h3>
-        <p>Pour un menuisier, ce sont les photos qui vendent : cuisines, escaliers, dressings, fenêtres, agencements sur mesure. Le site doit surtout mettre en valeur une galerie de réalisations bien classée et permettre de demander un devis avec une photo ou des dimensions. Un site vitrine avec galerie (<strong><?= $vitrine ?> €/mois</strong>) convient pour démarrer ; le site complet (<strong><?= $complet ?> €/mois</strong>) permet une page par spécialité.</p>
+        <p>Pour un menuisier, ce sont les photos qui vendent : cuisines, escaliers, dressings, fenêtres, agencements sur mesure. Le site doit surtout mettre en valeur une galerie de réalisations bien classée et permettre de demander un devis avec une photo ou des dimensions. Un site vitrine avec galerie (<strong><?= $vitrine ?> €/mois</strong>) convient pour démarrer ; le site pro (<strong><?= $pro ?> €/mois</strong>) permet une page par spécialité.</p>
 
         <h3>Prix d'un site internet de carreleur, maçon ou peintre</h3>
         <p>Ces métiers se choisissent sur la qualité des finitions : des photos avant et après, le type de chantiers acceptés (neuf, rénovation, extérieur), la zone et les délais. Les clients comparent souvent deux ou trois artisans avant d'appeler : un site clair avec des exemples récents fait la différence. Un site vitrine à <strong><?= $vitrine ?> €/mois</strong> couvre l'essentiel.</p>
@@ -165,11 +166,12 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <p>Mes prix sont affichés et identiques pour tous les clients. Formule abonnement sur 24 mois, tout compris :</p>
         <div class="article-prices">
           <div class="article-price glass"><span><?= htmlspecialchars($formules['vitrine']['label']) ?></span><strong><?= $vitrine ?> €/mois</strong><small>jusqu'à 5 pages · soit <?= $total3ans($vitrine) ?> € sur 3 ans</small></div>
-          <div class="article-price glass"><span><?= htmlspecialchars($formules['complet']['label']) ?></span><strong><?= $complet ?> €/mois</strong><small>jusqu'à 10 pages + blog · soit <?= $total3ans($complet) ?> € sur 3 ans</small></div>
+          <div class="article-price glass"><span><?= htmlspecialchars($formules['pro']['label']) ?></span><strong><?= $pro ?> €/mois</strong><small>jusqu'à 10 pages · soit <?= $total3ans($pro) ?> € sur 3 ans</small></div>
+          <div class="article-price glass"><span><?= htmlspecialchars($formules['complet']['label']) ?></span><strong><?= $complet ?> €/mois</strong><small>jusqu'à 15 pages + pages villes · soit <?= $total3ans($complet) ?> € sur 3 ans</small></div>
           <div class="article-price glass"><span><?= htmlspecialchars($formules['ecommerce']['label']) ?></span><strong><?= $ecommerce ?> €/mois</strong><small>boutique en ligne · soit <?= $total3ans($ecommerce) ?> € sur 3 ans</small></div>
         </div>
-        <p>L'abonnement inclut l'hébergement, le nom de domaine, les mises à jour, les sauvegardes et vos modifications faites sous 48 h. Après les 24 mois, le site vous est transféré ou vous continuez avec la maintenance à <strong><?= $maintenance ?> €/mois</strong>.</p>
-        <p>Pour comparer les trois formules, voyez <a href="/tarifs">la page Tarifs</a> ; pour un prix précis, décrivez-moi votre projet et je vous réponds sous 24 h.</p>
+        <p>L'abonnement inclut l'hébergement, le nom de domaine, les mises à jour, les sauvegardes et vos modifications faites sous 48 h. Après les 24 mois, l'abonnement continue au même tarif sans engagement, ou le site vous est transféré. Le site peut aussi être acheté en une fois, à partir de <strong><?= number_format($formules['vitrine']['achat'], 0, ',', ' ') ?> €</strong> plus <?= $maintenance ?> €/mois de maintenance.</p>
+        <p>Pour comparer les formules, voyez <a href="/tarifs">la page Tarifs</a> ; pour un prix précis, décrivez-moi votre projet et je vous réponds sous 24 h.</p>
 
         <h2>Questions fréquentes</h2>
         <div class="faq-list article-faq">
@@ -189,7 +191,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
         <div class="article-cta glass-strong">
           <h2>Combien coûterait votre site ?</h2>
-          <p>Trois formules tout compris, à partir de 59 €/mois. Décrivez votre projet : devis gratuit sous 24 h.</p>
+          <p>Quatre formules tout compris, à partir de <?= $vitrine ?> €/mois, en location ou à l'achat. Décrivez votre projet : devis gratuit sous 24 h.</p>
           <div class="hero-buttons">
             <a href="/tarifs" class="btn btn-primary">Voir les formules</a>
             <a href="/contact" class="btn btn-secondary">Demander un devis</a>

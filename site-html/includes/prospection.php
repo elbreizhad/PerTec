@@ -157,7 +157,9 @@ function prospection_score(array $p): array {
     $detail = [];
     $detail['Site web'] = ['aucun' => 35, 'vieux' => 25, 'inconnu' => 10, 'correct' => 0][$p['site'] ?? 'inconnu'] ?? 0;
     $detail['Métier de la sécurité'] = prospection_metier_securite($p) ? 20 : 0;
-    $detail['Dans l\'Eure'] = str_starts_with((string) ($p['cp'] ?? ''), '27') ? 15 : (preg_match('/^(76|14|28|78|95|61|50)/', (string) ($p['cp'] ?? '')) ? 5 : 0);
+    $cp = (string) ($p['cp'] ?? '');
+    if (str_starts_with($cp, '27')) $detail['Dans l\'Eure'] = 15;
+    elseif (preg_match('/^(76|14|28|78|95|61|50)/', $cp)) $detail['Département voisin'] = 5;
     if (!empty($p['potentiel'])) $detail['Potentiel (audit)'] = ['fort' => 10, 'moyen' => 0, 'faible' => -25][$p['potentiel']] ?? 0;
     $detail['Intérêt pour l\'e-mail'] = !empty($p['clics']) ? 15 : (!empty($p['ouvertures']) ? 5 : 0);
     return [max(0, min(100, 15 + array_sum($detail))), $detail];
@@ -385,6 +387,31 @@ function prospection_effectif(string $code): string {
         '11' => '10-19 salariés', '12' => '20-49 salariés', '21' => '50-99 salariés', '22' => '100-199 salariés',
         '31' => '200-249 salariés', '32' => '250-499 salariés', '41' => '500-999 salariés', '42' => '1000-1999 salariés',
     ][$code] ?? '';
+}
+
+/**
+ * Chemin d'une page démo ou proposition liée à la fiche (ex. /demos/saint-clair/).
+ * Accepte un chemin ou une adresse pertec.fr complète ; renvoie '' si invalide.
+ */
+function prospection_chemin_demo(string $saisie): string {
+    $saisie = trim($saisie);
+    if ($saisie === '') return '';
+    if (preg_match('#^(?:https?://)?(?:www\.)?pertec\.fr(/.*)?$#i', $saisie, $m)) $saisie = $m[1] ?? '/';
+    elseif (preg_match('#^[a-z]+://|^[a-z0-9-]+\.[a-z]{2,}(/|$)#i', $saisie)) return ''; // autre site
+    $chemin = '/' . ltrim((string) parse_url($saisie, PHP_URL_PATH), '/');
+    return preg_match('#^/[a-z0-9/_.-]*$#', $chemin) && $chemin !== '/' ? substr($chemin, 0, 150) : '';
+}
+
+/** Visites du prospect sur sa page démo (d'après les clics rattachés à la fiche). */
+function prospection_vues_demo(array $p): array {
+    $demo = rtrim((string) ($p['demo'] ?? ''), '/');
+    if ($demo === '') return [];
+    return array_values(array_filter($p['clics'] ?? [], function ($c) use ($demo) {
+        foreach ($c['pages'] ?? [$c['page'] ?? ''] as $pg) {
+            if (rtrim((string) $pg, '/') === $demo || str_starts_with((string) $pg, $demo . '/')) return true;
+        }
+        return false;
+    }));
 }
 
 /**

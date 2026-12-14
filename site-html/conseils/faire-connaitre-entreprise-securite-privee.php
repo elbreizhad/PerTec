@@ -10,6 +10,7 @@ $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
 $maintenance = $tarifs['maintenance']['mensuel'];
 $vitrine = $formules['vitrine']['mensuel'];
+$pro = $formules['pro']['mensuel'];
 $complet = $formules['complet']['mensuel'];
 
 $pageTitle = 'Trouver des clients pour sa société de sécurité privée | Pertec';
@@ -146,7 +147,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
         <h2>Ce que je propose aux entreprises de sécurité</h2>
         <p>Je crée des sites pour les entreprises de sécurité privée et les centres de formation, en tenant compte des spécificités du secteur : mentions CNAPS, une page par prestation, pages locales, formulaire de devis adapté, page recrutement, fiche Google reliée. Les textes sont écrits pour être trouvés sur Google et pour rassurer vos clients. Je suis développeur web : je code moi-même les sites, et je peux aller plus loin avec un <a href="/sur-mesure">outil sur mesure</a> (planning, main courante numérique, espace client).</p>
-        <p>Pour une entreprise de sécurité, comptez <strong><?= $vitrine ?> €/mois</strong> pour un Site Vitrine (jusqu'à 5 pages) ou <strong><?= $complet ?> €/mois</strong> pour un Site Complet (jusqu'à 10 pages, une page par prestation ou par secteur). Engagement de 24 mois, tout compris : hébergement, nom de domaine, mises à jour et modifications. Après cette période, le site vous est transféré ou vous continuez à <?= $maintenance ?> €/mois. Vous pouvez voir <a href="/secteurs/securite-privee">les sites déjà réalisés dans la sécurité</a>.</p>
+        <p>Pour une entreprise de sécurité, comptez <strong><?= $vitrine ?> €/mois</strong> pour un Site Vitrine (jusqu'à 5 pages), <strong><?= $pro ?> €/mois</strong> pour un Site Pro (jusqu'à 10 pages, une page par prestation) ou <strong><?= $complet ?> €/mois</strong> pour un Site Complet (jusqu'à 15 pages, avec zones d'intervention et page recrutement). Engagement de 24 mois, tout compris : hébergement, nom de domaine, mises à jour et modifications. Après cette période, l'abonnement continue au même tarif sans engagement, ou le site vous est transféré. Le site peut aussi être acheté en une fois, <a href="/tarifs">voir les tarifs</a>. Vous pouvez voir <a href="/secteurs/securite-privee">les sites déjà réalisés dans la sécurité</a>.</p>
 
         <h2>Questions fréquentes</h2>
         <div class="faq-list article-faq">

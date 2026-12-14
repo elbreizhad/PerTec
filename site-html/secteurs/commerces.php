@@ -26,7 +26,7 @@ $faq = [
     ['J\'ai déjà une page Facebook et une fiche Google. Un site sert à quoi ?', 'La fiche Google et Facebook sont utiles, mais ils ne vous appartiennent pas et affichent aussi vos concurrents. Le site est l\'endroit où tout est à jour et à votre nom, et il renforce votre fiche Google : les deux se complètent.'],
     ['Puis-je vendre en ligne ?', 'Oui, du simple click & collect (réservation, paiement en boutique) jusqu\'à la boutique en ligne complète. On peut démarrer avec un site vitrine et ajouter la vente plus tard. La boutique en ligne est sur devis.'],
     ['Qui met à jour les horaires et les produits ?', 'Vous m\'envoyez un message, je fais la modification sous 48 h : c\'est inclus dans l\'abonnement. Si vous préférez, je peux aussi vous montrer comment modifier certaines parties vous-même.'],
-    ['Combien ça coûte ?', '59 €/mois tout compris pour un site vitrine de 5 pages, 149 €/mois pour un site complet avec catalogue, 249 €/mois pour une boutique en ligne. Engagement 24 mois, puis 49 €/mois de maintenance.'],
+    ['Combien ça coûte ?', '59 €/mois tout compris pour un site vitrine de 5 pages, 99 €/mois pour un site pro de 10 pages, 139 €/mois pour un site complet avec catalogue, 249 €/mois pour une boutique en ligne. Engagement 24 mois, puis même tarif sans engagement. Le site peut aussi être acheté en une fois.'],
 ];
 
 require_once dirname(__DIR__) . '/config/site.php';

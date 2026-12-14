@@ -52,27 +52,27 @@ $article = article_debut(
         </ol>
 
         <h2>Le coût sur la durée</h2>
-        <p>Les formules sans frais de départ, autour de 100 à 150 € par mois engagés sur 4 ans, sont courantes chez les démarcheurs. Une autre approche (la mienne) : un abonnement transparent avec un engagement raisonnable de 24 mois, puis le site vous appartient. Comparons :</p>
+        <p>Les formules sans frais de départ, autour de 100 à 150 € par mois engagés sur 4 ans, sont courantes chez les démarcheurs. Une autre approche (la mienne) : un abonnement transparent avec un engagement raisonnable de 24 mois, puis vous êtes libre : vous continuez sans engagement ou vous récupérez votre site. Comparons :</p>
 
 <?php article_figure('/images/conseils/location-site-cout-4-ans.webp', 1400, 700,
-    'Graphique du coût cumulé sur 48 mois : location classique à 120 € par mois contre formule Pertec à 59 € par mois',
+    'Graphique du coût cumulé sur 48 mois : location classique à 120 € par mois contre formule Pertec à ' . $vitrine . ' € par mois',
     'Coût cumulé sur 48 mois, exemple : location classique à 120 €/mois contre formule Pertec. Les écarts varient selon les offres.'); ?>
 
-        <p>Au bout de 4 ans : location classique (120 €/mois × 48) = <strong>5 760 €</strong> et le site ne vous appartient toujours pas. Formule Pertec : <strong><?= number_format($vitrine * 24 + $maintenance * 24, 0, ',', ' ') ?> €</strong> (24 mois à <?= $vitrine ?> € puis 24 mois de maintenance à <?= $maintenance ?> €), et le site est transférable dès la fin de l'engagement.</p>
+        <p>Au bout de 4 ans : location classique (120 €/mois × 48) = <strong>5 760 €</strong> et le site ne vous appartient toujours pas. Formule Pertec : <strong><?= number_format($vitrine * 48, 0, ',', ' ') ?> €</strong> (48 mois à <?= $vitrine ?> €, dont 24 mois d'engagement seulement), et le site vous est transféré gratuitement si vous arrêtez après l'engagement.</p>
 
         <h2>La formule Pertec : je m'occupe de tout</h2>
         <p>J'héberge moi-même les sites que je crée. Une fois votre site en ligne, vous n'avez plus à vous en soucier :</p>
         <ul>
           <li><strong>À partir de <?= $vitrine ?> €/mois, tout compris</strong> : hébergement, nom de domaine, mises à jour de sécurité, sauvegardes, et vos modifications faites sous 48 h.</li>
           <li><strong>Engagement de 24 mois</strong> : durée raisonnable, beaucoup plus courte que les 36 ou 48 mois des démarcheurs.</li>
-          <li><strong>Le site vous est transféré en fin d'engagement</strong> : il vous appartient, vous pouvez le confier à un autre prestataire ou continuer avec moi pour <?= $maintenance ?> €/mois.</li>
+          <li><strong>Vous êtes libre en fin d'engagement</strong> : vous continuez avec moi au même tarif, sans engagement, ou le site vous est transféré gratuitement pour le confier à un autre prestataire.</li>
           <li><strong>Le nom de domaine à votre nom</strong> : votre adresse internet vous appartient dès le départ.</li>
           <li><strong>Un seul interlocuteur</strong>, basé dans l'Eure, qui connaît votre site et votre activité.</li>
         </ul>
 
         <h2>Questions fréquentes</h2>
 <?php article_faq([
-    ['Que comprend exactement l\'abonnement mensuel ?', 'L\'hébergement, le renouvellement du nom de domaine, les mises à jour de sécurité, les sauvegardes et vos demandes de modification traitées sous 48 h. Engagement de 24 mois, puis maintenance optionnelle à ' . $maintenance . ' €/mois ou transfert du site.'],
+    ['Que comprend exactement l\'abonnement mensuel ?', 'L\'hébergement, le renouvellement du nom de domaine, les mises à jour de sécurité, les sauvegardes et vos demandes de modification traitées sous 48 h. Engagement de 24 mois, puis l\'abonnement continue au même tarif sans engagement, ou le site vous est transféré.'],
     ['J\'ai déjà un site en location ailleurs, pouvez-vous le reprendre ?', 'Tout dépend de votre contrat actuel : durée d\'engagement restante et propriétaire du nom de domaine. Envoyez-moi les informations, je vous dis ce qui est possible et je peux organiser la transition pour que votre site ne soit jamais hors ligne.'],
     ['Pourquoi un engagement de 24 mois ?', 'C\'est le temps de créer un site de qualité, de travailler le référencement et de voir les premiers résultats. En contrepartie, pas de frais de création et un prix mensuel raisonnable. Et à la fin, le site vous appartient.'],
 ]); ?>

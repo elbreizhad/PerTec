@@ -277,19 +277,20 @@ foreach ([false, true] as $copie):
     <div class="container">
       <div class="section-header">
         <h2 class="section-title" data-animate>Des prix <span class="gradient-text">clairs</span></h2>
-        <p class="section-subtitle" data-animate>Pas de frais de création. Tout est compris dans l'abonnement.</p>
+        <p class="section-subtitle" data-animate>En location sans frais de création, ou à l'achat en une fois. Vous choisissez.</p>
       </div>
-      <div class="v2-prices">
+      <div class="v2-prices cols-4">
 <?php foreach ($formules as $id => $formule): ?>
         <div class="v2-price<?= $formule['badge'] ? ' featured' : '' ?>" data-animate>
           <h3><?= htmlspecialchars($formule['label']) ?><?= $formule['badge'] ? ' · ' . htmlspecialchars($formule['badge']) : '' ?></h3>
           <div class="v2-amount"><?= $formule['mensuel'] ?> €<small>/mois</small></div>
           <p><?= htmlspecialchars($formule['description']) ?></p>
+          <p class="v2-achat">ou <?= number_format($formule['achat'], 0, ',', ' ') ?> € à l'achat</p>
           <a href="/contact" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Demander un devis</a>
         </div>
 <?php endforeach; ?>
       </div>
-      <p class="v2-note">Engagement <?= $tarifs['formule']['engagement'] ?> mois, puis <?= $tarifs['maintenance']['mensuel'] ?> €/mois de maintenance ou transfert du site. <?= htmlspecialchars($tarifs['config']['tva_mention']) ?> · <a href="/tarifs" style="text-decoration: underline;">Comparer les formules</a></p>
+      <p class="v2-note">Location : engagement <?= $tarifs['formule']['engagement'] ?> mois, puis sans engagement. Achat : maintenance <?= $tarifs['maintenance']['mensuel'] ?> €/mois, <?= $tarifs['maintenance']['minimum'] ?> mois minimum. <?= htmlspecialchars($tarifs['config']['tva_mention']) ?> · <a href="/tarifs" style="text-decoration: underline;">Comparer les formules</a></p>
     </div>
   </section>
 

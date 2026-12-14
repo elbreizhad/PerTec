@@ -10,6 +10,7 @@ $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
 $maintenance = $tarifs['maintenance']['mensuel'];
 $vitrine = $formules['vitrine']['mensuel'];
+$pro = $formules['pro']['mensuel'];
 $complet = $formules['complet']['mensuel'];
 
 $realisations = [
@@ -136,7 +137,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <p>Travailler avec plusieurs entreprises du même secteur m'a appris le vocabulaire du métier, les questions que posent vos clients et ce qu'ils vérifient avant de vous contacter. Vous n'avez pas à tout m'expliquer : on va droit à ce qui compte pour votre entreprise.</p>
 
         <h2>Combien coûte un site pour une entreprise de sécurité ?</h2>
-        <p>Une société de sécurité a généralement besoin de plusieurs pages (prestations, zone, recrutement, contact) : comptez <strong><?= $vitrine ?> €/mois</strong> pour un Site Vitrine (jusqu'à 5 pages) ou <strong><?= $complet ?> €/mois</strong> pour un Site Complet (jusqu'à 10 pages), avec une page par prestation ou par secteur. L'engagement est de 24 mois, tout compris : hébergement, nom de domaine, mises à jour et modifications sous 48 h. Après les 24 mois, le site vous est transféré ou vous continuez avec la maintenance à <?= $maintenance ?> €/mois.</p>
+        <p>Une société de sécurité a généralement besoin de plusieurs pages (prestations, zone, recrutement, contact) : comptez <strong><?= $vitrine ?> €/mois</strong> pour un Site Vitrine (jusqu'à 5 pages), <strong><?= $pro ?> €/mois</strong> pour un Site Pro (jusqu'à 10 pages, une page par prestation) ou <strong><?= $complet ?> €/mois</strong> pour un Site Complet (jusqu'à 15 pages, avec zones d'intervention, page recrutement et dépôt de CV). L'engagement est de 24 mois, tout compris : hébergement, nom de domaine, mises à jour et modifications sous 48 h. Après les 24 mois, l'abonnement continue au même tarif sans engagement, ou le site vous est transféré. Le site peut aussi être acheté en une fois, <a href="/tarifs">voir les tarifs</a>.</p>
         <p>Pour un centre de formation, le nombre de pages dépend surtout du catalogue. Le plus simple est d'en parler : je vous fais une proposition adaptée sous 24 h. Vous pouvez aussi lire <a href="/conseils/prix-site-internet-artisan">combien coûte un site internet</a> pour comparer avec les autres solutions.</p>
 
         <h2>Questions fréquentes</h2>

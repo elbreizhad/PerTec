@@ -151,13 +151,13 @@ if ($v === null) {
 $tarifsVille = require dirname(__DIR__) . '/config/tarifs.php';
 $formulesVille = $tarifsVille['formule']['options'];
 $engagementVille = $tarifsVille['formule']['engagement'];
-$optionsVille = $tarifsVille['options_recurrentes']['options'];
+$optionsVille = $tarifsVille['options_plus']['options'];
 $faqVille = [
     ['Est-ce que vous vous déplacez ' . $v['a'] . ' ?', $v['deplacement']],
     ['Mon site apparaîtra-t-il sur « ' . $v['exemple'] . ' » ?', 'C\'est l\'objectif. Chaque page est rédigée et structurée pour votre métier et votre secteur, et reliée à votre fiche Google. Le référencement prend généralement quelques semaines à se mettre en place, et aucun prestataire sérieux ne peut garantir une première position.'],
-    ['Combien coûte un site pour une entreprise ' . $v['de'] . ' ?', 'À partir de ' . $formulesVille['vitrine']['mensuel'] . ' €/mois tout compris pour un site vitrine : création, hébergement, nom de domaine, mises à jour et modifications. ' . $formulesVille['complet']['mensuel'] . ' €/mois pour un site complet, ' . $formulesVille['ecommerce']['mensuel'] . ' €/mois pour une boutique en ligne, sur ' . $engagementVille . ' mois, puis ' . $tarifsVille['maintenance']['mensuel'] . ' €/mois de maintenance. Le tarif est le même partout.'],
+    ['Combien coûte un site pour une entreprise ' . $v['de'] . ' ?', 'À partir de ' . $formulesVille['vitrine']['mensuel'] . ' €/mois tout compris pour un site vitrine : création, hébergement, nom de domaine, mises à jour et modifications. ' . $formulesVille['pro']['mensuel'] . ' €/mois pour un site pro, ' . $formulesVille['complet']['mensuel'] . ' €/mois pour un site complet, ' . $formulesVille['ecommerce']['mensuel'] . ' €/mois pour une boutique en ligne, avec un engagement de ' . $engagementVille . ' mois. Vous pouvez aussi acheter le site en une fois, à partir de ' . number_format($formulesVille['vitrine']['achat'], 0, ',', ' ') . ' €. Le tarif est le même partout.'],
     ...array_map(fn($q) => [$q[0], str_replace('{multilingue}', (string) $optionsVille['multilingue']['mensuel'], $q[1])], $v['faq'] ?? []),
-    ['Pourquoi un indépendant plutôt qu\'une agence ?', 'Vous avez un seul interlocuteur, du premier échange aux modifications après la mise en ligne. Et au bout des ' . $engagementVille . ' mois, le site vous appartient : vous pouvez rester en maintenance avec moi ou le transférer où vous voulez.'],
+    ['Pourquoi un indépendant plutôt qu\'une agence ?', 'Vous avez un seul interlocuteur, du premier échange aux modifications après la mise en ligne. Et au bout des ' . $engagementVille . ' mois, vous êtes libre : vous continuez avec moi sans engagement, ou je vous transfère le site.'],
 ];
 ?>
 

@@ -3,6 +3,7 @@ $pageTitle = 'Site internet clé en main : ce qui est inclus | Pertec';
 $pageDescription = 'Création de sites internet clé en main à Évreux et en Normandie. Sites vitrines, sur-mesure. Domaine, hébergement, design, rédaction SEO et maintenance inclus.';
 $canonicalUrl = '/services';
 $activeMenu = 'services';
+$formules = (require __DIR__ . '/config/tarifs.php')['formule']['options'];
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -167,21 +168,21 @@ require_once __DIR__ . '/includes/header.php';
           <div class="feature-icon">🏠</div>
           <h3>Site vitrine</h3>
           <p>Présentez votre activité, vos services et vos coordonnées. Idéal pour artisans, professions libérales et PME, ou <a href="/conseils/site-internet-entreprise-securite-privee" style="color: var(--primary-light);">entreprises de sécurité</a>.</p>
-          <p style="color: var(--primary); font-weight: 600; margin-top: 1rem;">À partir de 59 €/mois</p>
+          <p style="color: var(--primary); font-weight: 600; margin-top: 1rem;">À partir de <?= $formules['vitrine']['mensuel'] ?> €/mois</p>
         </div>
 
         <div class="feature-card glass" data-animate>
           <div class="feature-icon">🛒</div>
           <h3>Site e-commerce</h3>
           <p>Vendez vos produits en ligne avec paiement sécurisé, gestion des stocks et suivi des commandes.</p>
-          <p style="color: var(--primary); font-weight: 600; margin-top: 1rem;">À partir de 249 €/mois</p>
+          <p style="color: var(--primary); font-weight: 600; margin-top: 1rem;">À partir de <?= $formules['ecommerce']['mensuel'] ?> €/mois</p>
         </div>
 
         <div class="feature-card glass" data-animate>
           <div class="feature-icon">📅</div>
           <h3>Site avec réservation</h3>
           <p>Permettez à vos clients de réserver en ligne. Parfait pour restaurants, salons et prestataires de services.</p>
-          <p style="color: var(--primary); font-weight: 600; margin-top: 1rem;">À partir de 149 €/mois</p>
+          <p style="color: var(--primary); font-weight: 600; margin-top: 1rem;">À partir de <?= $formules['complet']['mensuel'] ?> €/mois</p>
         </div>
 
         <div class="feature-card glass" data-animate>
@@ -344,7 +345,7 @@ require_once __DIR__ . '/includes/header.php';
             <span>+</span>
           </button>
           <div class="faq-answer">
-            <p>Un site vitrine démarre à 59 €/mois tout compris (création, hébergement, nom de domaine, mises à jour et modifications), sur 24 mois puis 49 €/mois de maintenance. Le site complet est à 149 €/mois et la boutique en ligne à 249 €/mois. Je vous envoie un devis personnalisé sous 24 h après notre échange.</p>
+            <p>Un site vitrine démarre à <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris (création, hébergement, nom de domaine, mises à jour et modifications), avec un engagement de 24 mois. Le site pro est à <?= $formules['pro']['mensuel'] ?> €/mois, le site complet à <?= $formules['complet']['mensuel'] ?> €/mois et la boutique en ligne à <?= $formules['ecommerce']['mensuel'] ?> €/mois. Vous pouvez aussi acheter votre site en une fois, à partir de <?= number_format($formules['vitrine']['achat'], 0, ',', ' ') ?> €. Je vous envoie un devis personnalisé sous 24 h après notre échange.</p>
           </div>
         </div>
 
