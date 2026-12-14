@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/config/site.php';
 require_once __DIR__ . '/includes/form.php';
-$extraHead = '  <link rel="preload" href="/images/portfolio/solution-securite.webp" as="image">' . "\n";
+$extraHead = '  <link rel="preload" as="image" href="/images/portfolio/solution-securite.webp" imagesrcset="/images/portfolio/solution-securite-480.webp 480w, /images/portfolio/solution-securite-800.webp 800w, /images/portfolio/solution-securite.webp 1280w" imagesizes="(max-width: 760px) 260px, 400px">' . "\n";
 
 // Prix lus depuis la grille tarifaire (source unique)
 $tarifs = require __DIR__ . '/config/tarifs.php';
@@ -45,10 +45,10 @@ require_once __DIR__ . '/includes/header.php';
         <div class="a-tile a-shots">
           <div class="a-bar" aria-hidden="true"><i></i><i></i><i></i><span>Sites réalisés, en ligne</span></div>
           <div class="a-screens">
-            <img src="/images/portfolio/solution-securite.webp" width="1280" height="800" alt="Site Solution Sécurité">
-            <img src="/images/portfolio/cfssis.webp" width="1280" height="800" alt="Site CFSSIS" loading="lazy">
-            <img src="/images/portfolio/sts-securite.webp" width="1280" height="800" alt="Site STS Sécurité" loading="lazy">
-            <img src="/images/portfolio/vigiprestance.webp" width="1280" height="719" alt="Site Vigiprestance" loading="lazy">
+            <img src="/images/portfolio/solution-securite.webp"<?= portfolio_srcset('solution-securite.webp') ?> width="1280" height="800" alt="Site Solution Sécurité">
+            <img src="/images/portfolio/cfssis.webp"<?= portfolio_srcset('cfssis.webp') ?> width="1280" height="800" alt="Site CFSSIS" loading="lazy">
+            <img src="/images/portfolio/sts-securite.webp"<?= portfolio_srcset('sts-securite.webp') ?> width="1280" height="800" alt="Site STS Sécurité" loading="lazy">
+            <img src="/images/portfolio/vigiprestance.webp"<?= portfolio_srcset('vigiprestance.webp') ?> width="1280" height="719" alt="Site Vigiprestance" loading="lazy">
           </div>
           <div class="a-toast" aria-hidden="true">
             <span class="a-toast-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v12H5.5L4 17.5z"/><path d="M8 9h8M8 12h5"/></svg></span>
@@ -90,7 +90,7 @@ $realisations = [
 foreach ([false, true] as $copie):
     foreach ($realisations as $r):
 ?>
-        <a href="<?= $r['url'] ?>" target="_blank" rel="noopener"<?= $copie ? ' aria-hidden="true" tabindex="-1"' : '' ?>><img src="/images/portfolio/<?= $r['image'] ?>" width="1280" height="800" loading="lazy" alt="<?= $copie ? '' : 'Site ' . htmlspecialchars($r['nom']) ?>"><span><?= htmlspecialchars($r['nom']) ?></span></a>
+        <a href="<?= $r['url'] ?>" target="_blank" rel="noopener"<?= $copie ? ' aria-hidden="true" tabindex="-1"' : '' ?>><img src="/images/portfolio/<?= $r['image'] ?>"<?= portfolio_srcset($r['image']) ?> width="1280" height="800" loading="lazy" alt="<?= $copie ? '' : 'Site ' . htmlspecialchars($r['nom']) ?>"><span><?= htmlspecialchars($r['nom']) ?></span></a>
 <?php endforeach; endforeach; ?>
       </div>
     </div>
@@ -204,8 +204,8 @@ foreach ([false, true] as $copie):
             </div>
           </div>
           <div class="v2-stack" style="aspect-ratio: 1 / 0.75;" aria-hidden="true">
-            <div class="v2-browser b1"><div class="v2-browser-bar"><i></i><i></i><i></i><span>vigiprestance-securite.fr</span></div><img src="/images/portfolio/vigiprestance.webp" width="1280" height="719" loading="lazy" alt=""></div>
-            <div class="v2-browser b2" style="top: 30%;"><div class="v2-browser-bar"><i></i><i></i><i></i><span>sts-securite.fr</span></div><img src="/images/portfolio/sts-securite.webp" width="1280" height="800" loading="lazy" alt=""></div>
+            <div class="v2-browser b1"><div class="v2-browser-bar"><i></i><i></i><i></i><span>vigiprestance-securite.fr</span></div><img src="/images/portfolio/vigiprestance.webp"<?= portfolio_srcset('vigiprestance.webp') ?> width="1280" height="719" loading="lazy" alt=""></div>
+            <div class="v2-browser b2" style="top: 30%;"><div class="v2-browser-bar"><i></i><i></i><i></i><span>sts-securite.fr</span></div><img src="/images/portfolio/sts-securite.webp"<?= portfolio_srcset('sts-securite.webp') ?> width="1280" height="800" loading="lazy" alt=""></div>
           </div>
         </div>
       </div>

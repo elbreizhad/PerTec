@@ -82,7 +82,7 @@ $faq = [
       <div class="article-refs article-refs-2">
 <?php foreach ($realisations as $r): ?>
         <a href="<?= $r['url'] ?>" target="_blank" rel="noopener" class="article-ref glass" data-animate>
-          <img class="article-ref-img" src="/images/portfolio/<?= $r['image'] ?>" width="640" height="360" loading="lazy" decoding="async" alt="Site internet de <?= htmlspecialchars($r['nom']) ?> (<?= htmlspecialchars(mb_strtolower($r['type'])) ?>) réalisé par Pertec">
+          <img class="article-ref-img" src="/images/portfolio/<?= $r['image'] ?>"<?= portfolio_srcset($r['image']) ?> width="640" height="360" loading="lazy" decoding="async" alt="Site internet de <?= htmlspecialchars($r['nom']) ?> (<?= htmlspecialchars(mb_strtolower($r['type'])) ?>) réalisé par Pertec">
           <span class="article-ref-body">
             <span class="article-ref-type"><?= htmlspecialchars($r['type']) ?></span>
             <strong><?= htmlspecialchars($r['nom']) ?></strong>

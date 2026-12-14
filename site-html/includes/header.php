@@ -58,8 +58,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
   <meta name="twitter:card" content="summary_large_image">
 
   <!-- Police hébergée sur le site (pas d'appel à Google Fonts) -->
-  <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- CSS -->
   <link rel="stylesheet" href="<?= asset('/css/style.css') ?>">

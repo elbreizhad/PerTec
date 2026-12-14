@@ -58,6 +58,8 @@ function stats_should_skip(): bool {
 
     $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
     if ($ua === '') return true;
+    // Robots déclarés (liste complète du suivi) et programmes sans langue : un vrai navigateur en envoie toujours une
+    if (suivi_robot($ua) !== null || empty($_SERVER['HTTP_ACCEPT_LANGUAGE'])) return true;
     return (bool) preg_match('/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|curl|wget|python|java\/|go-http|headless|lighthouse|pingdom|uptime|monitor/i', $ua);
 }
 

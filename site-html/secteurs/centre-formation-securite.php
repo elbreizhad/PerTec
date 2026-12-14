@@ -73,7 +73,7 @@ $faq = [
       </div>
       <div class="article-refs" style="max-width: 640px; margin: 0 auto;">
         <a href="https://cfssis.fr" target="_blank" rel="noopener" class="article-ref glass" data-animate>
-          <img class="article-ref-img" src="/images/portfolio/cfssis.webp" width="640" height="360" loading="lazy" decoding="async" alt="Site internet de CFSSIS, centre de formation sécurité incendie et sûreté, réalisé par Pertec">
+          <img class="article-ref-img" src="/images/portfolio/cfssis.webp"<?= portfolio_srcset('cfssis.webp') ?> width="640" height="360" loading="lazy" decoding="async" alt="Site internet de CFSSIS, centre de formation sécurité incendie et sûreté, réalisé par Pertec">
           <span class="article-ref-body">
             <span class="article-ref-type">Centre de formation sécurité</span>
             <strong>CFSSIS</strong>

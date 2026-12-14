@@ -40,7 +40,7 @@ require_once __DIR__ . '/includes/header.php';
           <h3>Il Manque 1</h3>
           <p>Organiser une partie de padel, tennis ou badminton sans s'épuiser dans un groupe de discussion : un lien partagé, chacun prend sa place en un geste, liste d'attente automatique. Sans compte ni appli à installer.</p>
           <a href="https://ilmanque1.fr" target="_blank" rel="noopener" class="btn btn-secondary">Voir l'application →</a>
-          <div class="v2-tile-img"><img src="/images/portfolio/ilmanque1.webp" width="1280" height="800" loading="lazy" alt="Page d'accueil de l'application Il Manque 1"></div>
+          <div class="v2-tile-img"><img src="/images/portfolio/ilmanque1.webp"<?= portfolio_srcset('ilmanque1.webp') ?> width="1280" height="800" loading="lazy" alt="Page d'accueil de l'application Il Manque 1"></div>
         </div>
         <div class="v2-tile w3" data-animate>
           <span class="v2-kicker">Outil métier</span>

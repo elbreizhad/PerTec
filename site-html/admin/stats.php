@@ -288,7 +288,7 @@ function pourcent(int $part, int $total): string {
                 <?php endif; ?>
             </div>
 
-            <p class="stats-note">Comptage sans cookie et sans donnée personnelle : seuls des totaux par jour sont enregistrés. Les robots (Google, aperçus de liens…) sont exclus. Une « visite » correspond à une arrivée sur le site depuis l'extérieur.</p>
+            <p class="stats-note">Comptage sans cookie et sans donnée personnelle : seuls des totaux par jour sont enregistrés. Les robots qui se déclarent (Google, IA, outils SEO, aperçus de liens…) et les programmes sans langue sont exclus ; certains robots se font passer pour des navigateurs et restent comptés. Pour le nombre de vraies personnes, voir la page Visiteurs (elle vérifie aussi que JavaScript s'exécute). Une « visite » correspond à une arrivée sur le site depuis l'extérieur.</p>
         </main>
     </div>
 </body>

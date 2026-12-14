@@ -25,7 +25,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <div class="portfolio-grid">
         <div class="portfolio-card glass portfolio-featured" data-animate>
-          <div class="portfolio-image" style="background-image: url('/images/portfolio/cfssis.webp'); background-size: cover; background-position: top center;">
+          <div class="portfolio-image" style="background-image: url('/images/portfolio/cfssis-800.webp'); background-size: cover; background-position: top center;">
             <span class="portfolio-category glass">Sécurité</span>
           </div>
           <div class="portfolio-content">
@@ -41,7 +41,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <div class="portfolio-card glass portfolio-featured" data-animate>
-          <div class="portfolio-image" style="background-image: url('/images/portfolio/ilmanque1.webp'); background-size: cover; background-position: top center;">
+          <div class="portfolio-image" style="background-image: url('/images/portfolio/ilmanque1-800.webp'); background-size: cover; background-position: top center;">
             <span class="portfolio-category glass">Application web</span>
           </div>
           <div class="portfolio-content">
@@ -57,7 +57,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <div class="portfolio-card glass" data-animate>
-          <div class="portfolio-image" style="background-image: url('/images/portfolio/solution-securite.webp'); background-size: cover; background-position: top center;">
+          <div class="portfolio-image" style="background-image: url('/images/portfolio/solution-securite-800.webp'); background-size: cover; background-position: top center;">
             <span class="portfolio-category glass">Sécurité</span>
           </div>
           <div class="portfolio-content">
@@ -73,7 +73,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <div class="portfolio-card glass" data-animate>
-          <div class="portfolio-image" style="background-image: url('/images/portfolio/sts-securite.webp'); background-size: cover; background-position: top center;">
+          <div class="portfolio-image" style="background-image: url('/images/portfolio/sts-securite-800.webp'); background-size: cover; background-position: top center;">
             <span class="portfolio-category glass">Sécurité</span>
           </div>
           <div class="portfolio-content">
@@ -89,7 +89,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <div class="portfolio-card glass" data-animate>
-          <div class="portfolio-image" style="background-image: url('/images/portfolio/vigiprestance.webp'); background-size: cover; background-position: top center;">
+          <div class="portfolio-image" style="background-image: url('/images/portfolio/vigiprestance-800.webp'); background-size: cover; background-position: top center;">
             <span class="portfolio-category glass">Sécurité</span>
           </div>
           <div class="portfolio-content">
@@ -105,7 +105,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <div class="portfolio-card glass" data-animate>
-          <div class="portfolio-image" style="background-image: url('/images/portfolio/manoubolomik.webp'); background-size: cover; background-position: top center;">
+          <div class="portfolio-image" style="background-image: url('/images/portfolio/manoubolomik-800.webp'); background-size: cover; background-position: top center;">
             <span class="portfolio-category glass">Artiste</span>
           </div>
           <div class="portfolio-content">

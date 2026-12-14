@@ -135,6 +135,18 @@ function schema_service_metier(string $metier, string $chemin, string $zone = 'N
  * Après chaque déploiement, les navigateurs voient une nouvelle adresse et
  * rechargent le fichier : plus besoin de vider le cache.
  */
+/**
+ * Versions allégées d'une capture de réalisation (images/portfolio/x-480.webp et x-800.webp) :
+ * attributs srcset/sizes à placer dans la balise <img>. Le navigateur choisit la plus petite suffisante.
+ */
+function portfolio_srcset(string $image, string $sizes = '(max-width: 760px) 260px, 400px'): string {
+    // Sur mobile l'image fait ~340 px ; « 260px » fait choisir la version 800 px même sur un écran x3.
+    $base = '/images/portfolio/' . preg_replace('/\.webp$/', '', basename($image));
+    $racine = dirname(__DIR__);
+    if (!is_file($racine . $base . '-480.webp') || !is_file($racine . $base . '-800.webp')) return '';
+    return ' srcset="' . $base . '-480.webp 480w, ' . $base . '-800.webp 800w, ' . $base . '.webp 1280w" sizes="' . $sizes . '"';
+}
+
 function asset(string $chemin): string {
     $fichier = dirname(__DIR__) . $chemin;
     return $chemin . (is_file($fichier) ? '?v=' . filemtime($fichier) : '');
