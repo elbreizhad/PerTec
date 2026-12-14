@@ -1,4 +1,6 @@
 <?php
+// Heures affichées et dates des statistiques à l'heure de Paris (le serveur est en UTC).
+date_default_timezone_set('Europe/Paris');
 /**
  * Emplacement du site - Pertec.fr
  *
