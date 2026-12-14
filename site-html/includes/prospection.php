@@ -402,6 +402,48 @@ function prospection_chemin_demo(string $saisie): string {
     return preg_match('#^/[a-z0-9/_.-]*$#', $chemin) && $chemin !== '/' ? substr($chemin, 0, 150) : '';
 }
 
+/**
+ * Fil d'activité d'un prospect, du plus récent au plus ancien : historique
+ * (envois, étapes, notes) + ouvertures (« relu » à partir de la 2e ouverture
+ * du même e-mail) + clics. Chaque entrée : t, type, texte, detail.
+ * Types : envoi, ouverture, relu, clic, demande, note.
+ * Avec $reactions = true, seules les ouvertures et les clics sont gardés.
+ */
+function prospection_activites(array $p, bool $reactions = false): array {
+    $objets = [];
+    foreach ($p['envois'] ?? [] as $e) $objets[$e['id']] = $e['objet'] ?: 'votre e-mail';
+    $a = [];
+    if (!$reactions) {
+        foreach ($p['historique'] ?? [] as $h) {
+            $a[] = ['t' => $h['t'], 'type' => str_starts_with($h['x'], 'E-mail envoyé') ? 'envoi' : 'note', 'texte' => $h['x'], 'detail' => ''];
+        }
+    }
+    $rang = [];
+    $ouvertures = $p['ouvertures'] ?? [];
+    usort($ouvertures, fn($x, $y) => $x['t'] <=> $y['t']);
+    foreach ($ouvertures as $o) {
+        $id = (string) ($o['envoi'] ?? '');
+        $n = $rang[$id] = ($rang[$id] ?? 0) + 1;
+        $objet = $objets[$id] ?? 'votre e-mail';
+        $a[] = [
+            't' => $o['t'], 'type' => $n > 1 ? 'relu' : 'ouverture',
+            'texte' => ($n > 1 ? 'A relu' : 'A ouvert') . ' « ' . $objet . ' »',
+            'detail' => ($n > 1 ? $n . 'e ouverture' : '1re ouverture') . (($o['via'] ?? '') !== '' ? ' · ' . $o['via'] : ''),
+        ];
+    }
+    foreach ($p['clics'] ?? [] as $c) {
+        $duree = (int) ($c['duree'] ?? 0);
+        $a[] = [
+            't' => $c['t'], 'type' => !empty($c['demande']) ? 'demande' : 'clic',
+            'texte' => (!empty($c['demande']) ? 'A visité votre site et envoyé une demande' : 'A visité votre site') . ' : ' . ($c['page'] ?? '/'),
+            'detail' => count($c['pages'] ?? []) . ' page(s) en ' . ($duree >= 60 ? floor($duree / 60) . ' min' : $duree . ' s')
+                . (($c['appareil'] ?? '') !== '' ? ' · ' . $c['appareil'] : ''),
+        ];
+    }
+    usort($a, fn($x, $y) => $y['t'] <=> $x['t']);
+    return $a;
+}
+
 /** Visites du prospect sur sa page démo (d'après les clics rattachés à la fiche). */
 function prospection_vues_demo(array $p): array {
     $demo = rtrim((string) ($p['demo'] ?? ''), '/');

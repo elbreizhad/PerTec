@@ -8,14 +8,19 @@ if (!isset($prospects, $aujourdhui)) { http_response_code(404); exit; }
 
 $etapesActives = ['todo', 'contact', 'relance', 'devis'];
 $lignes = [];
+$fil = [];
 foreach ($prospects as $p) {
     $score = prospection_score($p)[0];
     $famille = prospection_famille($p);
     $signal = $p['clics'] ? 'clic' : ($p['ouvertures'] ? 'vu' : ($p['envois'] ? 'nonvu' : 'jamais'));
     $actif = in_array($p['etape'], $etapesActives, true);
     $retard = $actif && $p['action'] !== '' && $p['action'] <= $aujourdhui;
-    $lignes[] = compact('p', 'score', 'famille', 'signal', 'actif', 'retard');
+    $reactions = prospection_activites($p, true);
+    $derniere = $reactions[0]['t'] ?? 0;
+    $lignes[] = compact('p', 'score', 'famille', 'signal', 'actif', 'retard', 'derniere');
+    foreach ($reactions as $r) if ($r['t'] >= strtotime('-30 days')) $fil[] = $r + ['p' => $p];
 }
+usort($fil, fn($a, $b) => $b['t'] <=> $a['t']);
 usort($lignes, fn($a, $b) => [$b['score'], $a['p']['action']] <=> [$a['score'], $b['p']['action']]);
 
 $compte = fn(callable $f) => count(array_filter($lignes, $f));
@@ -27,6 +32,22 @@ $signaux = ['clic' => 'A cliqué', 'vu' => 'A ouvert', 'nonvu' => 'Pas encore ou
 $scoreClasse = fn(int $s) => $s >= 75 ? 'pr-s-haut' : ($s >= 55 ? 'pr-s-moyen' : 'pr-s-bas');
 $familles = array_filter(PROSPECTION_FAMILLES, fn($k) => $compte(fn($l) => $l['famille'] === $k), ARRAY_FILTER_USE_KEY);
 ?>
+                <details class="card pr-fil" id="pr-fil"<?= $fil ? ' open' : '' ?>>
+                    <summary><h2>Dernières activités</h2><span class="pr-gris-txt"><?= $fil ? count($fil) . ' sur 30 jours' : 'aucune réaction ces 30 derniers jours' ?></span></summary>
+                    <?php if ($fil): ?>
+                        <ol class="pr-activite">
+                            <?php foreach (array_slice($fil, 0, 40) as $i => $a): ?>
+                                <li class="pr-act-<?= e($a['type']) ?>"<?= $i >= 8 ? ' data-plus hidden' : '' ?>>
+                                    <span class="pr-act-ico" aria-hidden="true"><?= ACTIVITE_ICONES[$a['type']] ?></span>
+                                    <span class="pr-act-txt"><a href="?id=<?= e($a['p']['id']) ?>"><?= e($a['p']['nom']) ?></a> <?= e(lcfirst($a['texte'])) ?><small><?= e($a['detail']) ?></small></span>
+                                    <time datetime="<?= date('c', $a['t']) ?>"><?= e(quand_activite($a['t'])) ?></time>
+                                </li>
+                            <?php endforeach; ?>
+                        </ol>
+                        <?php if (count($fil) > 8): ?><button type="button" class="btn btn-small btn-secondary" id="pr-fil-plus">Voir plus (<?= min(40, count($fil)) - 8 ?>)</button><?php endif; ?>
+                    <?php endif; ?>
+                </details>
+
                 <div class="card pr-filtres" id="pr-filtres">
                     <div class="pr-chips" role="group" aria-label="Étape">
                         <?php foreach ($chipsEtape as $k => [$nom, $n]): if (!$n && !in_array($k, ['actifs', 'afaire', 'tous'], true)) continue; ?>
@@ -73,7 +94,7 @@ $familles = array_filter(PROSPECTION_FAMILLES, fn($k) => $compte(fn($l) => $l['f
                             <tr data-etape="<?= e($p['etape']) ?>" data-actif="<?= $l['actif'] ? 1 : 0 ?>" data-afaire="<?= $l['retard'] ? 1 : 0 ?>"
                                 data-famille="<?= e($l['famille']) ?>" data-signal="<?= e($l['signal']) ?>" data-pot="<?= e($p['potentiel'] ?? '') ?>"
                                 data-score="<?= $l['score'] ?>" data-nom="<?= e(mb_strtolower($p['nom'])) ?>" data-action="<?= e($l['actif'] ? ($p['action'] ?: '9999') : '9999') ?>"
-                                data-ordre="<?= array_search($p['etape'], array_keys(PROSPECTION_ETAPES), true) ?>" data-sig="<?= ['clic' => 0, 'vu' => 1, 'nonvu' => 2, 'jamais' => 3][$l['signal']] ?>"
+                                data-ordre="<?= array_search($p['etape'], array_keys(PROSPECTION_ETAPES), true) ?>" data-sig="<?= ['clic' => 0, 'vu' => 1, 'nonvu' => 2, 'jamais' => 3][$l['signal']] ?>" data-recent="<?= $l['derniere'] ?>"
                                 data-q="<?= e(mb_strtolower($p['nom'] . ' ' . $p['enseigne'] . ' ' . $p['commune'] . ' ' . $p['cp'])) ?>">
                                 <td data-label="Score"><span class="pr-s <?= $scoreClasse($l['score']) ?>"><?= $l['score'] ?></span></td>
                                 <td class="pr-nom">
@@ -86,7 +107,7 @@ $familles = array_filter(PROSPECTION_FAMILLES, fn($k) => $compte(fn($l) => $l['f
                                     'vu' => '<span class="pr-sig pr-sig-vu">● Vu ' . count($p['ouvertures']) . '×</span>',
                                     'nonvu' => '<span class="pr-sig pr-sig-non">○ Pas ouvert</span>',
                                     default => '<span class="pr-sig pr-sig-non">–</span>',
-                                } ?></td>
+                                } ?><?php if ($l['derniere']): ?><small class="pr-sig-date"><?= e(quand_activite($l['derniere'])) ?></small><?php endif; ?></td>
                                 <td data-label="À faire"><?php if (!$l['actif'] || $p['action'] === ''): ?><span class="pr-gris-txt">–</span><?php elseif ($l['retard']): ?><span class="pr-date pr-date-retard"><?= $p['action'] < $aujourdhui ? 'En retard · ' . e(date('d/m', strtotime($p['action']))) : 'Aujourd\'hui' ?></span><?php else: ?><span class="pr-date"><?= e(date('d/m', strtotime($p['action']))) ?></span><?php endif; ?></td>
                                 <td data-label="Contact" class="pr-contact">
                                     <span class="<?= $p['email'] !== '' ? '' : 'pr-absent' ?>" title="<?= $p['email'] !== '' ? e($p['email']) : 'Pas d\'e-mail' ?>">✉</span>
@@ -124,7 +145,7 @@ $familles = array_filter(PROSPECTION_FAMILLES, fn($k) => $compte(fn($l) => $l['f
                         lignes.sort(function (a, b) {
                             var x = a.dataset[cle], y = b.dataset[cle];
                             var r = num ? (x - y) : x.localeCompare(y, 'fr');
-                            return r * etat.sens || (b.dataset.score - a.dataset.score);
+                            return r * etat.sens || (etat.tri === 'signal' ? b.dataset.recent - a.dataset.recent : 0) || (b.dataset.score - a.dataset.score);
                         }).forEach(function (tr) { corps.appendChild(tr); });
                         document.getElementById('pr-compte').textContent = n + ' prospect' + (n > 1 ? 's' : '') + ' affiché' + (n > 1 ? 's' : '') + ' sur ' + lignes.length;
                         document.getElementById('pr-vide').hidden = n > 0;
@@ -152,6 +173,11 @@ $familles = array_filter(PROSPECTION_FAMILLES, fn($k) => $compte(fn($l) => $l['f
                     corps.addEventListener('click', function (ev) {
                         if (ev.target.closest('a')) return;
                         var tr = ev.target.closest('tr'); if (tr) window.location = tr.querySelector('.pr-nom a').href;
+                    });
+                    var plus = document.getElementById('pr-fil-plus');
+                    if (plus) plus.addEventListener('click', function () {
+                        document.querySelectorAll('#pr-fil [data-plus]').forEach(function (li) { li.hidden = false; });
+                        plus.remove();
                     });
                     appliquer();
                 })();

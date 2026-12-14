@@ -28,6 +28,14 @@ function quand_court(int $t): string {
         default => date('d/m/Y', $t),
     };
 }
+/** Date d'une activité, toujours avec l'heure : « hier 14:05 », « lun. 14:05 », « 03/12 14:05 ». */
+function quand_activite(int $t): string {
+    $jours = (int) floor((strtotime('today') - strtotime(date('Y-m-d', $t))) / 86400);
+    if ($jours <= 1) return quand_court($t);
+    if ($jours < 7) return ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][(int) date('w', $t)] . ' ' . date('H:i', $t);
+    return date('d/m H:i', $t);
+}
+const ACTIVITE_ICONES = ['envoi' => '✉', 'ouverture' => '👁', 'relu' => '👁', 'clic' => '↗', 'demande' => '★', 'note' => '•'];
 
 // ---------- Actions ----------
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
@@ -507,9 +515,15 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                     </div>
 
                     <div class="card">
-                        <h2>Historique</h2>
-                        <ol class="pr-histo">
-                            <?php foreach (array_reverse($p['historique']) as $h): ?><li><span><?= e(quand_court($h['t'])) ?></span> <?= e($h['x']) ?></li><?php endforeach; ?>
+                        <h2>Activité</h2>
+                        <ol class="pr-activite">
+                            <?php foreach (prospection_activites($p) as $a): ?>
+                                <li class="pr-act-<?= e($a['type']) ?>">
+                                    <span class="pr-act-ico" aria-hidden="true"><?= ACTIVITE_ICONES[$a['type']] ?></span>
+                                    <span class="pr-act-txt"><?= e($a['texte']) ?><?php if ($a['detail'] !== ''): ?><small><?= e($a['detail']) ?></small><?php endif; ?></span>
+                                    <time datetime="<?= date('c', $a['t']) ?>"><?= e(quand_activite($a['t'])) ?></time>
+                                </li>
+                            <?php endforeach; ?>
                         </ol>
                         <form method="post" class="pr-note">
                             <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="note"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
