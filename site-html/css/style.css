@@ -1019,8 +1019,10 @@ section {
   transform: scale(1.1);
 }
 
+.footer-col h2,
 .footer-col h4 {
   font-size: 1rem;
+  letter-spacing: inherit;
   margin-bottom: 1.5rem;
 }
 
@@ -1291,6 +1293,7 @@ section {
   padding: 1.5rem;
 }
 
+.portfolio-content h2,
 .portfolio-content h3 {
   font-size: 1.25rem;
   margin-bottom: 0.5rem;
@@ -2169,7 +2172,10 @@ button:focus-visible {
   flex-shrink: 0;
 }
 
+.how-step h3,
 .how-step h4 {
+  font-size: 1rem;
+  letter-spacing: inherit;
   margin-bottom: 0.25rem;
 }
 

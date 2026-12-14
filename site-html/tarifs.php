@@ -38,7 +38,7 @@ require_once __DIR__ . '/includes/header.php';
           <?php if ($formule['badge']): ?>
           <div class="pricing-badge"><?= htmlspecialchars($formule['badge']) ?></div>
           <?php endif; ?>
-          <h3 class="pricing-title"><?= htmlspecialchars($formule['label']) ?></h3>
+          <h2 class="pricing-title"><?= htmlspecialchars($formule['label']) ?></h2>
           <p class="pricing-desc"><?= htmlspecialchars($formule['description']) ?></p>
           <div class="pricing-price">
             <span class="pricing-amount"><?= $formule['mensuel'] ?></span>
@@ -264,28 +264,28 @@ require_once __DIR__ . '/includes/header.php';
           <div class="how-step">
             <div class="how-number">1</div>
             <div>
-              <h4>On échange</h4>
+              <h3>On échange</h3>
               <p>Vous me décrivez votre projet, je vous envoie un devis personnalisé sous 24h, en location et à l'achat.</p>
             </div>
           </div>
           <div class="how-step">
             <div class="how-number">2</div>
             <div>
-              <h4>Je crée votre site</h4>
+              <h3>Je crée votre site</h3>
               <p>Design, rédaction, développement. Vous validez chaque étape. Mise en ligne sous 3-4 semaines.</p>
             </div>
           </div>
           <div class="how-step">
             <div class="how-number">3</div>
             <div>
-              <h4>Vous payez</h4>
+              <h3>Vous payez</h3>
               <p>En location : prélèvement mensuel, engagement <?= $engagement ?> mois. À l'achat : paiement du site, puis maintenance mensuelle (<?= $maintenance['minimum'] ?> mois minimum).</p>
             </div>
           </div>
           <div class="how-step">
             <div class="how-number">4</div>
             <div>
-              <h4>Je reste votre contact</h4>
+              <h3>Je reste votre contact</h3>
               <p>Hébergement, sécurité, mises à jour et modifications : je m'en occupe tant que vous restez avec moi.</p>
             </div>
           </div>

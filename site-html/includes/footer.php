@@ -1,3 +1,4 @@
+  </main>
   <!-- Footer -->
   <footer class="footer">
     <div class="container">
@@ -11,7 +12,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Offres</h4>
+          <h2>Offres</h2>
           <ul>
             <li><a href="/services">Site clé en main</a></li>
             <li><a href="/referencement">Référencement et performance</a></li>
@@ -26,7 +27,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Villes</h4>
+          <h2>Villes</h2>
           <ul>
             <li><a href="/creation-site-internet/evreux">Évreux</a></li>
             <li><a href="/creation-site-internet/vernon">Vernon</a></li>
@@ -40,7 +41,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Pertec</h4>
+          <h2>Pertec</h2>
           <ul>
             <li><a href="/a-propos">À propos</a></li>
             <li><a href="/conseils/">Conseils</a></li>

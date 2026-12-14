@@ -29,7 +29,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="portfolio-category glass">Sécurité</span>
           </div>
           <div class="portfolio-content">
-            <h3>CFSSIS</h3>
+            <h2>CFSSIS</h2>
             <p>Site vitrine complet pour un centre de formation spécialisé dans la sécurité incendie et la sûreté. Design professionnel et formulaires de contact.</p>
             <div class="portfolio-tags">
               <span>Formation</span>
@@ -45,7 +45,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="portfolio-category glass">Application web</span>
           </div>
           <div class="portfolio-content">
-            <h3>Il Manque 1</h3>
+            <h2>Il Manque 1</h2>
             <p>Application web gratuite pour organiser une partie de padel, tennis ou badminton : un lien partagé dans le groupe, chacun prend sa place en un geste, sans compte ni appli à installer.</p>
             <div class="portfolio-tags">
               <span>Application web</span>
@@ -61,7 +61,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="portfolio-category glass">Sécurité</span>
           </div>
           <div class="portfolio-content">
-            <h3>Solution Sécurité</h3>
+            <h2>Solution Sécurité</h2>
             <p>Site professionnel pour une entreprise de sécurité privée. Présentation des services de gardiennage, surveillance et protection.</p>
             <div class="portfolio-tags">
               <span>Gardiennage</span>
@@ -77,7 +77,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="portfolio-category glass">Sécurité</span>
           </div>
           <div class="portfolio-content">
-            <h3>STS Sécurité</h3>
+            <h2>STS Sécurité</h2>
             <p>Site vitrine pour une entreprise de services de sécurité. Design épuré, présentation des équipes et des services proposés.</p>
             <div class="portfolio-tags">
               <span>Sécurité privée</span>
@@ -93,7 +93,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="portfolio-category glass">Sécurité</span>
           </div>
           <div class="portfolio-content">
-            <h3>Vigiprestance</h3>
+            <h2>Vigiprestance</h2>
             <p>Site web moderne pour une société de surveillance et de gardiennage. Interface claire avec présentation des prestations et zone d'intervention.</p>
             <div class="portfolio-tags">
               <span>Surveillance</span>
@@ -109,7 +109,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="portfolio-category glass">Artiste</span>
           </div>
           <div class="portfolio-content">
-            <h3>Manou Bolomik</h3>
+            <h2>Manou Bolomik</h2>
             <p>Site vitrine et boutique pour un artiste de rap chrétien. Présentation de l'artiste, discographie, actualités et vente d'albums en ligne.</p>
             <div class="portfolio-tags">
               <span>Musique</span>

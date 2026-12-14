@@ -169,3 +169,4 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
     <a href="/contact">Contact</a>
     <a href="/contact" class="btn btn-primary">Devis gratuit</a>
   </div>
+  <main id="contenu">

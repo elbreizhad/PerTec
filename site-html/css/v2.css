@@ -59,6 +59,7 @@ h1, h2, h3 { color: var(--ink); letter-spacing: -0.025em; }
 .section-title { color: var(--ink); letter-spacing: -0.035em; font-weight: 800; }
 .section-subtitle, .page-header p, .hero p { color: var(--muted); }
 .gradient-text {
+  animation: none; /* le dégradé est fixe en v2 : l'ancienne animation de background-position ne se voyait pas mais forçait des repeints */
   background: var(--gradient);
   -webkit-background-clip: text;
   background-clip: text;
@@ -231,7 +232,7 @@ a.ville-tag:hover { border-color: var(--primary); color: var(--primary); }
 
 /* Pied de page */
 .footer { background: var(--ink); color: rgba(255, 255, 255, 0.72); border-top: 0; }
-.footer h4, .footer .footer-col h4, .footer strong { color: #fff; }
+.footer h2, .footer h4, .footer .footer-col h4, .footer strong { color: #fff; }
 .footer-col a, .footer-bottom a { color: rgba(255, 255, 255, 0.65); }
 .footer-col a:hover, .footer-bottom a:hover { color: #fff; }
 .footer-brand p, .footer-bottom { color: rgba(255, 255, 255, 0.55); }
@@ -410,8 +411,10 @@ a.ville-tag:hover { border-color: var(--primary); color: var(--primary); }
 .a-big small { font-size: 15px; font-weight: 500; color: rgba(255,255,255,.65); }
 .a-stars { grid-column: span 2; grid-row: span 1; padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; gap: 4px; font-size: 14px; color: var(--ink-soft); }
 .a-starrow { font-size: 21px; letter-spacing: 3px; }
-.a-starrow i { font-style: normal; color: #f5a524; animation: a-etoile 3s infinite; }
-.a-starrow i:nth-child(2) { animation-delay: .15s; } .a-starrow i:nth-child(3) { animation-delay: .3s; } .a-starrow i:nth-child(4) { animation-delay: .45s; } .a-starrow i:nth-child(5) { animation-delay: .6s; }
+/* Étoile grise + copie dorée par-dessus dont seule l'opacité est animée (animation composée, pas de repeint) */
+.a-starrow i { position: relative; display: inline-block; font-style: normal; color: #d9d6cf; }
+.a-starrow i::after { content: '★'; position: absolute; left: 0; top: 0; color: #f5a524; animation: a-etoile 3s infinite; }
+.a-starrow i:nth-child(2)::after { animation-delay: .15s; } .a-starrow i:nth-child(3)::after { animation-delay: .3s; } .a-starrow i:nth-child(4)::after { animation-delay: .45s; } .a-starrow i:nth-child(5)::after { animation-delay: .6s; }
 .a-ring, .a-pin { grid-column: span 3; grid-row: span 2; padding: 20px; display: flex; gap: 18px; align-items: center; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .a-pin { background: #eef0ff; border-color: rgba(79,70,229,.15); color: var(--ink-soft); }
 .a-mid { display: block; font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
@@ -422,7 +425,7 @@ a.ville-tag:hover { border-color: var(--primary); color: var(--primary); }
 .a-pin-ico svg { position: relative; }
 @keyframes a-fondu { 0%, 20% { opacity: 1; } 25%, 95% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes a-glisse { 0%, 8% { transform: translateX(120%); opacity: 0; } 14%, 70% { transform: none; opacity: 1; } 78%, 100% { transform: translateX(120%); opacity: 0; } }
-@keyframes a-etoile { 0%, 10% { color: #d9d6cf; } 30%, 100% { color: #f5a524; } }
+@keyframes a-etoile { 0%, 10% { opacity: 0; } 30%, 100% { opacity: 1; } }
 @keyframes a-anneau { from { stroke-dashoffset: 176; } to { stroke-dashoffset: 22; } }
 @keyframes a-onde { 0% { transform: scale(.6); opacity: .7; } 100% { transform: scale(2.4); opacity: 0; } }
 
@@ -532,7 +535,7 @@ a.ville-tag:hover { border-color: var(--primary); color: var(--primary); }
   .d-hero, .d-top { padding-left: 20px; padding-right: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .a-screens img, .a-toast, .a-starrow i, .a-ring-arc, .a-pin-ico span, .d-vue, .d-cards div, .d-produits div, .d-grid b, .d-apres, .d-apres i { animation: none !important; }
+  .a-screens img, .a-toast, .a-starrow i::after, .a-ring-arc, .a-pin-ico span, .d-vue, .d-cards div, .d-produits div, .d-grid b, .d-apres, .d-apres i { animation: none !important; }
   .a-screens img:first-child { opacity: 1; }
 }
 .a-big { white-space: nowrap; }
@@ -666,6 +669,7 @@ td.v-CP { background: #d9f2e4; color: #14532d; } td.v-ABS { background: #fde2e2;
   @page { size: A4 landscape; margin: 10mm; }
   body { background: #fff !important; }
   body > *:not(:has(.fiche-print, .pl-resultat)),
+  main > *:not(:has(.fiche-print, .pl-resultat)),
   section:not(:has(.fiche-print, .pl-resultat)),
   article:not(:has(.fiche-print, .pl-resultat)),
   .pl-form, .outil-header, .bg-effects, .header, .footer, .mobile-menu { display: none !important; }
