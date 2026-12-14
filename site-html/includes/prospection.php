@@ -155,7 +155,9 @@ function prospection_score(array $p): array {
     $detail = [];
     $detail['Site web'] = ['aucun' => 35, 'vieux' => 25, 'inconnu' => 10, 'correct' => 0][$p['site'] ?? 'inconnu'] ?? 0;
     $detail['Métier de la sécurité'] = prospection_metier_securite($p) ? 20 : 0;
-    $detail['Dans l\'Eure'] = str_starts_with((string) ($p['cp'] ?? ''), '27') ? 15 : (preg_match('/^(76|14|28|78|95|61|50)/', (string) ($p['cp'] ?? '')) ? 5 : 0);
+    $cp = (string) ($p['cp'] ?? '');
+    if (str_starts_with($cp, '27')) $detail['Dans l\'Eure'] = 15;
+    elseif (preg_match('/^(76|14|28|78|95|61|50)/', $cp)) $detail['Département voisin'] = 5;
     if (!empty($p['potentiel'])) $detail['Potentiel (audit)'] = ['fort' => 10, 'moyen' => 0, 'faible' => -25][$p['potentiel']] ?? 0;
     $detail['Intérêt pour l\'e-mail'] = !empty($p['clics']) ? 15 : (!empty($p['ouvertures']) ? 5 : 0);
     return [max(0, min(100, 15 + array_sum($detail))), $detail];
