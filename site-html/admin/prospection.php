@@ -184,6 +184,61 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 $nouveauxClics = prospection_synchroniser();
 $donnees = prospection_charger();
 $prospects = $donnees['prospects'];
+
+// ---------- Export des statistiques (JSON à analyser) ----------
+// Sans e-mails, téléphones ni textes des e-mails : seulement l'activité.
+if (($_GET['export'] ?? '') === 'stats') {
+    $d = fn(int $t) => date('Y-m-d H:i', $t);
+    $lignes = [];
+    foreach ($prospects as $p) {
+        [$score, $detail] = prospection_score($p);
+        $envois = [];
+        foreach ($p['envois'] as $env) $envois[$env['id']] = $env;
+        $lignes[] = [
+            'ref' => $p['id'], 'nom' => $p['nom'], 'famille' => PROSPECTION_FAMILLES[prospection_famille($p)] ?? '',
+            'metier' => $p['metier'] ?? '', 'naf' => $p['naf'], 'commune' => $p['commune'], 'cp' => $p['cp'], 'km' => $p['km'] ?? 0,
+            'site' => $p['site'], 'potentiel' => $p['potentiel'] ?? '', 'etape' => PROSPECTION_ETAPES[$p['etape']] ?? $p['etape'],
+            'score' => $score, 'score_detail' => $detail, 'a_appeler' => prospection_a_appeler($p),
+            'ne_plus_contacter' => (bool) $p['desabonne'], 'demo' => $p['demo'] ?? '', 'action_prevue' => $p['action'],
+            'envois' => array_map(fn($e) => ['date' => $d($e['t']), 'id' => $e['id'], 'objet' => $e['objet'], 'via' => $e['via'], 'ouverture_suivie' => (bool) $e['pixel']], $p['envois']),
+            'ouvertures' => array_map(fn($o) => [
+                'date' => $d($o['t']), 'envoi' => $o['envoi'] ?? '', 'via' => $o['via'] ?? '',
+                'minutes_apres_envoi' => isset($envois[$o['envoi'] ?? '']) ? round(($o['t'] - $envois[$o['envoi']]['t']) / 60) : null,
+                'automatique_probable' => prospection_ouverture_auto($o, $p),
+            ], $p['ouvertures']),
+            'clics' => array_map(fn($c) => ['date' => $d($c['t']), 'page' => $c['page'], 'pages' => $c['pages'], 'duree_s' => $c['duree'], 'appareil' => $c['appareil'], 'demande' => (bool) $c['demande']], $p['clics']),
+            'historique' => array_map(fn($h) => ['date' => $d($h['t']), 'texte' => $h['x']], $p['historique']),
+        ];
+    }
+    $nb = fn(callable $f) => count(array_filter($prospects, $f));
+    $parEtape = [];
+    foreach ($prospects as $p) { $k = PROSPECTION_ETAPES[$p['etape']] ?? $p['etape']; $parEtape[$k] = ($parEtape[$k] ?? 0) + 1; }
+    $parFamille = [];
+    foreach ($prospects as $p) { $k = PROSPECTION_FAMILLES[prospection_famille($p)] ?? '?'; $parFamille[$k] = ($parFamille[$k] ?? 0) + 1; }
+    $export = [
+        'export' => 'Pertec · prospection', 'date' => $d(time()), 'fuseau' => date_default_timezone_get(),
+        'regles' => [
+            'ouverture_automatique' => 'ouverture moins de ' . PROSPECTION_DELAI_AUTO . ' s après l\'envoi : non comptée',
+            'a_appeler' => 'a cliqué, ou au moins 3 vraies ouvertures sur au moins 2 jours différents',
+            'clics' => 'visites humaines arrivées par un lien personnel (?r=code)',
+        ],
+        'resume' => [
+            'prospects' => count($prospects), 'par_etape' => $parEtape, 'par_famille' => $parFamille,
+            'ecrits' => $nb(fn($p) => !empty($p['envois'])),
+            'e_mails_envoyes' => array_sum(array_map(fn($p) => count($p['envois']), $prospects)),
+            'ouverts_vraiment' => $nb(fn($p) => (bool) prospection_ouvertures_reelles($p)),
+            'ont_clique' => $nb(fn($p) => !empty($p['clics'])),
+            'a_appeler' => $nb('prospection_a_appeler'),
+            'ne_plus_contacter' => $nb(fn($p) => !empty($p['desabonne'])),
+        ],
+        'prospects' => $lignes,
+    ];
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="prospection-stats-' . date('Y-m-d') . '.json"');
+    header('Cache-Control: no-store');
+    echo json_encode($export, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
 $message = $_SESSION['prospection_msg'] ?? '';
 unset($_SESSION['prospection_msg']);
 if ($nouveauxClics) $message = trim($message . ' ' . $nouveauxClics . ' nouveau(x) clic(s) sur vos liens.');
@@ -242,6 +297,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                     <a href="prospection.php" class="btn btn-small <?= $vue === 'tableau' ? 'btn-primary' : 'btn-secondary' ?>">Liste</a>
                     <a href="prospection.php?vue=colonnes" class="btn btn-small <?= $vue === 'colonnes' ? 'btn-primary' : 'btn-secondary' ?>">Colonnes</a>
                     <a href="prospection.php?vue=recherche" class="btn btn-small <?= $vue === 'recherche' ? 'btn-primary' : 'btn-secondary' ?>">Trouver des entreprises</a>
+                    <a href="prospection.php?export=stats" class="btn btn-small btn-secondary" download title="Fichier JSON sans e-mails ni téléphones, à donner à Claude pour analyse">⬇ Exporter les stats</a>
                 </nav>
             </header>
 
