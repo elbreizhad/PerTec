@@ -388,6 +388,31 @@ function prospection_effectif(string $code): string {
 }
 
 /**
+ * Chemin d'une page démo ou proposition liée à la fiche (ex. /demos/saint-clair/).
+ * Accepte un chemin ou une adresse pertec.fr complète ; renvoie '' si invalide.
+ */
+function prospection_chemin_demo(string $saisie): string {
+    $saisie = trim($saisie);
+    if ($saisie === '') return '';
+    if (preg_match('#^(?:https?://)?(?:www\.)?pertec\.fr(/.*)?$#i', $saisie, $m)) $saisie = $m[1] ?? '/';
+    elseif (preg_match('#^[a-z]+://|^[a-z0-9-]+\.[a-z]{2,}(/|$)#i', $saisie)) return ''; // autre site
+    $chemin = '/' . ltrim((string) parse_url($saisie, PHP_URL_PATH), '/');
+    return preg_match('#^/[a-z0-9/_.-]*$#', $chemin) && $chemin !== '/' ? substr($chemin, 0, 150) : '';
+}
+
+/** Visites du prospect sur sa page démo (d'après les clics rattachés à la fiche). */
+function prospection_vues_demo(array $p): array {
+    $demo = rtrim((string) ($p['demo'] ?? ''), '/');
+    if ($demo === '') return [];
+    return array_values(array_filter($p['clics'] ?? [], function ($c) use ($demo) {
+        foreach ($c['pages'] ?? [$c['page'] ?? ''] as $pg) {
+            if (rtrim((string) $pg, '/') === $demo || str_starts_with((string) $pg, $demo . '/')) return true;
+        }
+        return false;
+    }));
+}
+
+/**
  * Lien personnel vers pertec.fr pour un prospect.
  */
 function prospection_lien(array $p, string $chemin): string {

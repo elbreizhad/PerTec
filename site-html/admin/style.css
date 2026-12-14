@@ -713,3 +713,5 @@ a:hover { text-decoration: underline; }
     .pr-liste td:nth-child(3) { margin-left: 3rem; }
     .pr-outils select { flex: 1 1 45%; }
 }
+.pr-demo { margin: 0.75rem 0 1rem; padding: 0.75rem 1rem; border: 1px solid rgba(47,210,138,0.35); border-radius: 8px; background: rgba(47,210,138,0.06); }
+.pr-demo p { margin: 0 0 0.4rem; }

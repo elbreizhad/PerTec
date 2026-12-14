@@ -108,6 +108,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $p['email'] = filter_var(champ('email', 120), FILTER_VALIDATE_EMAIL) ?: '';
                     $p['telephone'] = champ('telephone', 30);
                     $p['site_url'] = champ('site_url', 200);
+                    $demo = champ('demo', 200);
+                    $p['demo'] = prospection_chemin_demo($demo);
+                    if ($demo !== '' && $p['demo'] === '') return 'Lien de démo non reconnu : indiquez une page de pertec.fr, par exemple /demos/saint-clair/.';
                     $p['site'] = array_key_exists($_POST['site'] ?? '', PROSPECTION_SITES) ? $_POST['site'] : $p['site'];
                     $p['etape'] = array_key_exists($_POST['etape'] ?? '', PROSPECTION_ETAPES) ? $_POST['etape'] : $p['etape'];
                     $p['offre'] = isset($prix[$_POST['offre'] ?? '']) ? $_POST['offre'] : $p['offre'];
@@ -384,6 +387,14 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                             <?= $p['siren'] ? ' · <a href="https://annuaire-entreprises.data.gouv.fr/entreprise/' . e($p['siren']) . '" target="_blank" rel="noopener">fiche officielle ↗</a>' : '' ?>
                             · <a href="https://www.google.com/search?q=<?= rawurlencode($p['nom'] . ' ' . $p['commune']) ?>" target="_blank" rel="noopener">chercher sur Google ↗</a>
                         </p>
+                        <?php if (($p['demo'] ?? '') !== ''): $vuesDemo = prospection_vues_demo($p); $lienDemo = prospection_lien($p, $p['demo']); ?>
+                            <div class="pr-demo">
+                                <p><b>Démo liée :</b> <a href="<?= e(rtrim(SITE_URL, '/') . $p['demo']) ?>" target="_blank" rel="noopener">ouvrir <?= e($p['demo']) ?> ↗</a>
+                                    · <?= $vuesDemo ? '<b>vue ' . count($vuesDemo) . ' fois</b> par le prospect, dernière le ' . e(date('d/m/Y à H:i', end($vuesDemo)['t'])) : 'pas encore vue par le prospect' ?></p>
+                                <label for="f-lien-demo" class="pr-gris-txt">Lien personnel à lui envoyer (ses visites seront rattachées à cette fiche) :</label>
+                                <input id="f-lien-demo" class="pr-copie" readonly value="<?= e($lienDemo) ?>" onclick="this.select()">
+                            </div>
+                        <?php endif; ?>
                         <?php if ($p['desabonne']): ?><div class="alert alert-error">A demandé à ne plus être contacté : aucun envoi possible.</div><?php endif; ?>
                         <form method="post" class="form-grid">
                             <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="maj"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
@@ -391,6 +402,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                             <div class="form-group"><label for="f-email">E-mail professionnel</label><input id="f-email" name="email" type="email" value="<?= e($p['email']) ?>" maxlength="120"></div>
                             <div class="form-group"><label for="f-tel">Téléphone<?php if ($p['telephone'] ?? ''): ?> · <a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $p['telephone'])) ?>">appeler</a><?php endif; ?></label><input id="f-tel" name="telephone" type="tel" value="<?= e($p['telephone'] ?? '') ?>" maxlength="30"></div>
                             <div class="form-group"><label for="f-url">Site actuel</label><input id="f-url" name="site_url" value="<?= e($p['site_url']) ?>" maxlength="200" placeholder="aucun trouvé"></div>
+                            <div class="form-group"><label for="f-demo">Démo ou proposition</label><input id="f-demo" name="demo" value="<?= e($p['demo'] ?? '') ?>" maxlength="200" placeholder="/demos/saint-clair/"></div>
                             <div class="form-group"><label for="f-site">État du site</label><select id="f-site" name="site"><?php foreach (PROSPECTION_SITES as $k => $l): ?><option value="<?= $k ?>"<?= $k === $p['site'] ? ' selected' : '' ?>><?= e(ucfirst($l)) ?></option><?php endforeach; ?></select></div>
                             <div class="form-group"><label for="f-etape">Étape</label><select id="f-etape" name="etape"><?php foreach (PROSPECTION_ETAPES as $k => $l): ?><option value="<?= $k ?>"<?= $k === $p['etape'] ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></div>
                             <div class="form-group"><label for="f-action">Prochaine action</label><input id="f-action" name="prochaine" type="date" value="<?= e($p['action']) ?>"></div>

@@ -1,3 +1,8 @@
+<?php
+// Page démo de prospection : les visites (lien personnel ?r=…) sont rattachées à la fiche du prospect
+require_once __DIR__ . '/../../includes/stats.php';
+stats_track_pageview();
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -293,5 +298,8 @@ p{margin:0 0 12px}
   </div>
 </footer>
 
+<?php if (!empty($GLOBALS['suiviPv'])): ?>
+<script src="/js/suivi.js?v=<?= (int) @filemtime(__DIR__ . '/../../js/suivi.js') ?>" data-pv="<?= $GLOBALS['suiviPv'] ?>" defer></script>
+<?php endif; ?>
 </body>
 </html>
