@@ -161,7 +161,7 @@ function prospection_score(array $p): array {
     if (str_starts_with($cp, '27')) $detail['Dans l\'Eure'] = 15;
     elseif (preg_match('/^(76|14|28|78|95|61|50)/', $cp)) $detail['Département voisin'] = 5;
     if (!empty($p['potentiel'])) $detail['Potentiel (audit)'] = ['fort' => 10, 'moyen' => 0, 'faible' => -25][$p['potentiel']] ?? 0;
-    $detail['Intérêt pour l\'e-mail'] = !empty($p['clics']) ? 15 : (!empty($p['ouvertures']) ? 5 : 0);
+    $detail['Intérêt pour l\'e-mail'] = !empty($p['clics']) ? 15 : (prospection_ouvertures_reelles($p) ? 5 : 0);
     return [max(0, min(100, 15 + array_sum($detail))), $detail];
 }
 
@@ -402,12 +402,39 @@ function prospection_chemin_demo(string $saisie): string {
     return preg_match('#^/[a-z0-9/_.-]*$#', $chemin) && $chemin !== '/' ? substr($chemin, 0, 150) : '';
 }
 
+/** Délai après l'envoi en dessous duquel une ouverture est sans doute automatique (antivirus, préchargement). */
+const PROSPECTION_DELAI_AUTO = 120;
+
+/** Ouverture probablement automatique : arrivée moins de 2 minutes après l'envoi de l'e-mail. */
+function prospection_ouverture_auto(array $o, array $p): bool {
+    foreach ($p['envois'] ?? [] as $e) {
+        if ($e['id'] === ($o['envoi'] ?? '')) return $o['t'] - $e['t'] < PROSPECTION_DELAI_AUTO;
+    }
+    return false;
+}
+
+/** Ouvertures sans les ouvertures automatiques probables. */
+function prospection_ouvertures_reelles(array $p): array {
+    return array_values(array_filter($p['ouvertures'] ?? [], fn($o) => !prospection_ouverture_auto($o, $p)));
+}
+
+/**
+ * Prospect à appeler : il a cliqué, ou il a ouvert au moins 3 fois sur au moins
+ * 2 jours différents. Hors prospects gagnés, perdus ou qui ne veulent plus être contactés.
+ */
+function prospection_a_appeler(array $p): bool {
+    if (in_array($p['etape'] ?? '', ['gagne', 'perdu'], true) || !empty($p['desabonne'])) return false;
+    if (!empty($p['clics'])) return true;
+    $ouv = prospection_ouvertures_reelles($p);
+    return count($ouv) >= 3 && count(array_unique(array_map(fn($o) => date('Y-m-d', $o['t']), $ouv))) >= 2;
+}
+
 /**
  * Fil d'activité d'un prospect, du plus récent au plus ancien : historique
  * (envois, étapes, notes) + ouvertures (« relu » à partir de la 2e ouverture
  * du même e-mail) + clics. Chaque entrée : t, type, texte, detail.
- * Types : envoi, ouverture, relu, clic, demande, note.
- * Avec $reactions = true, seules les ouvertures et les clics sont gardés.
+ * Types : envoi, ouverture, relu, auto, clic, demande, note.
+ * Avec $reactions = true, seules les vraies ouvertures et les clics sont gardés.
  */
 function prospection_activites(array $p, bool $reactions = false): array {
     $objets = [];
@@ -423,6 +450,10 @@ function prospection_activites(array $p, bool $reactions = false): array {
     usort($ouvertures, fn($x, $y) => $x['t'] <=> $y['t']);
     foreach ($ouvertures as $o) {
         $id = (string) ($o['envoi'] ?? '');
+        if (prospection_ouverture_auto($o, $p)) {
+            if (!$reactions) $a[] = ['t' => $o['t'], 'type' => 'auto', 'texte' => 'Ouverture automatique probable', 'detail' => 'moins de 2 min après l\'envoi (antivirus ou messagerie) : pas comptée'];
+            continue;
+        }
         $n = $rang[$id] = ($rang[$id] ?? 0) + 1;
         $objet = $objets[$id] ?? 'votre e-mail';
         $a[] = [

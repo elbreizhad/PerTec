@@ -35,7 +35,7 @@ function quand_activite(int $t): string {
     if ($jours < 7) return ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][(int) date('w', $t)] . ' ' . date('H:i', $t);
     return date('d/m H:i', $t);
 }
-const ACTIVITE_ICONES = ['envoi' => '✉', 'ouverture' => '👁', 'relu' => '👁', 'clic' => '↗', 'demande' => '★', 'note' => '•'];
+const ACTIVITE_ICONES = ['envoi' => '✉', 'ouverture' => '👁', 'relu' => '👁', 'clic' => '↗', 'demande' => '★', 'note' => '•', 'auto' => '·'];
 
 // ---------- Actions ----------
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
@@ -193,7 +193,7 @@ $actifs = array_filter($prospects, fn($p) => !in_array($p['etape'], ['gagne', 'p
 $aFaire = array_filter($actifs, fn($p) => $p['action'] !== '' && $p['action'] <= $aujourdhui);
 $envoyes = array_filter($prospects, fn($p) => !empty($p['envois']));
 $avecPixel = array_filter($envoyes, fn($p) => (bool) array_filter($p['envois'], fn($e) => $e['pixel']));
-$ouverts = array_filter($avecPixel, fn($p) => !empty($p['ouvertures']));
+$ouverts = array_filter($avecPixel, fn($p) => (bool) prospection_ouvertures_reelles($p));
 $cliques = array_filter($envoyes, fn($p) => !empty($p['clics']));
 $pct = fn($a, $b) => $b ? round(count($a) / count($b) * 100) . ' %' : '–';
 $enDevis = array_sum(array_map(fn($p) => $prix[$p['offre']] ?? 0, array_filter($prospects, fn($p) => $p['etape'] === 'devis')));
@@ -207,7 +207,7 @@ $vue = $fiche ? 'fiche' : (in_array($_GET['vue'] ?? '', ['recherche', 'colonnes'
 
 function interet(array $p): string {
     if ($p['clics']) return '<span class="pr-tag pr-chaud">Cliqué ' . count($p['clics']) . '×</span>';
-    if ($p['ouvertures']) return '<span class="pr-tag pr-vu">Vu ' . count($p['ouvertures']) . '×</span>';
+    if ($ouv = prospection_ouvertures_reelles($p)) return '<span class="pr-tag pr-vu">Vu ' . count($ouv) . '×</span>';
     if ($p['envois']) return '<span class="pr-tag pr-gris">Pas encore ouvert</span>';
     return '';
 }
@@ -488,7 +488,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                         <?php else: ?>
                             <ul class="pr-suivi">
                                 <?php foreach (array_reverse($p['envois']) as $env):
-                                    $ouv = array_values(array_filter($p['ouvertures'], fn($o) => $o['envoi'] === $env['id'])); ?>
+                                    $ouv = array_values(array_filter(prospection_ouvertures_reelles($p), fn($o) => $o['envoi'] === $env['id'])); ?>
                                     <li>
                                         <b><?= e($env['objet'] ?: 'E-mail') ?></b>
                                         <small>Envoyé <?= e(quand_court($env['t'])) ?> · <?= $env['via'] === 'admin' ? 'depuis l\'admin' : 'depuis ma messagerie' ?></small>
@@ -510,7 +510,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                                     <?php endforeach; ?>
                                 </ul>
                             <?php endif; ?>
-                            <p class="form-hint">Les clics sont fiables (seules les vraies visites comptent, pas les antivirus de messagerie). Les ouvertures sont indicatives : images bloquées ou préchargées selon les messageries.</p>
+                            <p class="form-hint">Les clics sont fiables (seules les vraies visites comptent, pas les antivirus de messagerie). Les ouvertures sont indicatives : images bloquées ou préchargées selon les messageries. Une ouverture moins de 2 minutes après l'envoi est considérée comme automatique et n'est pas comptée.</p>
                         <?php endif; ?>
                     </div>
 

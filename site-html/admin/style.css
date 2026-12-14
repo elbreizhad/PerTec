@@ -742,3 +742,7 @@ a:hover { text-decoration: underline; }
     .pr-activite li { grid-template-columns: 1.4rem 1fr; }
     .pr-activite time { grid-column: 2; }
 }
+.pr-chip-appeler:not(.actif) { border-color: rgba(74,222,128,0.5); color: #86efac; }
+.pr-appeler { display: inline-block; margin-left: 0.35rem; padding: 0.05rem 0.45rem; border-radius: 999px; background: rgba(74,222,128,0.12); color: #86efac; font-size: 0.72rem; font-weight: 600; white-space: nowrap; vertical-align: 1px; }
+.pr-act-auto { opacity: 0.55; }
+.pr-act-auto .pr-act-txt { font-style: italic; }
