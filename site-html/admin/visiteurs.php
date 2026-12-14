@@ -53,18 +53,25 @@ if (isset($_GET['export'])) {
     }
 
     // Erreurs
-    $e404 = [];
+    // Classement d'après le type de la visite entière (un « robot suspect » qui ne lance pas
+    // JavaScript n'est pas un visiteur), et provenance d'après les lignes du journal.
+    $provenances = [];
     foreach ($lignesE as $l) {
-        if (($l['k'] ?? '') !== 'page' || (int) ($l['s'] ?? 200) < 400) continue;
-        $type = !empty($l['b']) ? 'robot' : (preg_match(SUIVI_MOTIF_SCAN, $l['u']) ? 'scan de failles' : (!empty($l['a']) ? 'vous' : 'visiteur'));
-        $cle = $l['u'];
-        $e404[$cle] ??= ['page' => $l['u'], 'statut' => (int) $l['s'], 'fois' => 0, 'par' => [], 'venant_de' => [], 'derniere' => ''];
-        $e404[$cle]['fois']++;
-        $e404[$cle]['par'][$type] = ($e404[$cle]['par'][$type] ?? 0) + 1;
-        if (!empty($l['ref'])) $e404[$cle]['venant_de'][$l['ref']] = ($e404[$cle]['venant_de'][$l['ref']] ?? 0) + 1;
-        $e404[$cle]['derniere'] = $d($l['t']);
+        if (($l['k'] ?? '') === 'page' && (int) ($l['s'] ?? 200) >= 400 && !empty($l['ref'])) $provenances[$l['u']][$l['ref']] = ($provenances[$l['u']][$l['ref']] ?? 0) + 1;
     }
-    usort($e404, fn($a, $b) => [isset($b['par']['visiteur']), $b['fois']] <=> [isset($a['par']['visiteur']), $a['fois']]);
+    $libelles = ['humain' => 'personne', 'admin' => 'vous', 'robot' => 'robot déclaré', 'suspect' => 'robot suspect'];
+    $e404 = [];
+    foreach ($visitesE as $v) {
+        foreach ($v['pages'] as $p) {
+            if ((int) $p['s'] < 400) continue;
+            $type = preg_match(SUIVI_MOTIF_SCAN, $p['u']) ? 'recherche de failles' : $libelles[$v['type']];
+            $e404[$p['u']] ??= ['page' => $p['u'], 'statut' => (int) $p['s'], 'fois' => 0, 'par' => [], 'venant_de' => $provenances[$p['u']] ?? [], 'derniere' => ''];
+            $e404[$p['u']]['fois']++;
+            $e404[$p['u']]['par'][$type] = ($e404[$p['u']]['par'][$type] ?? 0) + 1;
+            $e404[$p['u']]['derniere'] = max($e404[$p['u']]['derniere'], $d($p['t']));
+        }
+    }
+    usort($e404, fn($a, $b) => [isset($b['par']['personne']), $b['fois']] <=> [isset($a['par']['personne']), $a['fois']]);
     $js = []; $rages = []; $lents = [];
     foreach ($visitesE as $v) {
         if (!in_array($v['type'], ['humain', 'suspect'], true)) continue;

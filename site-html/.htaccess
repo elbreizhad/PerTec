@@ -23,6 +23,17 @@ RewriteRule ^sitemap\.xml$ sitemap.php [L]
 # Résumé pour les assistants IA généré automatiquement (llms.php)
 RewriteRule ^llms\.txt$ llms.php [L]
 
+# Anciennes adresses encore demandées (ancien site WordPress, liens externes, habitudes)
+RewriteRule ^portfolio-item/ /realisations [R=301,L]
+RewriteRule ^(portfolio|projets?|realisation)/?$ /realisations [R=301,L]
+RewriteRule ^(produit|categorie-produit|commande|panier|boutique)(/.*)?$ /tarifs [R=301,L]
+RewriteRule ^(contact-us|contactez-nous|nous-contacter)/?$ /contact [R=301,L]
+RewriteRule ^(about|about-us|qui-sommes-nous)/?$ /a-propos [R=301,L]
+RewriteRule ^(mentions_legales|mentions-legale|legal|impressum|imprint)/?$ /mentions-legales [R=301,L]
+RewriteRule ^(politique-de-confidentialite|confidentialite|privacy)/?$ /politique-confidentialite [R=301,L]
+RewriteRule ^(blog|actualites)/?$ /conseils/ [R=301,L]
+RewriteRule ^padel-sporting-club-demo(/.*)?$ /realisations [R=301,L]
+
 # Redirections sites-metiers vers secteurs (doublons supprimés)
 RewriteRule ^sites-metiers/restaurant(\.html|\.php)?$ /secteurs/restaurant [R=301,L]
 RewriteRule ^sites-metiers/coiffeur(\.html|\.php)?$ /secteurs/coiffeur [R=301,L]

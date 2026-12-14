@@ -43,6 +43,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
   <!-- Partage (Open Graph) -->
   <meta property="og:site_name" content="Pertec">

@@ -32,5 +32,10 @@ function form_turnstile(): string {
     return '<div class="form-group full">' . "\n"
          . '            <div class="cf-turnstile" data-sitekey="' . htmlspecialchars($key) . '" data-theme="dark"></div>' . "\n"
          . '          </div>' . "\n"
-         . '          <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' . "\n";
+         // Script Cloudflare chargé seulement quand le formulaire approche de l'écran ou reçoit le focus :
+         // l'accueil (formulaire en bas de page) ne paie plus son coût au chargement.
+         . '          <script>(function(){var w=document.currentScript.previousElementSibling,fait=false;'
+         . 'function charger(){if(fait)return;fait=true;var s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js";s.async=true;document.head.appendChild(s);}'
+         . 'var f=w.closest("form");if(f)f.addEventListener("focusin",charger,{once:true});'
+         . 'if("IntersectionObserver" in window){var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();charger();}},{rootMargin:"800px"});o.observe(w);}else charger();})();</script>' . "\n";
 }
