@@ -6,7 +6,7 @@
  * Lignes ajoutées au tableau de désignation des contrats (version 2 du modèle).
  * @var array $l bail (Lease::find)
  */
-$bien = Property::find((int) $l['property_id']) ?? [];
+$bien = $l['_property'] ?? (Property::find((int) $l['property_id']) ?? []); // figé à la signature
 $v = fn($k) => trim((string) ($bien[$k] ?? ''));
 $preciser = 'à préciser';
 $mode = function (string $modeKey, string $energyKey) use ($v, $preciser): string {

@@ -13,7 +13,7 @@
  * une donnée obligatoire manque ; l'IRL de référence est calculé
  * automatiquement à partir de la date de signature.
  */
-$s = $settings; $l = $lease;
+[$l, $s] = LeaseSignature::frozen($lease, $settings); // informations figées si le bail est signé
 $bienAdresse = trim(($l['address'] ?? '') . ', ' . ($l['postal_code'] ?? '') . ' ' . ($l['city'] ?? ''), ', ');
 $loyerCC = (float)$l['rent_amount'] + (float)$l['charges_amount'];
 $ville = $s['signature_city'] ?? ($s['landlord_city'] ?? '');
@@ -78,8 +78,8 @@ loué avec l'ensemble des équipements et du mobilier figurant à l'inventaire a
     <tr><td>Adresse du logement</td><td><?= e($bienAdresse ?: $l['property_label']) ?></td></tr>
     <tr><td>Type de bien</td><td><?= e(ucfirst($l['property_type'] ?? 'logement')) ?></td></tr>
     <tr><td>Surface habitable</td><td><?= $l['surface_m2'] ? e($l['surface_m2']).' m²' : 'à préciser' ?></td></tr>
-    <tr><td>Nombre de pièces principales</td><td><?= $l['rooms'] ?: 'à préciser' ?></td></tr>
-    <?php if ((int) ($l['contract_version'] ?? 1) >= 2) include __DIR__ . '/_logement.php'; ?>
+    <tr><td>Nombre de pièces principales</td><td><?= $l['rooms'] ?: 'à préciser' ?></td></tr><?php if ((int) ($l['contract_version'] ?? 1) >= 2) include __DIR__ . '/_logement.php'; ?>
+
     <tr><td>Nature de la location</td><td>Location meublée</td></tr>
 </table>
 

@@ -15,6 +15,76 @@ class LeaseSignature
     public const ROLES = ['bailleur' => 'Le bailleur', 'locataire' => 'Le locataire'];
     public const TOKEN_DAYS = 30;
 
+    /** Informations « extérieures » au bail affichées dans le contrat, figées à la signature. */
+    private const SNAPSHOT_LEASE = ['address', 'postal_code', 'city', 'surface_m2', 'rooms', 'property_type', 'property_label',
+        'first_name', 'last_name', 'email', 'phone'];
+    private const SNAPSHOT_SETTINGS = ['landlord_name', 'landlord_address', 'landlord_city', 'landlord_email', 'landlord_phone',
+        'landlord_siret', 'signature_city', 'irl_quarter', 'irl_year'];
+
+    /** Photographie des informations du bien, du locataire et du bailleur (données actuelles). */
+    public static function snapshot(array $lease, array $settings): array
+    {
+        $out = ['lease' => [], 'settings' => [], 'property' => null];
+        foreach (self::SNAPSHOT_LEASE as $k) $out['lease'][$k] = $lease[$k] ?? null;
+        foreach (self::SNAPSHOT_SETTINGS as $k) $out['settings'][$k] = $settings[$k] ?? null;
+        $p = !empty($lease['property_id']) ? Property::find((int) $lease['property_id']) : null;
+        if ($p) {
+            unset($p['inspection_template'], $p['notes']);
+            $out['property'] = $p;
+        }
+        return $out;
+    }
+
+    /**
+     * Données à afficher dans le contrat : celles figées à la signature si le bail a été signé,
+     * sinon les données actuelles. Appelé en tête des modèles de contrat.
+     * @return array{0: array, 1: array} [bail, réglages]
+     */
+    public static function frozen(array $lease, array $settings): array
+    {
+        $snap = !empty($lease['contract_snapshot']) ? json_decode((string) $lease['contract_snapshot'], true) : null;
+        if (!is_array($snap)) return [$lease, $settings];
+        foreach ((array) ($snap['lease'] ?? []) as $k => $v) {
+            if ($v === null) unset($lease[$k]); else $lease[$k] = $v;
+        }
+        foreach ((array) ($snap['settings'] ?? []) as $k => $v) {
+            if ($v === null) unset($settings[$k]); else $settings[$k] = $v;
+        }
+        if (!empty($snap['property'])) $lease['_property'] = $snap['property'];
+        return [$lease, $settings];
+    }
+
+    /** Fige les informations actuelles dans le bail (ou les libère avec null). */
+    private static function storeSnapshot(int $leaseId, ?array $snap): void
+    {
+        try {
+            Database::update('leases', ['contract_snapshot' => $snap ? json_encode($snap, JSON_UNESCAPED_UNICODE) : null], 'id = :id', ['id' => $leaseId]);
+        } catch (Throwable $e) {
+            // migration pas encore appliquée
+        }
+    }
+
+    /**
+     * Informations modifiées depuis la signature (libellés), pour prévenir le bailleur
+     * que le bail signé garde les anciennes.
+     */
+    public static function changedSinceSignature(array $lease, array $settings): array
+    {
+        $snap = !empty($lease['contract_snapshot']) ? json_decode((string) $lease['contract_snapshot'], true) : null;
+        if (!is_array($snap)) return [];
+        $labels = ['address' => 'adresse', 'postal_code' => 'code postal', 'city' => 'ville', 'surface_m2' => 'surface',
+            'rooms' => 'nombre de pièces', 'property_type' => 'type de bien', 'property_label' => 'nom du bien',
+            'first_name' => 'prénom du locataire', 'last_name' => 'nom du locataire', 'email' => 'email du locataire', 'phone' => 'téléphone du locataire'];
+        $out = [];
+        foreach ((array) ($snap['lease'] ?? []) as $k => $v) {
+            if ((string) $v !== (string) ($lease[$k] ?? '') && isset($labels[$k])) $out[] = $labels[$k];
+        }
+        foreach ((array) ($snap['settings'] ?? []) as $k => $v) {
+            if ((string) $v !== (string) ($settings[$k] ?? '')) { $out[] = 'coordonnées du bailleur'; break; }
+        }
+        return array_values(array_unique($out));
+    }
+
     public static function template(array $lease): string
     {
         return $lease['lease_type'] === 'meuble' ? 'documents/contrat_meuble' : 'documents/contrat';
@@ -50,6 +120,11 @@ class LeaseSignature
         if (!isset($cache[$key])) {
             $hash = self::contractHash($lease, $settings);
             $cache[$key] = array_filter($all, fn($s) => hash_equals($s['doc_hash'], $hash));
+            // Bail signé avant l'existence de la photographie : on la prend maintenant, tant que le contrat
+            // correspond encore à la signature (les modifications suivantes du bien ne l'invalideront plus).
+            if ($cache[$key] && empty($lease['contract_snapshot']) && array_key_exists('contract_snapshot', $lease)) {
+                self::storeSnapshot((int) $lease['id'], self::snapshot($lease, $settings));
+            }
         }
         return $cache[$key];
     }
@@ -76,6 +151,15 @@ class LeaseSignature
             $lease = Lease::find((int) $lease['id']);
         }
         $settings = Setting::all();
+        // Aucune signature valable : on fige les informations actuelles (bien, locataire, bailleur)
+        // dans cette version du bail avant de calculer son empreinte.
+        if (!self::valid($lease, $settings)) {
+            self::storeSnapshot((int) $lease['id'], null);
+            $lease['contract_snapshot'] = null;
+            $snap = self::snapshot($lease, $settings);
+            self::storeSnapshot((int) $lease['id'], $snap);
+            $lease = Lease::find((int) $lease['id']) ?? $lease;
+        }
         $hash = self::contractHash($lease, $settings);
 
         Database::query('DELETE FROM lease_signatures WHERE lease_id = ? AND role = ?', [(int) $lease['id'], $role]);
@@ -119,6 +203,7 @@ class LeaseSignature
     public static function reset(int $leaseId): void
     {
         Database::query('DELETE FROM lease_signatures WHERE lease_id = ?', [$leaseId]);
+        self::storeSnapshot($leaseId, null); // la prochaine version reprend les informations à jour
     }
 
     /** Crée (ou renouvelle) le lien de signature à distance du locataire. */

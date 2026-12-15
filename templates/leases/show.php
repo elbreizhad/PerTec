@@ -270,6 +270,11 @@ $blocked   = $l['lease_type'] === 'meuble' && $issues['blocking'];
         <div class="flash flash-error">Le bail a été modifié après signature : les signatures ne correspondent plus à la version actuelle.
             <?= $signedPdf ? 'Le contrat signé précédent reste archivé.' : '' ?> Faites signer à nouveau.</div>
     <?php endif; ?>
+    <?php if ($sigValid && ($changed = LeaseSignature::changedSinceSignature($l, $settings))): ?>
+        <div class="flash flash-success small">ℹ️ Modifié depuis la signature : <?= e(implode(', ', $changed)) ?>.
+            Le bail signé garde les informations d'origine et les signatures restent valables.
+            Pour un contrat à jour, cliquez sur « Annuler les signatures » puis faites signer à nouveau.</div>
+    <?php endif; ?>
     <?php if ($blocked): ?>
         <p class="small" style="color:#b91c1c">Corrigez d'abord les points bloquants du contrôle ci-dessus pour pouvoir faire signer le bail.</p>
     <?php endif; ?>

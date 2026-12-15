@@ -1,5 +1,5 @@
 <?php /** @var array $lease */ /** @var array $settings */
-$s = $settings; $l = $lease;
+[$l, $s] = LeaseSignature::frozen($lease, $settings); // informations figées si le bail est signé
 $bienAdresse = trim(($l['address'] ?: '') . ', ' . ($l['postal_code'] ?: '') . ' ' . ($l['city'] ?: ''), ', ');
 $total = (float)$l['rent_amount'] + (float)$l['charges_amount'];
 $ville = $s['signature_city'] ?? ($s['landlord_city'] ?? '');
@@ -34,8 +34,8 @@ $meuble = $l['lease_type'] === 'meuble';
     <tr><td>Adresse du logement</td><td><?= e($bienAdresse ?: $l['property_label']) ?></td></tr>
     <tr><td>Type de bien</td><td><?= e(ucfirst($l['property_type'] ?? 'logement')) ?></td></tr>
     <tr><td>Surface habitable</td><td><?= $l['surface_m2'] ? e($l['surface_m2']).' m²' : 'à préciser' ?></td></tr>
-    <tr><td>Nombre de pièces principales</td><td><?= $l['rooms'] ?: 'à préciser' ?></td></tr>
-    <?php if ((int) ($l['contract_version'] ?? 1) >= 2) include __DIR__ . '/_logement.php'; ?>
+    <tr><td>Nombre de pièces principales</td><td><?= $l['rooms'] ?: 'à préciser' ?></td></tr><?php if ((int) ($l['contract_version'] ?? 1) >= 2) include __DIR__ . '/_logement.php'; ?>
+
     <tr><td>Nature de la location</td><td><?= $meuble ? 'Meublée' : 'Non meublée (vide)' ?></td></tr>
 </table>
 
