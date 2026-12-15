@@ -2,8 +2,7 @@
 // État des lieux d'entrée ou de sortie (HTML imprimable et PDF).
 // $forHash : rendu sans signatures, pour l'empreinte du document signé.
 $d = $insp['data'];
-$l = $lease;
-$s = $settings;
+[$l, $s] = Inspection::frozen($insp, $lease, $settings); // informations figées si l'état des lieux est signé
 $sortie = $insp['kind'] === 'sortie';
 $meuble = $l['lease_type'] === 'meuble';
 $adresse = trim(($l['address'] ?? '') . ', ' . ($l['postal_code'] ?? '') . ' ' . ($l['city'] ?? ''), ', ');
@@ -161,5 +160,9 @@ $mDate = $m['date'] !== '' ? fdate($m['date']) : ($insp['inspected_at'] ? date('
     </table>
     <p class="small">Empreinte numérique (SHA-256) du document signé par chaque partie<?= count($sigs) > 1 ? ' (celle du bailleur porte sur le document hors informations et observations saisies par le locataire)' : '' ?> :<br>
         <?php foreach ($sigs as $role => $sg): ?><?= e(Inspection::ROLES[$role]) ?> : <span style="font-family:monospace;word-break:break-all"><?= e($sg['doc_hash']) ?></span><br><?php endforeach; ?></p>
+        <?php foreach ($sigs as $role => $sg): if (!empty($sg['revalidated_at'])): ?>
+        <p class="small">Signature de <?= e($sg['signer_name']) ?> rattachée à cette version par le bailleur le <?= e(date('d/m/Y', strtotime($sg['revalidated_at']))) ?>
+            (document inchangé sur le fond) — empreinte au moment de la signature : <span style="font-family:monospace;word-break:break-all"><?= e($sg['original_hash']) ?></span></p>
+        <?php endif; endforeach; ?>
 </div>
 <?php endif; ?>

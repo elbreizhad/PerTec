@@ -822,6 +822,71 @@ TXT;
      * ------------------------------------------------------------------- */
 
     /** Variables du gabarit du document. */
+    /** Informations extérieures à l'état des lieux qui y figurent, figées à la signature. */
+    private const SNAPSHOT_LEASE = ['address', 'postal_code', 'city', 'property_label', 'first_name', 'last_name'];
+    private const SNAPSHOT_SETTINGS = ['landlord_name', 'landlord_address', 'landlord_city', 'signature_city'];
+
+    /** Données bail / réglages à afficher : figées à la signature si l'état des lieux a été signé. */
+    public static function frozen(array $insp, array $lease, array $settings): array
+    {
+        $snap = !empty($insp['doc_snapshot']) ? json_decode((string) $insp['doc_snapshot'], true) : null;
+        if (!is_array($snap)) return [$lease, $settings];
+        foreach ((array) ($snap['lease'] ?? []) as $k => $v) { if ($v === null) unset($lease[$k]); else $lease[$k] = $v; }
+        foreach ((array) ($snap['settings'] ?? []) as $k => $v) { if ($v === null) unset($settings[$k]); else $settings[$k] = $v; }
+        return [$lease, $settings];
+    }
+
+    private static function storeSnapshot(int $id, ?array $lease, ?array $settings): void
+    {
+        $snap = null;
+        if ($lease !== null) {
+            $snap = ['lease' => [], 'settings' => []];
+            foreach (self::SNAPSHOT_LEASE as $k) $snap['lease'][$k] = $lease[$k] ?? null;
+            foreach (self::SNAPSHOT_SETTINGS as $k) $snap['settings'][$k] = $settings[$k] ?? null;
+        }
+        try {
+            Database::update('inspections', ['doc_snapshot' => $snap ? json_encode($snap, JSON_UNESCAPED_UNICODE) : null], 'id = :id', ['id' => $id]);
+        } catch (Throwable $e) {
+            // migration pas encore appliquée
+        }
+    }
+
+    /**
+     * Le bailleur confirme que l'état des lieux n'a pas changé sur le fond : les signatures
+     * existantes sont rattachées à la version actuelle, sans rien redemander au locataire.
+     * @return int nombre de signatures revalidées
+     */
+    public static function revalidate(int $id, array $lease): int
+    {
+        $insp = self::find($id);
+        if (!$insp || !self::signatures($id)) return 0;
+        $settings = Setting::all();
+        self::storeSnapshot($id, $lease, $settings);
+        $insp = self::find($id);
+        $n = 0;
+        foreach (self::signatures($id) as $role => $sg) {
+            if (!isset(self::ROLES[$role])) continue;
+            $hash = self::hash($insp, $lease, $settings, $role);
+            if (hash_equals($sg['doc_hash'], $hash)) continue;
+            Database::query(
+                'UPDATE inspection_signatures SET original_hash = COALESCE(original_hash, doc_hash), doc_hash = ?, revalidated_at = NOW() WHERE id = ?',
+                [$hash, $sg['id']]
+            );
+            $n++;
+        }
+        if (self::isComplete($insp, $lease, $settings)) {
+            if (empty($insp['shared_at'])) self::setShared($id, true);
+            if (!self::signedPdf($id) && Pdf::available()) {
+                $pdf = Pdf::renderDocument('documents/etat_des_lieux', self::docData($insp, $lease, $settings), self::footer($insp, $lease));
+                Database::insert('inspection_signed_pdf', ['inspection_id' => $id, 'pdf' => $pdf, 'sha256' => hash('sha256', $pdf)]);
+            }
+            if ($insp['kind'] === 'entree' && !in_array('etat_lieux_entree', Checklist::checkedKeys((int) $lease['id']), true)) {
+                Database::query("INSERT INTO lease_checklist (lease_id, item_key) VALUES (?, 'etat_lieux_entree')", [(int) $lease['id']]);
+            }
+        }
+        return $n;
+    }
+
     public static function docData(array $insp, array $lease, array $settings, bool $forHash = false): array
     {
         return ['insp' => $insp, 'lease' => $lease, 'settings' => $settings, 'forHash' => $forHash];
@@ -859,6 +924,10 @@ TXT;
         if (!isset($cache[$key])) {
             $cache[$key] = array_filter($all, fn($s, $role) => isset(self::ROLES[$role])
                 && hash_equals($s['doc_hash'], self::hash($insp, $lease, $settings, $role)), ARRAY_FILTER_USE_BOTH);
+            // Signé avant l'existence de la photographie : on la prend tant que le document correspond encore.
+            if ($cache[$key] && empty($insp['doc_snapshot']) && array_key_exists('doc_snapshot', $insp)) {
+                self::storeSnapshot((int) $insp['id'], $lease, $settings);
+            }
         }
         return $cache[$key];
     }
@@ -888,6 +957,11 @@ TXT;
             $insp = self::find((int) $insp['id']);
         }
         $settings = Setting::all();
+        // Aucune signature valable : les informations actuelles (logement, locataire, bailleur) sont figées.
+        if (!self::valid($insp, $lease, $settings)) {
+            self::storeSnapshot((int) $insp['id'], $lease, $settings);
+            $insp = self::find((int) $insp['id']);
+        }
         Database::query('DELETE FROM inspection_signatures WHERE inspection_id = ? AND role = ?', [(int) $insp['id'], $role]);
         Database::insert('inspection_signatures', [
             'inspection_id' => (int) $insp['id'],
@@ -933,5 +1007,6 @@ TXT;
     public static function resetSignatures(int $id): void
     {
         Database::query('DELETE FROM inspection_signatures WHERE inspection_id = ?', [$id]);
+        self::storeSnapshot($id, null, null);
     }
 }

@@ -1612,6 +1612,15 @@ App::post('/edl/{id}/partage', function ($params) use ($edlLoad, $edlNotify) {
     redirect('/edl/' . (int) $insp['id']);
 });
 
+App::post('/edl/{id}/signatures/revalider', function ($params) use ($edlLoad) {
+    Auth::requireLogin();
+    csrf_check();
+    [$insp, $lease] = $edlLoad((int) $params['id']);
+    $n = Inspection::revalidate((int) $insp['id'], $lease);
+    flash($n ? 'Signatures revalidées : l\'état des lieux est signé, rien n\'est redemandé au locataire (l\'empreinte d\'origine est conservée).' : 'Les signatures étaient déjà valables.');
+    redirect('/edl/' . (int) $insp['id']);
+});
+
 App::post('/edl/{id}/signatures/reset', function ($params) use ($edlLoad) {
     Auth::requireLogin();
     csrf_check();

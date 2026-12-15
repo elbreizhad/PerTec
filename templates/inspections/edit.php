@@ -23,7 +23,18 @@ $locked = count($sigValid) === count(Inspection::ROLES);
 </div>
 
 <?php if ($sigAll && count($sigValid) < count($sigAll)): ?>
-    <div class="flash flash-error">L'état des lieux a été modifié après une signature : elle ne correspond plus à cette version. Faites signer à nouveau.</div>
+    <div class="flash flash-error">
+        <strong>Les signatures ne correspondent plus à la version actuelle</strong> (le document a changé depuis la signature :
+        contenu, informations du logement, du locataire ou du bailleur…).
+        <?php foreach ($sigAll as $role => $sg): ?><br>• <?= e(Inspection::ROLES[$role] ?? $role) ?> : signé par <?= e($sg['signer_name']) ?> le <?= e(date('d/m/Y à H:i', strtotime($sg['signed_at']))) ?><?php endforeach; ?>
+        <?php if (Inspection::signedPdf($id)): ?><br><a href="<?= url('/edl/' . $id . '/document/pdf') ?>" target="_blank">📄 PDF signé archivé</a> pour comparer.<?php endif; ?>
+        <form method="post" action="<?= url('/edl/' . $id . '/signatures/revalider') ?>" class="mt"
+              onsubmit="return confirm('Confirmez-vous que l\'état des lieux n\'a pas changé sur le fond (pièces, états, relevés, clés) ? Les signatures existantes seront rattachées à la version actuelle, sans rien redemander au locataire.')">
+            <?= csrf_field() ?>
+            <button class="btn btn-primary btn-sm">✔ Rien n'a changé sur le fond : revalider les signatures</button>
+            <span class="small">Rien n'est redemandé au locataire. L'empreinte d'origine est conservée comme preuve.</span>
+        </form>
+    </div>
 <?php endif; ?>
 
 <div class="card">
