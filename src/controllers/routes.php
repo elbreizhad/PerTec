@@ -1066,6 +1066,38 @@ App::post('/baux/{id}/signatures/reset', function ($params) {
     redirect('/baux/' . (int) $params['id'] . '#signature');
 });
 
+// Le contrat a changé de forme, pas de fond : le bailleur rattache les signatures existantes à la version actuelle.
+App::post('/baux/{id}/signatures/revalider', function ($params) {
+    Auth::requireLogin();
+    csrf_check();
+    $n = LeaseSignature::revalidate((int) $params['id']);
+    flash($n ? 'Signatures revalidées : le bail est signé, rien n\'est redemandé au locataire (l\'empreinte d\'origine est conservée).' : 'Les signatures étaient déjà valables.');
+    redirect('/baux/' . (int) $params['id'] . '#signature');
+});
+
+// Bail signé hors de l'application (papier…) : déclaré par le bailleur, avec le scan éventuel.
+App::post('/baux/{id}/signe-hors-ligne', function ($params) {
+    Auth::requireLogin();
+    csrf_check();
+    $id = (int) $params['id'];
+    if (!Lease::find($id)) redirect('/baux');
+    $date = (string) post('signed_offline_date');
+    if (post('remove')) {
+        LeaseSignature::markOffline($id, null);
+        flash('Déclaration de signature retirée.');
+    } elseif (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+        flash('Indiquez la date de signature.', 'error');
+    } else {
+        try {
+            LeaseSignature::markOffline($id, $date, Demo::enabled() ? [] : ($_FILES['signed_pdf'] ?? []));
+            flash('Bail déclaré signé le ' . fdate($date) . '. Il apparaît comme signé, y compris dans l\'espace du locataire.');
+        } catch (RuntimeException $e) {
+            flash('Bail déclaré signé, mais le fichier n\'a pas été enregistré : ' . $e->getMessage(), 'error');
+        }
+    }
+    redirect('/baux/' . $id . '#signature');
+});
+
 App::get('/baux/{id}/bail-signe', function ($params) use ($sendFile) {
     Auth::requireLogin();
     $pdf = LeaseSignature::signedPdf((int) $params['id']);
@@ -1112,7 +1144,7 @@ App::get('/signature/{token}/contrat', function ($params) use ($publicLease) {
 App::get('/signature/{token}/pdf', function ($params) use ($publicLease, $sendFile) {
     $lease = $publicLease((string) $params['token']);
     $settings = Setting::all();
-    $signed = count(LeaseSignature::valid($lease, $settings)) === count(LeaseSignature::ROLES) ? LeaseSignature::signedPdf((int) $lease['id']) : null;
+    $signed = LeaseSignature::isSigned($lease, $settings) ? LeaseSignature::signedPdf((int) $lease['id']) : null;
     $data = $signed ? $signed['pdf'] : Pdf::renderDocument(LeaseSignature::template($lease), ['lease' => $lease, 'settings' => $settings]);
     $sendFile($data, 'application/pdf', ($signed ? 'bail-signe' : 'bail') . '.pdf', true);
 });
@@ -1303,7 +1335,7 @@ App::get('/locataire/bail/{id}', function ($params) use ($portalAccess, $sendFil
     $lease = TenantPortal::ownsLease($ids, (int) $params['id']);
     if (!$lease) { http_response_code(404); exit('Bail introuvable.'); }
     $settings = Setting::all();
-    $signed = count(LeaseSignature::valid($lease, $settings)) === count(LeaseSignature::ROLES) ? LeaseSignature::signedPdf((int) $lease['id']) : null;
+    $signed = LeaseSignature::isSigned($lease, $settings) ? LeaseSignature::signedPdf((int) $lease['id']) : null;
     $data = $signed ? $signed['pdf'] : Pdf::renderDocument(LeaseSignature::template($lease), ['lease' => $lease, 'settings' => $settings]);
     $sendFile($data, 'application/pdf', ($signed ? 'Bail-signe' : 'Bail') . '.pdf', true);
 });

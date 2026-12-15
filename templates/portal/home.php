@@ -19,7 +19,7 @@ $t0 = $tenants[0] ?? ['first_name' => '', 'last_name' => ''];
     $lid = (int) $l['id'];
     $payments = Payment::forLease($lid);
     $docs = PropertyDocument::current((int) $l['property_id']);
-    $signed = count(LeaseSignature::valid($l, $s)) === count(LeaseSignature::ROLES);
+    $signed = LeaseSignature::isSigned($l, $s);
     $adresse = trim(($l['address'] ?? '') . ', ' . ($l['postal_code'] ?? '') . ' ' . ($l['city'] ?? ''), ', ');
     $late = array_filter($payments, fn($p) => $p['status'] !== 'paid' && $p['due_date'] && $p['due_date'] < $today);
     $ph = Lease::phase($l);

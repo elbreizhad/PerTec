@@ -18,7 +18,7 @@ class Liasse
         $num = function () use (&$n): string { return sprintf('%02d', $n++); };
 
         // 1. Bail : version signée archivée si les deux parties ont signé cette version.
-        $signed = count(LeaseSignature::valid($lease, $settings)) === count(LeaseSignature::ROLES)
+        $signed = LeaseSignature::isSigned($lease, $settings)
             ? LeaseSignature::signedPdf((int) $lease['id']) : null;
         $files[] = [
             'name'  => $num() . ($signed ? '-Bail-signe.pdf' : '-Bail.pdf'),

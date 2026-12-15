@@ -37,5 +37,9 @@ $sigs = empty($forHash) ? LeaseSignature::valid($lease, $settings) : [];
         </tbody>
     </table>
     <p class="small">Empreinte numérique (SHA-256) du contrat signé :<br><span style="font-family:monospace;word-break:break-all"><?= e(reset($sigs)['doc_hash']) ?></span></p>
+    <?php foreach ($sigs as $sg): if (!empty($sg['revalidated_at'])): ?>
+    <p class="small">Signature de <?= e($sg['signer_name']) ?> rattachée à cette version du contrat par le bailleur le <?= e(date('d/m/Y', strtotime($sg['revalidated_at']))) ?>
+        (contrat inchangé sur le fond) — empreinte au moment de la signature : <span style="font-family:monospace;word-break:break-all"><?= e($sg['original_hash']) ?></span></p>
+    <?php endif; endforeach; ?>
 </div>
 <?php endif; ?>

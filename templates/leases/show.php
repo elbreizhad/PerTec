@@ -26,7 +26,7 @@ $checked    = Checklist::checkedKeys((int) $l['id']);
 $pct = $total > 0 ? round($done / $total * 100) : 0;
 ?>
 <?php
-$tabSigned = count(LeaseSignature::valid($l, $settings)) === count(LeaseSignature::ROLES);
+$tabSigned = LeaseSignature::isSigned($l, $settings);
 $tabDocIssues = count(PropertyDocument::issues((int) $l['property_id'], $l['signature_date'] ?: $l['start_date']));
 $tabInv = $l['lease_type'] === 'meuble' ? Inventory::progress(Inventory::rows($l)) : null;
 ?>
@@ -259,16 +259,31 @@ $tabInv = $l['lease_type'] === 'meuble' ? Inventory::progress(Inventory::rows($l
 <?php
 $sigAll    = LeaseSignature::forLease((int) $l['id']);
 $sigValid  = $sigAll ? LeaseSignature::valid($l, $settings) : [];
-$sigDone   = count($sigValid) === count(LeaseSignature::ROLES);
+$sigDone   = LeaseSignature::isSigned($l, $settings);
+$offline   = !empty($l['signed_offline_date']);
 $signedPdf = LeaseSignature::signedPdf((int) $l['id']);
 $sigLink   = $_SESSION['sign_link_' . (int) $l['id']] ?? null;
 $blocked   = $l['lease_type'] === 'meuble' && $issues['blocking'];
 ?>
 <h2>Signature du bail</h2>
 <div class="card">
-    <?php if ($sigAll && count($sigValid) < count($sigAll)): ?>
-        <div class="flash flash-error">Le bail a été modifié après signature : les signatures ne correspondent plus à la version actuelle.
-            <?= $signedPdf ? 'Le contrat signé précédent reste archivé.' : '' ?> Faites signer à nouveau.</div>
+    <?php if ($offline): ?>
+        <div class="flash flash-success">✔ Bail signé le <?= fdate($l['signed_offline_date']) ?> (signature hors application, déclarée par vous).
+            <form method="post" action="<?= url('/baux/'.$l['id'].'/signe-hors-ligne') ?>" class="inline-form" onsubmit="return confirm('Retirer la déclaration de signature ?')">
+                <?= csrf_field() ?><input type="hidden" name="remove" value="1"><button class="btn btn-sm">Retirer</button></form></div>
+    <?php elseif ($sigAll && count($sigValid) < count($sigAll)): ?>
+        <div class="flash flash-error">
+            <strong>Les signatures ne correspondent plus à la version actuelle du contrat</strong> (il a changé depuis la signature :
+            mise en page, informations du bien, du locataire ou du bailleur…).
+            <?php foreach ($sigAll as $role => $sg): ?><br>• <?= e(LeaseSignature::ROLES[$role] ?? $role) ?> : signé par <?= e($sg['signer_name']) ?> le <?= e(date('d/m/Y à H:i', strtotime($sg['signed_at']))) ?><?php endforeach; ?>
+            <?php if ($signedPdf): ?><br><a href="<?= url('/baux/'.$l['id'].'/bail-signe') ?>" target="_blank">📄 Voir le bail signé archivé</a> pour comparer.<?php endif; ?>
+            <form method="post" action="<?= url('/baux/'.$l['id'].'/signatures/revalider') ?>" class="mt"
+                  onsubmit="return confirm('Confirmez-vous que le contrat n\'a pas changé sur le fond (loyer, durée, conditions) ? Les signatures existantes seront rattachées à la version actuelle, sans rien redemander au locataire.')">
+                <?= csrf_field() ?>
+                <button class="btn btn-primary btn-sm">✔ Le contrat n'a pas changé sur le fond : revalider les signatures</button>
+                <span class="small">Rien n'est redemandé au locataire. L'empreinte d'origine est conservée comme preuve.</span>
+            </form>
+        </div>
     <?php endif; ?>
     <?php if ($sigValid && ($changed = LeaseSignature::changedSinceSignature($l, $settings))): ?>
         <div class="flash flash-success small">ℹ️ Modifié depuis la signature : <?= e(implode(', ', $changed)) ?>.
@@ -286,9 +301,10 @@ $blocked   = $l['lease_type'] === 'meuble' && $issues['blocking'];
                 <td><?= $label ?></td>
                 <td><?php if ($sg): ?>
                         <span class="badge badge-paid">Signé</span> par <?= e($sg['signer_name']) ?> le <?= e(date('d/m/Y à H:i', strtotime($sg['signed_at']))) ?>
+                    <?php elseif ($offline): ?><span class="badge badge-paid">Signé</span> hors application le <?= fdate($l['signed_offline_date']) ?>
                     <?php else: ?><span class="badge badge-pending">À signer</span><?php endif; ?></td>
                 <td class="right">
-                    <?php if (!$sg && !$blocked): ?>
+                    <?php if (!$sg && !$blocked && !$offline): ?>
                         <a class="btn btn-sm btn-primary" href="<?= url('/baux/'.$l['id'].'/signer/'.$role) ?>">
                             <?= $role === 'bailleur' ? '✍️ Signer' : '✍️ Faire signer sur cet appareil' ?></a>
                     <?php endif; ?>
@@ -324,6 +340,17 @@ $blocked   = $l['lease_type'] === 'meuble' && $issues['blocking'];
                 <?= csrf_field() ?><button class="btn btn-sm">Annuler les signatures</button></form>
         <?php endif; ?>
     </div>
+    <?php if (!$sigDone): ?>
+    <details class="mt">
+        <summary class="small"><strong>Bail déjà signé sur papier ou ailleurs ?</strong> Déclarez-le signé, sans rien demander au locataire.</summary>
+        <form method="post" action="<?= url('/baux/'.$l['id'].'/signe-hors-ligne') ?>" enctype="multipart/form-data" class="mt" style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end">
+            <?= csrf_field() ?>
+            <div class="field" style="margin:0"><label>Date de signature</label><input type="date" name="signed_offline_date" value="<?= e($l['signature_date'] ?: $l['start_date']) ?>" required></div>
+            <div class="field" style="margin:0"><label>Bail signé scanné (PDF, facultatif)</label><input type="file" name="signed_pdf" accept="application/pdf"></div>
+            <button class="btn btn-primary">Déclarer le bail signé</button>
+        </form>
+    </details>
+    <?php endif; ?>
     <p class="small muted mt">Signature électronique simple (art. 1366-1367 du Code civil) : date, heure, adresse IP, navigateur et
         empreinte du contrat sont enregistrés comme preuve. Le PDF signé est archivé dès que les deux parties ont signé.</p>
 </div>

@@ -199,6 +199,65 @@ class LeaseSignature
         }
     }
 
+    /**
+     * Bail signé ? Signatures électroniques valables des deux parties, ou bail déclaré
+     * signé hors de l'application (papier…) par le bailleur.
+     */
+    public static function isSigned(array $lease, array $settings): bool
+    {
+        return !empty($lease['signed_offline_date']) || count(self::valid($lease, $settings)) === count(self::ROLES);
+    }
+
+    /** Le locataire a-t-il signé (électroniquement ou hors application) ? */
+    public static function tenantSigned(array $lease, array $settings): bool
+    {
+        return !empty($lease['signed_offline_date']) || isset(self::valid($lease, $settings)['locataire']);
+    }
+
+    /**
+     * Le bailleur confirme que le contrat n'a pas changé sur le fond : les signatures existantes
+     * sont rattachées à la version actuelle (l'empreinte d'origine est conservée pour la preuve).
+     * Aucune nouvelle signature n'est demandée au locataire.
+     * @return int nombre de signatures revalidées
+     */
+    public static function revalidate(int $leaseId): int
+    {
+        $lease = Lease::find($leaseId);
+        if (!$lease || !self::forLease($leaseId)) return 0;
+        $settings = Setting::all();
+        // Les informations actuelles (bien, locataire, bailleur) sont figées dans cette version.
+        self::storeSnapshot($leaseId, null);
+        $lease['contract_snapshot'] = null;
+        self::storeSnapshot($leaseId, self::snapshot($lease, $settings));
+        $lease = Lease::find($leaseId);
+        $hash = self::contractHash($lease, $settings);
+        $n = 0;
+        foreach (self::forLease($leaseId) as $sg) {
+            if (hash_equals($sg['doc_hash'], $hash)) continue;
+            Database::query(
+                'UPDATE lease_signatures SET original_hash = COALESCE(original_hash, doc_hash), doc_hash = ?, revalidated_at = NOW() WHERE id = ?',
+                [$hash, $sg['id']]
+            );
+            $n++;
+        }
+        if (count(self::forLease($leaseId)) === count(self::ROLES) && !self::signedPdf($leaseId)) self::archive($lease, $settings);
+        return $n;
+    }
+
+    /** Bail signé hors application : date (null pour retirer) et, éventuellement, le scan du bail signé. */
+    public static function markOffline(int $leaseId, ?string $date, array $file = []): void
+    {
+        Database::update('leases', ['signed_offline_date' => $date], 'id = :id', ['id' => $leaseId]);
+        if ($date === null || (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return;
+        if ((int) $file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file((string) $file['tmp_name'])) {
+            throw new RuntimeException('Le fichier n\'a pas été reçu (taille maximale : ' . ini_get('upload_max_filesize') . ').');
+        }
+        $pdf = (string) file_get_contents($file['tmp_name']);
+        if (!str_starts_with($pdf, '%PDF')) throw new RuntimeException('Le bail signé doit être un fichier PDF.');
+        Database::query('DELETE FROM lease_signed_pdf WHERE lease_id = ?', [$leaseId]);
+        Database::insert('lease_signed_pdf', ['lease_id' => $leaseId, 'pdf' => $pdf, 'sha256' => hash('sha256', $pdf)]);
+    }
+
     /** Annule toutes les signatures (pour faire signer une nouvelle version). Le PDF archivé est conservé. */
     public static function reset(int $leaseId): void
     {

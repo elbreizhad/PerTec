@@ -119,10 +119,10 @@ class TenantPortal
 
         // --- Avant l'entrée dans le logement ---
         $before = [];
-        $leaseSigned = isset(LeaseSignature::valid($lease, $settings)['locataire']);
+        $leaseSigned = LeaseSignature::tenantSigned($lease, $settings);
         $blocked = $lease['lease_type'] === 'meuble' && Lease::contractIssues($lease, $settings)['blocking'];
         $before[] = ['label' => 'Signer le bail', 'done' => $leaseSigned,
-            'hint' => $leaseSigned ? 'Votre signature est enregistrée.' : ($blocked ? 'Le bail est en cours de préparation par votre bailleur.' : 'Lisez le contrat et signez-le en ligne.'),
+            'hint' => $leaseSigned ? (!empty($lease['signed_offline_date']) ? 'Bail signé le ' . fdate($lease['signed_offline_date']) . '.' : 'Votre signature est enregistrée.') : ($blocked ? 'Le bail est en cours de préparation par votre bailleur.' : 'Lisez le contrat et signez-le en ligne.'),
             'url' => !$leaseSigned && !$blocked ? '/locataire/bail/' . $lease['id'] . '/signer' : null, 'button' => 'Signer mon bail',
             'view' => $leaseSigned ? '/locataire/bail/' . $lease['id'] : null, 'viewLabel' => 'Voir mon bail', 'blank' => true];
 
