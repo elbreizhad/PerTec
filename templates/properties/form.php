@@ -20,8 +20,12 @@ $chips = function (string $target, array $items): string {
 };
 /** Marque « obligatoire dans le bail ». */
 $req = '<span class="req-badge" title="Mention obligatoire du bail">bail</span>';
-$docs = $isEdit ? Property::checklist($p) : [];
-$docs = array_values(array_filter($docs, fn($c) => $c['step'] === 6));
+// Documents déjà déposés (le plus récent de chaque type).
+$docTypes = PropertyDocument::types();
+$current = [];
+if ($isEdit) foreach (PropertyDocument::current((int) $p['id']) as $d) if ($d['doc_type'] !== 'autre') $current[$d['doc_type']] = $d;
+$others = $isEdit ? array_values(array_filter(PropertyDocument::current((int) $p['id']), fn($d) => $d['doc_type'] === 'autre')) : [];
+$rules = Property::documentRules((string) ($p['construction_period'] ?? ''), ($p['legal_regime'] ?? '') === 'copropriete');
 $warnings = $isEdit ? Property::warnings($p) : [];
 ?>
 <div class="page-head">
@@ -32,7 +36,7 @@ $warnings = $isEdit ? Property::warnings($p) : [];
     <a href="<?= $isEdit ? url('/biens/'.$p['id']) : url('/biens') ?>" class="btn">Annuler</a>
 </div>
 
-<form method="post" action="<?= $action ?>" class="wizard" id="wizard">
+<form method="post" action="<?= $action ?>" class="wizard" id="wizard" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <input type="hidden" name="_step" value="1">
 
@@ -219,24 +223,61 @@ $warnings = $isEdit ? Property::warnings($p) : [];
     </fieldset>
     </section>
 
-    <!-- 6. Vérification -->
+    <!-- 6. Documents à remettre au locataire -->
     <section class="wiz-step" id="etape-6" data-step="6">
     <fieldset>
-        <legend>6. Vérification</legend>
+        <legend>6. Documents à remettre au locataire</legend>
+        <p class="hint" style="margin-top:0">Diagnostics et documents joints au bail (dossier de diagnostic technique, art. 3-3 de la loi du 6 juillet 1989).
+            Ils sont ajoutés automatiquement au dossier du locataire et à son espace. PDF, JPG ou PNG — <?= e(ini_get('upload_max_filesize')) ?> maximum par fichier.
+            La liste s'adapte à la période de construction et au régime de l'immeuble (étape 1).</p>
+        <div class="doc-rows" data-home>
+        <?php foreach ($rules + ['autre' => 'si_concerne'] as $type => $rule):
+            [$label, $help, , $months] = $docTypes[$type];
+            $d = $current[$type] ?? null;
+            $exp = $d ? PropertyDocument::expiry($d) : null;
+            $expired = $exp !== null && $exp < date('Y-m-d');
+            $valid = $d && !$expired;
+            $base = ['dpe' => 'obligatoire', 'erp' => 'obligatoire', 'notice' => 'obligatoire'][$type] ?? 'si_concerne'; ?>
+            <div class="doc-row" data-doc="<?= e($type) ?>" data-rule="<?= e((string) $rule) ?>" data-valid="<?= $valid ? '1' : '0' ?>">
+                <div class="doc-row-head">
+                    <span class="doc-state"><?= $valid ? '✔' : '✘' ?></span>
+                    <div class="doc-row-title">
+                        <strong><?= e($type === 'autre' ? 'Autre document (facultatif)' : $label) ?></strong>
+                        <span class="doc-badge"><?= $rule === 'obligatoire' ? 'obligatoire' : ($rule === null ? 'non concerné' : 'si concerné') ?></span>
+                        <div class="small muted"><?= e($help) ?></div>
+                        <?php if ($d): ?>
+                            <div class="small">Déposé : <a href="<?= url('/biens/' . $p['id'] . '/documents/' . $d['id']) ?>" target="_blank"><?= e($d['filename']) ?></a>
+                                <?= $d['doc_date'] ? ' — du ' . fdate($d['doc_date']) : '' ?>
+                                <?php if ($exp): ?> — <span class="badge badge-<?= $expired ? 'late' : 'paid' ?>"><?= $expired ? 'expiré le ' : 'valable jusqu\'au ' ?><?= fdate($exp) ?></span><?php endif; ?></div>
+                        <?php endif; ?>
+                        <?php if ($type === 'autre' && $others): ?>
+                            <div class="small">Déjà déposés : <?php foreach ($others as $i => $o): ?><?= $i ? ', ' : '' ?><a href="<?= url('/biens/' . $p['id'] . '/documents/' . $o['id']) ?>" target="_blank"><?= e(PropertyDocument::label($o)) ?></a><?php endforeach; ?></div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <div class="doc-row-inputs"<?= $type !== 'autre' && !$valid ? ' data-need="' . e($label) . ' (document à déposer)"' : '' ?>>
+                    <?php if ($type === 'autre'): ?>
+                        <input name="doc_title[autre]" placeholder="Intitulé (ex. attestation d'entretien chaudière)">
+                    <?php endif; ?>
+                    <label class="doc-file"><span><?= $d ? 'Remplacer' : 'Choisir le fichier' ?></span>
+                        <input type="file" name="doc_file[<?= e($type) ?>]" accept="application/pdf,image/jpeg,image/png"></label>
+                    <?php if ($months): ?>
+                        <label class="doc-date small">Date du diagnostic <input type="date" name="doc_date[<?= e($type) ?>]"></label>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endforeach; ?>
+        </div>
+        <?php if ($isEdit): ?><p class="small muted">Tous les documents (y compris les anciennes versions) : <a href="<?= url('/biens/' . $p['id']) ?>#documents">onglet « Documents légaux »</a>.</p><?php endif; ?>
+    </fieldset>
+    </section>
+
+    <!-- 7. Vérification -->
+    <section class="wiz-step" id="etape-7" data-step="7">
+    <fieldset>
+        <legend>7. Vérification</legend>
         <div id="wiz-recap"></div>
         <?php foreach ($warnings as $w): ?><div class="flash flash-error">⚠️ <?= e($w) ?></div><?php endforeach; ?>
-        <?php if ($isEdit && $docs): ?>
-            <h4 style="margin:1rem 0 .4rem">Documents à remettre au locataire</h4>
-            <div class="tasks">
-                <?php foreach ($docs as $c): ?>
-                    <div class="task <?= $c['ok'] ? 'task-ok' : 'task-ko' ?>"><span class="task-ico"><?= $c['ok'] ? '✔' : '✘' ?></span>
-                        <div class="task-body"><?= e($c['label']) ?><?php if (!$c['required']): ?> <span class="muted small">(si concerné)</span><?php endif; ?><?php if ($c['hint']): ?><br><span class="small muted"><?= e($c['hint']) ?></span><?php endif; ?></div></div>
-                <?php endforeach; ?>
-            </div>
-            <p class="small"><a href="<?= url('/biens/' . $p['id'] . '#documents') ?>">Déposer les documents →</a></p>
-        <?php elseif (!$isEdit): ?>
-            <p class="small muted">Après la création, déposez les diagnostics (DPE, état des risques, notice d'information…) dans l'onglet « Documents légaux » du bien.</p>
-        <?php endif; ?>
         <div class="field mt"><label>Notes</label><textarea name="notes"><?= $val('notes') ?></textarea></div>
     </fieldset>
     </section>
@@ -266,6 +307,7 @@ $warnings = $isEdit ? Property::warnings($p) : [];
         return ['parking', 'terrain', 'local commercial'].indexOf(document.getElementById('prop-type').value) < 0;
     }
     function filled(field) {
+        if (field.closest('.doc-row')) { var fi = field.querySelector('input[type=file]'); return !!(fi && fi.files && fi.files.length); }
         var els = field.querySelectorAll('input,select,textarea');
         for (var i = 0; i < els.length; i++) {
             var el = els[i];
@@ -276,13 +318,38 @@ $warnings = $isEdit ? Property::warnings($p) : [];
     }
     function relevant(field) {
         if (field.closest('[data-home]') && !isHome()) return false;
+        var row = field.closest('.doc-row');
+        if (row) return row.getAttribute('data-rule') === 'obligatoire';
         if (field.hasAttribute('data-rent-ref') && document.getElementById('rent-control').value !== '1') return false;
         return true;
     }
     function missing(step) {
         return [].slice.call((step || form).querySelectorAll('[data-need]')).filter(function (f) { return relevant(f) && !filled(f); });
     }
+    // Documents à fournir selon la période de construction et le régime de l'immeuble (cf. Property::documentRules).
+    function docRules() {
+        var period = form.querySelector('[name=construction_period]').value;
+        var copro = form.querySelector('[name=legal_regime]').value === 'copropriete';
+        var before97 = ['avant_1949', '1949_1974', '1975_1989'].indexOf(period) >= 0;
+        var rules = { dpe: 'obligatoire', erp: 'obligatoire', notice: 'obligatoire',
+            crep: period === 'avant_1949' ? 'obligatoire' : '',
+            amiante: before97 ? 'obligatoire' : (period === '1990_2005' || period === '' ? 'si_concerne' : ''),
+            electricite: 'si_concerne', gaz: 'si_concerne', copro: copro ? 'si_concerne' : '', bruit: 'si_concerne', autre: 'si_concerne' };
+        form.querySelectorAll('.doc-row').forEach(function (row) {
+            var r = rules[row.getAttribute('data-doc')] || '';
+            row.setAttribute('data-rule', r);
+            row.classList.toggle('doc-na', r === '');
+            row.querySelector('.doc-badge').textContent = r === 'obligatoire' ? 'obligatoire' : (r ? 'si concerné' : 'non concerné');
+            var fi = row.querySelector('input[type=file]'), chosen = fi.files && fi.files.length;
+            var ok = chosen || row.getAttribute('data-valid') === '1';
+            row.classList.toggle('doc-ok', !!ok);
+            row.classList.toggle('doc-ko', !ok && r === 'obligatoire');
+            row.querySelector('.doc-state').textContent = ok ? '✔' : (r === 'obligatoire' ? '✘' : '–');
+            row.querySelector('.doc-file span').textContent = chosen ? '📎 ' + fi.files[0].name : (row.getAttribute('data-valid') === '1' || row.querySelector('a') ? 'Remplacer' : 'Choisir le fichier');
+        });
+    }
     function refresh() {
+        docRules();
         form.querySelectorAll('[data-home]').forEach(function (el) { el.hidden = !isHome(); });
         form.querySelectorAll('[data-rent-ref]').forEach(function (el) { el.hidden = document.getElementById('rent-control').value !== '1'; });
         steps.forEach(function (s, i) {
@@ -294,9 +361,9 @@ $warnings = $isEdit ? Property::warnings($p) : [];
         });
         var all = missing(), box = document.getElementById('wiz-recap');
         if (!all.length) {
-            box.innerHTML = '<div class="flash flash-success">✔ Toutes les mentions obligatoires du bail sont renseignées.</div>';
+            box.innerHTML = '<div class="flash flash-success">✔ Toutes les mentions obligatoires du bail et les documents obligatoires sont renseignés.</div>';
         } else {
-            var h = '<p><strong>' + all.length + ' mention(s) obligatoire(s) du bail à compléter</strong> (vous pouvez enregistrer et y revenir plus tard) :</p><div class="tasks">';
+            var h = '<p><strong>' + all.length + ' élément(s) obligatoire(s) à compléter</strong> (vous pouvez enregistrer et y revenir plus tard) :</p><div class="tasks">';
             all.forEach(function (f) {
                 var st = f.closest('.wiz-step').getAttribute('data-step');
                 h += '<div class="task task-ko"><span class="task-ico">✘</span><div class="task-body">' + f.getAttribute('data-need').replace(/</g, '&lt;') + ' — <a href="#etape-' + st + '" data-goto="' + st + '">étape ' + st + '</a></div></div>';

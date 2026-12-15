@@ -38,7 +38,8 @@ class Property
         3 => 'Énergie et compteurs',
         4 => 'Achat et financement',
         5 => 'Charges et fiscalité',
-        6 => 'Vérification',
+        6 => 'Documents',
+        7 => 'Vérification',
     ];
 
     /** Libellé d'une valeur de liste (ou la valeur brute). */
@@ -90,20 +91,43 @@ class Property
         $copro = ($p['legal_regime'] ?? '') === 'copropriete';
         $add(5, 'Assurance propriétaire non occupant (PNO)', $n('insurance_year'), $copro, $copro ? 'Obligatoire en copropriété (loi ALUR).' : 'Recommandée.');
 
-        // Documents à remettre au locataire (dossier de diagnostic technique).
+        // Documents à remettre au locataire (dossier de diagnostic technique) : présents et en cours de validité.
         if (!empty($p['id']) && $isHome) {
             $have = [];
-            foreach (PropertyDocument::current((int) $p['id']) as $d) $have[$d['doc_type']] = true;
-            $types = PropertyDocument::types();
-            foreach (['dpe', 'erp', 'notice'] as $t) $add(6, $types[$t][0], isset($have[$t]), true, 'Onglet « Documents légaux » du bien.');
-            $period = (string) ($p['construction_period'] ?? '');
-            if ($period === 'avant_1949') $add(6, $types['crep'][0], isset($have['crep']), true, 'Logement construit avant 1949.');
-            if (in_array($period, ['avant_1949', '1949_1974', '1975_1989'], true)) {
-                $add(6, $types['amiante'][0], isset($have['amiante']), true, 'Permis de construire antérieur au 1er juillet 1997.');
+            foreach (PropertyDocument::current((int) $p['id']) as $d) {
+                $exp = PropertyDocument::expiry($d);
+                $have[$d['doc_type']] = $exp === null || $exp >= date('Y-m-d');
             }
-            if ($copro) $add(6, $types['copro'][0], isset($have['copro']), false, 'Extraits concernant la destination de l\'immeuble, la jouissance et l\'usage des parties privatives et communes.');
+            $types = PropertyDocument::types();
+            $period = (string) ($p['construction_period'] ?? '');
+            foreach (self::documentRules($period, $copro) as $t => $rule) {
+                if ($rule === null) continue;
+                $ok = $have[$t] ?? false;
+                $hint = isset($have[$t]) && !$have[$t] ? 'Document expiré : à renouveler.' : $types[$t][1];
+                $add(6, $types[$t][0], $ok, $rule === 'obligatoire', $hint);
+            }
         }
         return $out;
+    }
+
+    /**
+     * Documents à remettre au locataire selon le logement :
+     * type => 'obligatoire' | 'si_concerne' | null (non concerné).
+     */
+    public static function documentRules(string $period, bool $copro): array
+    {
+        $before97 = in_array($period, ['avant_1949', '1949_1974', '1975_1989'], true);
+        return [
+            'dpe'         => 'obligatoire',
+            'erp'         => 'obligatoire',
+            'notice'      => 'obligatoire',
+            'crep'        => $period === 'avant_1949' ? 'obligatoire' : null,
+            'amiante'     => $before97 ? 'obligatoire' : ($period === '1990_2005' || $period === '' ? 'si_concerne' : null),
+            'electricite' => 'si_concerne',
+            'gaz'         => 'si_concerne',
+            'copro'       => $copro ? 'si_concerne' : null,
+            'bruit'       => 'si_concerne',
+        ];
     }
 
     /** Alertes réglementaires (performance énergétique, décence). */

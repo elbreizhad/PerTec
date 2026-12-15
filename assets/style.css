@@ -379,3 +379,25 @@ td.row-act{width:40px;padding-left:0;padding-right:.4rem}
   .wiz-bar{flex-wrap:nowrap}
   .wiz-bar .btn{padding:.55rem .75rem;font-size:.85rem;white-space:nowrap}
 }
+/* Configurateur : documents à remettre au locataire */
+.doc-rows{display:grid;gap:.5rem}
+.doc-row{border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;display:flex;gap:.8rem;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.doc-row.doc-na{display:none}
+.doc-row.doc-ok{border-color:#a7f3d0;background:#f0fdf9}
+.doc-row.doc-ko{border-color:#fecaca}
+.doc-row-head{display:flex;gap:.7rem;align-items:flex-start;flex:1 1 320px;min-width:0}
+.doc-state{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:#cbd5e1}
+.doc-ok .doc-state{background:var(--green)}
+.doc-ko .doc-state{background:var(--red)}
+.doc-badge{display:inline-block;font-size:.68rem;font-weight:700;text-transform:uppercase;border-radius:6px;padding:.05rem .35rem;background:var(--bg);color:var(--muted);margin-left:.3rem;vertical-align:middle}
+.doc-row[data-rule=obligatoire] .doc-badge{background:#fef2f2;color:#991b1b}
+.doc-row-inputs{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;flex:0 1 auto}
+.doc-file{position:relative;margin:0;display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--white);border-radius:9px;padding:.45rem .75rem;font-size:.85rem;font-weight:600;cursor:pointer;max-width:240px}
+.doc-file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.doc-file:focus-within{outline:2px solid var(--navy);outline-offset:2px}
+.doc-date{display:flex;align-items:center;gap:.35rem;margin:0;font-weight:500}
+.doc-date input{width:auto}
+.doc-row-inputs input[name^=doc_title]{width:240px}
+@media (max-width:720px){.doc-row-inputs{width:100%}.doc-file{max-width:none;flex:1}.doc-row-inputs input[name^=doc_title]{width:100%}}
+.doc-row[data-doc=autre] .doc-badge{display:none}

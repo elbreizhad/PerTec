@@ -51,10 +51,9 @@ $tabCosts = count(PropertyCost::forProperty((int) $p['id'], (int) ($_GET['annee'
     <?php if ($cfgMissing): ?>
     <p class="small muted" style="margin:0 0 .3rem">À renseigner pour un bail conforme :</p>
     <div class="tasks">
-        <?php foreach ($cfgMissing as $c):
-            $href = $c['step'] === 6 ? '#documents' : url('/biens/'.$p['id'].'/edit#etape-' . $c['step']); ?>
+        <?php foreach ($cfgMissing as $c): ?>
             <div class="task task-ko"><span class="task-ico">✘</span>
-                <div class="task-body"><a href="<?= $c['step'] === 6 ? url('/biens/'.$p['id']) . '#documents' : $href ?>"<?= $c['step'] === 6 ? ' data-tab-link="documents"' : '' ?>><strong><?= e($c['label']) ?></strong></a><?php if ($c['hint']): ?><span class="small"><?= e($c['hint']) ?></span><?php endif; ?></div></div>
+                <div class="task-body"><a href="<?= url('/biens/'.$p['id'].'/edit#etape-' . $c['step']) ?>"><strong><?= e($c['label']) ?></strong></a><?php if ($c['hint']): ?><span class="small"><?= e($c['hint']) ?></span><?php endif; ?></div></div>
         <?php endforeach; ?>
     </div>
     <?php endif; ?>

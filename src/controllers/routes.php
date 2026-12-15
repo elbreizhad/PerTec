@@ -236,11 +236,38 @@ App::get('/biens/new', function () {
     view('properties/form', ['property' => null]);
 });
 
-App::post('/biens', function () {
+/**
+ * Configurateur : envoi trop lourd pour le serveur (post_max_size) → le formulaire arrive vide.
+ * On prévient au lieu d'afficher « jeton invalide ».
+ */
+$guardUploadSize = function (string $back): void {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !$_POST && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        flash('Envoi trop volumineux pour le serveur (' . ini_get('post_max_size') . ' maximum au total) : rien n\'a été enregistré. Déposez les documents en plusieurs fois.', 'error');
+        redirect($back);
+    }
+};
+
+/** Documents déposés dans l'étape « Documents » du configurateur. */
+$storeWizardDocs = function (int $id): void {
+    $files = $_FILES['doc_file'] ?? [];
+    $sent = array_filter((array) ($files['error'] ?? []), fn($e) => (int) $e !== UPLOAD_ERR_NO_FILE);
+    if (!$sent) return;
+    if (Demo::enabled()) {
+        flash('Mode démo : le dépôt de fichiers est désactivé.', 'error');
+        return;
+    }
+    [$saved, $errors] = PropertyDocument::storeMany($id, $files, (array) ($_POST['doc_date'] ?? []), (array) ($_POST['doc_title'] ?? []));
+    if ($saved) flash($saved . ' document' . ($saved > 1 ? 's' : '') . ' ajouté' . ($saved > 1 ? 's' : '') . ' au dossier du locataire.');
+    foreach ($errors as $err) flash('Document non ajouté — ' . $err, 'error');
+};
+
+App::post('/biens', function () use ($guardUploadSize, $storeWizardDocs) {
     Auth::requireLogin();
+    $guardUploadSize('/biens/new');
     csrf_check();
     $id = Property::create(Property::fromRequest());
     flash('Bien créé.');
+    $storeWizardDocs($id);
     redirect('/biens/' . $id);
 });
 
@@ -262,12 +289,15 @@ App::get('/biens/{id}/edit', function ($params) {
     view('properties/form', ['property' => $property]);
 });
 
-App::post('/biens/{id}', function ($params) {
+App::post('/biens/{id}', function ($params) use ($guardUploadSize, $storeWizardDocs) {
     Auth::requireLogin();
-    csrf_check();
     $id = (int) $params['id'];
+    $guardUploadSize('/biens/' . $id . '/edit#etape-6');
+    csrf_check();
+    if (!Property::find($id)) redirect('/biens');
     Property::update($id, Property::fromRequest());
     flash('Bien mis à jour.');
+    $storeWizardDocs($id);
     redirect('/biens/' . $id);
 });
 

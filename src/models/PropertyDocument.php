@@ -102,6 +102,33 @@ class PropertyDocument
         ]);
     }
 
+    /**
+     * Dépôt de plusieurs documents depuis le configurateur du bien
+     * (champs doc_file[type], doc_date[type], doc_title[type]).
+     * @return array [nombre enregistré, messages d'erreur]
+     */
+    public static function storeMany(int $propertyId, array $files, array $dates, array $titles): array
+    {
+        $saved = 0;
+        $errors = [];
+        foreach (array_keys(self::types()) as $type) {
+            $err = (int) ($files['error'][$type] ?? UPLOAD_ERR_NO_FILE);
+            if ($err === UPLOAD_ERR_NO_FILE) continue;
+            $file = [
+                'name' => $files['name'][$type] ?? '', 'tmp_name' => $files['tmp_name'][$type] ?? '',
+                'size' => $files['size'][$type] ?? 0, 'error' => $err,
+            ];
+            $date = trim((string) ($dates[$type] ?? ''));
+            try {
+                self::store($propertyId, $type, (string) ($titles[$type] ?? ''), preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) ? $date : null, $file);
+                $saved++;
+            } catch (RuntimeException $e) {
+                $errors[] = self::types()[$type][0] . ' : ' . $e->getMessage();
+            }
+        }
+        return [$saved, $errors];
+    }
+
     public static function delete(int $id): void
     {
         Database::query('DELETE FROM property_documents WHERE id = ?', [$id]);
