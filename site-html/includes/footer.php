@@ -21,6 +21,7 @@
             <li><a href="/secteurs/centre-formation-securite">Site pour centre de formation</a></li>
             <li><a href="/sur-mesure">Projets sur mesure</a></li>
             <li><a href="/tarifs">Tarifs</a></li>
+            <li><a href="/simulateur">Simulateur de prix</a></li>
             <li><a href="/realisations">Réalisations</a></li>
             <li><a href="/secteurs/">Tous les secteurs</a></li>
           </ul>

@@ -34,7 +34,8 @@ $url = 'https://pertec.fr';
 <?php endforeach; ?>
 - Location : engagement <?= $tarifs['formule']['engagement'] ?> mois, sans frais de création. <?= $tarifs['location']['apres'] ?>
 
-- Achat : paiement unique, puis maintenance <?= $tarifs['maintenance']['mensuel'] ?> €/mois obligatoire pendant <?= $tarifs['maintenance']['minimum'] ?> mois, résiliable ensuite.
+- Achat : paiement unique (<?= $tarifs['achat']['acompte'] ?> % à la commande), puis maintenance obligatoire pendant <?= $tarifs['maintenance']['minimum'] ?> mois, résiliable ensuite : <?php foreach ($tarifs['maintenance']['niveaux'] as $n): ?><?= $n['label'] ?> <?= $n['mensuel'] ?> €/mois (e-commerce <?= $n['ecommerce'] ?> €) ; <?php endforeach; ?><?= $tarifs['maintenance']['sans_hebergement'] ?> € de moins par mois si le client garde son propre hébergeur.
+- Simulateur de prix en ligne : <?= $url ?>/simulateur
 - Inclus : design sur mesure adapté au mobile, rédaction des textes, référencement local, nom de domaine, hébergement, sécurité, sauvegardes, modifications sous 48 h.
 - <?= $tarifs['config']['tva_mention'] ?>.
 

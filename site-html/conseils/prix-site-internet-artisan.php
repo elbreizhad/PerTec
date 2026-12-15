@@ -173,7 +173,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <div class="article-price glass"><span><?= htmlspecialchars($formules['complet']['label']) ?></span><strong><?= $complet ?> €/mois</strong><small>jusqu'à 15 pages + pages villes · soit <?= $total3ans($complet) ?> € sur 3 ans</small></div>
           <div class="article-price glass"><span><?= htmlspecialchars($formules['ecommerce']['label']) ?></span><strong><?= $ecommerce ?> €/mois</strong><small>boutique en ligne · soit <?= $total3ans($ecommerce) ?> € sur 3 ans</small></div>
         </div>
-        <p>L'abonnement inclut l'hébergement, le nom de domaine, les mises à jour, les sauvegardes et vos modifications faites sous 48 h. Après les 24 mois, l'abonnement continue au même tarif sans engagement, ou le site vous est transféré. Le site peut aussi être acheté en une fois, à partir de <strong><?= number_format($formules['vitrine']['achat'], 0, ',', ' ') ?> €</strong> plus <?= $maintenance ?> €/mois de maintenance.</p>
+        <p>L'abonnement inclut l'hébergement, le nom de domaine, les mises à jour, les sauvegardes et vos modifications faites sous 48 h. Après les 24 mois, l'abonnement continue au même tarif sans engagement, ou le site vous est transféré. Le site peut aussi être acheté en une fois, à partir de <strong><?= number_format($formules['vitrine']['achat'], 0, ',', ' ') ?> €</strong> plus une maintenance dès <?= $maintenance ?> €/mois. Pour votre cas précis, le <a href="/simulateur">simulateur de prix</a> fait le calcul en location et à l'achat.</p>
         <p>Pour comparer les formules, voyez <a href="/tarifs">la page Tarifs</a> ; pour un prix précis, décrivez-moi votre projet et je vous réponds sous 24 h.</p>
 
         <h2>Questions fréquentes</h2>

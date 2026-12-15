@@ -8,6 +8,8 @@ $tarifs = require __DIR__ . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
 $engagement = $tarifs['formule']['engagement'];
 $maintenance = $tarifs['maintenance'];
+$niveaux = $maintenance['niveaux'];
+$acompte = $tarifs['achat']['acompte'];
 $euros = fn(int $n) => number_format($n, 0, ',', ' ');
 
 $pageTitle = 'Tarifs création site internet | Dès ' . $formules['vitrine']['mensuel'] . ' €/mois ou à l\'achat | Pertec';
@@ -45,7 +47,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="pricing-unit">€/mois</span>
           </div>
           <p class="pricing-engagement">Location, engagement <?= $engagement ?> mois</p>
-          <p class="pricing-achat">ou <strong><?= $euros($formule['achat']) ?> €</strong> à l'achat<br>+ maintenance <?= $maintenance['mensuel'] ?> €/mois</p>
+          <p class="pricing-achat">ou <strong><?= $euros($formule['achat']) ?> €</strong> à l'achat<br>+ maintenance dès <?= $id === 'ecommerce' ? $niveaux['essentielle']['ecommerce'] : $maintenance['mensuel'] ?> €/mois</p>
           <a href="/contact" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Demander un devis</a>
         </div>
         <?php endforeach; ?>
@@ -54,6 +56,12 @@ require_once __DIR__ . '/includes/header.php';
       <p class="pricing-note" data-animate>
         <small style="color: var(--gray-500);"><?= htmlspecialchars($tarifs['config']['tva_mention']) ?></small>
       </p>
+
+      <a class="simu-banniere" href="/simulateur" data-animate>
+        <span class="simu-banniere-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg></span>
+        <span><strong>Calculez votre prix exact</strong>Formule, options, location ou achat : le simulateur fait le calcul et compare les deux sur 3 ans.</span>
+        <span class="simu-banniere-fleche" aria-hidden="true">→</span>
+      </a>
     </div>
   </section>
 
@@ -79,8 +87,9 @@ require_once __DIR__ . '/includes/header.php';
           <h3>💰 Achat</h3>
           <p>Vous payez votre site une fois, il vous appartient dès sa mise en ligne.</p>
           <ul>
-            <li>Paiement unique, à partir de <?= $euros($formules['vitrine']['achat']) ?> €</li>
-            <li>Maintenance <?= $maintenance['mensuel'] ?> €/mois, <?= $maintenance['minimum'] ?> mois minimum : <?= htmlspecialchars(lcfirst($maintenance['description'])) ?></li>
+            <li>Paiement unique, à partir de <?= $euros($formules['vitrine']['achat']) ?> € : <?= $acompte ?> % à la commande, le solde à la mise en ligne</li>
+            <li>Maintenance au choix, <?= $maintenance['minimum'] ?> mois minimum : <strong><?= htmlspecialchars($niveaux['essentielle']['label']) ?></strong> à <?= $niveaux['essentielle']['mensuel'] ?> €/mois (<?= htmlspecialchars(lcfirst($maintenance['description'])) ?> Modifications à <?= $maintenance['heure'] ?> €/h) ou <strong><?= htmlspecialchars($niveaux['serenite']['label']) ?></strong> à <?= $niveaux['serenite']['mensuel'] ?> €/mois (avec 1 h de modifications par mois). E-commerce : <?= $niveaux['essentielle']['ecommerce'] ?> € ou <?= $niveaux['serenite']['ecommerce'] ?> €/mois</li>
+            <li>Vous avez déjà un hébergeur ? La maintenance se fait aussi sur votre hébergement, <?= $maintenance['sans_hebergement'] ?> € de moins par mois</li>
             <li>Ensuite, maintenance résiliable avec un mois de préavis : vous récupérez alors les fichiers de votre site</li>
           </ul>
         </div>
@@ -89,7 +98,7 @@ require_once __DIR__ . '/includes/header.php';
   </section>
 
   <!-- Comparateur -->
-  <section>
+  <section id="comparatif" style="scroll-margin-top: 80px;">
     <div class="container">
       <div class="section-header">
         <h2 class="section-title" data-animate>Comparez les <span class="gradient-text">formules</span></h2>
@@ -161,7 +170,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <div class="section-header">
         <h2 class="section-title" data-animate>Compléter le <span class="gradient-text">Site Vitrine ou le Site Pro</span></h2>
-        <p class="section-subtitle" data-animate>Besoin d'un seul élément de la formule du dessus ? Ajoutez-le à la carte. Au-delà de deux ou trois options, la formule du dessus revient moins cher.</p>
+        <p class="section-subtitle" data-animate>Besoin d'un seul élément de la formule du dessus ? Ajoutez-le à la carte. Si vous les prenez toutes, la formule du dessus coûte autant ou moins, et en fait plus.</p>
       </div>
 
       <div class="comparateur-wrapper" data-animate>
@@ -328,7 +337,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="faq-toggle">+</span>
           </button>
           <div class="faq-answer">
-            <p>Un site sans maintenance se dégrade : failles de sécurité, certificat qui expire, sauvegardes absentes, perte de positions sur Google. La maintenance (<?= $maintenance['mensuel'] ?> €/mois, <?= $maintenance['minimum'] ?> mois minimum) comprend l'hébergement et le nom de domaine, que vous devriez de toute façon payer ailleurs. Ensuite, elle est résiliable avec un mois de préavis.</p>
+            <p>Un site sans maintenance se dégrade : failles de sécurité, certificat qui expire, sauvegardes absentes, perte de positions sur Google. La maintenance (dès <?= $maintenance['mensuel'] ?> €/mois, <?= $maintenance['minimum'] ?> mois minimum) comprend l'hébergement et le nom de domaine, que vous devriez de toute façon payer ailleurs. Si vous avez déjà votre hébergeur, je m'occupe du site directement chez lui, pour <?= $maintenance['sans_hebergement'] ?> € de moins par mois. Après la première année, elle est résiliable avec un mois de préavis.</p>
           </div>
         </div>
 
@@ -360,7 +369,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="faq-toggle">+</span>
           </button>
           <div class="faq-answer">
-            <p>En location, oui, illimitées : changement de texte, ajout de photos, mise à jour des tarifs... Je m'en occupe sous 48h. À l'achat, la maintenance comprend 2 h de modifications par mois. Seules les refontes complètes ou ajouts de fonctionnalités majeures sont en supplément.</p>
+            <p>En location, oui, illimitées : changement de texte, ajout de photos, mise à jour des tarifs... Je m'en occupe sous 48h. À l'achat, les modifications sont facturées <?= $maintenance['heure'] ?> €/h avec la maintenance <?= htmlspecialchars($niveaux['essentielle']['label']) ?>, et 1 h par mois est comprise avec <?= htmlspecialchars($niveaux['serenite']['label']) ?>. Seules les refontes complètes ou ajouts de fonctionnalités majeures sont en supplément.</p>
           </div>
         </div>
 

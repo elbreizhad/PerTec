@@ -221,7 +221,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
             <span>+</span>
           </button>
           <div class="faq-answer">
-            <p>La maintenance est incluse pendant 1 an : je gère les mises à jour, la sécurité et les sauvegardes. En cas de souci, je suis joignable et réactif. Votre site est entre de bonnes mains.</p>
+            <p>Je gère les mises à jour, la sécurité et les sauvegardes : c'est compris dans la location, et dans la maintenance si vous achetez votre site. En cas de souci, vous m'écrivez et je m'en occupe, du lundi au vendredi de 9 h à 18 h.</p>
           </div>
         </div>
       </div>

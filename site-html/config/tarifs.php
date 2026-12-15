@@ -3,7 +3,9 @@
  * Grille tarifaire Pertec
  * Deux modes au choix :
  *  - location : abonnement mensuel, engagement 24 mois, puis même tarif sans engagement
- *  - achat : paiement unique + maintenance obligatoire 12 mois minimum
+ *  - achat : paiement unique (acompte 30 %) + maintenance au choix, 12 mois minimum,
+ *    avec ou sans hébergement chez Pertec
+ * Ces valeurs alimentent tout le site, dont le simulateur (/simulateur).
  */
 
 return [
@@ -18,7 +20,7 @@ return [
                 'label' => 'Site Vitrine',
                 'description' => 'Jusqu\'à 5 pages. L\'essentiel pour présenter votre activité et être trouvé sur Google.',
                 'mensuel' => 59,
-                'achat' => 1290,
+                'achat' => 1190,
                 'pages' => 5,
                 'badge' => null,
             ],
@@ -104,8 +106,7 @@ return [
                 'vers' => 'pro',
                 'options' => [
                     'pages5' => ['label' => '+5 pages', 'description' => 'Passe de 5 à 10 pages.', 'mensuel' => 19, 'achat' => 390],
-                    'redaction' => ['label' => 'Rédaction optimisée SEO', 'description' => 'Textes écrits pour Google, pas seulement relus.', 'mensuel' => 25, 'achat' => 490],
-                    'devis' => ['label' => 'Formulaire de devis détaillé', 'description' => 'Questions adaptées à votre métier.', 'mensuel' => 9, 'achat' => 190],
+                    'redaction' => ['label' => 'Rédaction optimisée pour Google', 'description' => 'Je rédige vos textes à partir d\'un échange, au lieu de relire les vôtres.', 'mensuel' => 25, 'achat' => 490],
                 ],
             ],
             'pro' => [
@@ -113,9 +114,7 @@ return [
                 'vers' => 'complet',
                 'options' => [
                     'pages5' => ['label' => '+5 pages', 'description' => 'Passe de 10 à 15 pages.', 'mensuel' => 19, 'achat' => 390],
-                    'zones' => ['label' => 'Zones d\'intervention', 'description' => '5 pages villes.', 'mensuel' => 19, 'achat' => 390],
-                    'recrutement' => ['label' => 'Page recrutement + dépôt de CV', 'description' => 'Formulaire de candidature avec CV.', 'mensuel' => 12, 'achat' => 240],
-                    'avis' => ['label' => 'Avis Google + FAQ', 'description' => 'Vos avis clients et les réponses aux questions fréquentes.', 'mensuel' => 9, 'achat' => 190],
+                    'zones' => ['label' => 'Zones d\'intervention', 'description' => '5 pages villes pour être trouvé autour de chez vous.', 'mensuel' => 19, 'achat' => 390],
                 ],
             ],
         ],
@@ -204,12 +203,35 @@ return [
         'apres' => 'Après 24 mois, l\'abonnement continue au même tarif, sans engagement : résiliable avec un mois de préavis. En cas de résiliation, le site vous est transféré gratuitement.',
     ],
 
-    // Achat : maintenance obligatoire
+    // Achat : acompte à la commande, solde à la mise en ligne
+    'achat' => [
+        'acompte' => 30, // %
+    ],
+
+    // Achat : maintenance au choix, obligatoire la première année
     'maintenance' => [
         'label' => 'Maintenance (mode achat)',
-        'description' => 'Hébergement, nom de domaine, SSL, sauvegardes, mises à jour de sécurité, 2 h de modifications par mois.',
-        'mensuel' => 49,
-        'minimum' => 12, // mois
+        'description' => 'Hébergement, nom de domaine, HTTPS, sauvegardes et mises à jour de sécurité.',
+        'mensuel' => 19, // prix de départ (Essentielle, hébergement compris)
+        'minimum' => 12, // mois, puis sans engagement
+        'heure' => 45, // € HT, modifications hors forfait
+        'sans_hebergement' => 5, // € de moins par mois si le client garde son hébergeur et son domaine
+        'niveaux' => [
+            'essentielle' => [
+                'label' => 'Essentielle',
+                'description' => 'Hébergement, domaine, HTTPS, sauvegardes et mises à jour de sécurité. Modifications à la demande, 45 € de l\'heure.',
+                'description_sans_hebergement' => 'Sur votre hébergement : mises à jour de sécurité, sauvegardes et alerte si le site tombe. Modifications à la demande, 45 € de l\'heure.',
+                'mensuel' => 19,
+                'ecommerce' => 29,
+            ],
+            'serenite' => [
+                'label' => 'Sérénité',
+                'description' => 'Tout l\'Essentielle, plus 1 h de modifications par mois et un point trimestriel sur vos visites.',
+                'description_sans_hebergement' => 'Tout l\'Essentielle sur votre hébergement, plus 1 h de modifications par mois et un point trimestriel sur vos visites.',
+                'mensuel' => 39,
+                'ecommerce' => 59,
+            ],
+        ],
     ],
 
     // Ce qui est inclus dans toutes les formules (résumé)

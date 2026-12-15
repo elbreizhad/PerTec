@@ -97,6 +97,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
               <a href="/referencement">Référencement et performance</a>
               <a href="/sur-mesure">Projets sur mesure</a>
               <a href="/tarifs">Tarifs</a>
+              <a href="/simulateur">Simulateur de prix</a>
             </div>
           </div>
           <div class="nav-dropdown">
@@ -122,6 +123,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
               <a href="/outils/">Tous les outils →</a>
             </div>
           </div>
+          <a href="/simulateur" class="nav-link nav-link-simu<?= ($activeMenu === 'simulateur') ? ' active' : '' ?>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg>Simulateur</a>
           <a href="/realisations" class="nav-link<?= ($activeMenu === 'realisations') ? ' active' : '' ?>">Réalisations</a>
           <a href="/conseils/" class="nav-link<?= ($activeMenu === 'conseils') ? ' active' : '' ?>">Conseils</a>
         </nav>
@@ -145,6 +147,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
       <a href="/referencement">Référencement et performance</a>
       <a href="/sur-mesure">Projets sur mesure</a>
       <a href="/tarifs">Tarifs</a>
+      <a href="/simulateur" class="mobile-menu-simu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg>Simulateur de prix</a>
     </div>
     <div class="mobile-menu-section">
       <span class="mobile-menu-title">Secteurs</span>

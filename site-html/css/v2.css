@@ -829,3 +829,15 @@ td.v-CP { background: #d9f2e4; color: #14532d; } td.v-ABS { background: #fde2e2;
 @media (max-width: 640px) {
   .pricing-grid.cols-4, .v2-prices.cols-4, .modes-grid { grid-template-columns: 1fr; max-width: 420px; }
 }
+
+/* Mises en avant du simulateur (accueil, tarifs, articles) */
+.simu-banniere { display: flex; align-items: center; gap: 16px; max-width: 760px; margin: 2rem auto 0; padding: 18px 22px; background: var(--surface); border: 1.5px solid var(--primary); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); text-decoration: none; transition: transform 0.2s; }
+.simu-banniere:hover { transform: translateY(-2px); }
+.simu-banniere strong { display: block; font-size: 1.05rem; }
+.simu-banniere > span:nth-child(2) { flex: 1; min-width: 0; font-size: 0.92rem; color: var(--muted); }
+.simu-banniere-ico { flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--gradient); color: #fff; display: flex; align-items: center; justify-content: center; }
+.simu-banniere-fleche { flex: none; font-size: 1.4rem; color: var(--primary); }
+@media (prefers-reduced-motion: reduce) { .simu-banniere { transition: none; } }
+.nav-link-simu { display: inline-flex; align-items: center; gap: 6px; }
+.nav-link-simu svg { color: var(--primary); }
+.mobile-menu-simu { grid-column: 1 / -1; display: flex !important; align-items: center; justify-content: center; gap: 8px; font-weight: 700; color: var(--primary) !important; }

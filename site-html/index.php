@@ -31,7 +31,7 @@ require_once __DIR__ . '/includes/header.php';
         <p class="v2-lead" data-animate>Je conçois, rédige, héberge et fais évoluer votre site. Vous, vous recevez les demandes. Dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris, en ligne en 3 à 4 semaines.</p>
         <div class="hero-buttons" data-animate>
           <a href="/contact" class="btn btn-primary">Demander un devis gratuit</a>
-          <a href="/realisations" class="btn btn-secondary">Voir les réalisations</a>
+          <a href="/simulateur" class="btn btn-secondary">Calculer mon prix</a>
         </div>
 <?php if (!empty($avisClients)): ?>
         <a class="v2-proof" href="<?= GOOGLE_BUSINESS_URL ?>" target="_blank" rel="noopener" data-animate>
@@ -290,7 +290,12 @@ foreach ([false, true] as $copie):
         </div>
 <?php endforeach; ?>
       </div>
-      <p class="v2-note">Location : engagement <?= $tarifs['formule']['engagement'] ?> mois, puis sans engagement. Achat : maintenance <?= $tarifs['maintenance']['mensuel'] ?> €/mois, <?= $tarifs['maintenance']['minimum'] ?> mois minimum. <?= htmlspecialchars($tarifs['config']['tva_mention']) ?> · <a href="/tarifs" style="text-decoration: underline;">Comparer les formules</a></p>
+      <a class="simu-banniere" href="/simulateur" data-animate>
+        <span class="simu-banniere-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg></span>
+        <span><strong>Votre prix exact en 1 minute</strong>Choisissez formule et options : le simulateur calcule la location, l'achat et compare les deux sur 3 ans.</span>
+        <span class="simu-banniere-fleche" aria-hidden="true">→</span>
+      </a>
+      <p class="v2-note">Location : engagement <?= $tarifs['formule']['engagement'] ?> mois, puis sans engagement. Achat : maintenance dès <?= $tarifs['maintenance']['mensuel'] ?> €/mois, <?= $tarifs['maintenance']['minimum'] ?> mois minimum. <?= htmlspecialchars($tarifs['config']['tva_mention']) ?> · <a href="/tarifs" style="text-decoration: underline;">Comparer les formules</a></p>
     </div>
   </section>
 

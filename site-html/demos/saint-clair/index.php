@@ -265,13 +265,13 @@ p{margin:0 0 12px}
 
     <div class="reason">
       <b>Pourquoi je vous conseille le Site Complet</b>
-      <p>Votre site actuel a déjà des pages pour Le Havre, Rouen et le Calvados. Le Site Pro n'a pas de pages villes : en le choisissant, ces pages disparaîtraient, avec la place qu'elles ont sur Google. Les ajouter au Pro en option coûterait plus cher que de prendre directement le Complet.</p>
+      <p>Votre site actuel a déjà des pages pour Le Havre, Rouen et le Calvados. Le Site Pro n'a pas de pages villes : en le choisissant, ces pages disparaîtraient, avec la place qu'elles ont sur Google. Il faudrait alors ajouter au Pro l'option Zones d'intervention (19 € par mois) ; le Complet les inclut, avec en plus la page recrutement, les avis Google et la FAQ.</p>
     </div>
 
     <div class="facts">
       <div><b>Engagement</b><p>24 mois. Ensuite, l'abonnement continue au même prix, sans engagement, avec un mois de préavis. Si vous arrêtez, le site vous est transféré gratuitement.</p></div>
       <div><b>En option</b><p>Suivi Google renforcé : 39 € par mois de plus. Je suis vos positions sur Google et vous envoie un rapport chaque mois.</p></div>
-      <div><b>Vous préférez acheter ?</b><p>C'est possible : 2 090 € pour le Pro ou 2 890 € pour le Complet, payés une fois. S'ajoute la maintenance à 49 € par mois, pendant 12 mois minimum.</p></div>
+      <div><b>Vous préférez acheter ?</b><p>C'est possible : 2 090 € pour le Pro ou 2 890 € pour le Complet, payés une fois. S'ajoute une maintenance dès 19 € par mois (39 € avec 1 h de modifications par mois), pendant 12 mois minimum.</p></div>
     </div>
     <p class="note">Prix HT, TVA non applicable (article 293 B du CGI).</p>
     <div class="wish"><b>Vous avez d'autres souhaits ?</b><p>Une fonctionnalité, une page, une idée que vous avez en tête : on peut la développer ensemble. Ces formules sont une base, le site s'adapte à votre cabinet.</p></div>

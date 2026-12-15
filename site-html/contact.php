@@ -2,6 +2,15 @@
 session_start();
 require_once __DIR__ . '/includes/turnstile.php';
 
+// Sélection venue du simulateur de prix (/simulateur) : pré-remplit le message
+$messageSimulation = '';
+if (isset($_GET['simulation']) && is_string($_GET['simulation'])) {
+    $sel = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', mb_substr($_GET['simulation'], 0, 500)));
+    if ($sel !== '') {
+        $messageSimulation = "Ma simulation : " . $sel . "\n\nMon activité et mon projet : ";
+    }
+}
+
 // CSRF token
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -130,7 +139,7 @@ require_once __DIR__ . '/includes/header.php';
 
               <div class="form-group full">
                 <label for="message">Décrivez votre projet <span>*</span></label>
-                <textarea id="message" name="message" placeholder="Parlez-moi de votre projet, vos besoins, vos objectifs..." required></textarea>
+                <textarea id="message" name="message" placeholder="Parlez-moi de votre projet, vos besoins, vos objectifs..." required><?= htmlspecialchars($messageSimulation) ?></textarea>
               </div>
 
               <div class="form-group full checkbox-group">

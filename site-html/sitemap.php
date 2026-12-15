@@ -12,6 +12,7 @@ $pages = [
     ['/services', 'monthly', '0.9'],
     ['/referencement', 'monthly', '0.9'],
     ['/tarifs', 'monthly', '0.9'],
+    ['/simulateur', 'monthly', '0.9'],
     ['/realisations', 'monthly', '0.8'],
     ['/a-propos', 'monthly', '0.7'],
     ['/contact', 'monthly', '0.8'],
