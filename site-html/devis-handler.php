@@ -91,15 +91,26 @@ $resume = $devis['formule_label'] . ' en ' . $devis['mode']
     . ($devis['totaux']['mensuel'] ? ' · ' . devis_euros($devis['totaux']['mensuel']) . '/mois' : '')
     . ($devis['totaux']['unique'] ? ' · ' . devis_euros($devis['totaux']['unique']) . ' une fois' : '');
 
-// Au client : le devis complet, en HTML et en texte
+// Le devis en PDF, joint aux deux e-mails (si la génération échoue, les e-mails partent sans)
+$pieces = [];
+try {
+    require_once __DIR__ . '/includes/devis-pdf.php';
+    $pieces[] = ['nom' => devis_pdf_nom($devis), 'type' => 'application/pdf', 'contenu' => devis_pdf($devis)];
+} catch (Throwable $x) {
+    error_log('Devis PDF : ' . $x->getMessage());
+}
+$joint = $pieces ? 'Vous le trouverez en PDF dans la pièce jointe, et ci-dessous en détail.' : 'Vous le trouverez ci-dessous en détail.';
+
+// Au client : le devis complet, en HTML et en texte, avec le PDF
 $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 $intro = '<p style="font-family:Inter,Arial,sans-serif;font-size:15px;color:#0e0e16;">Bonjour ' . $e($client['nom']) . ',</p>'
-    . '<p style="font-family:Inter,Arial,sans-serif;font-size:15px;color:#0e0e16;">Merci pour votre demande. Voici votre devis, établi à partir de votre sélection. Je vous appelle ou vous écris sous 24 h ouvrées pour en parler et répondre à vos questions.</p>'
-    . '<p style="font-family:Inter,Arial,sans-serif;font-size:15px;"><a href="' . $e($lien) . '" style="color:#4f46e5;font-weight:600;">Voir, imprimer ou enregistrer le devis en PDF</a></p><hr style="border:0;border-top:1px solid #e6e4de;margin:24px 0;">';
+    . '<p style="font-family:Inter,Arial,sans-serif;font-size:15px;color:#0e0e16;">Merci pour votre demande. Voici votre devis n° ' . $e($devis['numero']) . ', établi à partir de votre sélection. ' . $e($joint) . '</p>'
+    . '<p style="font-family:Inter,Arial,sans-serif;font-size:15px;color:#0e0e16;">Je vous appelle ou vous écris sous 24 h ouvrées pour en parler et répondre à vos questions.</p>'
+    . '<p style="font-family:Inter,Arial,sans-serif;font-size:15px;"><a href="' . $e($lien) . '" style="color:#4f46e5;font-weight:600;">Voir le devis en ligne</a></p><hr style="border:0;border-top:1px solid #e6e4de;margin:24px 0;">';
 $fin = '<hr style="border:0;border-top:1px solid #e6e4de;margin:24px 0;"><p style="font-family:Inter,Arial,sans-serif;font-size:13px;color:#565b6b;">Fabien Perrin, Pertec · ' . $e($contact) . '<br>Pour accepter le devis ou poser une question, répondez simplement à cet e-mail.</p>';
-$texte = "Bonjour {$client['nom']},\n\nMerci pour votre demande. Voici votre devis, établi à partir de votre sélection. Je vous appelle ou vous écris sous 24 h ouvrées pour en parler.\n\nVoir, imprimer ou enregistrer le devis en PDF : $lien\n\n"
+$texte = "Bonjour {$client['nom']},\n\nMerci pour votre demande. Voici votre devis n° {$devis['numero']}, établi à partir de votre sélection. $joint Je vous appelle ou vous écris sous 24 h ouvrées pour en parler.\n\nVoir le devis en ligne : $lien\n\n"
     . devis_texte($devis) . "\n\nFabien Perrin, Pertec · $contact\nPour accepter le devis ou poser une question, répondez simplement à cet e-mail.";
-$envoyeClient = $mailer->send($client['email'], "Votre devis Pertec n° {$devis['numero']}", $texte, $contact, $intro . devis_document($devis) . $fin);
+$envoyeClient = $mailer->send($client['email'], "Votre devis Pertec n° {$devis['numero']}", $texte, $contact, $intro . devis_document($devis) . $fin, $pieces);
 
 // À Pertec : notification avec tout ce qu'il faut pour rappeler
 $notif = "Nouveau devis en ligne {$devis['numero']}\n\n$resume\n\n"
@@ -108,7 +119,7 @@ $notif = "Nouveau devis en ligne {$devis['numero']}\n\n$resume\n\n"
     . ($client['message'] !== '' ? "\nMessage :\n{$client['message']}\n" : '')
     . "\n" . devis_texte($devis) . "\n\nDevis envoyé au client : " . ($envoyeClient ? 'oui' : 'NON, à renvoyer à la main') . "\n"
     . "Document : $lien\nAdmin : " . rtrim($base, '/') . "/admin/devis.php?n=" . rawurlencode($devis['numero']) . "\n";
-$mailer->send($contact, "[Pertec] Devis {$devis['numero']} · {$client['nom']} · $resume", $notif, "{$client['nom']} <{$client['email']}>");
+$mailer->send($contact, "[Pertec] Devis {$devis['numero']} · {$client['nom']} · $resume", $notif, "{$client['nom']} <{$client['email']}>", null, $pieces);
 
 stats_track_event('devis');
 

@@ -233,7 +233,7 @@ require_once __DIR__ . '/includes/header.php';
         <?php foreach ($tarifs['options_plus']['options'] as $id => $opt): ?>
         <div class="feature-card glass" data-animate>
           <h3><?= htmlspecialchars($opt['label']) ?></h3>
-          <p><?= htmlspecialchars($opt['description']) ?></p>
+          <p><?= htmlspecialchars($opt['description']) ?><?php if (!empty($opt['villes'])): ?> S'ajoutent aux <?= $formules['complet']['villes'] ?> pages villes du Site Complet et de l'E-commerce.<?php endif; ?></p>
           <p class="option-price">+ <?= $opt['mensuel'] ?> €/mois <small>ou <?= $euros($opt['achat']) ?> € à l'achat</small></p>
         </div>
         <?php endforeach; ?>

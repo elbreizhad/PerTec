@@ -122,6 +122,7 @@ $montant = function (array $d): string {
 
                     <div class="dv-actions">
                         <a class="btn btn-primary" href="/devis-voir?t=<?= e($vu['jeton']) ?>" target="_blank" rel="noopener">Voir le devis du client</a>
+                        <a class="btn btn-secondary" href="/devis-pdf?t=<?= e($vu['jeton']) ?>" target="_blank" rel="noopener">PDF</a>
                         <?php foreach (DEVIS_STATUTS as $cle => $label): if ($cle === ($vu['statut'] ?? '')) continue; ?>
                             <form method="post">
                                 <input type="hidden" name="jeton" value="<?= e($jetonAdmin) ?>">

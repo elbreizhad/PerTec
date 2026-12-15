@@ -21,6 +21,7 @@ Disallow: /includes/
 Disallow: /data/
 Disallow: /contact-handler.php
 Disallow: /devis-handler.php
+Disallow: /devis-pdf
 Disallow: /envoi-estimation.php
 Disallow: /deploy.php
 Disallow: /suivi.php

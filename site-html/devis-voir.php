@@ -30,7 +30,7 @@ $expire = $devis && strtotime($devis['validite'] . ' 23:59:59') < time();
     .barre a { color: #0e0e16; font-weight: 700; text-decoration: none; }
     .barre div { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 11px 18px; min-height: 44px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-    .btn-p { background: linear-gradient(120deg, #4f46e5, #7c3aed 55%, #c026d3); color: #fff; }
+    .btn-p, .barre .btn-p { background: linear-gradient(120deg, #4f46e5, #7c3aed 55%, #c026d3); color: #fff; }
     .btn-s { background: #fff; color: #0e0e16; border: 1px solid rgba(14,14,22,.15); }
     .feuille { background: #fff; max-width: 840px; margin: 0 auto 40px; padding: clamp(20px, 5vw, 48px); border-radius: 16px; box-shadow: 0 12px 32px rgba(14,14,22,.08); }
     .alerte { max-width: 840px; margin: 0 auto 16px; padding: 12px 16px; border-radius: 12px; background: #fff4e5; color: #7a4100; }
@@ -56,7 +56,8 @@ $expire = $devis && strtotime($devis['validite'] . ' 23:59:59') < time();
   <div class="barre">
     <a href="/">← pertec.fr</a>
     <div>
-      <button type="button" class="btn btn-p" onclick="window.print()">Imprimer ou enregistrer en PDF</button>
+      <a class="btn btn-p" href="/devis-pdf?t=<?= htmlspecialchars($devis['jeton']) ?>&amp;dl=1">Télécharger le PDF</a>
+      <button type="button" class="btn btn-s" onclick="window.print()">Imprimer</button>
       <a class="btn btn-s" href="mailto:contact@pertec.fr?subject=<?= rawurlencode('Devis ' . $devis['numero']) ?>">Répondre par e-mail</a>
     </div>
   </div>

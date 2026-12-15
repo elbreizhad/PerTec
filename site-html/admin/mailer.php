@@ -33,9 +33,13 @@ class PertecMailer {
     /**
      * Envoie un email
      */
-    public function send($to, $subject, $body, $replyTo = null, $html = null) {
-        // Version HTML (prospection) : message en deux parties, texte et HTML
+    /**
+     * $pieces : pièces jointes, chacune ['nom' => 'fichier.pdf', 'type' => 'application/pdf', 'contenu' => binaire]
+     */
+    public function send($to, $subject, $body, $replyTo = null, $html = null, array $pieces = []) {
+        // Version HTML (prospection, devis) : message en deux parties, texte et HTML
         $contentType = "text/plain; charset=UTF-8";
+        $encodage = '';
         if ($html !== null) {
             $boundary = 'pertec_' . bin2hex(random_bytes(8));
             $contentType = "multipart/alternative; boundary=\"$boundary\"";
@@ -44,6 +48,22 @@ class PertecMailer {
                 . "--$boundary\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
                 . chunk_split(base64_encode($html))
                 . "--$boundary--";
+        } elseif ($pieces) {
+            $body = chunk_split(base64_encode($body));
+            $encodage = "Content-Transfer-Encoding: base64\r\n";
+        }
+        // Pièces jointes : le message devient multipart/mixed (corps + fichiers)
+        if ($pieces) {
+            $mixte = 'pertec_m_' . bin2hex(random_bytes(8));
+            $corps = "--$mixte\r\nContent-Type: $contentType\r\n$encodage\r\n" . $body . "\r\n";
+            foreach ($pieces as $p) {
+                $nom = preg_replace('/[^A-Za-z0-9._-]/', '_', $p['nom']);
+                $corps .= "--$mixte\r\nContent-Type: " . ($p['type'] ?? 'application/octet-stream') . "; name=\"$nom\"\r\n"
+                    . "Content-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"$nom\"\r\n\r\n"
+                    . chunk_split(base64_encode($p['contenu']));
+            }
+            $body = $corps . "--$mixte--";
+            $contentType = "multipart/mixed; boundary=\"$mixte\"";
         }
         if (preg_match('/[^\x20-\x7e]/', $subject)) {
             $subject = mb_encode_mimeheader($subject, 'UTF-8', 'B', "\r\n");

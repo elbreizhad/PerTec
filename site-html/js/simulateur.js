@@ -43,10 +43,23 @@
   var entrees = function (o) { return Object.keys(o).map(function (k) { return [k, o[k]]; }); };
   var maintPrix = function (m) { return (S.f === 'ecommerce' ? m.mE : m.m) - (S.hebPerso ? T.sansHeb : 0); };
 
+  // Pages villes déjà comprises (formule + option « Zones d'intervention » du Site Pro)
+  function villesIncluses() {
+    var g = T.montee[S.f], n = T.formules[S.f].v || 0;
+    if (g) S.montee.forEach(function (k) { if (g.opts[k] && g.opts[k].v) n += g.opts[k].v; });
+    return n;
+  }
+  function noteVilles(o) {
+    var base = villesIncluses(), nom = T.formules[S.f].label;
+    return base
+      ? 'Vous en avez déjà ' + base + ' avec le ' + nom + ' : ' + (base + o.v) + ' pages villes au total.'
+      : 'Le ' + nom + ' n\'en comprend pas : vous aurez ' + o.v + ' pages villes.';
+  }
   function opt(groupe, cle, o, prix) {
     var on = S[groupe].indexOf(cle) !== -1;
+    var note = groupe === 'plus' && o.v ? '<i class="simu-opt-note">' + esc(noteVilles(o)) + '</i>' : '';
     return '<label class="simu-opt"><input type="checkbox" id="o-' + groupe + '-' + cle + '" data-g="' + groupe + '" data-k="' + cle + '"' + (on ? ' checked' : '') + '>' +
-      '<span><b>' + esc(o.label) + '</b><em>' + esc(o.d) + '</em></span><span class="p">' + prix + '</span></label>';
+      '<span><b>' + esc(o.label) + '</b><em>' + esc(o.d) + '</em>' + note + '</span><span class="p">' + prix + '</span></label>';
   }
 
   function rendre() {

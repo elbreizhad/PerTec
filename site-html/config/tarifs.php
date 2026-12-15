@@ -22,6 +22,7 @@ return [
                 'mensuel' => 59,
                 'achat' => 1190,
                 'pages' => 5,
+                'villes' => 0, // pages zones d'intervention incluses
                 'badge' => null,
             ],
             'pro' => [
@@ -30,6 +31,7 @@ return [
                 'mensuel' => 99,
                 'achat' => 2090,
                 'pages' => 10,
+                'villes' => 0,
                 'badge' => null,
             ],
             'complet' => [
@@ -38,6 +40,7 @@ return [
                 'mensuel' => 139,
                 'achat' => 2890,
                 'pages' => 15,
+                'villes' => 5,
                 'badge' => 'Recommandé',
             ],
             'ecommerce' => [
@@ -46,6 +49,7 @@ return [
                 'mensuel' => 249,
                 'achat' => 4990,
                 'pages' => 15,
+                'villes' => 5,
                 'badge' => null,
             ],
         ],
@@ -114,7 +118,7 @@ return [
                 'vers' => 'complet',
                 'options' => [
                     'pages5' => ['label' => '+5 pages', 'description' => 'Passe de 10 à 15 pages.', 'mensuel' => 19, 'achat' => 390],
-                    'zones' => ['label' => 'Zones d\'intervention', 'description' => '5 pages villes pour être trouvé autour de chez vous.', 'mensuel' => 19, 'achat' => 390],
+                    'zones' => ['label' => 'Zones d\'intervention', 'description' => '5 pages villes, une par ville que vous couvrez (ex. « Plombier à Louviers »), avec un texte écrit pour chaque ville.', 'mensuel' => 19, 'achat' => 390, 'villes' => 5],
                 ],
             ],
         ],
@@ -151,25 +155,26 @@ return [
         'options' => [
             'villes' => [
                 'label' => 'Pack 10 pages villes',
-                'description' => '10 pages zones d\'intervention supplémentaires.',
+                'description' => '10 pages de plus, une par ville que vous couvrez (ex. « Plombier à Louviers ») : texte écrit pour chaque ville, vos interventions sur place et lien vers vos prestations, pour ressortir quand on cherche votre métier dans ces villes.',
                 'mensuel' => 29,
+                'villes' => 10,
                 'achat' => 590,
             ],
             'agence' => [
                 'label' => 'Agence supplémentaire',
-                'description' => 'Page agence dédiée avec adresse, zone et avis.',
+                'description' => 'Une page par agence ou implantation : adresse, horaires, carte, zone couverte, contact direct et avis de l\'agence.',
                 'mensuel' => 15,
                 'achat' => 290,
             ],
             'simulateur' => [
                 'label' => 'Simulateur ou estimateur',
-                'description' => 'Estimation de budget, d\'effectifs ou de délais en ligne.',
+                'description' => 'Un outil sur votre site : le visiteur répond à quelques questions et obtient une estimation (budget, effectifs ou délai). Sa demande vous arrive par e-mail.',
                 'mensuel' => 15,
                 'achat' => 290,
             ],
             'multilingue' => [
                 'label' => 'Site multilingue',
-                'description' => 'Votre site traduit en anglais ou autre langue.',
+                'description' => 'Le site dans une langue de plus (anglais ou autre) : pages, menus et formulaires traduits, sélecteur de langue et adresses dédiées pour Google.',
                 'mensuel' => 20,
                 'achat' => 390,
             ],

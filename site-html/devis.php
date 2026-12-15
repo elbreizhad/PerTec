@@ -18,6 +18,7 @@ $opts = fn(array $liste, array $champs) => array_map(
         'm' => in_array('m', $champs, true) ? $o['mensuel'] : null,
         'a' => in_array('a', $champs, true) ? $o['achat'] : null,
         'p' => in_array('p', $champs, true) ? $o['prix'] : null,
+        'v' => $o['villes'] ?? null,
     ], fn($v) => $v !== null),
     $liste
 );
@@ -33,7 +34,7 @@ $simulation = [
         'm' => $n['mensuel'], 'mE' => $n['ecommerce'],
     ], $maintenance['niveaux']),
     'formules' => array_map(fn($f) => array_filter([
-        'label' => $f['label'], 'd' => $f['description'], 'm' => $f['mensuel'], 'a' => $f['achat'], 'badge' => $f['badge'],
+        'label' => $f['label'], 'd' => $f['description'], 'm' => $f['mensuel'], 'a' => $f['achat'], 'badge' => $f['badge'], 'v' => $f['villes'] ?? 0,
     ], fn($v) => $v !== null), $formules),
     'montee' => array_map(fn($g) => [
         'vers' => $g['vers'], 'opts' => $opts($g['options'], ['m', 'a']),

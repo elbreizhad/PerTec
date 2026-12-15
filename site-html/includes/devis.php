@@ -67,11 +67,11 @@ function devis_calculer(array $sel): array {
     if ($mode === 'location') {
         $ajoute($formule['label'] . ' (location)', $formule['description'], 'mensuel', $formule['mensuel']);
         foreach ($montee as $k) { $o = $groupe['options'][$k]; $ajoute($o['label'], $o['description'], 'mensuel', $o['mensuel']); }
-        foreach ($plus as $k) { $o = $t['options_plus']['options'][$k]; $ajoute($o['label'], $o['description'], 'mensuel', $o['mensuel']); }
+        foreach ($plus as $k) { $o = $t['options_plus']['options'][$k]; $ajoute($o['label'], devis_detail_option($o, $formule, $groupe, $montee), 'mensuel', $o['mensuel']); }
     } else {
         $ajoute($formule['label'] . ' (achat)', $formule['description'], 'unique', $formule['achat']);
         foreach ($montee as $k) { $o = $groupe['options'][$k]; $ajoute($o['label'], $o['description'], 'unique', $o['achat']); }
-        foreach ($plus as $k) { $o = $t['options_plus']['options'][$k]; $ajoute($o['label'], $o['description'], 'unique', $o['achat']); }
+        foreach ($plus as $k) { $o = $t['options_plus']['options'][$k]; $ajoute($o['label'], devis_detail_option($o, $formule, $groupe, $montee), 'unique', $o['achat']); }
         $n = $maint['niveaux'][$niveau];
         $prix = ($f === 'ecommerce' ? $n['ecommerce'] : $n['mensuel']) - ($hebPerso ? $maint['sans_hebergement'] : 0);
         $ajoute('Maintenance ' . $n['label'] . ($hebPerso ? ' (sur votre hébergement)' : ''),
@@ -94,6 +94,20 @@ function devis_calculer(array $sel): array {
         'totaux' => ['unique' => $unique, 'mensuel' => $mensuel, 'acompte' => $acompte],
         'conditions' => devis_conditions($mode, $hebPerso, $unique, $acompte),
     ];
+}
+
+/** Description d'une option « pour aller plus loin », avec le nombre de pages villes obtenu. */
+function devis_detail_option(array $o, array $formule, ?array $groupe, array $montee): string {
+    if (empty($o['villes'])) {
+        return $o['description'];
+    }
+    $base = $formule['villes'] ?? 0;
+    foreach ($montee as $k) {
+        $base += $groupe['options'][$k]['villes'] ?? 0;
+    }
+    return $o['description'] . ' ' . ($base
+        ? 'Vous en avez déjà ' . $base . ' avec le ' . $formule['label'] . ' : ' . ($base + $o['villes']) . ' pages villes au total.'
+        : 'Le ' . $formule['label'] . ' n\'en comprend pas : vous aurez ' . $o['villes'] . ' pages villes.');
 }
 
 /** Conditions imprimées sous le tableau, selon le mode. */
