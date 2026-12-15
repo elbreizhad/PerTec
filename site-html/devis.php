@@ -126,7 +126,7 @@ require_once __DIR__ . '/includes/header.php';
 
       <div class="simu-carte simu-coord" id="coordonnees">
         <h2>4. Recevez votre devis</h2>
-        <p class="simu-aide">Votre devis numéroté arrive tout de suite par e-mail, avec un lien pour l'imprimer ou l'enregistrer en PDF. Je vous recontacte ensuite sous 24 h ouvrées pour en parler.</p>
+        <p class="simu-aide">Votre devis numéroté arrive tout de suite par e-mail, avec le devis en PDF. Je vous recontacte ensuite sous 24 h ouvrées pour en parler.</p>
         <form id="devis-form" action="/devis-handler.php" method="POST" novalidate>
           <?= form_hidden_fields() ?>
           <input type="hidden" name="selection" id="selection" value="">

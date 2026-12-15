@@ -8,6 +8,7 @@ require_once __DIR__ . '/data.php';
 
 const DEVIS_VALIDITE_JOURS = 30;
 const DEVIS_FICHIER = 'devis.json';
+const DEVIS_NUMERO_PLANCHER = 1240;
 
 /** Identité du prestataire imprimée sur le devis (mentions obligatoires). */
 function devis_prestataire(): array {
@@ -162,14 +163,15 @@ function devis_tous(): array {
 function devis_enregistrer(array $calcul, array $client, string $ip = ''): array {
     return devis_modifier(function (array $liste, &$devis) use ($calcul, $client, $ip) {
         $annee = date('Y');
-        // Numéro suivant le plus grand de l'année : jamais réutilisé, même après une suppression
+        // Numéro toujours croissant (jamais réutilisé), mais avec un écart aléatoire
+        // et un départ à partir de DEVIS_NUMERO_PLANCHER : pas de « D2026-0001 »
         $max = 0;
         foreach ($liste as $d) {
             if (preg_match('/^D' . $annee . '-(\d+)$/', $d['numero'] ?? '', $m)) {
                 $max = max($max, (int) $m[1]);
             }
         }
-        $n = $max + 1;
+        $n = max($max, DEVIS_NUMERO_PLANCHER) + random_int(3, 19);
         $devis = $calcul + [
             'numero' => sprintf('D%s-%04d', $annee, $n),
             'jeton' => bin2hex(random_bytes(16)),
