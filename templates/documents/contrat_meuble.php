@@ -79,6 +79,7 @@ loué avec l'ensemble des équipements et du mobilier figurant à l'inventaire a
     <tr><td>Type de bien</td><td><?= e(ucfirst($l['property_type'] ?? 'logement')) ?></td></tr>
     <tr><td>Surface habitable</td><td><?= $l['surface_m2'] ? e($l['surface_m2']).' m²' : 'à préciser' ?></td></tr>
     <tr><td>Nombre de pièces principales</td><td><?= $l['rooms'] ?: 'à préciser' ?></td></tr>
+    <?php if ((int) ($l['contract_version'] ?? 1) >= 2) include __DIR__ . '/_logement.php'; ?>
     <tr><td>Nature de la location</td><td>Location meublée</td></tr>
 </table>
 

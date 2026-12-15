@@ -395,6 +395,15 @@ class Lease
             $blocking[] = 'Surface habitable manquante (obligatoire — loi ALUR).';
         if (empty($lease['rooms']))
             $warnings[] = 'Nombre de pièces non renseigné sur le bien.';
+        // Mentions du bail type (décret n° 2015-587) saisies dans le configurateur du bien.
+        if ((int) ($lease['contract_version'] ?? 1) >= 2 && !empty($lease['property_id']) && ($bien = Property::find((int) $lease['property_id']))) {
+            $manque = [];
+            foreach (Property::checklist($bien) as $c) {
+                if ($c['required'] && !$c['ok'] && $c['step'] < 6 && !str_contains($c['label'], '(PNO)') && !in_array($c['label'], ['Adresse complète du logement', 'Surface habitable', 'Nombre de pièces principales'], true)) $manque[] = mb_strtolower(mb_substr($c['label'], 0, 1)) . mb_substr($c['label'], 1);
+            }
+            if ($manque) $warnings[] = 'Mentions du logement à compléter (Biens → Configurer) : ' . implode(', ', $manque) . '. Elles figurent « à préciser » dans le bail.';
+            foreach (Property::warnings($bien) as $w) $warnings[] = $w;
+        }
 
         // — Conditions financières (art. 3, 17-1) —
         if ((float)($lease['rent_amount'] ?? 0) <= 0)

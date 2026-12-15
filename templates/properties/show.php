@@ -11,7 +11,7 @@ $expensesTotal = Expense::totalForProperty((int) $p['id']); ?>
         <a href="<?= url('/bilan/'.$p['id']) ?>" class="btn btn-secondary">📒 Bilan</a>
         <a href="<?= url('/projection/'.$p['id']) ?>" class="btn btn-secondary">📈 Projection</a>
         <a href="<?= url('/biens/'.$p['id'].'/fiscalite') ?>" class="btn btn-secondary">📊 Fiscalité LMNP</a>
-        <a href="<?= url('/biens/'.$p['id'].'/edit') ?>" class="btn">Modifier</a>
+        <a href="<?= url('/biens/'.$p['id'].'/edit') ?>" class="btn">⚙ Configurer</a>
         <a href="<?= url('/baux/new') ?>" class="btn btn-primary">+ Nouveau bail</a>
     </div>
 </div>
@@ -39,6 +39,28 @@ $tabCosts = count(PropertyCost::forProperty((int) $p['id'], (int) ($_GET['annee'
     <div class="stat"><div class="label">Cash-flow / mois</div><div class="value <?= $ind['cashflow_monthly']>=0?'pos':'neg' ?>"><?= euros($ind['cashflow_monthly']) ?></div></div>
 </div>
 
+<?php [$cfgDone, $cfgTotal, $cfgMissing] = Property::completeness($p); $cfgWarn = Property::warnings($p); ?>
+<?php if ($cfgMissing || $cfgWarn): ?>
+<div class="card config-card mb">
+    <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap">
+        <h3 style="margin:0">Configuration du bien : <?= $cfgDone ?> / <?= $cfgTotal ?> informations obligatoires</h3>
+        <a href="<?= url('/biens/'.$p['id'].'/edit#etape-' . ($cfgMissing[0]['step'] ?? 1)) ?>" class="btn btn-primary btn-sm">Compléter →</a>
+    </div>
+    <div class="progress"><span style="width:<?= $cfgTotal ? round($cfgDone * 100 / $cfgTotal) : 100 ?>%"></span></div>
+    <?php foreach ($cfgWarn as $w): ?><div class="flash flash-error">⚠️ <?= e($w) ?></div><?php endforeach; ?>
+    <?php if ($cfgMissing): ?>
+    <p class="small muted" style="margin:0 0 .3rem">À renseigner pour un bail conforme :</p>
+    <div class="tasks">
+        <?php foreach ($cfgMissing as $c):
+            $href = $c['step'] === 6 ? '#documents' : url('/biens/'.$p['id'].'/edit#etape-' . $c['step']); ?>
+            <div class="task task-ko"><span class="task-ico">✘</span>
+                <div class="task-body"><a href="<?= $c['step'] === 6 ? url('/biens/'.$p['id']) . '#documents' : $href ?>"<?= $c['step'] === 6 ? ' data-tab-link="documents"' : '' ?>><strong><?= e($c['label']) ?></strong></a><?php if ($c['hint']): ?><span class="small"><?= e($c['hint']) ?></span><?php endif; ?></div></div>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+</div>
+<?php endif; ?>
+
 <div class="grid grid-2col">
     <div class="card">
         <h3>Caractéristiques</h3>
@@ -49,6 +71,9 @@ $tabCosts = count(PropertyCost::forProperty((int) $p['id'], (int) ($_GET['annee'
             <dt>Date d'achat</dt><dd><?= fdate($p['purchase_date']) ?></dd>
             <dt>Compteur d'eau</dt><dd><?= !empty($p['water_meter']) ? e($p['water_meter']) : '—' ?></dd>
             <dt>PDL Enedis</dt><dd><?= !empty($p['enedis_pdl']) ? e($p['enedis_pdl']) : '—' ?></dd>
+            <?php if (!empty($p['habitat_type'])): ?><dt>Habitat</dt><dd><?= e(Property::choice(Property::HABITAT, $p['habitat_type'])) ?><?= !empty($p['legal_regime']) ? ' — ' . e(mb_strtolower(Property::choice(Property::REGIMES, $p['legal_regime']))) : '' ?></dd><?php endif; ?>
+            <?php if (!empty($p['construction_period'])): ?><dt>Construction</dt><dd><?= e(Property::choice(Property::PERIODS, $p['construction_period'])) ?></dd><?php endif; ?>
+            <?php if (!empty($p['dpe_class'])): ?><dt>DPE</dt><dd><span class="dpe-tag dpe-<?= strtolower($p['dpe_class']) ?>"><span><?= e($p['dpe_class']) ?></span></span><?= !empty($p['ges_class']) ? ' GES ' . e($p['ges_class']) : '' ?></dd><?php endif; ?>
         </dl>
     </div>
     <div class="card">
