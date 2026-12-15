@@ -261,14 +261,20 @@ $storeWizardDocs = function (int $id): void {
     foreach ($errors as $err) flash('Document non ajouté — ' . $err, 'error');
 };
 
-App::post('/biens', function () use ($guardUploadSize, $storeWizardDocs) {
+/** Après enregistrement : on reste sur l'étape en cours (« Enregistrer ») ou on va sur la fiche (« Terminer »). */
+$wizardRedirect = function (int $id): void {
+    $step = max(1, min(count(Property::STEPS), (int) post('_step')));
+    redirect(post('_after') === 'finish' ? '/biens/' . $id : '/biens/' . $id . '/edit#etape-' . $step);
+};
+
+App::post('/biens', function () use ($guardUploadSize, $storeWizardDocs, $wizardRedirect) {
     Auth::requireLogin();
     $guardUploadSize('/biens/new');
     csrf_check();
     $id = Property::create(Property::fromRequest());
-    flash('Bien créé.');
+    flash('Bien créé — ce qui est rempli est enregistré, vous pouvez compléter le reste quand vous voulez.');
     $storeWizardDocs($id);
-    redirect('/biens/' . $id);
+    $wizardRedirect($id);
 });
 
 App::get('/biens/{id}', function ($params) {
@@ -289,16 +295,16 @@ App::get('/biens/{id}/edit', function ($params) {
     view('properties/form', ['property' => $property]);
 });
 
-App::post('/biens/{id}', function ($params) use ($guardUploadSize, $storeWizardDocs) {
+App::post('/biens/{id}', function ($params) use ($guardUploadSize, $storeWizardDocs, $wizardRedirect) {
     Auth::requireLogin();
     $id = (int) $params['id'];
     $guardUploadSize('/biens/' . $id . '/edit#etape-6');
     csrf_check();
     if (!Property::find($id)) redirect('/biens');
     Property::update($id, Property::fromRequest());
-    flash('Bien mis à jour.');
+    flash('Modifications enregistrées.');
     $storeWizardDocs($id);
-    redirect('/biens/' . $id);
+    $wizardRedirect($id);
 });
 
 App::post('/biens/{id}/delete', function ($params) {

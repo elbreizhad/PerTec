@@ -401,3 +401,4 @@ td.row-act{width:40px;padding-left:0;padding-right:.4rem}
 .doc-row-inputs input[name^=doc_title]{width:240px}
 @media (max-width:720px){.doc-row-inputs{width:100%}.doc-file{max-width:none;flex:1}.doc-row-inputs input[name^=doc_title]{width:100%}}
 .doc-row[data-doc=autre] .doc-badge{display:none}
+.wiz-bar [hidden]{display:none!important}

@@ -201,21 +201,37 @@ class Property
             } elseif ($f === 'tax_regime') {
                 $data[$f] = $v === 'micro' ? 'micro' : 'reel';
             } else {
-                $data[$f] = $v !== '' ? $v : ($f === 'label' ? 'Sans nom' : null);
+                $data[$f] = $v !== null && trim((string) $v) !== '' ? trim((string) $v) : null;
             }
         }
         if ($data['type'] === null) $data['type'] = 'appartement';
+        // Nom vide : on en déduit un de l'adresse (le nom n'est qu'un repère pour vous).
+        if ($data['label'] === null) $data['label'] = trim(ucfirst($data['type']) . ' ' . ($data['address'] ?? $data['city'] ?? '')) ?: 'Bien sans nom';
         return $data;
     }
 
     public static function create(array $data): int
     {
-        return Database::insert('properties', $data);
+        return Database::insert('properties', self::existingColumns($data));
     }
 
     public static function update(int $id, array $data): void
     {
-        Database::update('properties', $data, 'id = :id', ['id' => $id]);
+        Database::update('properties', self::existingColumns($data), 'id = :id', ['id' => $id]);
+    }
+
+    /**
+     * Ne garde que les colonnes présentes en base : si une mise à jour du schéma n'est pas
+     * encore appliquée, le reste du formulaire est quand même enregistré.
+     */
+    private static function existingColumns(array $data): array
+    {
+        try {
+            $cols = array_flip(array_column(Database::all('SHOW COLUMNS FROM properties'), 'Field'));
+        } catch (Throwable $e) {
+            return $data;
+        }
+        return array_intersect_key($data, $cols);
     }
 
     public static function delete(int $id): void

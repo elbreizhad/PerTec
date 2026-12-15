@@ -31,12 +31,13 @@ $warnings = $isEdit ? Property::warnings($p) : [];
 <div class="page-head">
     <div>
         <h1><?= $isEdit ? 'Configurer « ' . e($p['label']) . ' »' : 'Nouveau bien' ?></h1>
-        <p class="muted small">Les champs marqués <span class="req-badge">bail</span> sont des mentions obligatoires du contrat de location (décret n° 2015-587). Vous pouvez enregistrer à tout moment et compléter plus tard.</p>
+        <p class="muted small">Les champs marqués <span class="req-badge">bail</span> sont des mentions obligatoires du contrat de location (décret n° 2015-587).
+            Aucun champ n'est bloquant : <strong>💾 Enregistrer</strong> garde ce qui est rempli à n'importe quelle étape, vous complétez le reste plus tard.</p>
     </div>
     <a href="<?= $isEdit ? url('/biens/'.$p['id']) : url('/biens') ?>" class="btn">Annuler</a>
 </div>
 
-<form method="post" action="<?= $action ?>" class="wizard" id="wizard" enctype="multipart/form-data">
+<form method="post" action="<?= $action ?>" class="wizard" id="wizard" enctype="multipart/form-data" novalidate>
     <?= csrf_field() ?>
     <input type="hidden" name="_step" value="1">
 
@@ -51,7 +52,7 @@ $warnings = $isEdit ? Property::warnings($p) : [];
     <fieldset>
         <legend>1. Le logement</legend>
         <div class="form-grid">
-            <div class="field"><label>Nom du bien *</label><input name="label" value="<?= $val('label') ?>" required placeholder="Ex : Studio rue Victor Hugo"><span class="hint">Pour vous repérer (n'apparaît pas dans le bail).</span></div>
+            <div class="field"><label>Nom du bien</label><input name="label" value="<?= $val('label') ?>" placeholder="Ex : Studio rue Victor Hugo"><span class="hint">Pour vous repérer (n'apparaît pas dans le bail).</span></div>
             <div class="field">
                 <label>Type de bien</label>
                 <select name="type" id="prop-type">
@@ -285,8 +286,9 @@ $warnings = $isEdit ? Property::warnings($p) : [];
     <div class="wiz-bar">
         <button type="button" class="btn" id="wiz-prev">← Précédent</button>
         <span class="wiz-spacer"></span>
-        <button type="submit" class="btn" id="wiz-save-now"><?= $isEdit ? 'Enregistrer' : 'Créer le bien' ?></button>
+        <button type="submit" class="btn" name="_after" value="stay" id="wiz-save-now" title="Enregistre ce qui est rempli, même incomplet, et reste sur cette étape">💾 Enregistrer</button>
         <button type="button" class="btn btn-primary" id="wiz-next">Suivant →</button>
+        <button type="submit" class="btn btn-primary" name="_after" value="finish" id="wiz-finish">✔ Terminer</button>
     </div>
 </form>
 
@@ -382,6 +384,7 @@ $warnings = $isEdit ? Property::warnings($p) : [];
         links.forEach(function (a, i) { a.parentNode.classList.toggle('current', i + 1 === cur); });
         document.getElementById('wiz-prev').style.visibility = cur > 1 ? 'visible' : 'hidden';
         document.getElementById('wiz-next').hidden = cur === max;
+        document.getElementById('wiz-finish').hidden = cur !== max;
         form.querySelector('[name=_step]').value = cur;
         if (history.replaceState) history.replaceState(null, '', '#etape-' + cur);
         if (scroll) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -394,23 +397,21 @@ $warnings = $isEdit ? Property::warnings($p) : [];
         if (chip) {
             var t = document.getElementById(chip.parentNode.getAttribute('data-target'));
             var txt = chip.textContent.replace(/^\+\s*/, '');
+            dirty = true;
             if (t.value.toLowerCase().indexOf(txt.toLowerCase()) < 0) t.value = t.value.trim() ? t.value.trim().replace(/[,;.]$/, '') + ', ' + txt.charAt(0).toLowerCase() + txt.slice(1) : txt;
             refresh();
         }
     });
     document.getElementById('wiz-prev').onclick = function () { show(cur - 1, true); };
-    document.getElementById('wiz-next').onclick = function () {
-        var lbl = steps[cur - 1].querySelector('[required]');
-        if (lbl && !lbl.reportValidity()) return;
-        show(cur + 1, true);
-    };
+    document.getElementById('wiz-next').onclick = function () { show(cur + 1, true); };
     form.addEventListener('input', refresh);
     form.addEventListener('change', refresh);
-    // Champ obligatoire (nom) sur une étape masquée : on y retourne avant l'envoi.
-    form.addEventListener('submit', function (e) {
-        var bad = form.querySelector(':invalid');
-        if (bad) { e.preventDefault(); show(+bad.closest('.wiz-step').getAttribute('data-step')); bad.reportValidity(); }
-    });
+    // Modifications non enregistrées : on prévient avant de quitter la page.
+    var dirty = false;
+    form.addEventListener('input', function () { dirty = true; });
+    form.addEventListener('change', function () { dirty = true; });
+    form.addEventListener('submit', function () { dirty = false; });
+    window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
     // Mensualité indicative (hors assurance) à partir du capital, du taux et de la durée.
     function n(id) { return parseFloat((document.getElementById(id).value || '0').replace(/\s/g, '').replace(',', '.')) || 0; }
