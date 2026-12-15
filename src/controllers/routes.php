@@ -18,6 +18,11 @@ App::post('/login', function () {
     if (Auth::attempt((string) post('username'), (string) post('password'))) {
         redirect('/');
     }
+    // Identifiants d'un espace propriétaire saisis sur la page du site principal : on y entre directement.
+    if ($to = Space::loginUrl((string) post('username'), (string) post('password'))) {
+        header('Location: ' . $to);
+        exit;
+    }
     flash('Identifiants incorrects.', 'error');
     view('login', [], 'layout_bare');
 });
@@ -68,6 +73,113 @@ App::post('/parametres/demo', function () {
         flash(post('demo_public') ? 'Démo publiée à l\'adresse ' . url('/demo') . '.' : 'Démo désactivée.');
     }
     redirect('/parametres#demo');
+});
+
+// Espace propriétaire : entrée après connexion depuis la page du site principal (jeton à usage unique).
+App::get('/connexion/{token}', function ($params) {
+    $user = Space::consumeLoginToken((string) $params['token']);
+    if (!$user) redirect('/login');
+    session_regenerate_id(true);
+    Auth::loginAs($user);
+    redirect('/');
+});
+
+/* =========================================================================
+ * PROPRIÉTAIRES (espaces des autres bailleurs, gérés depuis le site principal)
+ * ========================================================================= */
+
+$requireSpaceAdmin = function (): void {
+    Auth::requireLogin();
+    if (!Space::canManage()) redirect('/');
+};
+
+App::get('/proprietaires', function () use ($requireSpaceAdmin) {
+    $requireSpaceAdmin();
+    $spaces = Space::all();
+    foreach ($spaces as &$sp) {
+        $sp['stats'] = Space::stats((int) $sp['id']);
+        $sp['users'] = Space::users((int) $sp['id']);
+    }
+    unset($sp);
+    view('owners', ['spaces' => $spaces, 'created' => $_SESSION['space_created'] ?? null]);
+    unset($_SESSION['space_created']);
+});
+
+App::post('/proprietaires', function () use ($requireSpaceAdmin) {
+    $requireSpaceAdmin();
+    csrf_check();
+    $password = (string) post('password');
+    $generated = $password === '';
+    if ($generated) $password = substr(strtr(base64_encode(random_bytes(12)), '+/=', 'xyz'), 0, 12);
+    try {
+        $space = Space::create((string) post('name'), trim((string) post('email')), (string) post('username'), $password, (string) post('slug'));
+    } catch (RuntimeException $e) {
+        flash($e->getMessage(), 'error');
+        $_SESSION['space_form'] = ['name' => post('name'), 'email' => post('email'), 'username' => post('username'), 'slug' => post('slug')];
+        redirect('/proprietaires#nouveau');
+    }
+    $info = ['id' => $space['id'], 'name' => $space['name'], 'url' => Space::absoluteUrl($space), 'username' => trim((string) post('username')), 'password' => $generated ? $password : null];
+    if (post('send_email') && $space['email']) {
+        $s = Setting::all();
+        $body = "Bonjour,\n\n" . trim((string) ($s['landlord_name'] ?? '')) . " vous a ouvert un espace de gestion locative.\n\n"
+            . "Adresse : " . Space::absoluteUrl($space, 'login') . "\n"
+            . "Identifiant : " . $info['username'] . "\n"
+            . "Mot de passe : " . $password . "\n\n"
+            . "Pensez à changer votre mot de passe après la première connexion (Paramètres → Mot de passe).\n"
+            . "Vos biens, baux et locataires ne sont visibles que par vous.\n";
+        try {
+            Mailer::send($space['email'], 'Votre espace de gestion locative', $body);
+            $info['mailed'] = true;
+        } catch (Throwable $e) {
+            flash("Espace créé, mais l'email n'a pas pu partir : " . $e->getMessage(), 'error');
+        }
+    }
+    $_SESSION['space_created'] = $info;
+    flash('Espace de ' . $space['name'] . ' créé.');
+    redirect('/proprietaires');
+});
+
+App::post('/proprietaires/{id}/etat', function ($params) use ($requireSpaceAdmin) {
+    $requireSpaceAdmin();
+    csrf_check();
+    $sp = Space::find((int) $params['id']);
+    if ($sp) {
+        Space::setActive((int) $sp['id'], (bool) post('active'));
+        flash(post('active') ? "Espace de {$sp['name']} réactivé." : "Espace de {$sp['name']} désactivé : plus personne ne peut s'y connecter (ni le propriétaire, ni ses locataires).");
+    }
+    redirect('/proprietaires');
+});
+
+App::post('/proprietaires/{id}/motdepasse', function ($params) use ($requireSpaceAdmin) {
+    $requireSpaceAdmin();
+    csrf_check();
+    $sp = Space::find((int) $params['id']);
+    if (!$sp) redirect('/proprietaires');
+    $password = (string) post('password');
+    $generated = $password === '';
+    if ($generated) $password = substr(strtr(base64_encode(random_bytes(12)), '+/=', 'xyz'), 0, 12);
+    try {
+        $username = Space::resetPassword((int) $sp['id'], $password);
+        $_SESSION['space_created'] = ['id' => $sp['id'], 'name' => $sp['name'], 'url' => Space::absoluteUrl($sp), 'username' => $username, 'password' => $generated ? $password : null, 'reset' => true];
+        flash("Mot de passe de {$sp['name']} modifié.");
+    } catch (RuntimeException $e) {
+        flash($e->getMessage(), 'error');
+    }
+    redirect('/proprietaires');
+});
+
+App::post('/proprietaires/{id}/supprimer', function ($params) use ($requireSpaceAdmin) {
+    $requireSpaceAdmin();
+    csrf_check();
+    $sp = Space::find((int) $params['id']);
+    if (!$sp) redirect('/proprietaires');
+    if (trim((string) post('confirm')) !== $sp['slug']) {
+        flash('Suppression annulée : recopiez exactement « ' . $sp['slug'] . ' » pour confirmer.', 'error');
+        redirect('/proprietaires');
+    }
+    Space::delete((int) $sp['id']);
+    flash("Espace de {$sp['name']} supprimé avec toutes ses données.");
+    redirect('/proprietaires');
 });
 
 App::get('/logout', function () {

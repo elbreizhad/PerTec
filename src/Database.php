@@ -24,6 +24,27 @@ class Database
         return self::$prefix;
     }
 
+    /**
+     * Tables préfixées (démo, espace propriétaire) : crée le schéma de base au premier passage
+     * (les migrations suivent avec Migrator::run()).
+     */
+    public static function ensureSchema(): void
+    {
+        if (self::$prefix === '') return;
+        try {
+            self::one('SELECT 1 FROM users LIMIT 1');
+            return;
+        } catch (Throwable $e) {
+            // tables pas encore créées
+        }
+        $schema = (string) file_get_contents(__DIR__ . '/../database/schema.sql');
+        $pdo = self::pdo();
+        foreach (array_filter(array_map('trim', explode(';', $schema))) as $stmt) {
+            if (stripos($stmt, 'SET ') === 0) continue;
+            $pdo->exec($stmt);
+        }
+    }
+
     public static function pdo(): PDO
     {
         if (self::$pdo === null) {

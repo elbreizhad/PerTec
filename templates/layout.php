@@ -35,6 +35,8 @@ $menu = [
                                                 ['/parametres#emails', 'Envoi des emails'], ['/parametres#modele-email', 'Modèle d\'email'],
                                                 ['/parametres#motdepasse', 'Mot de passe']]],
 ];
+if (class_exists('Space') && Space::canManage()) $menu[4][3][] = ['/proprietaires', 'Propriétaires'];
+$spaceNow = App::space();
 /** Lien actif : correspondance exacte, ou préfixe (sauf liens « exacts »). */
 $isActive = function (string $href, bool $exact = false) use ($cur): bool {
     $path = strtok($href, '#');
@@ -99,6 +101,7 @@ $isActive = function (string $href, bool $exact = false) use ($cur): bool {
             <button class="burger" onclick="document.body.classList.toggle('nav-open')" aria-label="Menu">☰</button>
             <span class="topbar-title"><?= e(App::config('app')['name']) ?></span>
             <div class="topbar-right">
+                <?php if ($spaceNow): ?><span class="topbar-chip" title="Votre espace : vos données ne sont visibles que par vous">🏠 <?= e($spaceNow['name']) ?></span><?php endif; ?>
                 <span class="topbar-chip">👤 <?= e($u['username'] ?? '') ?></span>
             </div>
         </header>

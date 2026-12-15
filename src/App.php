@@ -10,6 +10,8 @@ class App
     private static array $routes = [];
     private static bool $demo = false;
     private static string $realBase = '';
+    private static ?array $space = null;
+    private static array $hostMail = [];
 
     /** Requête servie par la démo intégrée (/demo, tables demo_). */
     public static function isDemo(): bool
@@ -21,6 +23,70 @@ class App
     public static function realBase(): string
     {
         return self::$realBase;
+    }
+
+    /** Espace propriétaire servi par cette requête (/p/{slug}), null sur le site principal. */
+    public static function space(): ?array
+    {
+        return self::$space;
+    }
+
+    /** Réglages d'envoi d'emails du site principal (repli pour les espaces sans SMTP propre). */
+    public static function hostMail(): array
+    {
+        return self::$hostMail;
+    }
+
+    /**
+     * Choisit les tables servies par la requête :
+     *  - /demo…       → tables « demo_ » (démo, si publiée dans Paramètres) ;
+     *  - /p/{slug}…   → tables « p{id}_ » de l'espace d'un autre propriétaire ;
+     *  - sinon        → tables du site principal.
+     * Un espace n'a jamais accès aux tables du site principal (voir PrefixedPDO).
+     */
+    public static function resolveInstance(): void
+    {
+        $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
+        $demoBase = self::$realBase . '/demo';
+        if ($path === $demoBase || str_starts_with($path, $demoBase . '/')) {
+            try {
+                $on = Database::one("SELECT `value` FROM settings WHERE `key` = 'demo_public'");
+                if ($on && $on['value'] === '1') {
+                    self::$demo = true;
+                    self::$config['app']['base_url'] = $demoBase;
+                    Database::setPrefix('demo_');
+                }
+            } catch (Throwable $e) {
+                // réglage illisible : pas de démo
+            }
+            return;
+        }
+
+        $root = self::$realBase . Space::URL_ROOT . '/';
+        if (!str_starts_with($path, $root)) return;
+        $slug = strtok(substr($path, strlen($root)), '/');
+        if ($slug === false || !preg_match('/^[a-z0-9-]{1,40}$/', $slug)) return;
+        try {
+            $space = Database::one('SELECT * FROM owner_spaces WHERE slug = ?', [$slug]);
+            $mail = [];
+            foreach (Database::all("SELECT `key`, `value` FROM settings WHERE `key` LIKE 'smtp\\_%' OR `key` IN ('mail_from', 'mail_from_name', 'landlord_email')") as $r) {
+                $mail[$r['key']] = $r['value'];
+            }
+        } catch (Throwable $e) {
+            $space = null; // table pas encore créée
+        }
+        if (!$space || !(int) $space['active']) {
+            http_response_code(404);
+            header('Content-Type: text/html; charset=utf-8');
+            echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+                . '<p style="font-family:sans-serif;margin:3em auto;max-width:30em">'
+                . ($space ? 'Cet espace propriétaire est désactivé.' : 'Cet espace propriétaire n\'existe pas.') . '</p>';
+            exit;
+        }
+        self::$space = $space;
+        self::$hostMail = $mail;
+        self::$config['app']['base_url'] = self::$realBase . Space::URL_ROOT . '/' . $space['slug'];
+        Database::setPrefix(Space::prefix((int) $space['id']));
     }
 
     public static function boot(): void
@@ -36,22 +102,7 @@ class App
         self::$config = require $configFile;
         self::$realBase = rtrim((string) (self::$config['app']['base_url'] ?? ''), '/');
 
-        // Démo intégrée : tout ce qui est sous /demo utilise les tables « demo_ » (données fictives),
-        // une session séparée, et n'a jamais accès aux tables réelles. Active si autorisée dans Paramètres.
-        $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
-        $demoBase = self::$realBase . '/demo';
-        if ($path === $demoBase || str_starts_with($path, $demoBase . '/')) {
-            try {
-                $on = Database::one("SELECT `value` FROM settings WHERE `key` = 'demo_public'");
-                if ($on && $on['value'] === '1') {
-                    self::$demo = true;
-                    self::$config['app']['base_url'] = $demoBase;
-                    Database::setPrefix('demo_');
-                }
-            } catch (Throwable $e) {
-                // réglage illisible : pas de démo
-            }
-        }
+        self::resolveInstance();
 
         if (session_status() !== PHP_SESSION_ACTIVE) {
             // Une installation par dossier : cookie de session propre au sous-dossier, pour que deux

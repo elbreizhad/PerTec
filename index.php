@@ -41,6 +41,7 @@ require __DIR__ . '/src/models/Bilan.php';
 require __DIR__ . '/src/models/Projection.php';
 require __DIR__ . '/src/models/TenantPortal.php';
 require __DIR__ . '/src/models/Demo.php';
+require __DIR__ . '/src/models/Space.php';
 
 App::boot();
 
@@ -55,6 +56,8 @@ if (!App::isInstalled()) {
 
 // Démo intégrée : crée les tables « demo_ » au premier passage.
 Demo::bootstrap();
+// Espace propriétaire (/p/…) : idem pour ses tables « p{id}_ ».
+if (App::space()) Database::ensureSchema();
 
 // Applique les migrations en attente (évolutions de schéma).
 Migrator::run();

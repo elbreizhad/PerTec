@@ -142,6 +142,7 @@ $fromAddr   = trim((string) ($s['mail_from'] ?? '')) ?: trim((string) ($s['landl
 })();
 </script>
 
+<?php if (!App::space()): ?>
 <fieldset class="mt" id="demo">
     <legend>Démo publique</legend>
 <?php if (Demo::enabled()): ?>
@@ -162,6 +163,8 @@ $fromAddr   = trim((string) ($s['mail_from'] ?? '')) ?: trim((string) ($s['landl
     </form>
 <?php endif; ?>
 </fieldset>
+
+<?php endif; ?>
 
 <form method="post" action="<?= url('/parametres/motdepasse') ?>" class="mt" id="motdepasse">
     <?= csrf_field() ?>

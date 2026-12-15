@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Authentification mono-utilisateur.
+ * Authentification (site principal, démo ou espace propriétaire : chacun a sa table users).
  */
 class Auth
 {

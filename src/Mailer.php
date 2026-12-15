@@ -22,6 +22,13 @@ class Mailer
         // Mode démo : aucun email ne part réellement (envoi simulé).
         if (class_exists('Demo') && Demo::enabled()) return;
         $s = Setting::all();
+        // Espace propriétaire sans serveur d'envoi propre : emails envoyés par le serveur du site
+        // principal (adresse d'expédition du site), réponses adressées au propriétaire de l'espace.
+        if (App::space() !== null && trim((string) ($s['smtp_host'] ?? '')) === '') {
+            $host = App::hostMail();
+            foreach (['smtp_host', 'smtp_port', 'smtp_secure', 'smtp_user', 'smtp_pass'] as $k) $s[$k] = $host[$k] ?? null;
+            $s['mail_from'] = trim((string) ($host['mail_from'] ?? '')) ?: trim((string) ($host['landlord_email'] ?? ''));
+        }
         $to = trim($to);
         if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
             throw new RuntimeException("Adresse email du destinataire invalide : « $to ».");

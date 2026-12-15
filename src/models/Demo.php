@@ -45,18 +45,7 @@ class Demo
     public static function bootstrap(): void
     {
         if (!self::enabled()) return;
-        try {
-            Database::one('SELECT 1 FROM users LIMIT 1');
-            return;
-        } catch (Throwable $e) {
-            // tables pas encore créées
-        }
-        $schema = (string) file_get_contents(__DIR__ . '/../../database/schema.sql');
-        $pdo = Database::pdo();
-        foreach (array_filter(array_map('trim', explode(';', $schema))) as $stmt) {
-            if (stripos($stmt, 'SET ') === 0) continue;
-            $pdo->exec($stmt);
-        }
+        Database::ensureSchema();
     }
 
     /** Remise à zéro automatique si la dernière date de plus de 24 h. */
