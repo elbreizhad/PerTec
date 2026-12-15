@@ -1,6 +1,7 @@
 /**
- * Simulateur de prix (/simulateur)
+ * Devis en ligne (/devis) : simulateur de prix + envoi du devis
  * Les montants viennent de config/tarifs.php, passés dans #simu-data.
+ * Le serveur recalcule tout à partir de la sélection : les montants affichés ici ne sont pas envoyés.
  */
 (function () {
   'use strict';
@@ -11,6 +12,11 @@
   var CLE = 'pertec-simulateur';
   var DEF = { mode: 'location', f: 'complet', maint: 'essentielle', hebPerso: false, montee: [], plus: [], rec: [], uni: [] };
   var S = charger();
+  // Formule choisie depuis une carte de prix (/devis?f=vitrine) : prioritaire sur la sélection gardée
+  (function () {
+    var m = /[?&]f=([a-z]+)/.exec(location.search);
+    if (m && T.formules[m[1]] && m[1] !== S.f) { S.f = m[1]; S.montee = []; }
+  })();
 
   function copie(o) { return JSON.parse(JSON.stringify(o)); }
   function charger() {
@@ -154,12 +160,14 @@
       }
     }
 
-    // Le lien de devis emporte la sélection
-    var sel = [c.f.label, loc() ? 'location' : 'achat (maintenance ' + c.mt.label + (S.hebPerso ? ', sans hébergement' : '') + ')']
-      .concat(c.mo.map(function (o) { return o.label; }), c.pl.map(function (o) { return o.label; }),
-        S.rec.map(function (k) { return T.rec[k].label; }), S.uni.map(function (k) { return T.uni[k].label; }));
-    var montant = loc() ? eur(c.locM) + '/mois' : eur(c.achat + c.uni) + ' puis ' + eur(c.achM) + '/mois';
-    $('cta').href = '/contact?simulation=' + encodeURIComponent(sel.join(' · ') + ' · estimation ' + montant);
+    // Le formulaire de devis emporte la sélection (pas les montants)
+    var champ = $('selection');
+    if (champ) champ.value = JSON.stringify(S);
+    var recap = $('d-recap');
+    if (recap) {
+      var montant = loc() ? eur(c.locM) + '/mois' + (c.uni ? ' + ' + eur(c.uni) + ' une fois' : '') : eur(c.achat + c.uni) + ' puis ' + eur(c.achM) + '/mois';
+      recap.textContent = 'Devis pour : ' + c.f.label + (loc() ? ' en location' : ' à l\'achat') + ' · ' + montant;
+    }
     sauver();
   }
 
@@ -178,7 +186,14 @@
       $('f-' + S.f).focus({ preventScroll: true });
       return;
     }
-    if (e.target.id === 'reset') { S = copie(DEF); rendre(); }
+    if (e.target.id === 'reset') { S = copie(DEF); rendre(); return; }
+    if (e.target.closest('#cta')) {
+      e.preventDefault();
+      var zone = $('coordonnees'), reduit2 = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      zone.scrollIntoView({ block: 'start', behavior: reduit2 ? 'auto' : 'smooth' });
+      var premier = $('d-nom') && !$('devis-form').hidden ? $('d-nom') : $('d-envoye');
+      if (premier) premier.focus({ preventScroll: true });
+    }
   });
   document.addEventListener('change', function (e) {
     var i = e.target; if (!i.dataset || !i.dataset.g) return;
@@ -198,6 +213,47 @@
   }
   fleches('formules', function () { return Object.keys(T.formules); }, function () { return S.f; }, selectFormule, 'f-');
   fleches('maint', function () { return Object.keys(T.maint); }, function () { return S.maint; }, function (k) { S.maint = k; }, 'mt-');
+
+  // Envoi du devis
+  var form = $('devis-form');
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var err = $('d-erreur'), btn = form.querySelector('button[type="submit"]');
+      err.hidden = true;
+      var manque = Array.prototype.filter.call(form.querySelectorAll('[required]'), function (el) {
+        return el.type === 'checkbox' ? !el.checked : !el.value.trim() || (el.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim()));
+      });
+      if (manque.length) {
+        err.textContent = 'Merci de compléter : ' + manque.map(function (el) { return (form.querySelector('label[for="' + el.id + '"]') || {}).textContent || el.name; }).join(', ').replace(/\s*\*/g, '') + '.';
+        err.hidden = false; manque[0].focus(); return;
+      }
+      $('selection').value = JSON.stringify(S);
+      var texte = btn.textContent; btn.disabled = true; btn.textContent = 'Envoi en cours…';
+      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+        .then(function (r) { return r.json().catch(function () { return { success: false, message: 'Réponse inattendue du serveur (' + r.status + ').' }; }); })
+        .then(function (d) {
+          if (!d.success) throw new Error(d.message || 'Erreur inconnue');
+          var ok = $('d-envoye');
+          ok.innerHTML = '<div class="simu-envoye-ico" aria-hidden="true">✓</div><h3>' + (d.numero ? 'Votre devis n° ' + esc(d.numero) + ' est prêt' : esc(d.message)) + '</h3>' +
+            '<p>' + (d.email_envoye
+              ? 'Il vient de partir à votre adresse e-mail (pensez à regarder dans les indésirables d\'ici quelques minutes).'
+              : 'L\'e-mail n\'a pas pu partir : gardez le lien ci-dessous, je vous le renvoie aussi.') +
+            ' Je vous recontacte sous 24 h ouvrées.</p>' +
+            (d.url ? '<p><a class="btn btn-primary" href="' + esc(d.url) + '" target="_blank" rel="noopener">Voir mon devis' + (d.numero ? ' n° ' + esc(d.numero) : '') + '</a></p>' : '');
+          form.hidden = true; ok.hidden = false;
+          ok.focus({ preventScroll: true });
+          ok.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        })
+        .catch(function (x) {
+          if (window.pertecSuivi) window.pertecSuivi('Devis en ligne : échec', x && x.message);
+          err.textContent = (x && x.message ? x.message : 'Une erreur est survenue.') + ' Vous pouvez aussi m\'écrire à contact@pertec.fr.';
+          err.hidden = false;
+          btn.disabled = false; btn.textContent = texte;
+          if (window.turnstile && typeof window.turnstile.reset === 'function') { try { window.turnstile.reset(); } catch (_) {} }
+        });
+    });
+  }
 
   rendre();
 })();

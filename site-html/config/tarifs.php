@@ -5,7 +5,7 @@
  *  - location : abonnement mensuel, engagement 24 mois, puis même tarif sans engagement
  *  - achat : paiement unique (acompte 30 %) + maintenance au choix, 12 mois minimum,
  *    avec ou sans hébergement chez Pertec
- * Ces valeurs alimentent tout le site, dont le simulateur (/simulateur).
+ * Ces valeurs alimentent tout le site, dont le devis en ligne (/devis).
  */
 
 return [

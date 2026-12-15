@@ -68,3 +68,14 @@
   .simu-grille { grid-template-columns: minmax(0, 1fr); }
   .simu-resultat { position: static; }
 }
+
+/* Étape 4 : coordonnées et envoi du devis */
+.simu-coord { max-width: calc(100% - 388px); scroll-margin-top: 90px; }
+.simu-coord .form-grid { margin-top: 0.5rem; }
+.simu-recap { margin: 0 0 0.75rem; padding: 10px 14px; border-radius: 12px; background: #eeedff; color: var(--ink); font-weight: 600; font-size: 0.92rem; }
+.simu-erreur { margin: 0.75rem 0 0; padding: 10px 14px; border-radius: 12px; background: #fff1ee; color: #a3260d; font-size: 0.92rem; }
+.simu-envoye { text-align: center; padding: 1.5rem 0.5rem; outline: none; }
+.simu-envoye h3 { font-size: 1.3rem; margin: 0.75rem 0 0.5rem; }
+.simu-envoye p { color: var(--muted); max-width: 52ch; margin: 0 auto 1rem; }
+.simu-envoye-ico { width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; background: var(--mint); color: #0f5132; font-size: 1.6rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+@media (max-width: 900px) { .simu-coord { max-width: none; } }

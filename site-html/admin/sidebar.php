@@ -43,17 +43,31 @@
                 <span class="badge"><?= $unread ?></span>
             <?php endif; ?>
         </a>
+        <a href="devis.php" class="nav-item <?= basename($_SERVER['PHP_SELF']) === 'devis.php' ? 'active' : '' ?>">
+            <span class="nav-icon">🧾</span>
+            Devis
+            <?php
+            $df = pertec_data_file('devis.json');
+            $dvs = file_exists($df) ? (json_decode(file_get_contents($df), true) ?: []) : [];
+            $unreadDv = count(array_filter($dvs, fn($d) => empty($d['lu'])));
+            if ($unreadDv > 0): ?>
+                <span class="badge"><?= $unreadDv ?></span>
+            <?php endif; ?>
+        </a>
+        <?php
+        // Anciennes estimations (avant le devis en ligne) : visibles seulement s'il en reste
+        $ef = pertec_data_file('estimations.json');
+        $ests = file_exists($ef) ? (json_decode(file_get_contents($ef), true) ?: []) : [];
+        if ($ests || basename($_SERVER['PHP_SELF']) === 'estimations.php'):
+            $unreadEst = count(array_filter($ests, fn($e) => !($e['read'] ?? false))); ?>
         <a href="estimations.php" class="nav-item <?= basename($_SERVER['PHP_SELF']) === 'estimations.php' ? 'active' : '' ?>">
             <span class="nav-icon">💰</span>
             Estimations
-            <?php
-            $ef = pertec_data_file('estimations.json');
-            $ests = file_exists($ef) ? (json_decode(file_get_contents($ef), true) ?: []) : [];
-            $unreadEst = count(array_filter($ests, fn($e) => !($e['read'] ?? false)));
-            if ($unreadEst > 0): ?>
+            <?php if ($unreadEst > 0): ?>
                 <span class="badge"><?= $unreadEst ?></span>
             <?php endif; ?>
         </a>
+        <?php endif; ?>
         <a href="settings.php" class="nav-item <?= basename($_SERVER['PHP_SELF']) === 'settings.php' ? 'active' : '' ?>">
             <span class="nav-icon">⚙️</span>
             Paramètres

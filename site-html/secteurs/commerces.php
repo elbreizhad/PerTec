@@ -139,7 +139,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <h2 class="section-title">Faites entrer <span class="gradient-text">plus de clients</span></h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Devis gratuit sous 24h, sans engagement. Je peux passer vous voir en boutique dans l'Eure.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/contact" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
           <a href="/tarifs" class="btn btn-secondary">Voir les tarifs</a>
         </div>
       </div>

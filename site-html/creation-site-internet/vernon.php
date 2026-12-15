@@ -27,7 +27,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
           avec un site internet professionnel optimisé pour le référencement local.
         </p>
         <div class="hero-buttons" data-animate>
-          <a href="/contact" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
           <a href="/realisations" class="btn btn-secondary">Voir mes réalisations</a>
         </div>
         <div class="hero-trust" data-animate>
@@ -147,7 +147,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <h2 class="section-title">Lancez votre site <span class="gradient-text">à Vernon</span></h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Devis gratuit sous 24h, sans engagement.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/contact" class="btn btn-primary">Demander un devis</a>
+          <a href="/devis" class="btn btn-primary">Demander un devis</a>
         </div>
       </div>
     </div>

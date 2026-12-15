@@ -19,7 +19,7 @@ require_once __DIR__ . '/includes/header.php';
       <p data-animate>Le lien est peut-être ancien, ou l'adresse contient une faute de frappe. Voici où aller :</p>
       <div class="hero-buttons" style="justify-content: center; margin-top: 2rem;" data-animate>
         <a href="/" class="btn btn-primary">Retour à l'accueil</a>
-        <a href="/contact" class="btn btn-secondary">Demander un devis</a>
+        <a href="/devis" class="btn btn-secondary">Demander un devis</a>
       </div>
     </div>
   </section>

@@ -28,6 +28,7 @@ RewriteRule ^llms\.txt$ llms.php [L]
 # adresse du calendrier suivent la redirection (les paramètres ?... sont conservés).
 RewriteRule ^nurseplanner/api/calendar(\.php)?$ https://nurseplanner.pertec.fr/api/calendar.php [R=301,L]
 RewriteRule ^nurseplanner(/.*)?$ https://nurseplanner.pertec.fr/ [R=301,L]
+RewriteRule ^simulateur/?$ /devis [R=301,L]
 RewriteRule ^portfolio-item/ /realisations [R=301,L]
 RewriteRule ^(portfolio|projets?|realisation)/?$ /realisations [R=301,L]
 RewriteRule ^(produit|categorie-produit|commande|panier|boutique)(/.*)?$ /tarifs [R=301,L]

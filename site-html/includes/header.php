@@ -91,13 +91,13 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
 
         <nav class="nav">
           <div class="nav-dropdown">
-            <a href="/services" class="nav-link<?= in_array($activeMenu, ['services','referencement','tarifs'], true) ? ' active' : '' ?>">Services <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
+            <a href="/services" class="nav-link<?= in_array($activeMenu, ['services','referencement'], true) ? ' active' : '' ?>">Services <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
             <div class="nav-dropdown-menu">
               <a href="/services">Site internet clé en main</a>
               <a href="/referencement">Référencement et performance</a>
               <a href="/sur-mesure">Projets sur mesure</a>
               <a href="/tarifs">Tarifs</a>
-              <a href="/simulateur">Simulateur de prix</a>
+              <a href="/devis">Devis en ligne</a>
             </div>
           </div>
           <div class="nav-dropdown">
@@ -123,12 +123,12 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
               <a href="/outils/">Tous les outils →</a>
             </div>
           </div>
-          <a href="/simulateur" class="nav-link nav-link-simu<?= ($activeMenu === 'simulateur') ? ' active' : '' ?>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg>Simulateur</a>
+          <a href="/tarifs" class="nav-link<?= ($activeMenu === 'tarifs') ? ' active' : '' ?>">Tarifs</a>
           <a href="/realisations" class="nav-link<?= ($activeMenu === 'realisations') ? ' active' : '' ?>">Réalisations</a>
           <a href="/conseils/" class="nav-link<?= ($activeMenu === 'conseils') ? ' active' : '' ?>">Conseils</a>
         </nav>
 
-        <a href="/contact" class="btn btn-primary header-cta">Devis gratuit</a>
+        <a href="/devis" class="btn btn-primary header-cta<?= ($activeMenu === 'devis') ? ' active' : '' ?>">Devis gratuit</a>
 
         <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-mobile">
           <span></span>
@@ -147,7 +147,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
       <a href="/referencement">Référencement et performance</a>
       <a href="/sur-mesure">Projets sur mesure</a>
       <a href="/tarifs">Tarifs</a>
-      <a href="/simulateur" class="mobile-menu-simu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg>Simulateur de prix</a>
+      <a href="/devis" class="mobile-menu-simu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg>Devis en ligne immédiat</a>
     </div>
     <div class="mobile-menu-section">
       <span class="mobile-menu-title">Secteurs</span>
@@ -170,6 +170,6 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
     <a href="/realisations">Réalisations</a>
     <a href="/conseils/">Conseils</a>
     <a href="/contact">Contact</a>
-    <a href="/contact" class="btn btn-primary">Devis gratuit</a>
+    <a href="/devis" class="btn btn-primary">Devis gratuit</a>
   </div>
   <main id="contenu">

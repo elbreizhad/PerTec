@@ -48,7 +48,7 @@ require_once __DIR__ . '/includes/header.php';
           </div>
           <p class="pricing-engagement">Location, engagement <?= $engagement ?> mois</p>
           <p class="pricing-achat">ou <strong><?= $euros($formule['achat']) ?> €</strong> à l'achat<br>+ maintenance dès <?= $id === 'ecommerce' ? $niveaux['essentielle']['ecommerce'] : $maintenance['mensuel'] ?> €/mois</p>
-          <a href="/contact" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Demander un devis</a>
+          <a href="/devis?f=<?= $id ?>" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Demander un devis</a>
         </div>
         <?php endforeach; ?>
       </div>
@@ -57,9 +57,9 @@ require_once __DIR__ . '/includes/header.php';
         <small style="color: var(--gray-500);"><?= htmlspecialchars($tarifs['config']['tva_mention']) ?></small>
       </p>
 
-      <a class="simu-banniere" href="/simulateur" data-animate>
+      <a class="simu-banniere" href="/devis" data-animate>
         <span class="simu-banniere-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg></span>
-        <span><strong>Calculez votre prix exact</strong>Formule, options, location ou achat : le simulateur fait le calcul et compare les deux sur 3 ans.</span>
+        <span><strong>Faites votre devis en ligne</strong>Formule, options, location ou achat : le prix se calcule en direct et le devis détaillé vous est envoyé par e-mail.</span>
         <span class="simu-banniere-fleche" aria-hidden="true">→</span>
       </a>
     </div>
@@ -403,7 +403,7 @@ require_once __DIR__ . '/includes/header.php';
         <h2 class="section-title">Prêt à <span class="gradient-text">démarrer</span> ?</h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Devis gratuit et personnalisé sous 24h.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/contact" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
           <a href="/realisations" class="btn btn-secondary">Voir mes réalisations</a>
         </div>
       </div>

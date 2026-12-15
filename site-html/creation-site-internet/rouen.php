@@ -37,7 +37,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         </p>
 
         <div class="hero-buttons" data-animate>
-          <a href="/contact" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
           <a href="/realisations" class="btn btn-secondary">Voir mes réalisations</a>
         </div>
 
@@ -132,7 +132,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <h2 class="section-title">Prêt à lancer votre site <span class="gradient-text">à Rouen</span> ?</h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Demandez votre devis gratuit. Réponse sous 24h, sans engagement.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/contact" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
           <a href="/realisations" class="btn btn-secondary">Voir mes réalisations</a>
         </div>
       </div>

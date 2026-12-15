@@ -2,7 +2,7 @@
 session_start();
 require_once __DIR__ . '/includes/turnstile.php';
 
-// Sélection venue du simulateur de prix (/simulateur) : pré-remplit le message
+// Sélection venue de l'ancien simulateur (liens /contact?simulation= déjà envoyés) : pré-remplit le message
 $messageSimulation = '';
 if (isset($_GET['simulation']) && is_string($_GET['simulation'])) {
     $sel = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', mb_substr($_GET['simulation'], 0, 500)));
@@ -18,7 +18,7 @@ if (empty($_SESSION['csrf_token'])) {
 
 $turnstileSiteKey = get_turnstile_site_key();
 
-$pageTitle = 'Contact | Demande de Devis Gratuit | Pertec.fr';
+$pageTitle = 'Contact | Pertec.fr, création de sites internet à Évreux';
 $pageDescription = 'Contactez-moi pour votre projet de création de site internet à Évreux et en Normandie. Devis gratuit sous 24h, sans engagement.';
 $canonicalUrl = '/contact';
 $activeMenu = 'contact';
@@ -41,6 +41,13 @@ require_once __DIR__ . '/includes/header.php';
   <!-- Contact Section -->
   <section>
     <div class="container">
+<?php if ($messageSimulation === ''): ?>
+      <a class="simu-banniere" href="/devis" style="margin: 0 auto 2.5rem;" data-animate>
+        <span class="simu-banniere-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg></span>
+        <span><strong>Besoin d'un prix tout de suite ?</strong>Composez votre site en ligne et recevez immédiatement votre devis détaillé par e-mail.</span>
+        <span class="simu-banniere-fleche" aria-hidden="true">→</span>
+      </a>
+<?php endif; ?>
       <div class="contact-grid">
         <!-- Info -->
         <div class="contact-info">
