@@ -17,8 +17,11 @@ $ecommerce = $formules['ecommerce']['mensuel'];
 // Coût total sur 3 ans en location : 24 mois d'engagement puis 12 mois au même tarif
 $total3ans = fn(int $mensuel) => number_format($mensuel * 36, 0, ',', ' ');
 
-$pageTitle = 'Prix d\'un site internet pour artisan en 2026 | Pertec';
-$pageDescription = $article['description'];
+// Titre et description pour Google : reprennent les deux formulations réellement cherchées
+// (« prix site internet artisan » et « combien coûte un site internet artisan ») et donnent
+// les ordres de grandeur de « La réponse courte » pour que l'extrait réponde déjà à la question.
+$pageTitle = 'Prix d\'un site internet artisan en 2026 : combien ça coûte ? | Pertec';
+$pageDescription = 'Combien coûte un site internet pour un artisan ? En général 50 à 150 €/mois tout compris, ou 2 500 à 8 000 € en agence. Comparatif, prix par métier, pièges à éviter.';
 $canonicalUrl = '/conseils/' . $slug;
 $activeMenu = 'conseils';
 $ogData = ['type' => 'article', 'title' => $article['titre']];
