@@ -32,7 +32,11 @@
 
   // Erreurs JavaScript : quelque chose ne marche pas pour ce visiteur
   var nbErreurs = 0;
+  // Bruit connu, pas un bug du site : robots qui ouvrent les liens des e-mails pour les analyser
+  // (Outlook / Microsoft Safe Links : « Object Not Found Matching Id:… MethodName:… »)
+  var BRUIT = /Object Not Found Matching Id|Non-Error promise rejection captured/;
   function erreur(message, fichier, ligne) {
+    if (BRUIT.test(String(message))) return;
     if (++nbErreurs > 3) return;
     fichier = String(fichier || '');
     if (fichier && fichier.indexOf(location.host) === -1) return; // extensions, scripts tiers
