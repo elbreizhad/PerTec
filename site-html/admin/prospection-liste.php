@@ -5,6 +5,7 @@
  * Incluse par prospection.php (vue par défaut).
  */
 if (!isset($prospects, $aujourdhui)) { http_response_code(404); exit; }
+$modeArchives = !empty($modeArchives);
 
 $etapesActives = ['todo', 'contact', 'relance', 'devis'];
 $lignes = [];
@@ -27,7 +28,7 @@ usort($fil, fn($a, $b) => $b['t'] <=> $a['t']);
 usort($lignes, fn($a, $b) => [$b['score'], $a['p']['action']] <=> [$a['score'], $b['p']['action']]);
 
 $compte = fn(callable $f) => count(array_filter($lignes, $f));
-$chipsEtape = ['actifs' => ['En cours', $compte(fn($l) => $l['actif'])], 'appeler' => ['☎ À appeler', $compte(fn($l) => $l['appeler'])], 'relancer' => ['↻ À relancer', $compte(fn($l) => $l['relancer'])], 'afaire' => ['À faire aujourd\'hui', $compte(fn($l) => $l['retard'])]];
+$chipsEtape = $modeArchives ? [] : ['actifs' => ['En cours', $compte(fn($l) => $l['actif'])], 'appeler' => ['☎ À appeler', $compte(fn($l) => $l['appeler'])], 'relancer' => ['↻ À relancer', $compte(fn($l) => $l['relancer'])], 'afaire' => ['À faire aujourd\'hui', $compte(fn($l) => $l['retard'])]];
 foreach (PROSPECTION_ETAPES as $k => $nom) $chipsEtape[$k] = [$nom, $compte(fn($l) => $l['p']['etape'] === $k)];
 $chipsEtape['tous'] = ['Tous', count($lignes)];
 
@@ -35,21 +36,26 @@ $signaux = ['clic' => 'A cliqué', 'vu' => 'A ouvert', 'nonvu' => 'Pas encore ou
 $scoreClasse = fn(int $s) => $s >= 75 ? 'pr-s-haut' : ($s >= 55 ? 'pr-s-moyen' : 'pr-s-bas');
 $familles = array_filter(PROSPECTION_FAMILLES, fn($k) => $compte(fn($l) => $l['famille'] === $k), ARRAY_FILTER_USE_KEY);
 ?>
-                <details class="card pr-fil" id="pr-fil"<?= $fil ? ' open' : '' ?>>
-                    <summary><h2>Dernières activités</h2><span class="pr-gris-txt"><?= $fil ? count($fil) . ' sur 30 jours' : 'aucune réaction ces 30 derniers jours' ?></span></summary>
-                    <?php if ($fil): ?>
-                        <ol class="pr-activite">
-                            <?php foreach (array_slice($fil, 0, 40) as $i => $a): ?>
-                                <li class="pr-act-<?= e($a['type']) ?>"<?= $i >= 8 ? ' data-plus hidden' : '' ?>>
-                                    <span class="pr-act-ico" aria-hidden="true"><?= ACTIVITE_ICONES[$a['type']] ?></span>
-                                    <span class="pr-act-txt"><a href="?id=<?= e($a['p']['id']) ?>"><?= e($a['p']['nom']) ?></a> <?= e(lcfirst($a['texte'])) ?><small><?= e($a['detail']) ?></small></span>
-                                    <time datetime="<?= date('c', $a['t']) ?>"><?= e(quand_activite($a['t'])) ?></time>
-                                </li>
-                            <?php endforeach; ?>
-                        </ol>
-                        <?php if (count($fil) > 8): ?><button type="button" class="btn btn-small btn-secondary" id="pr-fil-plus">Voir plus (<?= min(40, count($fil)) - 8 ?>)</button><?php endif; ?>
-                    <?php endif; ?>
-                </details>
+                <div class="pr-fil-barre">
+                    <button type="button" class="btn btn-small btn-secondary pr-fil-btn" data-modal="pr-modal-fil"<?= $fil ? '' : ' disabled' ?>>⚡ Dernières activités <span><?= $fil ? count($fil) . ' sur 30 jours' : 'aucune sur 30 jours' ?></span></button>
+                </div>
+                <dialog class="pr-modal" id="pr-modal-fil" aria-labelledby="pr-modal-fil-titre">
+                    <div class="pr-modal-tete"><h2 id="pr-modal-fil-titre">Dernières activités</h2><button type="button" class="pr-modal-fermer" aria-label="Fermer">✕</button></div>
+                    <p class="pr-gris-txt">Ouvertures, relectures, visites et demandes de vos prospects ces 30 derniers jours.</p>
+                    <ol class="pr-activite">
+                        <?php foreach (array_slice($fil, 0, 60) as $a): ?>
+                            <li class="pr-act-<?= e($a['type']) ?>">
+                                <span class="pr-act-ico" aria-hidden="true"><?= ACTIVITE_ICONES[$a['type']] ?></span>
+                                <span class="pr-act-txt"><a href="?id=<?= e($a['p']['id']) ?>"><?= e($a['p']['nom']) ?></a> <?= e(lcfirst($a['texte'])) ?><small><?= e($a['detail']) ?></small></span>
+                                <time datetime="<?= date('c', $a['t']) ?>"><?= e(quand_activite($a['t'])) ?></time>
+                            </li>
+                        <?php endforeach; ?>
+                    </ol>
+                </dialog>
+                <dialog class="pr-modal" id="pr-modal-act" aria-labelledby="pr-modal-act-titre">
+                    <div class="pr-modal-tete"><h2 id="pr-modal-act-titre">Activité</h2><button type="button" class="pr-modal-fermer" aria-label="Fermer">✕</button></div>
+                    <div id="pr-modal-act-corps"></div>
+                </dialog>
 
                 <div class="card pr-filtres" id="pr-filtres">
                     <div class="pr-chips" role="group" aria-label="Étape">
@@ -79,10 +85,16 @@ $familles = array_filter(PROSPECTION_FAMILLES, fn($k) => $compte(fn($l) => $l['f
 
                 <p class="pr-compte" id="pr-compte" aria-live="polite"></p>
 
-                <div class="card pr-liste-carte">
+                <form method="post" class="card pr-liste-carte" id="pr-lot" onsubmit="return this.querySelectorAll('input[name=&quot;ids[]&quot;]:checked').length > 0 || (alert('Cochez au moins une fiche.'), false)">
+                    <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="archiver_lot"><input type="hidden" name="sens" value="<?= $modeArchives ? 'restaurer' : 'archiver' ?>">
+                    <div class="pr-lot-barre">
+                        <span class="pr-gris-txt" id="pr-coches">Aucune fiche cochée</span>
+                        <button class="btn btn-small btn-secondary"><?= $modeArchives ? 'Sortir la sélection des archives' : 'Archiver la sélection' ?></button>
+                    </div>
                     <table class="data-table pr-liste" id="pr-liste">
                         <thead>
                             <tr>
+                                <th scope="col" class="pr-case-col"><input type="checkbox" id="pr-tout" aria-label="Cocher toutes les fiches affichées"></th>
                                 <th scope="col"><button type="button" data-tri="score">Score</button></th>
                                 <th scope="col"><button type="button" data-tri="nom">Entreprise</button></th>
                                 <th scope="col"><button type="button" data-tri="etape">Étape</button></th>
@@ -99,8 +111,12 @@ $familles = array_filter(PROSPECTION_FAMILLES, fn($k) => $compte(fn($l) => $l['f
                                 data-score="<?= $l['score'] ?>" data-nom="<?= e(mb_strtolower($p['nom'])) ?>" data-action="<?= e($l['actif'] ? ($p['action'] ?: '9999') : '9999') ?>"
                                 data-ordre="<?= array_search($p['etape'], array_keys(PROSPECTION_ETAPES), true) ?>" data-sig="<?= ['clic' => 0, 'vu' => 1, 'nonvu' => 2, 'jamais' => 3][$l['signal']] ?>" data-recent="<?= $l['derniere'] ?>"
                                 data-q="<?= e(mb_strtolower($p['nom'] . ' ' . $p['enseigne'] . ' ' . $p['commune'] . ' ' . $p['cp'])) ?>">
+                                <td class="pr-case-col"><input type="checkbox" name="ids[]" value="<?= e($p['id']) ?>" aria-label="Cocher <?= e($p['nom']) ?>"></td>
                                 <td data-label="Score"><span class="pr-s <?= $scoreClasse($l['score']) ?>"><?= $l['score'] ?></span></td>
                                 <td class="pr-nom">
+                                    <?php $acts = prospection_activites($p); ?>
+                                    <button type="button" class="pr-act-btn<?= $l['derniere'] && $l['derniere'] >= strtotime('-7 days') ? ' pr-act-btn-recent' : '' ?>" data-act="<?= e($p['id']) ?>" title="Voir l'activité de <?= e($p['nom']) ?>" aria-label="Activité de <?= e($p['nom']) ?>"<?= $acts ? '' : ' disabled' ?>>🕘</button>
+                                    <template id="act-<?= e($p['id']) ?>"><p class="pr-gris-txt"><a href="?id=<?= e($p['id']) ?>"><?= e($p['nom']) ?></a> · ouvrir la fiche</p><ol class="pr-activite"><?php foreach ($acts as $a): ?><li class="pr-act-<?= e($a['type']) ?>"><span class="pr-act-ico" aria-hidden="true"><?= ACTIVITE_ICONES[$a['type']] ?></span><span class="pr-act-txt"><?= e($a['texte']) ?><?php if ($a['detail'] !== ''): ?><small><?= e($a['detail']) ?></small><?php endif; ?></span><time datetime="<?= date('c', $a['t']) ?>"><?= e(quand_activite($a['t'])) ?></time></li><?php endforeach; ?></ol></template>
                                     <a href="?id=<?= e($p['id']) ?>"><?= e($p['nom']) ?></a><?php if ($l['appeler']): ?> <span class="pr-appeler" title="A cliqué, ou a ouvert au moins 3 fois sur plusieurs jours">☎ à appeler</span><?php endif; ?><?php if ($l['relancer']): ?> <span class="pr-relancer" title="Un seul e-mail, envoyé il y a plus de 5 jours, ouvert ou cliqué, sans réponse">↻ à relancer</span><?php endif; ?>
                                     <small><?= e(PROSPECTION_FAMILLES[$l['famille']]) ?><?= $lieu !== '' ? ' · ' . e($lieu) : '' ?><?php if (($p['potentiel'] ?? '') !== ''): ?> · <span class="pr-pot-txt pr-pot-<?= e($p['potentiel']) ?>-txt">potentiel <?= e($p['potentiel']) ?></span><?php endif; ?><?= $p['desabonne'] ? ' · <span class="pr-stop-txt">ne plus contacter</span>' : '' ?></small>
                                 </td>
@@ -122,7 +138,7 @@ $familles = array_filter(PROSPECTION_FAMILLES, fn($k) => $compte(fn($l) => $l['f
                         </tbody>
                     </table>
                     <p class="pr-vide" id="pr-vide" hidden>Aucun prospect ne correspond à ces filtres.</p>
-                </div>
+                </form>
 
                 <script>
                 (function () {
@@ -131,8 +147,9 @@ $familles = array_filter(PROSPECTION_FAMILLES, fn($k) => $compte(fn($l) => $l['f
                     var q = document.getElementById('pr-q'), fam = document.getElementById('pr-famille'),
                         sig = document.getElementById('pr-signal'), pot = document.getElementById('pr-pot');
                     var chips = document.querySelectorAll('.pr-chip');
-                    var etat = { etape: 'actifs', q: '', famille: '', signal: '', pot: '', tri: 'score', sens: -1 };
-                    try { var memo = JSON.parse(localStorage.getItem('pr-liste') || 'null'); if (memo) for (var k in etat) if (k in memo) etat[k] = memo[k]; } catch (e) {}
+                    var cleMemo = <?= $modeArchives ? "'pr-archives'" : "'pr-liste'" ?>;
+                    var etat = { etape: <?= $modeArchives ? "'tous'" : "'actifs'" ?>, q: '', famille: '', signal: '', pot: '', tri: 'score', sens: -1 };
+                    try { var memo = JSON.parse(localStorage.getItem(cleMemo) || 'null'); if (memo) for (var k in etat) if (k in memo) etat[k] = memo[k]; } catch (e) {}
 
                     function appliquer() {
                         var n = 0, texte = etat.q.trim().toLowerCase();
@@ -157,14 +174,14 @@ $familles = array_filter(PROSPECTION_FAMILLES, fn($k) => $compte(fn($l) => $l['f
                             b.parentNode.setAttribute('aria-sort', b.dataset.tri === etat.tri ? (etat.sens < 0 ? 'descending' : 'ascending') : 'none');
                         });
                         q.value = etat.q; fam.value = etat.famille; sig.value = etat.signal; pot.value = etat.pot;
-                        try { localStorage.setItem('pr-liste', JSON.stringify(etat)); } catch (e) {}
+                        try { localStorage.setItem(cleMemo, JSON.stringify(etat)); } catch (e) {}
                     }
                     chips.forEach(function (c) { c.addEventListener('click', function () { etat.etape = c.dataset.etape; appliquer(); }); });
                     q.addEventListener('input', function () { etat.q = q.value; appliquer(); });
                     fam.addEventListener('change', function () { etat.famille = fam.value; appliquer(); });
                     sig.addEventListener('change', function () { etat.signal = sig.value; appliquer(); });
                     pot.addEventListener('change', function () { etat.pot = pot.value; appliquer(); });
-                    document.getElementById('pr-raz').addEventListener('click', function () { etat.etape = 'actifs'; etat.q = etat.famille = etat.signal = etat.pot = ''; appliquer(); });
+                    document.getElementById('pr-raz').addEventListener('click', function () { etat.etape = <?= $modeArchives ? "'tous'" : "'actifs'" ?>; etat.q = etat.famille = etat.signal = etat.pot = ''; appliquer(); });
                     liste.querySelectorAll('[data-tri]').forEach(function (b) {
                         b.addEventListener('click', function () {
                             var t = b.dataset.tri;
@@ -172,15 +189,39 @@ $familles = array_filter(PROSPECTION_FAMILLES, fn($k) => $compte(fn($l) => $l['f
                             etat.tri = t; appliquer();
                         });
                     });
-                    // Toute la ligne ouvre la fiche (sauf les liens téléphone et site)
+                    // Cases à cocher : « tout cocher » ne prend que les fiches affichées par les filtres
+                    var tout = document.getElementById('pr-tout'), coches = document.getElementById('pr-coches');
+                    function compterCoches() {
+                        var n = corps.querySelectorAll('input[name="ids[]"]:checked').length;
+                        coches.textContent = n ? n + ' fiche' + (n > 1 ? 's' : '') + ' cochée' + (n > 1 ? 's' : '') : 'Aucune fiche cochée';
+                    }
+                    tout.addEventListener('change', function () {
+                        lignes.forEach(function (tr) { var c = tr.querySelector('input[type=checkbox]'); c.checked = tout.checked && !tr.hidden; });
+                        compterCoches();
+                    });
+                    corps.addEventListener('change', compterCoches);
+                    // Toute la ligne ouvre la fiche (sauf les liens, les cases à cocher)
                     corps.addEventListener('click', function (ev) {
-                        if (ev.target.closest('a')) return;
+                        if (ev.target.closest('a, input, button, template, .pr-case-col')) return;
                         var tr = ev.target.closest('tr'); if (tr) window.location = tr.querySelector('.pr-nom a').href;
                     });
-                    var plus = document.getElementById('pr-fil-plus');
-                    if (plus) plus.addEventListener('click', function () {
-                        document.querySelectorAll('#pr-fil [data-plus]').forEach(function (li) { li.hidden = false; });
-                        plus.remove();
+                    // Fenêtres : dernières activités et activité d'un prospect
+                    function ouvrir(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+                    document.querySelectorAll('.pr-modal').forEach(function (d) {
+                        d.querySelector('.pr-modal-fermer').addEventListener('click', function () { d.close(); });
+                        d.addEventListener('click', function (ev) { if (ev.target === d) d.close(); }); // clic hors de la fenêtre
+                    });
+                    document.querySelectorAll('[data-modal]').forEach(function (b) {
+                        b.addEventListener('click', function () { ouvrir(document.getElementById(b.dataset.modal)); });
+                    });
+                    var modalAct = document.getElementById('pr-modal-act');
+                    corps.addEventListener('click', function (ev) {
+                        var b = ev.target.closest('[data-act]'); if (!b) return;
+                        var tpl = document.getElementById('act-' + b.dataset.act);
+                        document.getElementById('pr-modal-act-titre').textContent = 'Activité · ' + b.getAttribute('aria-label').replace(/^Activité de /, '');
+                        var c = document.getElementById('pr-modal-act-corps'); c.innerHTML = '';
+                        c.appendChild(tpl.content.cloneNode(true));
+                        ouvrir(modalAct);
                     });
                     appliquer();
                 })();

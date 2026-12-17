@@ -104,6 +104,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         retour('', count($cibles) ? count($cibles) . ' fiche(s) analysée(s) : ' . $bilan['sites'] . ' site(s) et ' . $bilan['emails'] . ' e-mail(s) trouvés.' : 'Toutes les fiches « À contacter » sont déjà analysées.');
     }
 
+    if ($action === 'archiver_lot') {
+        $ids = array_filter(array_map(fn($x) => preg_replace('/[^a-f0-9]/', '', (string) $x), (array) ($_POST['ids'] ?? [])));
+        $archiver = ($_POST['sens'] ?? '') !== 'restaurer';
+        $n = $ids ? prospection_modifier(function (array &$d) use ($ids, $archiver) {
+            $n = 0;
+            foreach ($d['prospects'] as &$p) {
+                if (!in_array($p['id'], $ids, true) || !empty($p['archive']) === $archiver) continue;
+                $p['archive'] = $archiver ? time() : 0;
+                $p['historique'][] = ['t' => time(), 'x' => $archiver ? 'Archivé' : 'Sorti des archives'];
+                $n++;
+            }
+            unset($p);
+            return $n;
+        }) : 0;
+        retour($archiver ? '' : 'vue=archives', $n ? $n . ' fiche(s) ' . ($archiver ? 'archivée(s).' : 'sortie(s) des archives.') : 'Cochez au moins une fiche.');
+    }
+
     $trouve = false;
     $msg = prospection_modifier(function (array &$d) use ($action, $id, &$trouve, $prix, $tarifs) {
         foreach ($d['prospects'] as $i => &$p) {
@@ -171,6 +188,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $p['historique'][] = ['t' => time(), 'x' => $p['desabonne'] ? 'Ne souhaite plus être contacté' : 'Opposition retirée'];
                     return $p['desabonne'] ? 'Noté : plus aucun envoi possible vers ce prospect.' : 'Opposition retirée.';
 
+                case 'archiver':
+                    $p['archive'] = empty($p['archive']) ? time() : 0;
+                    $p['historique'][] = ['t' => time(), 'x' => $p['archive'] ? 'Archivé' : 'Sorti des archives'];
+                    return $p['archive'] ? 'Fiche « ' . $p['nom'] . ' » archivée.' : 'Fiche sortie des archives.';
+
                 case 'supprimer':
                     array_splice($d['prospects'], $i, 1);
                     return 'Fiche supprimée.';
@@ -179,13 +201,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         return null;
     });
     if (!$trouve) retour('', 'Fiche introuvable.');
-    retour($action === 'supprimer' ? '' : 'id=' . $id, (string) $msg);
+    $versListe = $action === 'supprimer' || ($action === 'archiver' && !empty(array_column(prospection_charger()['prospects'], 'archive', 'id')[$id]));
+    retour($versListe ? '' : 'id=' . $id, (string) $msg);
 }
 
 // ---------- Lecture ----------
 $nouveauxClics = prospection_synchroniser();
 $donnees = prospection_charger();
-$prospects = $donnees['prospects'];
+$tousProspects = $donnees['prospects'];
+$archives = array_values(array_filter($tousProspects, fn($p) => !empty($p['archive'])));
+$prospects = array_values(array_filter($tousProspects, fn($p) => empty($p['archive'])));
 
 // ---------- Export des statistiques (JSON à analyser) ----------
 // Sans e-mails, téléphones ni textes des e-mails : seulement l'activité.
@@ -258,9 +283,9 @@ $signes = array_sum(array_map(fn($p) => $prix[$p['offre']] ?? 0, array_filter($p
 
 $fiche = null;
 if (isset($_GET['id'])) {
-    foreach ($prospects as $p) if ($p['id'] === $_GET['id']) $fiche = $p;
+    foreach ($tousProspects as $p) if ($p['id'] === $_GET['id']) $fiche = $p;
 }
-$vue = $fiche ? 'fiche' : (in_array($_GET['vue'] ?? '', ['recherche', 'colonnes'], true) ? $_GET['vue'] : 'tableau');
+$vue = $fiche ? 'fiche' : (in_array($_GET['vue'] ?? '', ['recherche', 'colonnes', 'archives'], true) ? $_GET['vue'] : 'tableau');
 
 function interet(array $p): string {
     if ($p['clics']) return '<span class="pr-tag pr-chaud">Cliqué ' . count($p['clics']) . '×</span>';
@@ -278,7 +303,7 @@ $rPage = max(1, (int) ($_GET['page_r'] ?? 1));
 if ($vue === 'recherche' && isset($_GET['chercher'])) {
     $recherche = prospection_rechercher(isset(PROSPECTION_NAF[$rNaf]) ? $rNaf : '', $rDep, $rQ, $rPage);
 }
-$sirensConnus = array_filter(array_column($prospects, 'siren'));
+$sirensConnus = array_filter(array_column($tousProspects, 'siren'));
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -300,6 +325,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                     <a href="prospection.php?vue=colonnes" class="btn btn-small <?= $vue === 'colonnes' ? 'btn-primary' : 'btn-secondary' ?>">Colonnes</a>
                     <a href="prospection.php?vue=recherche" class="btn btn-small <?= $vue === 'recherche' ? 'btn-primary' : 'btn-secondary' ?>">Trouver des entreprises</a>
                     <a href="prospection.php?export=stats" class="btn btn-small btn-secondary" download title="Fichier JSON sans e-mails ni téléphones, à donner à Claude pour analyse">⬇ Exporter les stats</a>
+                    <a href="prospection.php?vue=archives" class="btn btn-small <?= $vue === 'archives' ? 'btn-primary' : 'btn-secondary' ?>">Archives<?= $archives ? ' (' . count($archives) . ')' : '' ?></a>
                 </nav>
             </header>
 
@@ -355,6 +381,11 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                 <?php endif; ?>
                 <p class="stats-note">Score sur 100 : site absent ou ancien, métier de la sécurité, proximité, potentiel relevé à l'audit, intérêt pour vos e-mails. Les visites venues de vos liens sont aussi dans <a href="visiteurs.php?vue=parcours&amp;jours=30&amp;source=<?= rawurlencode('E-mail de prospection') ?>">Visiteurs › Parcours</a>.</p>
             <?php endif; ?>
+
+<?php elseif ($vue === 'archives'): ?>
+            <?php if (!$archives): ?>
+                <div class="card empty-state"><p>Aucune fiche archivée.</p><p class="pr-gris-txt">Archivez les prospects que vous ne suivez plus : ils sortent de la liste et des chiffres, sans perdre leur historique.</p></div>
+            <?php else: $modeArchives = true; $prospects = $archives; include __DIR__ . '/prospection-liste.php'; endif; ?>
 
 <?php elseif ($vue === 'recherche'): ?>
             <div class="card">
@@ -445,7 +476,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
     $modeRelance = $nbEnvois > 0 && !isset($_GET['premier']);
     $modele = $modeRelance ? prospection_relance($p, $tarifs) : prospection_modele($p, $tarifs);
     $textePerso = prospection_texte($modele['texte'], $p); ?>
-            <p><a href="prospection.php" class="btn btn-small btn-secondary">← Liste des prospects</a></p>
+            <p><a href="prospection.php<?= !empty($p['archive']) ? '?vue=archives' : '' ?>" class="btn btn-small btn-secondary">← <?= !empty($p['archive']) ? 'Archives' : 'Liste des prospects' ?></a></p>
             <div class="pr-fiche">
                 <div>
                     <div class="card">
@@ -463,6 +494,13 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                                 <label for="f-lien-demo" class="pr-gris-txt">Lien personnel à lui envoyer (ses visites seront rattachées à cette fiche) :</label>
                                 <input id="f-lien-demo" class="pr-copie" readonly value="<?= e($lienDemo) ?>" onclick="this.select()">
                             </div>
+                        <?php endif; ?>
+                        <?php if (!empty($p['archive'])): ?>
+                            <form method="post" class="alert pr-archive-info">
+                                <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="archiver"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
+                                <span>Fiche archivée le <?= e(date('d/m/Y', (int) $p['archive'])) ?> : elle n'apparaît plus dans la liste ni dans les chiffres.</span>
+                                <button class="btn btn-small btn-secondary">Sortir des archives</button>
+                            </form>
                         <?php endif; ?>
                         <?php if ($p['desabonne']): ?><div class="alert alert-error">A demandé à ne plus être contacté : aucun envoi possible.</div><?php endif; ?>
                         <form method="post" class="form-grid">
@@ -607,6 +645,10 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                         <form method="post" class="pr-inline">
                             <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="desabonner"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
                             <button class="btn btn-small btn-secondary"><?= $p['desabonne'] ? 'Retirer l\'opposition' : 'A répondu « stop » : ne plus contacter' ?></button>
+                        </form>
+                        <form method="post" class="pr-inline">
+                            <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="archiver"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
+                            <button class="btn btn-small btn-secondary"><?= empty($p['archive']) ? 'Archiver la fiche' : 'Sortir des archives' ?></button>
                         </form>
                         <form method="post" class="pr-inline" onsubmit="return confirm('Supprimer définitivement cette fiche ?')">
                             <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="supprimer"><input type="hidden" name="id" value="<?= e($p['id']) ?>">

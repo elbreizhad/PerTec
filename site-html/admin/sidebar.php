@@ -23,7 +23,7 @@
             <?php
             $pf = pertec_data_file('prospection/prospects.json');
             $pros = file_exists($pf) ? ((json_decode(file_get_contents($pf), true) ?: [])['prospects'] ?? []) : [];
-            $aFaireNb = count(array_filter($pros, fn($p) => ($p['action'] ?? '') !== '' && $p['action'] <= date('Y-m-d') && !in_array($p['etape'] ?? '', ['gagne', 'perdu'], true)));
+            $aFaireNb = count(array_filter($pros, fn($p) => empty($p['archive']) && ($p['action'] ?? '') !== '' && $p['action'] <= date('Y-m-d') && !in_array($p['etape'] ?? '', ['gagne', 'perdu'], true)));
             if ($aFaireNb > 0): ?>
                 <span class="badge"><?= $aFaireNb ?></span>
             <?php endif; ?>

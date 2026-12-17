@@ -746,3 +746,21 @@ a:hover { text-decoration: underline; }
 .pr-act-auto { opacity: 0.55; }
 .pr-act-auto .pr-act-txt { font-style: italic; }
 .pr-relance-info { margin-bottom: 0.9rem; }
+.pr-lot-barre { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.pr-case-col { width: 2.25rem; text-align: center; cursor: default; }
+.pr-case-col input { width: 1.05rem; height: 1.05rem; cursor: pointer; }
+.pr-archive-info { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); }
+
+/* Prospection : fenêtres d'activité */
+.pr-fil-barre { margin-bottom: 1rem; }
+.pr-fil-btn span { color: var(--gray-400); margin-left: 0.35rem; font-weight: 400; }
+.pr-modal { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(640px, calc(100vw - 2rem)); max-height: min(80vh, 760px); padding: 1.25rem 1.4rem; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; background: var(--dark-light); color: var(--gray-100); box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+.pr-modal::backdrop { background: rgba(0,0,0,0.6); }
+.pr-modal-tete { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+.pr-modal-tete h2 { margin: 0; font-size: 1.1rem; }
+.pr-modal-fermer { font: inherit; font-size: 1rem; line-height: 1; padding: 0.4rem 0.55rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); background: transparent; color: var(--gray-100); cursor: pointer; }
+.pr-modal-fermer:hover { border-color: var(--primary-light); }
+.pr-act-btn { font: inherit; font-size: 0.85rem; line-height: 1; padding: 0.25rem 0.35rem; margin-right: 0.35rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.12); background: transparent; cursor: pointer; vertical-align: middle; filter: grayscale(1); opacity: 0.75; }
+.pr-act-btn:hover:not(:disabled) { border-color: var(--primary-light); opacity: 1; filter: none; }
+.pr-act-btn-recent { filter: none; opacity: 1; border-color: rgba(74,222,128,0.5); }
+.pr-act-btn:disabled { opacity: 0.25; cursor: default; }
