@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/config.php';
 require_login();
+require_once __DIR__ . '/../includes/assistant.php';
 
 $settings = get_settings();
 $success = false;
@@ -8,7 +9,8 @@ $error = '';
 
 // Traitement du formulaire
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $settings = [
+    // Les réglages absents du formulaire sont conservés
+    $settings = array_merge($settings, [
         'site_name' => trim($_POST['site_name'] ?? ''),
         'site_tagline' => trim($_POST['site_tagline'] ?? ''),
         'contact_email' => trim($_POST['contact_email'] ?? ''),
@@ -26,7 +28,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'smtp_from_name' => trim($_POST['smtp_from_name'] ?? ''),
         'turnstile_site_key' => trim($_POST['turnstile_site_key'] ?? ''),
         'turnstile_secret_key' => trim($_POST['turnstile_secret_key'] ?? ''),
-    ];
+        'assistant_actif' => !empty($_POST['assistant_actif']),
+        'anthropic_api_key' => trim($_POST['anthropic_api_key'] ?? ''),
+        'assistant_modele' => isset(ASSISTANT_MODELES[$_POST['assistant_modele'] ?? '']) ? $_POST['assistant_modele'] : ASSISTANT_MODELE_DEFAUT,
+    ]);
 
     if (save_settings($settings)) {
         $success = true;
@@ -153,6 +158,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="form-group">
                             <label for="turnstile_secret_key">Clé secrète (Secret Key)</label>
                             <input type="password" id="turnstile_secret_key" name="turnstile_secret_key" value="<?= e($settings['turnstile_secret_key'] ?? '') ?>" placeholder="0x...">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="assistant">
+                    <h2>Assistant IA (bulle de discussion)</h2>
+                    <p class="form-hint">L'assistant répond aux visiteurs à partir du contenu du site (tarifs, zone, réalisations) et les oriente vers le devis ou le contact. Il utilise l'API Claude d'Anthropic : créez une clé sur <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a> (rubrique API keys) et fixez-y une limite de dépense mensuelle. Avant de l'activer pour tous, testez-le : dès que la clé est enregistrée, la bulle s'affiche pour vous seul tant que vous êtes connecté à l'admin. Suivi des conversations et du coût : <a href="assistant.php">Assistant IA</a>.</p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="anthropic_api_key">Clé API Anthropic</label>
+                            <input type="password" id="anthropic_api_key" name="anthropic_api_key" value="<?= e($settings['anthropic_api_key'] ?? '') ?>" placeholder="sk-ant-..." autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="assistant_modele">Modèle</label>
+                            <select id="assistant_modele" name="assistant_modele">
+                                <?php foreach (ASSISTANT_MODELES as $id => $m): ?>
+                                    <option value="<?= e($id) ?>" <?= ($settings['assistant_modele'] ?? ASSISTANT_MODELE_DEFAUT) === $id ? 'selected' : '' ?>><?= e($m['label']) ?> · <?= rtrim(rtrim(number_format($m['entree'], 2, ',', ''), '0'), ',') ?> $ / <?= rtrim(rtrim(number_format($m['sortie'], 2, ',', ''), '0'), ',') ?> $ par million de tokens</option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label><input type="checkbox" name="assistant_actif" value="1" <?= !empty($settings['assistant_actif']) ? 'checked' : '' ?>> Afficher l'assistant à tous les visiteurs</label>
                         </div>
                     </div>
                 </div>

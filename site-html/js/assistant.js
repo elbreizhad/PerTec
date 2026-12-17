@@ -1,0 +1,187 @@
+/**
+ * Bulle de l'assistant IA - Pertec.fr
+ * Le navigateur n'envoie que le nouveau message ; l'historique reste sur le serveur.
+ * L'affichage de la conversation est gardé dans sessionStorage pour suivre
+ * le visiteur de page en page.
+ */
+(function () {
+  'use strict';
+
+  var script = document.currentScript;
+  var URL_API = script.getAttribute('data-url') || '/assistant.php';
+  var CLE = 'pertec-assistant';
+  var ACCUEIL = 'Bonjour ! Je suis l\'assistant IA de Pertec. Je réponds à vos questions sur les sites internet, les tarifs et la démarche. Pour un projet précis, Fabien vous répond lui-même sous 24 h.';
+  var SUGGESTIONS = [
+    'Combien coûte un site ?',
+    'Location ou achat, quelle différence ?',
+    'Vous faites des sites pour la sécurité privée ?',
+    'Combien de temps pour créer mon site ?'
+  ];
+
+  var etat = lire() || { ouvert: false, echanges: [], fin: false };
+  var enCours = false;
+
+  function lire() {
+    try { return JSON.parse(sessionStorage.getItem(CLE)); } catch (e) { return null; }
+  }
+  function garder() {
+    try { sessionStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { /* navigation privée */ }
+  }
+
+  function el(tag, cls, texte) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (texte != null) n.textContent = texte;
+    return n;
+  }
+
+  // Texte en clair avec liens cliquables (uniquement des adresses http/https)
+  function texteAvecLiens(parent, texte) {
+    var re = /https?:\/\/[^\s<>"')]+[^\s<>"').,;:!?]/g;
+    var dernier = 0, m;
+    while ((m = re.exec(texte))) {
+      parent.appendChild(document.createTextNode(texte.slice(dernier, m.index)));
+      var a = el('a', null, m[0].replace(/^https?:\/\/(www\.)?/, ''));
+      a.href = m[0];
+      if (!/^https?:\/\/(www\.)?pertec\.fr/.test(m[0])) { a.target = '_blank'; a.rel = 'noopener nofollow'; }
+      parent.appendChild(a);
+      dernier = m.index + m[0].length;
+    }
+    parent.appendChild(document.createTextNode(texte.slice(dernier)));
+  }
+
+  /* ---------- Construction de la bulle ---------- */
+
+  var racine = el('div', 'pa');
+  racine.innerHTML =
+    '<button type="button" class="pa-lanceur" aria-expanded="false" aria-controls="pa-panneau">' +
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.1A8.5 8.5 0 1 1 21 12z"/></svg>' +
+    '<span>Une question ?</span></button>' +
+    '<div class="pa-panneau" id="pa-panneau" role="dialog" aria-label="Assistant IA Pertec" hidden>' +
+    '<div class="pa-tete"><div><strong>Assistant Pertec</strong><span class="pa-badge">IA</span></div>' +
+    '<div class="pa-tete-actions"><button type="button" class="pa-nouveau" title="Nouvelle conversation">Recommencer</button>' +
+    '<button type="button" class="pa-fermer" aria-label="Fermer">&times;</button></div></div>' +
+    '<div class="pa-fil" aria-live="polite"></div>' +
+    '<form class="pa-form"><label class="pa-sr" for="pa-saisie">Votre question</label>' +
+    '<textarea id="pa-saisie" rows="1" maxlength="800" placeholder="Posez votre question…"></textarea>' +
+    '<button type="submit" aria-label="Envoyer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>' +
+    '<p class="pa-mention">Réponses générées par une IA, elles peuvent contenir des erreurs. Ne partagez pas d\'informations personnelles ici. ' +
+    '<a href="/politique-confidentialite#assistant">En savoir plus</a> · <a href="/contact">Écrire à Fabien</a></p>' +
+    '</div>';
+  document.body.appendChild(racine);
+  document.body.classList.add('has-assistant');
+
+  var lanceur = racine.querySelector('.pa-lanceur');
+  var panneau = racine.querySelector('.pa-panneau');
+  var fil = racine.querySelector('.pa-fil');
+  var form = racine.querySelector('.pa-form');
+  var saisie = racine.querySelector('#pa-saisie');
+
+  function bulle(qui, texte) {
+    var b = el('div', 'pa-msg pa-' + qui);
+    texteAvecLiens(b, texte);
+    fil.appendChild(b);
+    fil.scrollTop = fil.scrollHeight;
+    return b;
+  }
+
+  function afficherTout() {
+    fil.innerHTML = '';
+    bulle('assistant', ACCUEIL);
+    etat.echanges.forEach(function (e) { bulle(e.qui, e.texte); });
+    if (!etat.echanges.length) {
+      var zoneSugg = el('div', 'pa-suggestions');
+      fil.appendChild(zoneSugg);
+      SUGGESTIONS.forEach(function (s) {
+        var b = el('button', 'pa-sugg', s);
+        b.type = 'button';
+        b.addEventListener('click', function () { envoyer(s); });
+        zoneSugg.appendChild(b);
+      });
+    }
+    form.hidden = !!etat.fin;
+  }
+
+  function ouvrir(oui) {
+    etat.ouvert = oui;
+    garder();
+    panneau.hidden = !oui;
+    lanceur.setAttribute('aria-expanded', oui ? 'true' : 'false');
+    racine.classList.toggle('pa-ouvert', oui);
+    if (oui) {
+      afficherTout();
+      setTimeout(function () { saisie.focus(); }, 50);
+    } else {
+      lanceur.focus();
+    }
+  }
+
+  function envoyer(texte) {
+    texte = (texte || '').trim();
+    if (!texte || enCours) return;
+    enCours = true;
+    etat.echanges.push({ qui: 'visiteur', texte: texte });
+    garder();
+    var sugg = fil.querySelector('.pa-suggestions');
+    if (sugg) sugg.remove();
+    bulle('visiteur', texte);
+    saisie.value = '';
+    ajuster();
+    var attente = el('div', 'pa-msg pa-assistant pa-attente');
+    attente.innerHTML = '<span></span><span></span><span></span>';
+    attente.setAttribute('aria-label', 'L\'assistant écrit');
+    fil.appendChild(attente);
+    fil.scrollTop = fil.scrollHeight;
+
+    fetch(URL_API, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: texte, page: location.pathname })
+    })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (d) {
+        var rep = d.reponse || d.erreur || 'Je n\'arrive pas à répondre pour le moment. Écrivez à Fabien : https://pertec.fr/contact';
+        etat.echanges.push({ qui: 'assistant', texte: rep });
+        if (d.fin) etat.fin = true;
+      })
+      .catch(function () {
+        etat.echanges.push({ qui: 'assistant', texte: 'La connexion a échoué. Réessayez, ou écrivez à Fabien : https://pertec.fr/contact' });
+      })
+      .then(function () {
+        enCours = false;
+        garder();
+        afficherTout();
+        if (!etat.fin) saisie.focus();
+      });
+  }
+
+  function ajuster() {
+    saisie.style.height = 'auto';
+    saisie.style.height = Math.min(saisie.scrollHeight, 120) + 'px';
+  }
+
+  lanceur.addEventListener('click', function () { ouvrir(panneau.hidden); });
+  racine.querySelector('.pa-fermer').addEventListener('click', function () { ouvrir(false); });
+  racine.querySelector('.pa-nouveau').addEventListener('click', function () {
+    if (enCours) return;
+    fetch(URL_API, {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'nouveau' })
+    }).catch(function () {});
+    etat.echanges = [];
+    etat.fin = false;
+    garder();
+    afficherTout();
+    saisie.focus();
+  });
+  form.addEventListener('submit', function (e) { e.preventDefault(); envoyer(saisie.value); });
+  saisie.addEventListener('input', ajuster);
+  saisie.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); envoyer(saisie.value); }
+  });
+  panneau.addEventListener('keydown', function (e) { if (e.key === 'Escape') ouvrir(false); });
+
+  if (etat.ouvert) ouvrir(true);
+})();

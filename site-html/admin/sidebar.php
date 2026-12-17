@@ -79,6 +79,10 @@
             <?php endif; ?>
         </a>
         <?php endif; ?>
+        <a href="assistant.php" class="nav-item <?= basename($_SERVER['PHP_SELF']) === 'assistant.php' ? 'active' : '' ?>">
+            <span class="nav-icon">💬</span>
+            Assistant IA
+        </a>
         <a href="settings.php" class="nav-item <?= basename($_SERVER['PHP_SELF']) === 'settings.php' ? 'active' : '' ?>">
             <span class="nav-icon">⚙️</span>
             Paramètres

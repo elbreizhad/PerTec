@@ -85,6 +85,10 @@
 <?php if (!empty($GLOBALS['suiviPv'])): ?>
   <script src="<?= asset('/js/suivi.js') ?>" data-pv="<?= $GLOBALS['suiviPv'] ?>" defer></script>
 <?php endif; ?>
+<?php require_once __DIR__ . '/assistant.php'; if (assistant_disponible()): ?>
+  <link rel="stylesheet" href="<?= asset('/css/assistant.css') ?>">
+  <script src="<?= asset('/js/assistant.js') ?>" data-url="<?= SITE_BASE ?>/assistant.php" defer></script>
+<?php endif; ?>
 <?= $extraScripts ?? '' ?>
 </body>
 </html>
