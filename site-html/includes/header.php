@@ -63,6 +63,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
   <!-- CSS -->
   <link rel="stylesheet" href="<?= asset('/css/style.css') ?>">
   <link rel="stylesheet" href="<?= asset('/css/v2.css') ?>">
+  <link rel="stylesheet" href="<?= asset('/css/menu.css') ?>">
 
 <?php if (!empty($schemaJson)): ?>
   <!-- Schema.org -->
@@ -89,35 +90,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
           <svg class="logo-ico" viewBox="2 6 44 40" width="34" height="31" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="32" height="26" rx="3"/><circle cx="10" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="16" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="22" cy="13" r="1.5" fill="currentColor" stroke="none"/><path d="M4 18h32"/><path d="M10 30l6-6 6 6 4-4 6 6" stroke-width="1.6"/><circle cx="28" cy="24" r="2" fill="currentColor" stroke="none"/><path d="M34 32v10l4-4 4 6 2-2-4-6h4z" fill="currentColor" stroke="none"/></svg><span class="logo-nom">Per<span>tec</span></span>
         </a>
 
-        <nav class="nav">
-          <div class="nav-dropdown">
-            <a href="/services" class="nav-link<?= in_array($activeMenu, ['services','referencement','assistant-ia','sur-mesure'], true) ? ' active' : '' ?>">Services <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
-            <div class="nav-dropdown-menu">
-              <a href="/services">Site internet clé en main</a>
-              <a href="/referencement">Référencement et performance</a>
-              <a href="/sur-mesure">Outils métier sur mesure</a>
-            </div>
-          </div>
-          <div class="nav-dropdown">
-            <a href="/secteurs/" class="nav-link<?= in_array($activeMenu, ['secteurs','securite','outils'], true) ? ' active' : '' ?>">Secteurs <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
-            <div class="nav-dropdown-menu">
-              <a href="/secteurs/securite-privee" class="nav-dropdown-pilier">Sécurité privée · ma spécialité</a>
-              <a href="/secteurs/societe-gardiennage" class="nav-dropdown-sous">Gardiennage</a>
-              <a href="/secteurs/centre-formation-securite" class="nav-dropdown-sous">Centres de formation</a>
-              <a href="/outils/" class="nav-dropdown-sous">Outils gratuits pour agents</a>
-              <a href="/secteurs/artisan">Artisans</a>
-              <a href="/secteurs/commerces">Commerces</a>
-              <a href="/secteurs/restaurant">Restaurants</a>
-              <a href="/secteurs/professions-liberales">Professions libérales</a>
-              <a href="/secteurs/">Tous les secteurs →</a>
-            </div>
-          </div>
-          <a href="/realisations" class="nav-link<?= ($activeMenu === 'realisations') ? ' active' : '' ?>">Réalisations</a>
-          <a href="/tarifs" class="nav-link<?= ($activeMenu === 'tarifs') ? ' active' : '' ?>">Tarifs</a>
-          <a href="/conseils/" class="nav-link<?= ($activeMenu === 'conseils') ? ' active' : '' ?>">Conseils</a>
-        </nav>
-
-        <a href="/devis" class="btn btn-primary header-cta<?= ($activeMenu === 'devis') ? ' active' : '' ?>">Devis gratuit</a>
+<?php require_once __DIR__ . '/menu.php'; [$menuBureau, $menuMobile] = pertec_menu($activeMenu ?? ''); echo $menuBureau; ?>
 
         <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-mobile">
           <span></span>
@@ -128,29 +101,6 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
     </div>
   </header>
 
-  <!-- Mobile Menu -->
-  <div class="mobile-menu" id="menu-mobile">
-    <div class="mobile-menu-section">
-      <span class="mobile-menu-title">Services</span>
-      <a href="/services">Site internet clé en main</a>
-      <a href="/referencement">Référencement et performance</a>
-      <a href="/sur-mesure">Outils métier sur mesure</a>
-    </div>
-    <div class="mobile-menu-section">
-      <span class="mobile-menu-title">Secteurs</span>
-      <a href="/secteurs/securite-privee">Sécurité privée</a>
-      <a href="/secteurs/societe-gardiennage" class="mobile-sous">↳ Gardiennage</a>
-      <a href="/secteurs/centre-formation-securite" class="mobile-sous">↳ Formation</a>
-      <a href="/outils/" class="mobile-sous">↳ Outils gratuits</a>
-      <a href="/secteurs/artisan">Artisans</a>
-      <a href="/secteurs/commerces">Commerces</a>
-      <a href="/secteurs/restaurant">Restaurants</a>
-      <a href="/secteurs/">Tous les secteurs</a>
-    </div>
-    <a href="/realisations">Réalisations</a>
-    <a href="/tarifs">Tarifs</a>
-    <a href="/conseils/">Conseils</a>
-    <a href="/contact">Contact</a>
-    <a href="/devis" class="btn btn-primary">Devis gratuit</a>
-  </div>
+  <!-- Menu téléphone -->
+<?= $menuMobile ?>
   <main id="contenu">

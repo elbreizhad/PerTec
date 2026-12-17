@@ -24,7 +24,7 @@ require_once __DIR__ . '/includes/header.php';
   <section>
     <div class="container">
       <div class="portfolio-grid">
-        <div class="portfolio-card glass portfolio-featured" data-animate>
+        <div id="cfssis" class="portfolio-card glass portfolio-featured" data-animate>
           <div class="portfolio-image" style="background-image: url('/images/portfolio/cfssis-800.webp'); background-size: cover; background-position: top center;">
             <span class="portfolio-category glass">Sécurité</span>
           </div>
@@ -40,7 +40,7 @@ require_once __DIR__ . '/includes/header.php';
           </div>
         </div>
 
-        <div class="portfolio-card glass portfolio-featured" data-animate>
+        <div id="il-manque-1" class="portfolio-card glass portfolio-featured" data-animate>
           <div class="portfolio-image" style="background-image: url('/images/portfolio/ilmanque1-800.webp'); background-size: cover; background-position: top center;">
             <span class="portfolio-category glass">Application web</span>
           </div>
@@ -56,7 +56,7 @@ require_once __DIR__ . '/includes/header.php';
           </div>
         </div>
 
-        <div class="portfolio-card glass" data-animate>
+        <div id="solution-securite" class="portfolio-card glass" data-animate>
           <div class="portfolio-image" style="background-image: url('/images/portfolio/solution-securite-800.webp'); background-size: cover; background-position: top center;">
             <span class="portfolio-category glass">Sécurité</span>
           </div>
@@ -72,7 +72,7 @@ require_once __DIR__ . '/includes/header.php';
           </div>
         </div>
 
-        <div class="portfolio-card glass" data-animate>
+        <div id="sts-securite" class="portfolio-card glass" data-animate>
           <div class="portfolio-image" style="background-image: url('/images/portfolio/sts-securite-800.webp'); background-size: cover; background-position: top center;">
             <span class="portfolio-category glass">Sécurité</span>
           </div>
@@ -88,7 +88,7 @@ require_once __DIR__ . '/includes/header.php';
           </div>
         </div>
 
-        <div class="portfolio-card glass" data-animate>
+        <div id="vigiprestance" class="portfolio-card glass" data-animate>
           <div class="portfolio-image" style="background-image: url('/images/portfolio/vigiprestance-800.webp'); background-size: cover; background-position: top center;">
             <span class="portfolio-category glass">Sécurité</span>
           </div>
@@ -104,7 +104,7 @@ require_once __DIR__ . '/includes/header.php';
           </div>
         </div>
 
-        <div class="portfolio-card glass" data-animate>
+        <div id="manou-bolomik" class="portfolio-card glass" data-animate>
           <div class="portfolio-image" style="background-image: url('/images/portfolio/manoubolomik-800.webp'); background-size: cover; background-position: top center;">
             <span class="portfolio-category glass">Artiste</span>
           </div>

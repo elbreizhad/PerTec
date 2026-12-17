@@ -85,6 +85,7 @@
 
   <!-- JavaScript -->
   <script src="<?= asset('/js/main.js') ?>"></script>
+  <script src="<?= asset('/js/menu.js') ?>" defer></script>
 <?php if (!empty($GLOBALS['suiviPv'])): ?>
   <script src="<?= asset('/js/suivi.js') ?>" data-pv="<?= $GLOBALS['suiviPv'] ?>" defer></script>
 <?php endif; ?>
