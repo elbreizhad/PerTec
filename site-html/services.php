@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Site internet clé en main : ce qui est inclus | Pertec';
-$pageDescription = 'Création de sites internet clé en main à Évreux et en Normandie. Sites vitrines, sur-mesure. Domaine, hébergement, design, rédaction SEO et maintenance inclus.';
+$pageDescription = 'Création de sites internet clé en main à Évreux et en Normandie. Sites vitrines, sur-mesure. Domaine, hébergement, design et maintenance inclus, textes rédigés dès le Site Pro.';
 $canonicalUrl = '/services';
 $activeMenu = 'services';
 $formules = (require __DIR__ . '/config/tarifs.php')['formule']['options'];

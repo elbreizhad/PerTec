@@ -7,7 +7,7 @@ $extraHead = '  <link rel="preload" as="image" href="/images/portfolio/solution-
 $tarifs = require __DIR__ . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
 $pageTitle = 'Création site internet à Évreux et dans l\'Eure | Pertec';
-$pageDescription = 'Création de sites internet à Évreux, dans l\'Eure et partout en France : site clé en main dès {{vitrine}} €/mois, rédaction et référencement inclus. Spécialité : sécurité privée.';
+$pageDescription = 'Création de sites internet à Évreux, dans l\'Eure et partout en France : site clé en main dès {{vitrine}} €/mois, hébergement et référencement inclus. Spécialité : sécurité privée.';
 $canonicalUrl = '/';
 $activeMenu = '';
 $ogData = [
