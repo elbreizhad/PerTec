@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Création de site internet par secteur d\'activité | Pertec.fr';
+$pageTitle = 'Création de site internet par secteur d\'activité | Pertec';
 $pageDescription = 'Sites internet sur mesure pour artisans, commerces, restaurants, auto-écoles, thérapeutes et professionnels de Normandie. Devis gratuit.';
 $canonicalUrl = '/secteurs/';
 $activeMenu = '';
@@ -66,7 +66,7 @@ $secteurs = [
         <h2 class="section-title">Votre secteur n'est pas listé ?</h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Je crée des sites pour tous types d'activités. Contactez-moi pour en discuter.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/devis" class="btn btn-primary">Demander un devis</a>
+          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
           <a href="/tarifs" class="btn btn-secondary">Voir les tarifs</a>
         </div>
       </div>

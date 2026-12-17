@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Site internet coiffeur, salon et barbier | Pertec';
-$pageDescription = 'Site internet pour salon de coiffure. Prestations, tarifs, équipe et réservation en ligne. Design élégant. Dès 59 €/mois. Devis gratuit sous 24h.';
+$pageDescription = 'Site internet pour salon de coiffure. Prestations, tarifs, équipe et réservation en ligne. Design élégant. Dès {{vitrine}} €/mois. Devis gratuit sous 24h.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];

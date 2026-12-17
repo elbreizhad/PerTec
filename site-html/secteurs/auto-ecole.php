@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Site internet auto-école, inscriptions en ligne | Pertec';
-$pageDescription = 'Site internet pour auto-école avec réservation de leçons en ligne. Présentez vos formations, tarifs et taux de réussite. À partir de 59€/mois.';
+$pageDescription = 'Site internet pour auto-école avec réservation de leçons en ligne. Présentez vos formations, tarifs et taux de réussite. À partir de {{vitrine}} €/mois.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];

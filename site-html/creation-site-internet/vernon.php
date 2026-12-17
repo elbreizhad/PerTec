@@ -1,13 +1,13 @@
 <?php
 require_once dirname(__DIR__) . '/config/site.php';
-$pageTitle = 'Création site internet Vernon (27) | Dès 59 €/mois | Pertec';
-$pageDescription = 'Création de site internet à Vernon et Giverny : vitrine, e-commerce, catalogue ou institutionnel, référencement local inclus. Dès 59 €/mois, devis en 24 h.';
+$pageTitle = 'Création site internet Vernon (27) | Dès {{vitrine}} €/mois | Pertec';
+$pageDescription = 'Création de site internet à Vernon et Giverny : vitrine, e-commerce, catalogue ou institutionnel, référencement local inclus. Dès {{vitrine}} €/mois, devis en 24 h.';
 $canonicalUrl = '/creation-site-internet/vernon';
 $activeMenu = '';
 
 $ogData = [
     'title' => 'Création de site internet à Vernon | Pertec',
-    'description' => 'Site vitrine, e-commerce ou catalogue pour les entreprises de Vernon et Giverny, référencement local inclus. Dès 59 €/mois.',
+    'description' => 'Site vitrine, e-commerce ou catalogue pour les entreprises de Vernon et Giverny, référencement local inclus. Dès {{vitrine}} €/mois.',
     'type' => 'website',
     'url' => '/creation-site-internet/vernon'
 ];
@@ -147,7 +147,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <h2 class="section-title">Lancez votre site <span class="gradient-text">à Vernon</span></h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Devis gratuit sous 24h, sans engagement.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/devis" class="btn btn-primary">Demander un devis</a>
+          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
         </div>
       </div>
     </div>

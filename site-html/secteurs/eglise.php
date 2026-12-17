@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Création de site internet pour église ou paroisse | Pertec';
-$pageDescription = 'Création de site internet pour église, paroisse ou association religieuse. Horaires, événements, dons en ligne. Site clé en main dès 59 €/mois, devis en 24h.';
+$pageDescription = 'Création de site internet pour église, paroisse ou association religieuse. Horaires, événements, dons en ligne. Site clé en main dès {{vitrine}} €/mois, devis en 24h.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];

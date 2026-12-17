@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Site internet pour société de gardiennage et surveillance | Pertec';
-$pageDescription = 'Création de site web pour société de gardiennage, surveillance et agence de sécurité : une page par prestation, zone, devis, mentions CNAPS. 3 sites réalisés, dès 59 €/mois.';
+$pageDescription = 'Création de site web pour société de gardiennage, surveillance et agence de sécurité : une page par prestation, zone, devis, mentions CNAPS. 3 sites réalisés, dès {{vitrine}} €/mois.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
@@ -33,7 +33,7 @@ $faq = [
       <h1 data-animate>Site internet pour <span class="gradient-text">société de gardiennage et de surveillance</span></h1>
       <p data-animate>Gardiennage de nuit, rondes, surveillance de chantiers, agents en magasin : je conçois et code le site de votre agence de sécurité pour qu'il ressorte sur « gardiennage » et le nom de vos villes, et qu'il rassure le gestionnaire qui compare trois prestataires.</p>
       <div class="hero-buttons" style="justify-content: center; margin-top: 2rem;" data-animate>
-        <a href="/contact?projet=creation" class="btn btn-primary">Demander un devis gratuit</a>
+        <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
         <a href="#realisations-gardiennage" class="btn btn-secondary">Voir les sites réalisés</a>
       </div>
 <?php if (!empty($avisClients)): ?>
@@ -205,7 +205,7 @@ $faq = [
         <h2 class="section-title">Un site qui fait signer <span class="gradient-text">des contrats de gardiennage</span></h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Décrivez vos prestations et votre zone : je vous réponds sous 24 h avec une proposition. Vous parlez directement au développeur qui fabrique votre site.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/contact?projet=creation" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
           <a href="/secteurs/securite-privee" class="btn btn-secondary">Toute l'offre sécurité privée</a>
         </div>
       </div>

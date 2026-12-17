@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Création site internet artiste et musicien | Pertec';
-$pageDescription = 'Site internet pour artiste, musicien, groupe ou créateur. Portfolio, dates de concert, écoute en ligne, booking. À partir de 59€/mois. Devis gratuit 24h.';
+$pageDescription = 'Site internet pour artiste, musicien, groupe ou créateur. Portfolio, dates de concert, écoute en ligne, booking. À partir de {{vitrine}} €/mois. Devis gratuit 24h.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];

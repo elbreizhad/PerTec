@@ -3,7 +3,7 @@ require_once __DIR__ . '/config/site.php';
 $pageTitle = 'Outils métier et applications web sur mesure à Évreux | Pertec';
 $pageDescription = 'Outils métier sur mesure : devis automatiques, plannings, rondes et main courante pour la sécurité privée, réservation, espace client. Développés à Évreux pour les TPE. Sur devis.';
 $canonicalUrl = '/sur-mesure';
-$activeMenu = 'secteurs';
+$activeMenu = 'sur-mesure';
 $schemaJson = json_encode([
     '@context' => 'https://schema.org',
     '@type' => 'Service',
@@ -102,7 +102,7 @@ require_once __DIR__ . '/includes/header.php';
         <h2 class="section-title">Un outil en tête ? <span class="gradient-text">Parlons-en.</span></h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Décrivez-moi ce qui vous fait perdre du temps : je vous dis ce qui est faisable et à quel prix, sous 24 h.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/contact" class="btn btn-primary">Demander un devis</a>
+          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
           <a href="/realisations" class="btn btn-secondary">Voir les réalisations</a>
         </div>
       </div>

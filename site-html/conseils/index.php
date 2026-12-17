@@ -2,7 +2,7 @@
 require_once dirname(__DIR__) . '/includes/conseils.php';
 $articles = conseils_publies();
 
-$pageTitle = 'Conseils site internet pour artisans et commerces | Pertec.fr';
+$pageTitle = 'Conseils site internet pour artisans et commerces | Pertec';
 $pageDescription = 'Prix, visibilité sur Google, avis clients, obligations légales : des conseils clairs pour les artisans, commerçants et indépendants qui veulent un site internet.';
 $canonicalUrl = '/conseils/';
 $activeMenu = 'conseils';

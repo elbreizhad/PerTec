@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Site internet pour centre de formation SSIAP et sécurité | Pertec';
-$pageDescription = 'Création de site pour centre de formation SSIAP, APS et SST : une page par formation, sessions à jour, financement CPF, infos Qualiopi, inscriptions. Dès 59 €/mois.';
+$pageDescription = 'Création de site pour centre de formation SSIAP, APS et SST : une page par formation, sessions à jour, financement CPF, infos Qualiopi, inscriptions. Dès {{vitrine}} €/mois.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
@@ -28,7 +28,7 @@ $faq = [
       <h1 data-animate>Site internet pour <span class="gradient-text">centre de formation SSIAP et sécurité</span></h1>
       <p data-animate>SSIAP 1, 2 et 3, agent de prévention et de sécurité, recyclages, SST : je conçois et code le site de votre organisme de formation pour qu'il ressorte sur « formation SSIAP » et le nom de votre ville, et que chaque visite se transforme en demande d'inscription.</p>
       <div class="hero-buttons" style="justify-content: center; margin-top: 2rem;" data-animate>
-        <a href="/contact?projet=creation" class="btn btn-primary">Demander un devis gratuit</a>
+        <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
         <a href="https://cfssis.fr" target="_blank" rel="noopener" class="btn btn-secondary">Voir le site de CFSSIS</a>
       </div>
     </div>
@@ -150,7 +150,7 @@ $faq = [
         <h2 class="section-title">Un site qui remplit <span class="gradient-text">vos sessions</span></h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Envoyez-moi votre catalogue : je vous propose une structure de site et un devis sous 24 h. Vous parlez directement au développeur qui le fabrique.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/contact?projet=creation" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
           <a href="/secteurs/securite-privee" class="btn btn-secondary">Toute l'offre sécurité privée</a>
         </div>
       </div>

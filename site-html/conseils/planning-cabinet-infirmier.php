@@ -155,7 +155,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <h2>Un planning comme celui-ci pour votre équipe ?</h2>
           <p>Expliquez-moi comment votre cabinet s'organise aujourd'hui. Je vous réponds sous 24 h avec un devis adapté.</p>
           <div class="hero-buttons">
-            <a href="/contact" class="btn btn-primary">Demander un devis</a>
+            <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
             <a href="/secteurs/professions-liberales" class="btn btn-secondary">Sites pour professions libérales</a>
           </div>
         </div>

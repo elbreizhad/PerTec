@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Politique de Confidentialité | Pertec.fr';
+$pageTitle = 'Politique de Confidentialité | Pertec';
 $pageDescription = 'Politique de confidentialité et protection des données personnelles du site Pertec.fr - Conformité RGPD.';
 $canonicalUrl = '/politique-confidentialite';
 $activeMenu = '';

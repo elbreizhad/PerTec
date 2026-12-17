@@ -363,8 +363,9 @@ a.ville-tag:hover { border-color: var(--primary); color: var(--primary); }
   .v2-marquee a { width: 230px; }
 }
 
-/* Pied de page V2 : 4 colonnes */
-.footer-content { grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 2.5rem; }
+/* Pied de page V2 : marque + 4 colonnes */
+.footer-content { grid-template-columns: 1.4fr repeat(4, 1fr); gap: 2rem; }
+@media (max-width: 1024px) { .footer-content { grid-template-columns: 1fr 1fr; } .footer-brand { grid-column: 1 / -1; } }
 .footer-col li { color: rgba(255, 255, 255, 0.6); }
 @media (max-width: 768px) { .footer-content { grid-template-columns: 1fr 1fr; } .footer-brand { grid-column: 1 / -1; } }
 
@@ -546,9 +547,6 @@ a.ville-tag:hover { border-color: var(--primary); color: var(--primary); }
 /* Survol des boutons : le rond dégradé passe derrière le texte, pas dessus */
 .btn-primary { isolation: isolate; }
 .btn-primary::after { z-index: -1; }
-.footer-secteurs { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; padding: 0 0 1.5rem; font-size: 0.82rem; color: rgba(255,255,255,0.5); }
-.footer-secteurs a { color: rgba(255,255,255,0.6); }
-.footer-secteurs a:hover { color: #fff; }
 
 /* Logo en texte (police du site) : aligné avec le menu, net à toutes les tailles */
 .logo { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--ink); text-decoration: none; line-height: 1; }
@@ -824,6 +822,8 @@ td.v-CP { background: #d9f2e4; color: #14532d; } td.v-ABS { background: #fde2e2;
 .options-table td:first-child, .options-table th:first-child { text-align: left; }
 .options-table small { display: block; color: var(--muted); font-weight: 400; }
 .options-table tr.options-total td { font-weight: 700; background: var(--surface-2); }
+.options-table td:not(:first-child) { white-space: nowrap; }
+.options-table small a { text-decoration: underline; color: inherit; }
 @media (max-width: 1100px) {
   .pricing-grid.cols-4, .v2-prices.cols-4 { grid-template-columns: repeat(2, 1fr); max-width: 760px; }
   .pricing-grid.cols-4 .pricing-featured { transform: none; }

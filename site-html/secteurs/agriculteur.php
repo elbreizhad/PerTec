@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Site internet agriculteur et vente directe | Pertec';
-$pageDescription = 'Site internet pour agriculteur, producteur local ou exploitation agricole. Vente directe, horaires, produits de saison. À partir de 59€/mois. Devis gratuit 24h.';
+$pageDescription = 'Site internet pour agriculteur, producteur local ou exploitation agricole. Vente directe, horaires, produits de saison. À partir de {{vitrine}} €/mois. Devis gratuit 24h.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];

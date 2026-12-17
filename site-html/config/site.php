@@ -42,7 +42,7 @@ function schema_entreprise(): array {
         'url' => 'https://pertec.fr',
         'image' => 'https://pertec.fr/images/logo-pertec.svg',
         'email' => 'contact@pertec.fr',
-        'priceRange' => 'À partir de 59 €/mois',
+        'priceRange' => 'À partir de {{vitrine}} €/mois',
         'openingHours' => 'Mo-Fr 09:00-18:00',
         'address' => [
             '@type' => 'PostalAddress',
@@ -87,12 +87,12 @@ function schema_service_ville(string $ville, string $slug): string {
         'areaServed' => ['@type' => 'City', 'name' => $ville],
         'offers' => [
             '@type' => 'Offer',
-            'price' => '59',
+            'price' => '{{vitrine}}',
             'priceCurrency' => 'EUR',
-            'description' => 'Site internet à partir de 59€/mois (engagement 24 mois)',
+            'description' => 'Site internet à partir de {{vitrine}} €/mois (engagement {{engagement}} mois)',
             'priceSpecification' => [
                 '@type' => 'UnitPriceSpecification',
-                'price' => '59',
+                'price' => '{{vitrine}}',
                 'priceCurrency' => 'EUR',
                 'unitCode' => 'MON',
                 'billingDuration' => 'P24M'
@@ -115,12 +115,12 @@ function schema_service_metier(string $metier, string $chemin, string $zone = 'N
         'areaServed' => $zone === 'France' ? ['@type' => 'Country', 'name' => 'France'] : ['@type' => 'AdministrativeArea', 'name' => $zone],
         'offers' => [
             '@type' => 'Offer',
-            'price' => '59',
+            'price' => '{{vitrine}}',
             'priceCurrency' => 'EUR',
-            'description' => 'Site internet à partir de 59€/mois (engagement 24 mois)',
+            'description' => 'Site internet à partir de {{vitrine}} €/mois (engagement {{engagement}} mois)',
             'priceSpecification' => [
                 '@type' => 'UnitPriceSpecification',
-                'price' => '59',
+                'price' => '{{vitrine}}',
                 'priceCurrency' => 'EUR',
                 'unitCode' => 'MON',
                 'billingDuration' => 'P24M'

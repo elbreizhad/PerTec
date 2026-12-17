@@ -197,7 +197,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <p>Quatre formules tout compris, à partir de <?= $vitrine ?> €/mois, en location ou à l'achat. Décrivez votre projet : devis gratuit sous 24 h.</p>
           <div class="hero-buttons">
             <a href="/tarifs" class="btn btn-primary">Voir les formules</a>
-            <a href="/devis" class="btn btn-secondary">Demander un devis</a>
+            <a href="/devis" class="btn btn-secondary">Demander un devis gratuit</a>
           </div>
         </div>
 

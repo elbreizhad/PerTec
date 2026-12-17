@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Création de site internet pour société de sécurité | Pertec';
-$pageDescription = 'Développeur web spécialisé sécurité privée : création et refonte de sites pour société de sécurité, gardiennage, centre de formation. 4 sites réalisés, dès 59 €/mois.';
+$pageDescription = 'Développeur web spécialisé sécurité privée : création et refonte de sites pour société de sécurité, gardiennage, centre de formation. 4 sites réalisés, dès {{vitrine}} €/mois.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];

@@ -48,7 +48,7 @@ require_once __DIR__ . '/includes/header.php';
           </div>
           <p class="pricing-engagement">Location, engagement <?= $engagement ?> mois</p>
           <p class="pricing-achat">ou <strong><?= $euros($formule['achat']) ?> €</strong> à l'achat<br>+ maintenance dès <?= $id === 'ecommerce' ? $niveaux['essentielle']['ecommerce'] : $maintenance['mensuel'] ?> €/mois</p>
-          <a href="/devis?f=<?= $id ?>" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Demander un devis</a>
+          <a href="/devis?f=<?= $id ?>" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Demander un devis gratuit</a>
         </div>
         <?php endforeach; ?>
       </div>
@@ -117,7 +117,7 @@ require_once __DIR__ . '/includes/header.php';
               <?php foreach ($formules as $id => $formule): ?>
               <th class="<?= $formule['badge'] ? 'col-featured' : '' ?>">
                 <?= htmlspecialchars($formule['label']) ?>
-                <span class="comparateur-price"><?= $formule['mensuel'] ?>€/mois</span>
+                <span class="comparateur-price"><?= $formule['mensuel'] ?> €/mois</span>
                 <small><?= $euros($formule['achat']) ?> € à l'achat</small>
               </th>
               <?php endforeach; ?>
@@ -146,36 +146,16 @@ require_once __DIR__ . '/includes/header.php';
           </tbody>
         </table>
       </div>
+      <p class="v2-note" data-animate><strong>Dans chaque formule, sans supplément :</strong> <?= htmlspecialchars(implode(' · ', $tarifs['inclus'])) ?>.</p>
     </div>
   </section>
 
-  <!-- Ce qui est inclus -->
-  <section>
+  <!-- Options : un seul tableau, par famille -->
+  <section id="options" style="scroll-margin-top: 80px;">
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title" data-animate>Tout est <span class="gradient-text">inclus</span></h2>
-        <p class="section-subtitle" data-animate>Dans chaque formule, sans supplément.</p>
-      </div>
-
-      <div class="inclus-grid">
-        <?php foreach ($tarifs['inclus'] as $item): ?>
-        <div class="inclus-item glass" data-animate>
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="var(--primary)">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-          </svg>
-          <span><?= htmlspecialchars($item) ?></span>
-        </div>
-        <?php endforeach; ?>
-      </div>
-    </div>
-  </section>
-
-  <!-- Options de montée en gamme -->
-  <section>
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title" data-animate>Compléter le <span class="gradient-text">Site Vitrine ou le Site Pro</span></h2>
-        <p class="section-subtitle" data-animate>Besoin d'un seul élément de la formule du dessus ? Ajoutez-le à la carte. Si vous les prenez toutes, la formule du dessus coûte autant ou moins, et en fait plus.</p>
+        <h2 class="section-title" data-animate>Les <span class="gradient-text">options</span></h2>
+        <p class="section-subtitle" data-animate>Tout est facultatif : la formule suffit pour démarrer. Le <a href="/devis" style="text-decoration: underline;">devis en ligne</a> calcule le total pour vous.</p>
       </div>
 
       <div class="comparateur-wrapper" data-animate>
@@ -199,113 +179,35 @@ require_once __DIR__ . '/includes/header.php';
               <td colspan="3"><small>Toutes ces options sont comprises dans le <?= htmlspecialchars($vers['label']) ?>, à <?= $vers['mensuel'] ?> €/mois ou <?= $euros($vers['achat']) ?> € à l'achat.</small></td>
             </tr>
             <?php endforeach; ?>
+
+            <tr class="options-total"><td colspan="3"><?= htmlspecialchars($tarifs['options_recurrentes']['label']) ?></td></tr>
+            <?php foreach ($tarifs['options_recurrentes']['options'] as $id => $opt):
+                $inclusDans = !empty($opt['inclus']) ? implode(' et ', array_map(fn($k) => ($k === 'ecommerce' ? "l'offre " : 'le ') . $formules[$k]['label'], $opt['inclus'])) : '';
+            ?>
+            <tr>
+              <td><?= htmlspecialchars($opt['label']) ?><small><?= htmlspecialchars($opt['description']) ?><?= $inclusDans ? ' Inclus dans ' . htmlspecialchars($inclusDans) . '.' : '' ?><?php if (!empty($opt['page'])): ?> <a href="<?= $opt['page'] ?>">En savoir plus</a><?php endif; ?></small></td>
+              <td colspan="2">+ <?= $opt['mensuel'] ?> €/mois</td>
+            </tr>
+            <?php endforeach; ?>
+
+            <tr class="options-total"><td colspan="3"><?= htmlspecialchars($tarifs['options_plus']['label'] ?? 'Pour aller plus loin') ?></td></tr>
+            <?php foreach ($tarifs['options_plus']['options'] as $id => $opt): ?>
+            <tr>
+              <td><?= htmlspecialchars($opt['label']) ?><small><?= htmlspecialchars($opt['description']) ?><?php if (!empty($opt['villes'])): ?> S'ajoutent aux <?= $formules['complet']['villes'] ?> pages villes du Site Complet et de l'E-commerce.<?php endif; ?></small></td>
+              <td>+ <?= $opt['mensuel'] ?> €/mois</td>
+              <td>+ <?= $euros($opt['achat']) ?> €</td>
+            </tr>
+            <?php endforeach; ?>
+
+            <tr class="options-total"><td colspan="3"><?= htmlspecialchars($tarifs['options_uniques']['label'] ?? 'Prestations ponctuelles') ?></td></tr>
+            <?php foreach ($tarifs['options_uniques']['options'] as $id => $opt): ?>
+            <tr>
+              <td><?= htmlspecialchars($opt['label']) ?><small><?= htmlspecialchars($opt['description']) ?></small></td>
+              <td colspan="2"><?= $euros($opt['prix']) ?> €<?= isset($opt['unite']) ? ' ' . htmlspecialchars($opt['unite']) : '' ?>, une fois</td>
+            </tr>
+            <?php endforeach; ?>
           </tbody>
         </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- Options mensuelles -->
-  <section>
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title" data-animate>Options <span class="gradient-text">mensuelles</span></h2>
-        <p class="section-subtitle" data-animate>Des services récurrents, en location comme à l'achat.</p>
-      </div>
-
-      <div class="features-grid">
-        <?php foreach ($tarifs['options_recurrentes']['options'] as $id => $opt): ?>
-        <div class="feature-card glass" data-animate>
-          <h3><?= htmlspecialchars($opt['label']) ?></h3>
-          <p><?= htmlspecialchars($opt['description']) ?></p>
-          <p class="option-pour"><em><?= htmlspecialchars($opt['pour']) ?></em></p>
-          <p class="option-price">+ <?= $opt['mensuel'] ?> €/mois<?php if (!empty($opt['inclus'])): ?> · inclus dans <?= htmlspecialchars(implode(' et ', array_map(fn($k) => ($k === 'ecommerce' ? "l'offre " : 'le ') . $formules[$k]['label'], $opt['inclus']))) ?><?php endif; ?></p>
-          <?php if (!empty($opt['page'])): ?><p><a href="<?= $opt['page'] ?>">En savoir plus</a></p><?php endif; ?>
-        </div>
-        <?php endforeach; ?>
-      </div>
-    </div>
-  </section>
-
-  <!-- Pour aller plus loin -->
-  <section>
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title" data-animate>Pour aller <span class="gradient-text">plus loin</span></h2>
-        <p class="section-subtitle" data-animate>Pour les entreprises qui couvrent plusieurs villes, plusieurs agences ou plusieurs langues, ou qui veulent que leur site fasse les devis à leur place.</p>
-      </div>
-
-      <div class="features-grid">
-        <?php foreach ($tarifs['options_plus']['options'] as $id => $opt): ?>
-        <div class="feature-card glass" data-animate>
-          <h3><?= htmlspecialchars($opt['label']) ?></h3>
-          <p><?= htmlspecialchars($opt['description']) ?><?php if (!empty($opt['villes'])): ?> S'ajoutent aux <?= $formules['complet']['villes'] ?> pages villes du Site Complet et de l'E-commerce.<?php endif; ?></p>
-          <p class="option-price">+ <?= $opt['mensuel'] ?> €/mois <small>ou <?= $euros($opt['achat']) ?> € à l'achat</small></p>
-          <?php if ($id === 'simulateur'): ?><p><a href="/devis" data-suivi="Démo devis : tarifs" style="text-decoration: underline; font-weight: 600;">Essayez celui de ce site →</a></p><?php endif; ?>
-        </div>
-        <?php endforeach; ?>
-      </div>
-    </div>
-  </section>
-
-  <!-- Prestations ponctuelles -->
-  <section>
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title" data-animate>Prestations <span class="gradient-text">ponctuelles</span></h2>
-        <p class="section-subtitle" data-animate>Pour compléter votre site, payées une fois.</p>
-      </div>
-
-      <div class="features-grid">
-        <?php foreach ($tarifs['options_uniques']['options'] as $id => $opt): ?>
-        <div class="feature-card glass" data-animate>
-          <h3><?= htmlspecialchars($opt['label']) ?></h3>
-          <p><?= htmlspecialchars($opt['description']) ?></p>
-          <p class="option-price"><?= $opt['prix'] ?> €<?= isset($opt['unite']) ? ' <small>' . htmlspecialchars($opt['unite']) . '</small>' : '' ?></p>
-        </div>
-        <?php endforeach; ?>
-      </div>
-    </div>
-  </section>
-
-  <!-- Comment ça marche -->
-  <section>
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title" data-animate>Comment ça <span class="gradient-text">fonctionne</span></h2>
-      </div>
-
-      <div class="zone-card glass-strong" data-animate>
-        <div class="how-it-works">
-          <div class="how-step">
-            <div class="how-number">1</div>
-            <div>
-              <h3>On échange</h3>
-              <p>Vous me décrivez votre projet, je vous envoie un devis personnalisé sous 24h, en location et à l'achat.</p>
-            </div>
-          </div>
-          <div class="how-step">
-            <div class="how-number">2</div>
-            <div>
-              <h3>Je crée votre site</h3>
-              <p>Design, rédaction, développement. Vous validez chaque étape. Mise en ligne sous 3-4 semaines.</p>
-            </div>
-          </div>
-          <div class="how-step">
-            <div class="how-number">3</div>
-            <div>
-              <h3>Vous payez</h3>
-              <p>En location : prélèvement mensuel, engagement <?= $engagement ?> mois. À l'achat : paiement du site, puis maintenance mensuelle (<?= $maintenance['minimum'] ?> mois minimum).</p>
-            </div>
-          </div>
-          <div class="how-step">
-            <div class="how-number">4</div>
-            <div>
-              <h3>Je reste votre contact</h3>
-              <p>Hébergement, sécurité, mises à jour et modifications : je m'en occupe tant que vous restez avec moi.</p>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   </section>

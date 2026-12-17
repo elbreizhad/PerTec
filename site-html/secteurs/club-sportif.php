@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Site internet club sportif et association | Pertec';
-$pageDescription = 'Site internet pour club sportif ou association. Inscriptions en ligne, planning, actualités, résultats. À partir de 59€/mois. Devis gratuit sous 24h.';
+$pageDescription = 'Site internet pour club sportif ou association. Inscriptions en ligne, planning, actualités, résultats. À partir de {{vitrine}} €/mois. Devis gratuit sous 24h.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];

@@ -171,7 +171,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <h2>Faire connaître votre entreprise de sécurité</h2>
           <p>Décrivez votre activité et votre zone : je vous réponds sous 24 h avec une proposition de site pensé pour le référencement.</p>
           <div class="hero-buttons">
-            <a href="/devis" class="btn btn-primary">Demander un devis</a>
+            <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
             <a href="/secteurs/securite-privee" class="btn btn-secondary">Voir l'offre sécurité privée</a>
           </div>
         </div>

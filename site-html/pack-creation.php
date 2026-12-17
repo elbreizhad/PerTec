@@ -19,7 +19,7 @@ $engagement = $tarifs['formule']['engagement'];
 $pageTitle = 'Site internet pour création d\'entreprise : Pack Création | Pertec';
 $pageDescription = 'Vous venez de créer votre entreprise ? Site clé en main dès ' . $vitrine . ' €/mois, logo et fiche Google offerts (' . $valeur . ' € de valeur), rien à avancer. Évreux, Eure et partout en France.';
 $canonicalUrl = '/pack-creation';
-$activeMenu = 'services';
+$activeMenu = 'tarifs';
 
 $faq = [
     ['Qui peut en profiter ?', 'Toute entreprise créée depuis moins de ' . $mois . ' mois au moment de la signature : auto-entrepreneur, artisan, commerçant, profession libérale, société. La date de création est vérifiée avec votre numéro SIRET.'],

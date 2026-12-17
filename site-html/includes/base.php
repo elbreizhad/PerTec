@@ -61,5 +61,30 @@ function faq_schema_injecter(string $html): string {
  * Traitement final de chaque page (appelé par includes/header.php).
  */
 function page_finaliser(string $html): string {
-    return site_base_reecrire(faq_schema_injecter($html));
+    return site_base_reecrire(faq_schema_injecter(tarifs_jetons($html)));
+}
+
+/**
+ * Remplace les jetons de prix ({{vitrine}}, {{pro}}, {{complet}}, {{ecommerce}},
+ * {{maintenance}}, {{maintenance_min}}, {{engagement}}) par les valeurs de config/tarifs.php.
+ * Permet d'écrire un prix dans un titre, une meta ou une FAQ sans le recopier :
+ * changer la grille met tout le site à jour.
+ */
+function tarifs_jetons(string $html): string {
+    if (strpos($html, '{{') === false) {
+        return $html;
+    }
+    static $jetons = null;
+    if ($jetons === null) {
+        $t = require dirname(__DIR__) . '/config/tarifs.php';
+        $jetons = [
+            '{{maintenance}}' => (string) $t['maintenance']['mensuel'],
+            '{{maintenance_min}}' => (string) $t['maintenance']['minimum'],
+            '{{engagement}}' => (string) $t['formule']['engagement'],
+        ];
+        foreach ($t['formule']['options'] as $id => $f) {
+            $jetons['{{' . $id . '}}'] = (string) $f['mensuel'];
+        }
+    }
+    return strtr($html, $jetons);
 }

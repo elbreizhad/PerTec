@@ -60,7 +60,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <p>Ces outils sont développés par Pertec : je suis développeur web à Évreux. Planning multi-sites, main courante partagée, application de ronde, espace client : je développe aussi des outils sur mesure, à partir de vos méthodes de travail, et des <a href="/secteurs/securite-privee" style="color:#fff;text-decoration:underline">sites internet pour les sociétés de sécurité</a>.</p>
         <div class="hero-buttons">
           <a href="/sur-mesure" class="btn btn-primary">Outils métier</a>
-          <a href="/contact?projet=application" class="btn btn-secondary">Demander un devis</a>
+          <a href="/contact?projet=application" class="btn btn-secondary">Parler de mon projet</a>
         </div>
       </div>
     </div>

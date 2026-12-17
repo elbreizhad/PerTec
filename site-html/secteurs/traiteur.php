@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Site internet traiteur, menus et devis | Pertec';
-$pageDescription = 'Site internet pour traiteur et service traiteur événementiel. Menus, prestations, galerie photos, devis en ligne. À partir de 59€/mois. Devis gratuit 24h.';
+$pageDescription = 'Site internet pour traiteur et service traiteur événementiel. Menus, prestations, galerie photos, devis en ligne. À partir de {{vitrine}} €/mois. Devis gratuit 24h.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];

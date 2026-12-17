@@ -1,6 +1,6 @@
 <?php
 http_response_code(404);
-$pageTitle = 'Page introuvable | Pertec.fr';
+$pageTitle = 'Page introuvable | Pertec';
 $pageDescription = 'Cette page n\'existe pas ou a été déplacée.';
 $canonicalUrl = '/';
 $activeMenu = '';
@@ -19,7 +19,7 @@ require_once __DIR__ . '/includes/header.php';
       <p data-animate>Le lien est peut-être ancien, ou l'adresse contient une faute de frappe. Voici où aller :</p>
       <div class="hero-buttons" style="justify-content: center; margin-top: 2rem;" data-animate>
         <a href="/" class="btn btn-primary">Retour à l'accueil</a>
-        <a href="/devis" class="btn btn-secondary">Demander un devis</a>
+        <a href="/devis" class="btn btn-secondary">Demander un devis gratuit</a>
       </div>
     </div>
   </section>
@@ -30,7 +30,7 @@ require_once __DIR__ . '/includes/header.php';
         <a href="/tarifs" class="feature-card glass" style="text-decoration: none; color: inherit;" data-animate>
           <div class="feature-icon">💶</div>
           <h3>Tarifs</h3>
-          <p>Quatre formules tout compris, dès 59 €/mois, en location ou à l'achat.</p>
+          <p>Quatre formules tout compris, dès {{vitrine}} €/mois, en location ou à l'achat.</p>
         </a>
         <a href="/realisations" class="feature-card glass" style="text-decoration: none; color: inherit;" data-animate>
           <div class="feature-icon">🖥️</div>

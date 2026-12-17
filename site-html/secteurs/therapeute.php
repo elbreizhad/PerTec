@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Site internet thérapeute et bien-être | Pertec';
-$pageDescription = 'Site internet pour thérapeute, sophrologue, ostéopathe ou praticien bien-être. Présentation, tarifs, prise de RDV en ligne. À partir de 59€/mois.';
+$pageDescription = 'Site internet pour thérapeute, sophrologue, ostéopathe ou praticien bien-être. Présentation, tarifs, prise de RDV en ligne. À partir de {{vitrine}} €/mois.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];

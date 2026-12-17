@@ -102,7 +102,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <h2 class="section-title">Votre site <span class="gradient-text">à Louviers</span></h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Devis gratuit sous 24h, sans engagement.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/devis" class="btn btn-primary">Demander un devis</a>
+          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
         </div>
       </div>
     </div>

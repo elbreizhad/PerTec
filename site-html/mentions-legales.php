@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Mentions Légales | Pertec.fr';
+$pageTitle = 'Mentions Légales | Pertec';
 $pageDescription = 'Mentions légales du site Pertec.fr - Création de sites internet.';
 $canonicalUrl = '/mentions-legales';
 $activeMenu = '';

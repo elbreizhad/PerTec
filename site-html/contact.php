@@ -18,7 +18,7 @@ if (empty($_SESSION['csrf_token'])) {
 
 $turnstileSiteKey = get_turnstile_site_key();
 
-$pageTitle = 'Contact | Pertec.fr, création de sites internet à Évreux';
+$pageTitle = 'Contact : création de sites internet à Évreux | Pertec';
 $pageDescription = 'Contactez-moi pour votre projet de création de site internet à Évreux et en Normandie. Devis gratuit sous 24h, sans engagement.';
 $canonicalUrl = '/contact';
 $activeMenu = 'contact';

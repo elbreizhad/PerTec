@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Site internet pompes funèbres | Pertec';
-$pageDescription = 'Site internet pour pompes funèbres et services funéraires. Design sobre, disponibilité 24h/24, devis en ligne. À partir de 59€/mois. Devis gratuit sous 24h.';
+$pageDescription = 'Site internet pour pompes funèbres et services funéraires. Design sobre, disponibilité 24h/24, devis en ligne. À partir de {{vitrine}} €/mois. Devis gratuit sous 24h.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];

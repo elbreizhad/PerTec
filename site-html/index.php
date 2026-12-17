@@ -7,12 +7,12 @@ $extraHead = '  <link rel="preload" as="image" href="/images/portfolio/solution-
 $tarifs = require __DIR__ . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
 $pageTitle = 'Création site internet à Évreux et dans l\'Eure | Pertec';
-$pageDescription = 'Création de sites internet à Évreux et dans l\'Eure : site clé en main dès 59 €/mois, rédaction et référencement local inclus. Spécialiste sécurité privée.';
+$pageDescription = 'Création de sites internet à Évreux, dans l\'Eure et partout en France : site clé en main dès {{vitrine}} €/mois, rédaction et référencement inclus. Spécialité : sécurité privée.';
 $canonicalUrl = '/';
 $activeMenu = '';
 $ogData = [
     'title' => 'Création de sites internet à Évreux | Pertec',
-    'description' => 'Sites clé en main pour les TPE de l\'Eure et les entreprises de sécurité privée. Dès 59 €/mois.',
+    'description' => 'Sites clé en main pour toutes les entreprises, avec une spécialité : la sécurité privée. Dès {{vitrine}} €/mois.',
     'type' => 'website',
     'url' => '/'
 ];
@@ -26,7 +26,7 @@ require_once __DIR__ . '/includes/header.php';
   <section class="v2-hero">
     <div class="container v2-hero-grid">
       <div>
-        <div class="hero-badge" data-animate><span class="dot"></span>Évreux · Eure · Normandie</div>
+        <div class="hero-badge" data-animate><span class="dot"></span>Basé à Évreux · partout en France</div>
         <h1 data-animate>Création de sites internet à Évreux, <span class="gradient-text">pensés pour vous amener des clients.</span></h1>
         <p class="v2-lead" data-animate>Un site qui vous amène des demandes et fait une partie du travail à votre place : devis, rendez-vous, demandes bien remplies. Je le crée, je l'héberge et je m'en occupe. Dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris, en ligne en 3 à 4 semaines.</p>
         <div class="hero-buttons" data-animate>
@@ -172,68 +172,29 @@ foreach ([false, true] as $copie):
     </div>
   </section>
 
-  <!-- Le site qui travaille : automatisations concrètes, avec la démo du devis en ligne -->
+  <!-- Ce que fait le site : être trouvé, puis travailler pour vous -->
   <section id="automatisations">
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title" data-animate>Votre site peut faire <span class="gradient-text">une partie du travail</span></h2>
-        <p class="section-subtitle" data-animate>Un site ne sert pas qu'à être vu : il peut répondre, chiffrer et prendre des rendez-vous pendant que vous êtes sur le terrain.</p>
+        <h2 class="section-title" data-animate>Trouvé sur Google, <span class="gradient-text">puis utile au quotidien</span></h2>
+        <p class="section-subtitle" data-animate>Le référencement est construit dans chaque site. Et une fois trouvé, il répond, chiffre et prend des rendez-vous pendant que vous travaillez.</p>
       </div>
       <div class="v2-bento">
-        <div class="v2-tile dark w2" data-animate><span class="v2-kicker">Devis en ligne</span><h3>Le devis part tout seul</h3><p>Votre client compose sa demande, voit le prix et reçoit aussitôt un devis numéroté en PDF. Vous êtes prévenu et vous le retrouvez dans votre espace.</p><p><a href="/devis" data-suivi="Démo devis : accueil" class="v2-tile-lien">Essayez le mien →</a></p></div>
-        <div class="v2-tile tint w2" data-animate><span class="v2-kicker">Rendez-vous</span><h3>Réservé sans un appel</h3><p>Le client choisit un créneau libre et reçoit la confirmation. Vous gardez la main sur vos disponibilités. Compris dans le <?= htmlspecialchars($formules['complet']['label']) ?>.</p></div>
-        <div class="v2-tile w2" data-animate><span class="v2-kicker">Demandes</span><h3>Des demandes complètes</h3><p>Le formulaire pose les bonnes questions (type de travaux, ville, délai) : vous rappelez avec tout en main, au lieu de courir après les informations.</p></div>
+        <div class="v2-tile tint w3" data-animate><span class="v2-kicker">Référencement local</span><h3>Trouvé dans votre ville</h3><p>Une page par service et par ville, fiche Google reliée, méthode pour obtenir des avis. Un site clair et précis a aussi plus de chances d'être repris par les assistants IA.</p></div>
+        <div class="v2-tile w3" data-animate><span class="v2-kicker">Performance</span><h3>Rapide et lisible</h3><p>Code sur mesure, images légères, titres page par page, données structurées : un site que Google comprend et qui s'affiche vite sur téléphone.</p></div>
+        <div class="v2-tile dark w3" data-animate><span class="v2-kicker">Devis en ligne</span><h3>Le devis part tout seul</h3><p>Votre client compose sa demande, voit le prix et reçoit aussitôt un devis en PDF. Vous êtes prévenu et vous le retrouvez dans votre espace.</p><p><a href="/devis" data-suivi="Démo devis : accueil" class="v2-tile-lien">Essayez le mien →</a></p></div>
+        <div class="v2-tile w3" data-animate><span class="v2-kicker">Rendez-vous et demandes</span><h3>Moins de temps au téléphone</h3><p>Le client réserve un créneau libre, ou remplit un formulaire qui pose les bonnes questions : vous rappelez avec tout en main. Réservation comprise dans le <?= htmlspecialchars($formules['complet']['label']) ?>.</p></div>
       </div>
-      <p class="v2-note" data-animate>Un besoin propre à votre métier (planning, suivi, espace client) ? <a href="/sur-mesure" style="text-decoration: underline;">Je développe aussi des outils métier</a>.</p>
+      <p class="v2-note" data-animate><a href="/referencement" style="text-decoration: underline;">Tout sur le référencement</a> · <a href="/sur-mesure" style="text-decoration: underline;">Outils métier sur mesure</a> · votre site existe déjà ? <a href="/contact?projet=refonte" style="text-decoration: underline;">faites-le analyser</a></p>
     </div>
   </section>
 
-  <!-- Référencement et performance -->
+  <!-- Pour qui : tous les métiers, avec la sécurité privée comme spécialité -->
   <section>
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title" data-animate>Trouvé sur Google, <span class="gradient-text">sur la carte et par les IA</span></h2>
-        <p class="section-subtitle" data-animate>Le référencement est construit dans chaque site. Et comme de plus en plus de gens posent leurs questions à ChatGPT ou lisent le résumé de Google, un site clair et précis a plus de chances d'y être repris.</p>
-      </div>
-      <div class="v2-bento">
-        <div class="v2-tile w2" data-animate><span class="v2-kicker">SEO technique</span><h3>Un site que Google comprend</h3><p>Titres page par page, structure claire, données structurées, sitemap automatique, lisible par les IA.</p></div>
-        <div class="v2-tile tint w2" data-animate><span class="v2-kicker">SEO local</span><h3>Trouvé dans votre ville</h3><p>Une page par service et par ville, fiche Google reliée, méthode pour obtenir des avis.</p></div>
-        <div class="v2-tile dark w2" data-animate><span class="v2-kicker">Performance</span><h3>Léger par construction</h3><p>Code sur mesure, images WebP, cache et compression : pages servies en moins d'une seconde.</p></div>
-      </div>
-      <p class="v2-note" data-animate><a href="/referencement" style="text-decoration: underline;">Tout sur le référencement et la performance</a> · votre site existe déjà ? <a href="/contact?projet=refonte" style="text-decoration: underline;">faites-le analyser</a></p>
-    </div>
-  </section>
-
-  <!-- Spécialité sécurité privée -->
-  <section>
-    <div class="container">
-      <div class="v2-tile dark w6" style="padding: clamp(2rem, 4vw, 3.5rem);" data-animate>
-        <div class="v2-split">
-          <div>
-            <span class="v2-kicker">Spécialité</span>
-            <h2 class="section-title" style="color: #fff; text-align: left; margin-bottom: 1rem;">Le spécialiste des sites pour la <span class="gradient-text" style="background: linear-gradient(120deg, #a5b4fc, #f0abfc, #ffb199); -webkit-background-clip: text; background-clip: text;">sécurité privée</span></h2>
-            <p>Sociétés de gardiennage, agences de sécurité, centres de formation SSIAP : je connais vos clients, vos obligations CNAPS et ce qui rassure un donneur d'ordre. Partout en France, à distance.</p>
-            <div class="v2-logos"><span>STS Sécurité</span><span>Vigi Prestance</span><span>Solution Sécurité</span><span>CFSSIS</span></div>
-            <div class="hero-buttons" style="justify-content: flex-start; margin-top: 1.75rem;">
-              <a href="/secteurs/securite-privee" class="btn btn-primary" style="background: #fff; color: var(--ink);">Sites pour la sécurité privée</a>
-              <a href="/conseils/faire-connaitre-entreprise-securite-privee" class="btn btn-secondary" style="background: transparent; color: #fff; border-color: rgba(255,255,255,0.35);">Le guide pour trouver des clients</a>
-            </div>
-          </div>
-          <div class="v2-stack" style="aspect-ratio: 1 / 0.75;" aria-hidden="true">
-            <div class="v2-browser b1"><div class="v2-browser-bar"><i></i><i></i><i></i><span>vigiprestance-securite.fr</span></div><img src="/images/portfolio/vigiprestance.webp"<?= portfolio_srcset('vigiprestance.webp') ?> width="1280" height="719" loading="lazy" alt=""></div>
-            <div class="v2-browser b2" style="top: 30%;"><div class="v2-browser-bar"><i></i><i></i><i></i><span>sts-securite.fr</span></div><img src="/images/portfolio/sts-securite.webp"<?= portfolio_srcset('sts-securite.webp') ?> width="1280" height="800" loading="lazy" alt=""></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Pour qui -->
-  <section>
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title" data-animate>Pour les entreprises <span class="gradient-text">de l'Eure</span></h2>
-        <p class="section-subtitle" data-animate>Chaque métier a ses clients et ses recherches Google. Votre site est construit pour les vôtres.</p>
+        <h2 class="section-title" data-animate>Un site pensé pour <span class="gradient-text">votre métier</span></h2>
+        <p class="section-subtitle" data-animate>Chaque métier a ses clients et ses recherches Google. Votre site est construit pour les vôtres, quel que soit votre secteur.</p>
       </div>
       <div class="v2-bento">
 <?php foreach ([
@@ -248,7 +209,26 @@ foreach ([false, true] as $copie):
         </a>
 <?php endforeach; ?>
       </div>
-      <p class="v2-note" data-animate><a href="/secteurs/" style="text-decoration: underline;">Tous les secteurs</a> · <a href="/sur-mesure" style="text-decoration: underline;">Applications et outils sur mesure</a></p>
+      <p class="v2-note" data-animate><a href="/secteurs/" style="text-decoration: underline;">Tous les secteurs</a></p>
+
+      <div class="v2-tile dark w6" style="padding: clamp(2rem, 4vw, 3.5rem); margin-top: 2.5rem;" data-animate>
+        <div class="v2-split">
+          <div>
+            <span class="v2-kicker">Ma spécialité</span>
+            <h3 class="section-title" style="color: #fff; text-align: left; margin-bottom: 1rem;">Sites pour la <span class="gradient-text" style="background: linear-gradient(120deg, #a5b4fc, #f0abfc, #ffb199); -webkit-background-clip: text; background-clip: text;">sécurité privée</span></h3>
+            <p>Sociétés de gardiennage, agences de sécurité, centres de formation SSIAP : je connais vos clients, vos obligations CNAPS et ce qui rassure un donneur d'ordre. Partout en France, à distance.</p>
+            <div class="v2-logos"><span>STS Sécurité</span><span>Vigi Prestance</span><span>Solution Sécurité</span><span>CFSSIS</span></div>
+            <div class="hero-buttons" style="justify-content: flex-start; margin-top: 1.75rem;">
+              <a href="/secteurs/securite-privee" class="btn btn-primary" style="background: #fff; color: var(--ink);">Sites pour la sécurité privée</a>
+              <a href="/conseils/faire-connaitre-entreprise-securite-privee" class="btn btn-secondary" style="background: transparent; color: #fff; border-color: rgba(255,255,255,0.35);">Le guide pour trouver des clients</a>
+            </div>
+          </div>
+          <div class="v2-stack" style="aspect-ratio: 1 / 0.75;" aria-hidden="true">
+            <div class="v2-browser b1"><div class="v2-browser-bar"><i></i><i></i><i></i><span>vigiprestance-securite.fr</span></div><img src="/images/portfolio/vigiprestance.webp"<?= portfolio_srcset('vigiprestance.webp') ?> width="1280" height="719" loading="lazy" alt=""></div>
+            <div class="v2-browser b2" style="top: 30%;"><div class="v2-browser-bar"><i></i><i></i><i></i><span>sts-securite.fr</span></div><img src="/images/portfolio/sts-securite.webp"<?= portfolio_srcset('sts-securite.webp') ?> width="1280" height="800" loading="lazy" alt=""></div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -302,7 +282,7 @@ foreach ([false, true] as $copie):
           <div class="v2-amount"><?= $formule['mensuel'] ?> €<small>/mois</small></div>
           <p><?= htmlspecialchars($formule['description']) ?></p>
           <p class="v2-achat">ou <?= number_format($formule['achat'], 0, ',', ' ') ?> € à l'achat</p>
-          <a href="/devis?f=<?= $id ?>" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Demander un devis</a>
+          <a href="/devis?f=<?= $id ?>" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Demander un devis gratuit</a>
         </div>
 <?php endforeach; ?>
       </div>
@@ -311,35 +291,7 @@ foreach ([false, true] as $copie):
         <span><strong>Votre devis détaillé en 2 minutes</strong>Choisissez formule et options, voyez le prix en direct (location ou achat) et recevez le devis par e-mail.</span>
         <span class="simu-banniere-fleche" aria-hidden="true">→</span>
       </a>
-      <a class="simu-banniere pack-banniere" href="/pack-creation" data-suivi="Pack Création : accueil" data-animate>
-        <span class="simu-banniere-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.4 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8z"/><path d="M8 21h8"/></svg></span>
-        <span><strong>Entreprise créée depuis moins de <?= $tarifs['pack_creation']['age_max_mois'] ?> mois ?</strong>Pack Création : logo et fiche Google offerts, rien à avancer au démarrage.</span>
-        <span class="simu-banniere-fleche" aria-hidden="true">→</span>
-      </a>
       <p class="v2-note">Location : engagement <?= $tarifs['formule']['engagement'] ?> mois, puis sans engagement. Achat : maintenance dès <?= $tarifs['maintenance']['mensuel'] ?> €/mois, <?= $tarifs['maintenance']['minimum'] ?> mois minimum. <?= htmlspecialchars($tarifs['config']['tva_mention']) ?> · <a href="/tarifs" style="text-decoration: underline;">Comparer les formules</a></p>
-    </div>
-  </section>
-
-  <!-- Local -->
-  <section>
-    <div class="container">
-      <div class="v2-tile tint w6" style="padding: clamp(2rem, 4vw, 3rem);" data-animate>
-        <div class="v2-split">
-          <div>
-            <span class="v2-kicker">Basé à Évreux</span>
-            <h2 class="section-title" style="text-align: left; margin-bottom: 1rem;">Un créateur de sites <span class="gradient-text">près de chez vous</span></h2>
-            <p>Je me déplace dans toute l'Eure pour vous rencontrer, ou on échange en visio. Et pour la sécurité privée, j'accompagne des entreprises partout en France.</p>
-          </div>
-          <div>
-            <div class="villes-tags">
-<?php foreach (['evreux' => 'Évreux', 'vernon' => 'Vernon', 'louviers' => 'Louviers', 'val-de-reuil' => 'Val-de-Reuil', 'bernay' => 'Bernay', 'les-andelys' => 'Les Andelys', 'gisors' => 'Gisors', 'pont-audemer' => 'Pont-Audemer', 'rouen' => 'Rouen', 'le-havre' => 'Le Havre'] as $slug => $ville): ?>
-              <a href="/creation-site-internet/<?= $slug ?>" class="ville-tag" style="text-decoration: none;"><?= $ville ?></a>
-<?php endforeach; ?>
-            </div>
-            <p style="margin-top: 1rem;"><a href="/zone-intervention" style="text-decoration: underline;">Toute la zone d'intervention →</a></p>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -348,7 +300,7 @@ foreach ([false, true] as $copie):
     <div class="container">
       <div class="cta-box glass-strong" data-animate>
         <h2 class="section-title">Prêt à <span class="gradient-text">lancer</span> votre site ?</h2>
-        <p class="section-subtitle" style="margin: 0 auto 2rem;">Demandez votre devis gratuit sans engagement. Je vous réponds sous 24h.</p>
+        <p class="section-subtitle" style="margin: 0 auto 2rem;">Basé à Évreux, je me déplace dans toute l'Eure ou on échange en visio, partout en France. Je vous réponds sous 24 h.</p>
 
         <form id="contact-form" action="/contact-handler.php" method="POST" class="form-grid" style="max-width: 600px; margin: 0 auto;">
           <?= form_hidden_fields() ?>
@@ -396,6 +348,13 @@ foreach ([false, true] as $copie):
             </p>
           </div>
         </form>
+
+        <div class="villes-tags" style="justify-content: center; margin-top: 2rem;">
+<?php foreach (['evreux' => 'Évreux', 'vernon' => 'Vernon', 'louviers' => 'Louviers', 'val-de-reuil' => 'Val-de-Reuil', 'bernay' => 'Bernay', 'les-andelys' => 'Les Andelys', 'gisors' => 'Gisors', 'pont-audemer' => 'Pont-Audemer', 'rouen' => 'Rouen', 'le-havre' => 'Le Havre'] as $slug => $ville): ?>
+          <a href="/creation-site-internet/<?= $slug ?>" class="ville-tag" style="text-decoration: none;"><?= $ville ?></a>
+<?php endforeach; ?>
+        </div>
+        <p style="margin-top: 1rem;"><a href="/zone-intervention" style="text-decoration: underline;">Toute la zone d'intervention →</a></p>
       </div>
     </div>
   </section>

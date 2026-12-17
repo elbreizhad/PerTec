@@ -385,7 +385,7 @@ require_once __DIR__ . '/includes/header.php';
             <span>+</span>
           </button>
           <div class="faq-answer">
-            <p>En location, tout est compris tant que l'abonnement court : hébergement, mises à jour de sécurité, sauvegardes, modifications et support. À l'achat, une maintenance prend le relais (dès 19 €/mois, 12 mois minimum, puis sans engagement). Le détail est sur la page <a href="/tarifs">Tarifs</a>.</p>
+            <p>En location, tout est compris tant que l'abonnement court : hébergement, mises à jour de sécurité, sauvegardes, modifications et support. À l'achat, une maintenance prend le relais (dès {{maintenance}} €/mois, {{maintenance_min}} mois minimum, puis sans engagement). Le détail est sur la page <a href="/tarifs">Tarifs</a>.</p>
           </div>
         </div>
 

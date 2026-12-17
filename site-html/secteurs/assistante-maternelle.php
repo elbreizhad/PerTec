@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Site internet assistante maternelle | Pertec';
-$pageDescription = 'Site internet pour assistante maternelle ou micro-crèche. Présentation, agrément, disponibilités, contact parents. À partir de 59€/mois. Devis gratuit 24h.';
+$pageDescription = 'Site internet pour assistante maternelle ou micro-crèche. Présentation, agrément, disponibilités, contact parents. À partir de {{vitrine}} €/mois. Devis gratuit 24h.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];

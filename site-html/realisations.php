@@ -1,6 +1,6 @@
 <?php
-$pageTitle = 'Réalisations | Portfolio Sites Internet | Pertec.fr';
-$pageDescription = 'Découvrez mes réalisations de sites internet pour artisans, restaurants et commerces. Portfolio de création web clé en main.';
+$pageTitle = 'Réalisations : sites internet en ligne | Pertec';
+$pageDescription = 'Sites internet réalisés et en ligne : sociétés de sécurité privée, centre de formation, artiste, application web sportive. Voyez le travail avant de demander un devis.';
 $canonicalUrl = '/realisations';
 $activeMenu = 'realisations';
 
