@@ -10,6 +10,14 @@
  */
 
 return [
+    'assistant-ia-site-internet' => [
+        'titre' => 'Un assistant IA sur son site internet : utile pour trouver des clients ?',
+        'description' => 'Chatbot ou agent IA sur le site d\'une TPE : ce qu\'il fait, quand il amène vraiment des demandes de devis, quand il ne sert à rien, les règles à respecter et comment mesurer.',
+        'resume' => 'Un assistant qui répond à vos visiteurs le soir et le week-end : dans quels cas il transforme des visiteurs en demandes de devis, dans quels cas il est inutile, et les règles pour qu\'il ne fasse pas fuir vos clients.',
+        'categorie' => 'Visibilité',
+        'date' => '2026-12-17',
+        'image' => '/images/conseils/assistant-ia-conversation.webp',
+    ],
     'etre-recommande-par-chatgpt-tpe' => [
         'titre' => 'Être recommandé par ChatGPT et Google quand on est une TPE',
         'description' => 'Comment une TPE peut être citée par ChatGPT et les résumés de Google : fiche Google, avis, site clair, informations cohérentes, citations. Sans fausses promesses.',
