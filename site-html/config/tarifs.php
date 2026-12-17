@@ -89,6 +89,12 @@ return [
         'Avis Google + FAQ' => ['vitrine' => false, 'pro' => false, 'complet' => true, 'ecommerce' => true],
         'Bouton d\'appel fixe sur mobile' => ['vitrine' => false, 'pro' => false, 'complet' => true, 'ecommerce' => true],
         'Blog / Actualités' => ['vitrine' => false, 'pro' => false, 'complet' => true, 'ecommerce' => true],
+        'Assistant IA qui répond 24 h/24' => [
+            'vitrine' => 'Option',
+            'pro' => 'Option',
+            'complet' => true,
+            'ecommerce' => true,
+        ],
         'Réservation en ligne' => ['vitrine' => false, 'pro' => false, 'complet' => true, 'ecommerce' => false],
         'Paiement en ligne' => ['vitrine' => false, 'pro' => false, 'complet' => false, 'ecommerce' => true],
         'Gestion produits / stocks' => ['vitrine' => false, 'pro' => false, 'complet' => false, 'ecommerce' => true],
@@ -139,6 +145,17 @@ return [
                 'description' => 'Un article ou guide rédigé et optimisé SEO chaque mois.',
                 'mensuel' => 39,
                 'pour' => 'Ceux qui veulent gagner des visites sur Google mois après mois',
+            ],
+            // Mensuelle dans les deux modes (l'IA coûte à chaque conversation) ;
+            // incluse dans les formules listées dans « inclus ». Sur le Site Pro,
+            // 99 + 49 = 148 € : plus cher que le Site Complet (139 €) qui la contient.
+            'assistant' => [
+                'label' => 'Assistant IA 24 h/24',
+                'description' => 'Un assistant sur votre site répond aux questions de vos visiteurs à toute heure, à partir de vos informations, et les oriente vers votre devis ou votre contact. Conversations consultables, sans réglage à faire.',
+                'mensuel' => 49,
+                'pour' => 'Ceux qui reçoivent des questions le soir et le week-end',
+                'inclus' => ['complet', 'ecommerce'],
+                'page' => '/assistant-ia',
             ],
             'reseaux' => [
                 'label' => 'Gestion réseaux sociaux',

@@ -91,10 +91,11 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
 
         <nav class="nav">
           <div class="nav-dropdown">
-            <a href="/services" class="nav-link<?= in_array($activeMenu, ['services','referencement'], true) ? ' active' : '' ?>">Services <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
+            <a href="/services" class="nav-link<?= in_array($activeMenu, ['services','referencement','assistant-ia'], true) ? ' active' : '' ?>">Services <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style="margin-left: 4px;"><path d="M1 1l4 4 4-4"/></svg></a>
             <div class="nav-dropdown-menu">
               <a href="/services">Site internet clé en main</a>
               <a href="/referencement">Référencement et performance</a>
+              <a href="/assistant-ia">Assistant IA 24 h/24</a>
               <a href="/sur-mesure">Outils métier</a>
               <a href="/tarifs">Tarifs</a>
               <a href="/devis">Devis en ligne</a>
@@ -146,6 +147,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
       <span class="mobile-menu-title">Services</span>
       <a href="/services">Site internet clé en main</a>
       <a href="/referencement">Référencement et performance</a>
+      <a href="/assistant-ia">Assistant IA 24 h/24</a>
       <a href="/sur-mesure">Outils métier</a>
       <a href="/tarifs">Tarifs</a>
       <a href="/pack-creation">Pack Création</a>

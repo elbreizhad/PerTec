@@ -16,6 +16,7 @@
           <ul>
             <li><a href="/services">Site clé en main</a></li>
             <li><a href="/referencement">Référencement et performance</a></li>
+            <li><a href="/assistant-ia">Assistant IA pour site internet</a></li>
             <li><a href="/secteurs/securite-privee">Sécurité privée</a></li>
             <li><a href="/secteurs/societe-gardiennage">Site pour société de gardiennage</a></li>
             <li><a href="/secteurs/centre-formation-securite">Site pour centre de formation</a></li>

@@ -66,6 +66,7 @@ $url = 'https://pertec.fr';
 - Accueil : <?= $url ?>/
 - Site clé en main (services) : <?= $url ?>/services
 - Référencement naturel et performance : <?= $url ?>/referencement
+- Assistant IA pour site internet (répond aux visiteurs 24 h/24, option <?= $tarifs['options_recurrentes']['options']['assistant']['mensuel'] ?> €/mois, inclus dans le Site Complet et l'E-commerce) : <?= $url ?>/assistant-ia
 - Tarifs : <?= $url ?>/tarifs
 - Sécurité privée : <?= $url ?>/secteurs/securite-privee
 - Site pour société de gardiennage et de surveillance : <?= $url ?>/secteurs/societe-gardiennage

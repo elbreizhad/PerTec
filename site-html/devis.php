@@ -19,6 +19,7 @@ $opts = fn(array $liste, array $champs) => array_map(
         'a' => in_array('a', $champs, true) ? $o['achat'] : null,
         'p' => in_array('p', $champs, true) ? $o['prix'] : null,
         'v' => $o['villes'] ?? null,
+        'in' => $o['inclus'] ?? null, // formules qui comprennent déjà l'option
     ], fn($v) => $v !== null),
     $liste
 );

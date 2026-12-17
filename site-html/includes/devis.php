@@ -82,7 +82,11 @@ function devis_calculer(array $sel): array {
         $ajoute('Maintenance ' . $n['label'] . ($hebPerso ? ' (sur votre hébergement)' : ''),
             $hebPerso ? $n['description_sans_hebergement'] : $n['description'], 'mensuel', $prix);
     }
-    foreach ($rec as $k) { $o = $t['options_recurrentes']['options'][$k]; $ajoute($o['label'], $o['description'], 'mensuel', $o['mensuel']); }
+    foreach ($rec as $k) {
+        $o = $t['options_recurrentes']['options'][$k];
+        $inclus = in_array($f, $o['inclus'] ?? [], true);
+        $ajoute($o['label'], $o['description'] . ($inclus ? ' Inclus dans le ' . $formule['label'] . '.' : ''), 'mensuel', $inclus ? 0 : $o['mensuel']);
+    }
     foreach ($uni as $k) {
         $o = $t['options_uniques']['options'][$k];
         $offert = in_array($k, $offerts, true);
@@ -125,6 +129,9 @@ function devis_detail_option(array $o, array $formule, ?array $groupe, array $mo
 function devis_prix_ligne(array $l): string {
     if ($l['montant'] === 0 && $l['type'] === 'unique') {
         return 'Offert';
+    }
+    if ($l['montant'] === 0) {
+        return 'Inclus'; // option mensuelle comprise dans la formule
     }
     return devis_euros($l['montant']) . ($l['type'] === 'mensuel' ? ' / mois' : '');
 }
@@ -279,7 +286,7 @@ function devis_document(array $d): string {
         . '<th style="' . $td . 'text-align:right;font-size:12px;color:#565b6b;font-weight:600;border-bottom:2px solid #0e0e16;white-space:nowrap;">Prix HT</th></tr></thead><tbody>';
     foreach ($d['lignes'] as $l) {
         $h .= '<tr><td style="' . $td . '"><strong>' . $e($l['libelle']) . '</strong><br><span style="color:#565b6b;font-size:13px;">' . $e($l['detail']) . '</span></td>'
-            . '<td style="' . $td . 'text-align:right;white-space:nowrap;font-weight:600;">' . ($l['type'] === 'mensuel' ? $e(devis_euros($l['montant'])) . '<span style="font-weight:400;color:#565b6b;"> / mois</span>' : $e(devis_prix_ligne($l))) . '</td></tr>';
+            . '<td style="' . $td . 'text-align:right;white-space:nowrap;font-weight:600;">' . ($l['type'] === 'mensuel' && $l['montant'] > 0 ? $e(devis_euros($l['montant'])) . '<span style="font-weight:400;color:#565b6b;"> / mois</span>' : $e(devis_prix_ligne($l))) . '</td></tr>';
     }
     $h .= '</tbody></table>';
     $tot = $d['totaux'];

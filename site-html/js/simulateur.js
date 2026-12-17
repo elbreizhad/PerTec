@@ -20,6 +20,8 @@
   })();
 
   // Pack Création : prestations offertes ajoutées d'office (et retirées si on décoche)
+  // Option mensuelle déjà comprise dans la formule choisie (ex. assistant IA dans le Site Complet)
+  function inclus(k) { return !!(T.rec[k] && T.rec[k].in && T.rec[k].in.indexOf(S.f) !== -1); }
   function offert(k) { return !!(S.creation && T.creation && T.creation.offerts.indexOf(k) !== -1); }
   function activerCreation(oui) {
     if (!T.creation) return;
@@ -106,7 +108,7 @@
       $('montee').innerHTML = entrees(g.opts).map(function (e) { return opt('montee', e[0], e[1], loc() ? '+' + e[1].m + ' €/mois' : '+' + eur(e[1].a)); }).join('');
     }
     $('plus').innerHTML = entrees(T.plus).map(function (e) { return opt('plus', e[0], e[1], loc() ? '+' + e[1].m + ' €/mois' : '+' + eur(e[1].a)); }).join('');
-    $('rec').innerHTML = entrees(T.rec).map(function (e) { return opt('rec', e[0], e[1], '+' + e[1].m + ' €/mois'); }).join('');
+    $('rec').innerHTML = entrees(T.rec).map(function (e) { return opt('rec', e[0], e[1], inclus(e[0]) ? 'Inclus dans le ' + esc(T.formules[S.f].label) : '+' + e[1].m + ' €/mois'); }).join('');
     $('uni').innerHTML = entrees(T.uni).map(function (e) { return opt('uni', e[0], e[1], offert(e[0]) ? '<s>' + eur(e[1].p) + '</s> Offert' : eur(e[1].p)); }).join('');
     if ($('creation')) $('creation').checked = !!S.creation;
     [['n-plus', 'plus'], ['n-rec', 'rec'], ['n-uni', 'uni']].forEach(function (p) {
@@ -120,7 +122,7 @@
     var f = T.formules[S.f], g = T.montee[S.f];
     var mo = g ? S.montee.filter(function (k) { return g.opts[k]; }).map(function (k) { return g.opts[k]; }) : [];
     var pl = S.plus.map(function (k) { return T.plus[k]; });
-    var rec = S.rec.reduce(function (s, k) { return s + T.rec[k].m; }, 0);
+    var rec = S.rec.reduce(function (s, k) { return s + (inclus(k) ? 0 : T.rec[k].m); }, 0);
     var uni = S.uni.reduce(function (s, k) { return s + (offert(k) ? 0 : T.uni[k].p); }, 0);
     var somme = function (arr, p) { return arr.reduce(function (s, o) { return s + o[p]; }, 0); };
     var locM = f.m + somme(mo, 'm') + somme(pl, 'm') + rec;
@@ -142,7 +144,7 @@
       lignes += li(c.f.label, c.f.m + ' €/mois');
       c.mo.forEach(function (o) { lignes += li(o.label, '+' + o.m + ' €'); });
       c.pl.forEach(function (o) { lignes += li(o.label, '+' + o.m + ' €'); });
-      S.rec.forEach(function (k) { lignes += li(T.rec[k].label, '+' + T.rec[k].m + ' €'); });
+      S.rec.forEach(function (k) { lignes += li(T.rec[k].label, inclus(k) ? 'Inclus' : '+' + T.rec[k].m + ' €'); });
     } else {
       $('r-label').textContent = 'À la création';
       $('r-big').textContent = eur(c.achat + c.uni);
@@ -151,7 +153,7 @@
       c.mo.forEach(function (o) { lignes += li(o.label, '+' + eur(o.a)); });
       c.pl.forEach(function (o) { lignes += li(o.label, '+' + eur(o.a)); });
       lignes += li('Maintenance ' + c.mt.label + (S.hebPerso ? ' (sans hébergement)' : ''), c.mtP + ' €/mois');
-      S.rec.forEach(function (k) { lignes += li(T.rec[k].label, '+' + T.rec[k].m + ' €/mois'); });
+      S.rec.forEach(function (k) { lignes += li(T.rec[k].label, inclus(k) ? 'Inclus' : '+' + T.rec[k].m + ' €/mois'); });
     }
     S.uni.forEach(function (k) { lignes += li(T.uni[k].label, offert(k) ? 'Offert' : eur(T.uni[k].p)); });
     $('r-lines').innerHTML = lignes;

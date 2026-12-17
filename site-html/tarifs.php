@@ -219,7 +219,8 @@ require_once __DIR__ . '/includes/header.php';
           <h3><?= htmlspecialchars($opt['label']) ?></h3>
           <p><?= htmlspecialchars($opt['description']) ?></p>
           <p class="option-pour"><em><?= htmlspecialchars($opt['pour']) ?></em></p>
-          <p class="option-price">+ <?= $opt['mensuel'] ?> €/mois</p>
+          <p class="option-price">+ <?= $opt['mensuel'] ?> €/mois<?php if (!empty($opt['inclus'])): ?> · inclus dans <?= htmlspecialchars(implode(' et ', array_map(fn($k) => ($k === 'ecommerce' ? "l'offre " : 'le ') . $formules[$k]['label'], $opt['inclus']))) ?><?php endif; ?></p>
+          <?php if (!empty($opt['page'])): ?><p><a href="<?= $opt['page'] ?>">En savoir plus</a></p><?php endif; ?>
         </div>
         <?php endforeach; ?>
       </div>
