@@ -41,6 +41,18 @@ $villesDetails = [
         'activites' => ['Artisans du bâtiment', 'Commerces du centre-ville', 'Restaurants et cafés', 'Gîtes et chambres d\'hôtes', 'Professions de santé'],
         'deplacement' => 'Oui. Bernay est dans l\'Eure, comme Évreux : je peux venir vous rencontrer sur place pour le premier rendez-vous, ou on échange en visio si c\'est plus simple pour vous.',
         'exemple' => 'plombier Bernay',
+        'metiers' => [
+            ['🔧', 'Artisans', 'Plombiers, électriciens, menuisiers', '/secteurs/artisan'],
+            ['🏪', 'Commerces', 'Boutiques, fleuristes, épiceries', '/secteurs/commerces'],
+            ['🍽️', 'Restaurants', 'Restaurants, cafés, traiteurs', '/secteurs/restaurant'],
+            ['🏡', 'Gîtes et chambres d\'hôtes', 'Photos, tarifs, réservation', '/secteurs/gite'],
+            ['⚖️', 'Professions libérales', 'Avocats, comptables, thérapeutes', '/secteurs/professions-liberales'],
+            ['🛡️', 'Sécurité privée', 'Ma spécialité', '/secteurs/securite-privee'],
+        ],
+        'seo_existant' => true,
+        'faq' => [
+            ['Intervenez-vous à Brionne, Beaumont-le-Roger ou Serquigny ?', 'Oui. Je travaille avec les entreprises de tout le secteur de Bernay, de Brionne à Broglie, aux mêmes conditions et aux mêmes prix. Le premier rendez-vous peut se faire sur place ou en visio.'],
+        ],
     ],
     'gisors' => [
         'nom' => 'Gisors',
@@ -113,6 +125,19 @@ $villesDetails = [
         'activites' => ['Artisans du bâtiment', 'Commerces du centre-ville', 'Restaurants', 'Professions libérales', 'Entreprises de services'],
         'deplacement' => 'Oui. Louviers est à une vingtaine de minutes d\'Évreux : je peux venir vous rencontrer sur place, ou on échange en visio selon votre préférence.',
         'exemple' => 'plombier Louviers',
+        'metiers' => [
+            ['🔧', 'Artisans', 'Plombiers, électriciens, maçons', '/secteurs/artisan'],
+            ['🏪', 'Commerces', 'Boutiques du centre-ville', '/secteurs/commerces'],
+            ['🍽️', 'Restaurants', 'Restaurants, traiteurs', '/secteurs/restaurant'],
+            ['⚖️', 'Professions libérales', 'Avocats, comptables, kinés', '/secteurs/professions-liberales'],
+            ['🛡️', 'Sécurité privée', 'Gardiennage, formation', '/secteurs/securite-privee'],
+            ['⚙️', 'Outils sur mesure', 'Devis, plannings, espace client', '/sur-mesure'],
+        ],
+        'seo_existant' => true,
+        'faq' => [
+            ['Intervenez-vous à Val-de-Reuil et Pont-de-l\'Arche ?', 'Oui, dans toute l\'agglomération Seine-Eure, aux mêmes conditions et aux mêmes prix. Le premier rendez-vous peut se faire dans vos locaux ou en visio.'],
+            ['Mes clients sont surtout des entreprises : un site est-il utile ?', 'Oui, peut-être même plus. Un acheteur compare plusieurs prestataires avant d\'appeler : il cherche vos prestations, votre zone d\'intervention, vos références et un moyen simple de demander un devis. Un site clair répond à ces questions avant le premier contact.'],
+        ],
     ],
     'vernon' => [
         'nom' => 'Vernon',
@@ -125,9 +150,19 @@ $villesDetails = [
         'activites' => ['Restaurants et salons de thé', 'Commerces', 'Hébergements touristiques', 'Artisans', 'Professions libérales'],
         'deplacement' => 'Oui. Vernon est dans l\'Eure : je peux venir vous rencontrer sur place, ou on échange en visio selon votre préférence.',
         'exemple' => 'restaurant Vernon',
+        'metiers' => [
+            ['🔧', 'Artisans', 'Plombiers, électriciens, menuisiers', '/secteurs/artisan'],
+            ['🏪', 'Commerces', 'Boutiques, fleuristes, épiceries', '/secteurs/commerces'],
+            ['🍽️', 'Restaurants', 'Bistrots, salons de thé, traiteurs', '/secteurs/restaurant'],
+            ['🏡', 'Gîtes et chambres d\'hôtes', 'Photos, tarifs, réservation', '/secteurs/gite'],
+            ['⚖️', 'Professions libérales', 'Avocats, comptables, thérapeutes', '/secteurs/professions-liberales'],
+            ['🛡️', 'Sécurité privée', 'Ma spécialité', '/secteurs/securite-privee'],
+        ],
+        'seo_existant' => true,
         'faq' => [
             ['Mon site peut-il être en anglais pour les visiteurs de Giverny ?', 'Oui. Une version anglaise des pages utiles (présentation, horaires, accès, réservation) est proposée en option à {multilingue} €/mois. C\'est particulièrement intéressant pour les hébergements, restaurants et commerces fréquentés par les touristes.'],
             ['Pouvez-vous améliorer le référencement d\'un site existant à Vernon ?', 'Oui. Je commence par regarder sur quelles recherches votre site apparaît déjà (Search Console) et ce qui manque : pages par service, titres, fiche Google, vitesse. Si le site est trop ancien, il est parfois plus simple et moins cher de repartir sur une base propre.'],
+            ['Faites-vous aussi des sites sur mesure à Vernon ?', 'Oui. Quand un site standard ne suffit pas (espace client, devis calculé en ligne, planning, outil interne), je développe l\'outil qui correspond à votre façon de travailler, sur devis. Pour un site de présentation, les formules clé en main suffisent dans la grande majorité des cas.'],
         ],
     ],
     'rouen' => [
@@ -156,6 +191,8 @@ $faqVille = [
     ['Est-ce que vous vous déplacez ' . $v['a'] . ' ?', $v['deplacement']],
     ['Mon site apparaîtra-t-il sur « ' . $v['exemple'] . ' » ?', 'C\'est l\'objectif. Chaque page est rédigée et structurée pour votre métier et votre secteur, et reliée à votre fiche Google. Le référencement prend généralement quelques semaines à se mettre en place, et aucun prestataire sérieux ne peut garantir une première position.'],
     ['Combien coûte un site pour une entreprise ' . $v['de'] . ' ?', 'À partir de ' . $formulesVille['vitrine']['mensuel'] . ' €/mois tout compris pour un site vitrine : création, hébergement, nom de domaine, mises à jour et modifications. ' . $formulesVille['pro']['mensuel'] . ' €/mois pour un site pro, ' . $formulesVille['complet']['mensuel'] . ' €/mois pour un site complet, ' . $formulesVille['ecommerce']['mensuel'] . ' €/mois pour une boutique en ligne, avec un engagement de ' . $engagementVille . ' mois. Vous pouvez aussi acheter le site en une fois, à partir de ' . number_format($formulesVille['vitrine']['achat'], 0, ',', ' ') . ' €. Le tarif est le même partout.'],
+    ['Je n\'ai pas le temps d\'écrire les textes, comment faire ?', 'Avec le ' . $formulesVille['vitrine']['label'] . ', vous fournissez vos textes et je les relis. À partir du ' . $formulesVille['pro']['label'] . ' (' . $formulesVille['pro']['mensuel'] . ' €/mois), je les rédige moi-même à partir d\'un échange : vous n\'avez qu\'à relire.'],
+    ['Site catalogue ou boutique en ligne : quelle différence ?', 'Un catalogue présente vos produits avec photos, descriptions et prix, et le client vous contacte ou passe en magasin. Une boutique en ligne permet en plus de commander et de payer sur le site, avec gestion des stocks et des commandes. Le catalogue suffit souvent pour un commerce de proximité ; la boutique se justifie si vous expédiez ou si vous voulez vendre en dehors de vos horaires.'],
     ...array_map(fn($q) => [$q[0], str_replace('{multilingue}', (string) $optionsVille['multilingue']['mensuel'], $q[1])], $v['faq'] ?? []),
     ['Pourquoi un indépendant plutôt qu\'une agence ?', 'Vous avez un seul interlocuteur, du premier échange aux modifications après la mise en ligne. Et au bout des ' . $engagementVille . ' mois, vous êtes libre : vous continuez avec moi sans engagement, ou je vous transfère le site.'],
 ];
@@ -176,6 +213,18 @@ $faqVille = [
       </div>
     </div></div></div>
   </div></section>
+<?php if (!empty($v['metiers'])): ?>
+
+  <section><div class="container">
+    <div class="section-header"><h2 class="section-title" data-animate>Un site adapté à <span class="gradient-text">votre métier</span></h2><p class="section-subtitle" data-animate>Chaque métier a ses clients et ses questions. Voyez ce qu'un bon site doit contenir pour le vôtre.</p></div>
+    <div class="advantages" data-animate>
+<?php foreach ($v['metiers'] as [$icone, $label, $detail, $url]): ?>
+      <a href="<?= $url ?>" class="advantage-item glass" style="text-decoration: none;"><span><?= $icone ?></span><div><strong><?= htmlspecialchars($label) ?></strong> · <?= htmlspecialchars($detail) ?></div></a>
+<?php endforeach; ?>
+    </div>
+    <p class="v2-note" data-animate><a href="/secteurs/" style="text-decoration: underline;">Tous les secteurs</a></p>
+  </div></section>
+<?php endif; ?>
 
   <section><div class="container">
     <div class="section-header"><h2 class="section-title" data-animate>Quel site pour votre entreprise <span class="gradient-text"><?= htmlspecialchars($v['a']) ?></span> ?</h2><p class="section-subtitle" data-animate>Création et référencement, tout est inclus. Les prix sont les mêmes partout.</p></div>
@@ -185,13 +234,26 @@ $faqVille = [
       <div class="feature-card glass" data-animate><div class="feature-icon">🏛️</div><h3>Site institutionnel</h3><p>Pour une PME, une association ou une structure qui doit présenter son organisation, ses équipes et ses actualités. <?= htmlspecialchars($formulesVille['complet']['label']) ?>, jusqu'à 10 pages : <?= $formulesVille['complet']['mensuel'] ?> €/mois.</p></div>
       <div class="feature-card glass" data-animate><div class="feature-icon">🔍</div><h3>Référencement local</h3><p>Pages pensées pour « votre métier <?= htmlspecialchars($v['a']) ?> », fiche Google reliée au site, suivi des recherches qui vous amènent des visites. Inclus dans chaque site. <a href="/referencement" style="color: var(--primary); text-decoration: underline;">En savoir plus</a></p></div>
     </div>
+    <p class="v2-note" data-animate>Besoin de plus qu'un site (espace client, devis calculé en ligne, planning) ? Je développe aussi des <a href="/sur-mesure" style="text-decoration: underline;">outils sur mesure</a>. Tous les prix sont sur la page <a href="/tarifs" style="text-decoration: underline;">Tarifs</a>.</p>
   </div></section>
+<?php if (!empty($v['seo_existant'])): ?>
+
+  <section><div class="container">
+    <div class="section-header"><h2 class="section-title" data-animate>Déjà un site ? <span class="gradient-text">Référencement <?= htmlspecialchars($v['a']) ?></span></h2><p class="section-subtitle" data-animate>Votre site existe mais n'apparaît pas sur Google ? On peut partir de l'existant avant de tout refaire.</p></div>
+    <div class="v2-steps v2-steps-3">
+      <div class="v2-step" data-animate><h3>Le point de départ</h3><p>Je regarde sur quelles recherches votre site apparaît déjà (Search Console), à quelle position, et ce que les concurrents qui passent devant vous font mieux.</p></div>
+      <div class="v2-step" data-animate><h3>Les corrections</h3><p>Titres et descriptions, une page par service, textes qui citent les communes où vous travaillez, vitesse sur téléphone, fiche Google reliée au site.</p></div>
+      <div class="v2-step" data-animate><h3>Le suivi</h3><p>On suit les impressions et les clics dans le temps : le référencement se juge sur plusieurs semaines, pas en quelques jours.</p></div>
+    </div>
+    <p class="v2-note" data-animate>Certains sites, trop anciens ou faits avec un outil qui bloque ces réglages, ne valent pas la peine d'être corrigés : je vous le dis franchement, et repartir sur une base propre est alors souvent plus simple. <a href="/referencement" style="text-decoration: underline;">Le référencement en détail</a></p>
+  </div></section>
+<?php endif; ?>
 
   <section><div class="container">
     <div class="section-header"><h2 class="section-title" data-animate>Comment <span class="gradient-text">ça se passe</span></h2><p class="section-subtitle" data-animate>Un site en ligne en 3 à 4 semaines, sans que vous ayez à vous en occuper.</p></div>
     <div class="features-grid">
       <div class="feature-card glass" data-animate><div class="feature-icon">1</div><h3>On échange</h3><p>30 minutes pour comprendre votre activité, vos clients et votre secteur autour <?= htmlspecialchars($v['de']) ?>.</p></div>
-      <div class="feature-card glass" data-animate><div class="feature-icon">2</div><h3>Je rédige et je construis</h3><p>Textes, mise en page, photos, référencement local : je prépare tout le site.</p></div>
+      <div class="feature-card glass" data-animate><div class="feature-icon">2</div><h3>Je construis</h3><p>Design, pages, référencement local : je prépare le site. Vous m'envoyez vos textes et vos photos, ou je rédige les textes à partir du <?= htmlspecialchars($formulesVille['pro']['label']) ?>.</p></div>
       <div class="feature-card glass" data-animate><div class="feature-icon">3</div><h3>Vous validez</h3><p>Vous relisez, vous demandez les changements, je les fais. Rien n'est publié sans votre accord.</p></div>
       <div class="feature-card glass" data-animate><div class="feature-icon">4</div><h3>Mise en ligne</h3><p>Nom de domaine, hébergement, fiche Google reliée. Ensuite, je reste votre contact pour les modifications.</p></div>
     </div>

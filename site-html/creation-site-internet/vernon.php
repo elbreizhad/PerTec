@@ -7,7 +7,7 @@ $activeMenu = '';
 
 $ogData = [
     'title' => 'Création de site internet à Vernon | Pertec',
-    'description' => 'Site vitrine, e-commerce ou catalogue pour les entreprises de Vernon et Giverny, référencement local inclus. Dès {{vitrine}} €/mois.',
+    'description' => 'Site vitrine, e-commerce, catalogue ou institutionnel pour les entreprises de Vernon et Giverny, référencement local inclus. Dès {{vitrine}} €/mois.',
     'type' => 'website',
     'url' => '/creation-site-internet/vernon'
 ];
@@ -22,10 +22,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
       <div class="hero-content">
         <div class="hero-badge glass" data-animate><span class="dot"></span>Webmaster Eure</div>
         <h1 data-animate>Création de site internet<br><span class="gradient-text">à Vernon</span></h1>
-        <p data-animate>
-          Vernon, porte de Giverny et ville dynamique de l'Eure. Attirez les clients locaux et les touristes
-          avec un site internet professionnel optimisé pour le référencement local.
-        </p>
+        <p data-animate>Site vitrine, boutique en ligne, catalogue, site institutionnel ou référencement d'un site existant : je crée et je fais vivre les sites des entreprises de Vernon, de Giverny et de Seine Normandie Agglomération, avec un seul interlocuteur du début à la fin.</p>
         <div class="hero-buttons" data-animate>
           <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
           <a href="/realisations" class="btn btn-secondary">Voir mes réalisations</a>
@@ -43,29 +40,28 @@ require_once dirname(__DIR__) . '/includes/header.php';
     <div class="container">
       <div class="section-header">
         <h2 class="section-title" data-animate>Pourquoi un site internet <span class="gradient-text">à Vernon</span> ?</h2>
-        <p class="section-subtitle" data-animate>Vernon bénéficie du tourisme de Giverny : plus de 700 000 visiteurs par an à proximité.</p>
+        <p class="section-subtitle" data-animate>Entre la Seine, Giverny et la ligne Paris-Rouen, les entreprises de Vernon s'adressent à plusieurs clientèles à la fois.</p>
       </div>
-
       <div class="features-grid">
         <div class="feature-card glass" data-animate>
           <div class="feature-icon">🎨</div>
-          <h3>Tourisme Giverny</h3>
-          <p>Captez les touristes qui visitent Giverny. Restaurants, hôtels, commerces : soyez visibles sur leurs recherches.</p>
+          <h3>Les visiteurs de Giverny</h3>
+          <p>Restaurants, hébergements, boutiques et artisans d'art : les touristes cherchent sur leur téléphone avant de venir. Horaires, accès et photos à jour font la différence.</p>
         </div>
         <div class="feature-card glass" data-animate>
-          <div class="feature-icon">🚄</div>
-          <h3>Gare TGV</h3>
-          <p>Vernon est connecté à Paris en 45 minutes. Attirez aussi une clientèle parisienne qui s'installe ou investit.</p>
+          <div class="feature-icon">🚆</div>
+          <h3>Gare Vernon-Giverny</h3>
+          <p>Sur la ligne Paris-Rouen, Vernon attire aussi de nouveaux habitants venus d'Île-de-France, qui cherchent leurs artisans et leurs commerces sur Google en arrivant.</p>
         </div>
         <div class="feature-card glass" data-animate>
           <div class="feature-icon">🏘️</div>
           <h3>Bassin local</h3>
-          <p>25 000 habitants à Vernon + les communes voisines. Un marché local à conquérir avec un bon référencement.</p>
+          <p>25 000 habitants à Vernon, plus les communes de l'agglomération : un marché où un site bien référencé se fait une place plus vite qu'à Rouen ou à Paris.</p>
         </div>
         <div class="feature-card glass" data-animate>
           <div class="feature-icon">📱</div>
-          <h3>Mobile first</h3>
-          <p>Les touristes cherchent sur mobile. Votre site sera parfaitement adapté aux smartphones et tablettes.</p>
+          <h3>Pensé pour le téléphone</h3>
+          <p>La plupart des recherches locales se font sur mobile. Chaque site est conçu d'abord pour le téléphone, rapide même avec une connexion moyenne.</p>
         </div>
       </div>
     </div>
@@ -77,14 +73,16 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <div class="zone-content">
           <div>
             <h2 class="section-title">Zone de <span class="gradient-text">Vernon</span></h2>
-            <p style="color: var(--gray-400); margin-bottom: 1.5rem;">Vernon et les communes du secteur Seine Normandie Agglomération.</p>
+            <p style="color: var(--gray-400); margin-bottom: 1.5rem;">Vernon et les communes de Seine Normandie Agglomération, des deux côtés de la Seine. Premier rendez-vous sur place ou en visio.</p>
             <div class="villes-tags">
               <span class="ville-tag">Vernon</span>
+              <span class="ville-tag">Vernonnet</span>
               <span class="ville-tag">Giverny</span>
+              <span class="ville-tag">Saint-Marcel</span>
+              <span class="ville-tag">Saint-Just</span>
               <span class="ville-tag">Pacy-sur-Eure</span>
               <span class="ville-tag">Gaillon</span>
               <span class="ville-tag">Les Andelys</span>
-              <span class="ville-tag">Saint-Marcel</span>
               <span class="ville-tag">Tilly</span>
             </div>
           </div>
@@ -118,8 +116,8 @@ require_once dirname(__DIR__) . '/includes/header.php';
         </div>
         <div class="feature-card glass" data-animate>
           <div class="feature-icon">🇬🇧</div>
-          <h3>Les visiteurs de Giverny</h3>
-          <p>Hébergements, restaurants, artisans d'art et commerces touristiques reçoivent beaucoup d'étrangers. Une page en anglais (horaires, accès depuis la gare de Vernon-Giverny, réservation) leur évite de passer par une plateforme.</p>
+          <h3>Les visiteurs étrangers</h3>
+          <p>Hébergements, restaurants et commerces touristiques reçoivent beaucoup d'étrangers. Une page en anglais (horaires, accès depuis la gare, réservation) leur évite de passer par une plateforme.</p>
         </div>
       </div>
       <div class="zone-card glass-strong" style="margin-top: 2rem;" data-animate>
@@ -130,6 +128,8 @@ require_once dirname(__DIR__) . '/includes/header.php';
             <span class="ville-tag">création site internet Vernon</span>
             <span class="ville-tag">site vitrine Vernon</span>
             <span class="ville-tag">site e-commerce Vernon</span>
+            <span class="ville-tag">site catalogue Vernon</span>
+            <span class="ville-tag">site institutionnel Vernon</span>
             <span class="ville-tag">référencement Vernon</span>
             <span class="ville-tag">artisan Vernon</span>
             <span class="ville-tag">restaurant Giverny</span>
@@ -155,11 +155,12 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
   <section>
     <div class="container">
-      <div class="section-header"><h2 class="section-title" data-animate>Autres <span class="gradient-text">villes</span></h2></div>
+      <div class="section-header"><h2 class="section-title" data-animate>Villes <span class="gradient-text">proches</span></h2></div>
       <div class="villes-tags" style="justify-content: center; max-width: 800px; margin: 0 auto;" data-animate>
-        <a href="/creation-site-internet/evreux" class="ville-tag" style="text-decoration: none;">Evreux</a>
+        <a href="/creation-site-internet/evreux" class="ville-tag" style="text-decoration: none;">Évreux</a>
         <a href="/creation-site-internet/les-andelys" class="ville-tag" style="text-decoration: none;">Les Andelys</a>
         <a href="/creation-site-internet/gisors" class="ville-tag" style="text-decoration: none;">Gisors</a>
+        <a href="/creation-site-internet/louviers" class="ville-tag" style="text-decoration: none;">Louviers</a>
         <a href="/creation-site-internet/rouen" class="ville-tag" style="text-decoration: none;">Rouen</a>
       </div>
     </div>
