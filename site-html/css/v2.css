@@ -856,3 +856,7 @@ td.v-CP { background: #d9f2e4; color: #14532d; } td.v-ABS { background: #fde2e2;
 .outil-pro-form [hidden] { display: none !important; }
 .outil-pro-retour { font-weight: 600; color: var(--ink) !important; background: var(--mint, #d1fae5); border-radius: 12px; padding: 12px 14px; margin: 0; }
 @media (max-width: 800px) { .outil-pro-carte { grid-template-columns: 1fr; } }
+.pack-banniere { margin-top: 1rem; border-color: #0f5132; background: var(--mint); }
+.pack-banniere .simu-banniere-ico { background: #0f5132; }
+.pack-banniere .simu-banniere-fleche, .pack-banniere strong { color: #0f5132; }
+.pack-banniere > span:nth-child(2) { color: #14532d; }

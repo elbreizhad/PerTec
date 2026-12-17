@@ -82,3 +82,13 @@
 .simu-opt-note { display: block; margin-top: 4px; font-style: normal; font-size: 0.8rem; font-weight: 600; color: var(--primary); }
 /* Les blocs masqués (suggestion, erreurs, confirmation) le restent malgré leur display */
 [hidden] { display: none !important; }
+
+/* Pack Création (case en haut du devis) */
+.simu-creation { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; padding: 16px 18px; margin-bottom: 16px; background: var(--mint); border: 1.5px solid #0f5132; border-radius: 16px; cursor: pointer; }
+.simu-creation input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: #0f5132; }
+.simu-creation b { display: block; color: #0f5132; font-size: 1rem; }
+.simu-creation em { font-style: normal; font-size: 0.9rem; color: #14532d; }
+.simu-creation a { color: #0f5132; text-decoration: underline; }
+.simu-creation:has(input:focus-visible) { outline: 3px solid var(--spark); outline-offset: 2px; }
+.simu-opt input:disabled { opacity: 1; }
+.simu-opt s { font-weight: 400; color: var(--muted); margin-right: 4px; }

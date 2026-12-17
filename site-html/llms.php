@@ -36,6 +36,7 @@ $url = 'https://pertec.fr';
 
 - Achat : paiement unique (<?= $tarifs['achat']['acompte'] ?> % à la commande), puis maintenance obligatoire pendant <?= $tarifs['maintenance']['minimum'] ?> mois, résiliable ensuite : <?php foreach ($tarifs['maintenance']['niveaux'] as $n): ?><?= $n['label'] ?> <?= $n['mensuel'] ?> €/mois (e-commerce <?= $n['ecommerce'] ?> €) ; <?php endforeach; ?><?= $tarifs['maintenance']['sans_hebergement'] ?> € de moins par mois si le client garde son propre hébergeur.
 - Devis en ligne immédiat (prix détaillé envoyé par e-mail) : <?= $url ?>/devis
+- Pack Création (entreprises de moins de 12 mois : logo et fiche Google offerts) : <?= $url ?>/pack-creation
 - Inclus : design sur mesure adapté au mobile, rédaction des textes, référencement local, nom de domaine, hébergement, sécurité, sauvegardes, modifications sous 48 h.
 - <?= $tarifs['config']['tva_mention'] ?>.
 

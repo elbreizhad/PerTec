@@ -510,6 +510,12 @@ function prospection_page_secteur(array $p): string {
     };
 }
 
+/** Entreprise assez récente pour le Pack Création (date de création connue). */
+function prospection_pack_creation(array $p, array $tarifs): bool {
+    $mois = $tarifs['pack_creation']['age_max_mois'] ?? 0;
+    return $mois && !empty($p['creation']) && strtotime($p['creation']) > strtotime('-' . $mois . ' months');
+}
+
 /**
  * Modèle d'e-mail adapté au secteur (texte modifiable avant l'envoi).
  */
@@ -540,12 +546,18 @@ function prospection_modele(array $p, array $tarifs): array {
         in_array($naf, ['85.59A', '85.59B'], true) => "Je suis développeur web à Évreux et je travaille avec un centre de formation SSIAP : catalogue, calendrier des sessions et demandes d'inscription en ligne.",
         default => "Je suis développeur web à Évreux et je conçois des sites professionnels pour les entreprises locales : visibles sur Google, lisibles sur mobile, avec un formulaire de demande de devis.",
     };
+    // Entreprise récente : on la félicite et on propose le Pack Création
+    $pack = prospection_pack_creation($p, $tarifs);
+    if ($pack && ($p['site'] ?? '') !== 'vieux') {
+        $constat = "Félicitations pour la création de {$nom} !" . (($p['site'] ?? '') === 'aucun' ? " Je n'ai pas encore trouvé de site internet à votre nom." : '');
+    }
     $formule = ($p['offre'] ?? 'vitrine') === 'vitrine' ? 'vitrine' : (($p['offre'] ?? '') === 'complet' ? 'complet' : 'e-commerce');
 
     $objet = $p['site'] === 'aucun' ? "Site internet pour {$nom}" : "Le site de {$nom}";
     $texte = "Bonjour,\n\n{$constat}\n\n{$accroche}\n\n"
         . "Quelques exemples de mes réalisations : pertec.fr" . prospection_page_secteur($p) . "\n\n"
         . "Un site {$formule} est proposé à partir de {$prix} € par mois, hébergement et maintenance compris.\n\n"
+        . ($pack ? "Comme votre entreprise a moins d'un an, vous pouvez profiter du Pack Création : logo et fiche Google offerts, rien à avancer au démarrage. Le détail : pertec.fr/pack-creation\n\n" : '')
         . "Seriez-vous disponible pour un échange de 15 minutes ?\n\n"
         . "Bien cordialement,\n\nFabien Perrin\nPertec · développeur web à Évreux\npertec.fr\n\n"
         . "Pour ne plus recevoir de message de ma part, répondez simplement « stop ».";

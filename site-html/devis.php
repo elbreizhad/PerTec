@@ -42,6 +42,11 @@ $simulation = [
     'plus' => $opts($tarifs['options_plus']['options'], ['m', 'a']),
     'rec' => $opts($tarifs['options_recurrentes']['options'], ['m']),
     'uni' => $opts($tarifs['options_uniques']['options'], ['p']),
+    'creation' => isset($tarifs['pack_creation']) ? [
+        'label' => $tarifs['pack_creation']['label'],
+        'age' => $tarifs['pack_creation']['age_max_mois'],
+        'offerts' => $tarifs['pack_creation']['offerts'],
+    ] : null,
 ];
 
 $pageTitle = 'Devis site internet en ligne, immédiat et gratuit | Pertec';
@@ -64,6 +69,17 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <div class="simu-grille">
         <div>
+<?php if (isset($tarifs['pack_creation'])):
+    $pc = $tarifs['pack_creation'];
+    $valeurPack = array_sum(array_map(fn($k) => $tarifs['options_uniques']['options'][$k]['prix'], $pc['offerts']));
+    $nomsPack = implode(' et ', array_map(fn($k) => lcfirst($tarifs['options_uniques']['options'][$k]['label']), $pc['offerts'])); ?>
+          <label class="simu-creation" for="creation">
+            <input type="checkbox" id="creation">
+            <span><b>Mon entreprise a moins de <?= $pc['age_max_mois'] ?> mois</b>
+            <em><?= htmlspecialchars($pc['label']) ?> : <?= htmlspecialchars($nomsPack) ?> offerts (<?= $valeurPack ?> € de valeur). <a href="/pack-creation">En savoir plus</a></em></span>
+          </label>
+<?php endif; ?>
+
           <div class="simu-carte">
             <h2>1. Location ou achat ?</h2>
             <p class="simu-aide">Même site, deux façons de payer.</p>

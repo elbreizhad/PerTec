@@ -10,13 +10,26 @@
   var T = JSON.parse(source.textContent);
 
   var CLE = 'pertec-simulateur';
-  var DEF = { mode: 'location', f: 'complet', maint: 'essentielle', hebPerso: false, montee: [], plus: [], rec: [], uni: [] };
+  var DEF = { mode: 'location', f: 'complet', maint: 'essentielle', hebPerso: false, creation: false, montee: [], plus: [], rec: [], uni: [] };
   var S = charger();
   // Formule choisie depuis une carte de prix (/devis?f=vitrine) : prioritaire sur la sélection gardée
   (function () {
     var m = /[?&]f=([a-z]+)/.exec(location.search);
     if (m && T.formules[m[1]] && m[1] !== S.f) { S.f = m[1]; S.montee = []; }
+    if (/[?&]creation=1/.test(location.search)) activerCreation(true);
   })();
+
+  // Pack Création : prestations offertes ajoutées d'office (et retirées si on décoche)
+  function offert(k) { return !!(S.creation && T.creation && T.creation.offerts.indexOf(k) !== -1); }
+  function activerCreation(oui) {
+    if (!T.creation) return;
+    S.creation = oui;
+    T.creation.offerts.forEach(function (k) {
+      if (!T.uni[k]) return;
+      if (oui && S.uni.indexOf(k) === -1) S.uni.push(k);
+      if (!oui) S.uni = S.uni.filter(function (x) { return x !== k; });
+    });
+  }
 
   function copie(o) { return JSON.parse(JSON.stringify(o)); }
   function charger() {
@@ -58,7 +71,7 @@
   function opt(groupe, cle, o, prix) {
     var on = S[groupe].indexOf(cle) !== -1;
     var note = groupe === 'plus' && o.v ? '<i class="simu-opt-note">' + esc(noteVilles(o)) + '</i>' : '';
-    return '<label class="simu-opt"><input type="checkbox" id="o-' + groupe + '-' + cle + '" data-g="' + groupe + '" data-k="' + cle + '"' + (on ? ' checked' : '') + '>' +
+    return '<label class="simu-opt"><input type="checkbox" id="o-' + groupe + '-' + cle + '" data-g="' + groupe + '" data-k="' + cle + '"' + (on ? ' checked' : '') + (groupe === 'uni' && offert(cle) ? ' disabled' : '') + '>' +
       '<span><b>' + esc(o.label) + '</b><em>' + esc(o.d) + '</em>' + note + '</span><span class="p">' + prix + '</span></label>';
   }
 
@@ -94,7 +107,8 @@
     }
     $('plus').innerHTML = entrees(T.plus).map(function (e) { return opt('plus', e[0], e[1], loc() ? '+' + e[1].m + ' €/mois' : '+' + eur(e[1].a)); }).join('');
     $('rec').innerHTML = entrees(T.rec).map(function (e) { return opt('rec', e[0], e[1], '+' + e[1].m + ' €/mois'); }).join('');
-    $('uni').innerHTML = entrees(T.uni).map(function (e) { return opt('uni', e[0], e[1], eur(e[1].p)); }).join('');
+    $('uni').innerHTML = entrees(T.uni).map(function (e) { return opt('uni', e[0], e[1], offert(e[0]) ? '<s>' + eur(e[1].p) + '</s> Offert' : eur(e[1].p)); }).join('');
+    if ($('creation')) $('creation').checked = !!S.creation;
     [['n-plus', 'plus'], ['n-rec', 'rec'], ['n-uni', 'uni']].forEach(function (p) {
       var n = S[p[1]].length;
       $(p[0]).textContent = n ? n + ' choisie' + (n > 1 ? 's' : '') : '';
@@ -107,7 +121,7 @@
     var mo = g ? S.montee.filter(function (k) { return g.opts[k]; }).map(function (k) { return g.opts[k]; }) : [];
     var pl = S.plus.map(function (k) { return T.plus[k]; });
     var rec = S.rec.reduce(function (s, k) { return s + T.rec[k].m; }, 0);
-    var uni = S.uni.reduce(function (s, k) { return s + T.uni[k].p; }, 0);
+    var uni = S.uni.reduce(function (s, k) { return s + (offert(k) ? 0 : T.uni[k].p); }, 0);
     var somme = function (arr, p) { return arr.reduce(function (s, o) { return s + o[p]; }, 0); };
     var locM = f.m + somme(mo, 'm') + somme(pl, 'm') + rec;
     var achat = f.a + somme(mo, 'a') + somme(pl, 'a');
@@ -139,7 +153,7 @@
       lignes += li('Maintenance ' + c.mt.label + (S.hebPerso ? ' (sans hébergement)' : ''), c.mtP + ' €/mois');
       S.rec.forEach(function (k) { lignes += li(T.rec[k].label, '+' + T.rec[k].m + ' €/mois'); });
     }
-    S.uni.forEach(function (k) { lignes += li(T.uni[k].label, eur(T.uni[k].p)); });
+    S.uni.forEach(function (k) { lignes += li(T.uni[k].label, offert(k) ? 'Offert' : eur(T.uni[k].p)); });
     $('r-lines').innerHTML = lignes;
 
     var max = Math.max(c.loc3, c.ach3);
@@ -179,7 +193,7 @@
     var recap = $('d-recap');
     if (recap) {
       var montant = loc() ? eur(c.locM) + '/mois' + (c.uni ? ' + ' + eur(c.uni) + ' une fois' : '') : eur(c.achat + c.uni) + ' puis ' + eur(c.achM) + '/mois';
-      recap.textContent = 'Devis pour : ' + c.f.label + (loc() ? ' en location' : ' à l\'achat') + ' · ' + montant;
+      recap.textContent = 'Devis pour : ' + c.f.label + (loc() ? ' en location' : ' à l\'achat') + ' · ' + montant + (S.creation && T.creation ? ' · ' + T.creation.label : '');
     }
     sauver();
   }
@@ -209,7 +223,13 @@
     }
   });
   document.addEventListener('change', function (e) {
-    var i = e.target; if (!i.dataset || !i.dataset.g) return;
+    var i = e.target;
+    if (i.id === 'creation') {
+      activerCreation(i.checked); rendre(); i.focus();
+      if (i.checked) $('uni').closest('details').open = true;
+      return;
+    }
+    if (!i.dataset || !i.dataset.g) return;
     var a = S[i.dataset.g];
     if (i.checked) { if (a.indexOf(i.dataset.k) === -1) a.push(i.dataset.k); }
     else S[i.dataset.g] = a.filter(function (k) { return k !== i.dataset.k; });

@@ -161,7 +161,7 @@ function devis_pdf(array $d): string {
         $pdf->SetXY(18 + $wDes, $y);
         $pdf->SetFont('Helvetica', 'B', 10);
         $pdf->couleur('#0e0e16');
-        $prix = devis_euros($ligne['montant']) . ($ligne['type'] === 'mensuel' ? ' / mois' : '');
+        $prix = devis_prix_ligne($ligne);
         $pdf->Cell($wPrix, 5.5, $t($prix), 0, 0, 'R');
         $pdf->couleur('#e6e4de', 'draw');
         $pdf->Line(18, $yBas, 18 + $L, $yBas);

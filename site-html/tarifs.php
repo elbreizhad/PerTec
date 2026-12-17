@@ -62,6 +62,11 @@ require_once __DIR__ . '/includes/header.php';
         <span><strong>Faites votre devis en ligne</strong>Formule, options, location ou achat : le prix se calcule en direct et le devis détaillé vous est envoyé par e-mail.</span>
         <span class="simu-banniere-fleche" aria-hidden="true">→</span>
       </a>
+      <a class="simu-banniere pack-banniere" href="/pack-creation" data-suivi="Pack Création : tarifs" data-animate>
+        <span class="simu-banniere-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.4 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8z"/><path d="M8 21h8"/></svg></span>
+        <span><strong>Entreprise créée depuis moins de <?= $tarifs['pack_creation']['age_max_mois'] ?> mois ?</strong>Pack Création : logo et fiche Google offerts, rien à avancer au démarrage.</span>
+        <span class="simu-banniere-fleche" aria-hidden="true">→</span>
+      </a>
     </div>
   </section>
 

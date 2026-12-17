@@ -22,6 +22,7 @@
             <li><a href="/sur-mesure">Outils métier</a></li>
             <li><a href="/tarifs">Tarifs</a></li>
             <li><a href="/devis">Devis en ligne</a></li>
+            <li><a href="/pack-creation">Pack Création</a></li>
             <li><a href="/realisations">Réalisations</a></li>
             <li><a href="/secteurs/">Tous les secteurs</a></li>
           </ul>

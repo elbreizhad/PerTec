@@ -54,6 +54,10 @@ function devis_calculer(array $sel): array {
     $plus = array_values(array_intersect($liste('plus'), array_keys($t['options_plus']['options'])));
     $rec = array_values(array_intersect($liste('rec'), array_keys($t['options_recurrentes']['options'])));
     $uni = array_values(array_intersect($liste('uni'), array_keys($t['options_uniques']['options'])));
+    // Pack Création : les prestations offertes sont ajoutées d'office, à 0 €
+    $creation = !empty($sel['creation']) && isset($t['pack_creation']);
+    $offerts = $creation ? array_values(array_intersect($t['pack_creation']['offerts'], array_keys($t['options_uniques']['options']))) : [];
+    $uni = array_values(array_unique(array_merge($uni, $offerts)));
 
     $maint = $t['maintenance'];
     $niveau = isset($maint['niveaux'][$sel['maint'] ?? '']) ? $sel['maint'] : 'essentielle';
@@ -79,7 +83,11 @@ function devis_calculer(array $sel): array {
             $hebPerso ? $n['description_sans_hebergement'] : $n['description'], 'mensuel', $prix);
     }
     foreach ($rec as $k) { $o = $t['options_recurrentes']['options'][$k]; $ajoute($o['label'], $o['description'], 'mensuel', $o['mensuel']); }
-    foreach ($uni as $k) { $o = $t['options_uniques']['options'][$k]; $ajoute($o['label'], $o['description'], 'unique', $o['prix']); }
+    foreach ($uni as $k) {
+        $o = $t['options_uniques']['options'][$k];
+        $offert = in_array($k, $offerts, true);
+        $ajoute($o['label'], $o['description'] . ($offert ? ' Offert avec le ' . $t['pack_creation']['label'] . ' (valeur ' . devis_euros($o['prix']) . ').' : ''), 'unique', $offert ? 0 : $o['prix']);
+    }
 
     $unique = array_sum(array_map(fn($l) => $l['type'] === 'unique' ? $l['montant'] : 0, $lignes));
     $mensuel = array_sum(array_map(fn($l) => $l['type'] === 'mensuel' ? $l['montant'] : 0, $lignes));
@@ -90,10 +98,12 @@ function devis_calculer(array $sel): array {
         'formule' => $f,
         'formule_label' => $formule['label'],
         'selection' => ['mode' => $mode, 'f' => $f, 'maint' => $niveau, 'hebPerso' => $hebPerso,
-            'montee' => $montee, 'plus' => $plus, 'rec' => $rec, 'uni' => $uni],
+            'montee' => $montee, 'plus' => $plus, 'rec' => $rec, 'uni' => $uni, 'creation' => $creation],
         'lignes' => $lignes,
         'totaux' => ['unique' => $unique, 'mensuel' => $mensuel, 'acompte' => $acompte],
-        'conditions' => devis_conditions($mode, $hebPerso, $unique, $acompte),
+        'conditions' => array_merge(devis_conditions($mode, $hebPerso, $unique, $acompte), $creation
+            ? [$t['pack_creation']['label'] . ' : réservé aux entreprises créées depuis moins de ' . $t['pack_creation']['age_max_mois'] . ' mois à la signature (date vérifiée avec le numéro SIRET).']
+            : []),
     ];
 }
 
@@ -109,6 +119,14 @@ function devis_detail_option(array $o, array $formule, ?array $groupe, array $mo
     return $o['description'] . ' ' . ($base
         ? 'Vous en avez déjà ' . $base . ' avec le ' . $formule['label'] . ' : ' . ($base + $o['villes']) . ' pages villes au total.'
         : 'Le ' . $formule['label'] . ' n\'en comprend pas : vous aurez ' . $o['villes'] . ' pages villes.');
+}
+
+/** Prix d'une ligne pour l'affichage : « Offert », « 59 € » ou « 59 € / mois » (sans HTML). */
+function devis_prix_ligne(array $l): string {
+    if ($l['montant'] === 0 && $l['type'] === 'unique') {
+        return 'Offert';
+    }
+    return devis_euros($l['montant']) . ($l['type'] === 'mensuel' ? ' / mois' : '');
 }
 
 /** Conditions imprimées sous le tableau, selon le mode. */
@@ -216,7 +234,7 @@ function devis_texte(array $d): string {
     $tva = devis_tarifs()['config']['tva_mention'];
     $l = ["DEVIS n° {$d['numero']} du " . devis_date_fr($d['date']), "Valable jusqu'au " . devis_date_fr($d['validite']), ''];
     foreach ($d['lignes'] as $ligne) {
-        $l[] = '- ' . $ligne['libelle'] . ' : ' . devis_euros($ligne['montant']) . ($ligne['type'] === 'mensuel' ? ' / mois' : '');
+        $l[] = '- ' . $ligne['libelle'] . ' : ' . devis_prix_ligne($ligne);
     }
     $l[] = '';
     if ($d['totaux']['unique']) {
@@ -261,7 +279,7 @@ function devis_document(array $d): string {
         . '<th style="' . $td . 'text-align:right;font-size:12px;color:#565b6b;font-weight:600;border-bottom:2px solid #0e0e16;white-space:nowrap;">Prix HT</th></tr></thead><tbody>';
     foreach ($d['lignes'] as $l) {
         $h .= '<tr><td style="' . $td . '"><strong>' . $e($l['libelle']) . '</strong><br><span style="color:#565b6b;font-size:13px;">' . $e($l['detail']) . '</span></td>'
-            . '<td style="' . $td . 'text-align:right;white-space:nowrap;font-weight:600;">' . $e(devis_euros($l['montant'])) . ($l['type'] === 'mensuel' ? '<span style="font-weight:400;color:#565b6b;"> / mois</span>' : '') . '</td></tr>';
+            . '<td style="' . $td . 'text-align:right;white-space:nowrap;font-weight:600;">' . ($l['type'] === 'mensuel' ? $e(devis_euros($l['montant'])) . '<span style="font-weight:400;color:#565b6b;"> / mois</span>' : $e(devis_prix_ligne($l))) . '</td></tr>';
     }
     $h .= '</tbody></table>';
     $tot = $d['totaux'];

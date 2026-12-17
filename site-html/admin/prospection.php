@@ -384,7 +384,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                                 <tr>
                                     <td><b><?= e($r['nom']) ?></b><br><a class="pr-gris-txt" href="https://www.google.com/search?q=<?= rawurlencode($r['nom'] . ' ' . $r['commune']) ?>" target="_blank" rel="noopener">Chercher son site ↗</a></td>
                                     <td><?= e($r['commune']) ?> <span class="pr-gris-txt"><?= e($r['cp']) ?></span></td>
-                                    <td><?= $r['creation'] ? e(date('m/Y', strtotime($r['creation']))) : '' ?></td>
+                                    <td><?= $r['creation'] ? e(date('m/Y', strtotime($r['creation']))) : '' ?><?= prospection_pack_creation($r, $tarifs) ? ' <span class="badge-info" title="Moins de 12 mois : Pack Création">Pack</span>' : '' ?></td>
                                     <td><?= e($r['effectif']) ?></td>
                                     <td>
                                         <?php if ($connu): ?><span class="pr-gris-txt">Déjà ajouté</span><?php else: ?>

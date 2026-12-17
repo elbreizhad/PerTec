@@ -182,6 +182,14 @@ return [
         ],
     ],
 
+    // Pack Création : pour les entreprises récentes, des prestations ponctuelles offertes
+    // (clés de options_uniques). Rien à avancer au démarrage en location.
+    'pack_creation' => [
+        'label' => 'Pack Création',
+        'age_max_mois' => 12,
+        'offerts' => ['logo', 'gmb'],
+    ],
+
     // Options uniques (paiement one-shot, dans les deux modes)
     'options_uniques' => [
         'label' => 'Prestations ponctuelles',
