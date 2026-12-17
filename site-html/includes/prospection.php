@@ -101,8 +101,15 @@ function prospection_charger(): array {
     return is_array($d) ? $d + ['prospects' => [], 'synchro' => null] : ['prospects' => [], 'synchro' => null];
 }
 
+/** JSON du fichier ; un texte mal encodé est remplacé plutôt que de faire échouer l'encodage (et vider le fichier). */
+function prospection_json(array $d): string {
+    return (string) json_encode($d, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+}
+
 function prospection_enregistrer(array $d): bool {
-    return @file_put_contents(prospection_fichier(), json_encode($d, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX) !== false;
+    $json = prospection_json($d);
+    if ($json === '') return false;
+    return @file_put_contents(prospection_fichier(), $json, LOCK_EX) !== false;
 }
 
 /**
@@ -116,10 +123,13 @@ function prospection_modifier(callable $fn) {
     $d = json_decode((string) stream_get_contents($h), true);
     $d = is_array($d) ? $d + ['prospects' => [], 'synchro' => null] : ['prospects' => [], 'synchro' => null];
     $resultat = $fn($d);
-    ftruncate($h, 0);
-    rewind($h);
-    fwrite($h, json_encode($d, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-    fflush($h);
+    $json = prospection_json($d);
+    if ($json !== '') {   // jamais de fichier vidé si l'encodage échoue
+        ftruncate($h, 0);
+        rewind($h);
+        fwrite($h, $json);
+        fflush($h);
+    }
     flock($h, LOCK_UN);
     fclose($h);
     return $resultat;
@@ -206,7 +216,7 @@ function prospection_importer(array $lignes): array {
             if (!preg_match('#^(https?://)?[a-z0-9.-]+\.[a-z]{2,}#i', $url)) $url = '';
             $etat = (string) ($l['site_etat'] ?? $l['site'] ?? '');
             $audit = $l['audit'] ?? [];
-            $audit = is_array($audit) ? array_map(fn($a) => $txt($a, 200), $audit) : array_filter(array_map('trim', preg_split('/\s*[|·]\s*/', (string) $audit)));
+            $audit = is_array($audit) ? array_map(fn($a) => $txt($a, 200), $audit) : array_filter(array_map('trim', preg_split('/\s*[|·]\s*/u', (string) $audit)));
             $metier = $txt($l['metier'] ?? $l['theme'] ?? '', 60);
             $notes = trim(implode("\n", array_filter([
                 ($l['potentiel'] ?? '') !== '' ? 'Potentiel : ' . $txt($l['potentiel'], 20) . (($l['justification'] ?? '') !== '' ? ' — ' . $txt($l['justification'], 400) : '') : '',
@@ -530,9 +540,15 @@ function prospection_modele(array $p, array $tarifs): array {
 
     $releves = implode(' ', $p['analyse']['constats'] ?? []);
     $mobileOk = !str_contains($releves, 'Pas adapté au téléphone');
+    // Domaine réservé avec page d'attente de l'hébergeur : le site est « en projet »
+    $domaineReserve = str_contains($releves, 'Nom de domaine réservé') && ($p['site_url'] ?? '') !== ''
+        ? preg_replace('#^(https?://)?(www\.)?([^/]+).*$#i', '$3', $p['site_url']) : '';
     $constat = match (true) {
         ($p['site'] ?? '') === 'vieux' && $mobileOk && preg_match('/© (\d{4})/', $releves, $a) => "En visitant votre site, j'ai remarqué qu'il ne semble plus avoir été mis à jour depuis {$a[1]}.",
         ($p['site'] ?? '') === 'vieux' && $mobileOk && str_contains($releves, 'http, sans cadenas') => "En visitant votre site, j'ai remarqué qu'il n'est pas sécurisé : les navigateurs affichent « Non sécurisé » à vos visiteurs.",
+        default => null,
+    } ?? match (true) {
+        $domaineReserve !== '' => "J'ai vu que le nom de domaine {$domaineReserve} est réservé, mais que le site n'est pas encore en ligne.",
         default => null,
     } ?? match ($p['site'] ?? 'inconnu') {
         'aucun' => "Je n'ai pas trouvé de site internet pour {$nom}.",
@@ -549,7 +565,11 @@ function prospection_modele(array $p, array $tarifs): array {
     // Entreprise récente : on la félicite et on propose le Pack Création
     $pack = prospection_pack_creation($p, $tarifs);
     if ($pack && ($p['site'] ?? '') !== 'vieux') {
-        $constat = "Félicitations pour la création de {$nom} !" . (($p['site'] ?? '') === 'aucun' ? " Je n'ai pas encore trouvé de site internet à votre nom." : '');
+        $constat = "Félicitations pour la création de {$nom} !" . match (true) {
+            $domaineReserve !== '' => " J'ai vu que vous avez réservé {$domaineReserve}, mais que le site n'est pas encore en ligne.",
+            ($p['site'] ?? '') === 'aucun' => " Je n'ai pas encore trouvé de site internet à votre nom.",
+            default => '',
+        };
     }
     $formule = ($p['offre'] ?? 'vitrine') === 'vitrine' ? 'vitrine' : (($p['offre'] ?? '') === 'complet' ? 'complet' : 'e-commerce');
 
@@ -713,6 +733,15 @@ function prospection_analyser(array $p): array {
 
     [$finale, $html] = $depart;
     $res['url'] = $finale;
+
+    // Page d'attente de l'hébergeur (OVH « Site en construction », domaine parqué…) : pas de site en réalité
+    if (preg_match('#<title[^>]*>\s*(site en construction|under construction|coming soon|bient[oô]t en ligne|domaine? (r[ée]serv[ée]|parqu[ée])|parked domain)#iu', $html)
+        || preg_match('#name=["\']copyright["\'] content=["\']OVHcloud#i', $html)) {
+        $res['etat'] = 'aucun';
+        $res['constats'][] = 'Nom de domaine réservé mais pas encore de site : page d\'attente de l\'hébergeur.';
+        return $res;
+    }
+
     $emails = prospection_extraire_emails($html);
 
     // Pages où l'e-mail est le plus souvent : contact, mentions légales, à propos
