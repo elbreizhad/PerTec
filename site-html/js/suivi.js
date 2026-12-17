@@ -29,6 +29,13 @@
     if (!nom || ++nbActions > 40) return;
     envoyer({ k: 'action', x: String(nom).slice(0, 60), y: detail == null ? '' : String(detail).slice(0, 60) });
   };
+  // Liens marqués data-suivi="Nom : détail" : comptés comme actions (ex. démo du devis en ligne)
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('[data-suivi]');
+    if (!a) return;
+    var p = a.getAttribute('data-suivi').split(' : ');
+    window.pertecSuivi(p[0], p[1] || null);
+  });
 
   // Erreurs JavaScript : quelque chose ne marche pas pour ce visiteur
   var nbErreurs = 0;

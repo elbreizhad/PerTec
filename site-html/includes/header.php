@@ -95,7 +95,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
             <div class="nav-dropdown-menu">
               <a href="/services">Site internet clé en main</a>
               <a href="/referencement">Référencement et performance</a>
-              <a href="/sur-mesure">Projets sur mesure</a>
+              <a href="/sur-mesure">Outils métier</a>
               <a href="/tarifs">Tarifs</a>
               <a href="/devis">Devis en ligne</a>
             </div>
@@ -145,7 +145,7 @@ $ogImage = $ogData['image'] ?? '/images/og-pertec.jpg';
       <span class="mobile-menu-title">Services</span>
       <a href="/services">Site internet clé en main</a>
       <a href="/referencement">Référencement et performance</a>
-      <a href="/sur-mesure">Projets sur mesure</a>
+      <a href="/sur-mesure">Outils métier</a>
       <a href="/tarifs">Tarifs</a>
       <a href="/devis" class="mobile-menu-simu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg>Devis en ligne immédiat</a>
     </div>

@@ -54,6 +54,17 @@
                 <span class="badge"><?= $unreadDv ?></span>
             <?php endif; ?>
         </a>
+        <a href="outils-pro.php" class="nav-item <?= basename($_SERVER['PHP_SELF']) === 'outils-pro.php' ? 'active' : '' ?>">
+            <span class="nav-icon">🧰</span>
+            Version pro
+            <?php
+            $opf = pertec_data_file('outils-pro.json');
+            $ops = file_exists($opf) ? (json_decode(file_get_contents($opf), true) ?: []) : [];
+            $unreadOp = count(array_filter($ops, fn($i) => empty($i['lu'])));
+            if ($unreadOp > 0): ?>
+                <span class="badge"><?= $unreadOp ?></span>
+            <?php endif; ?>
+        </a>
         <?php
         // Anciennes estimations (avant le devis en ligne) : visibles seulement s'il en reste
         $ef = pertec_data_file('estimations.json');

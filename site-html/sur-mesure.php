@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/config/site.php';
-$pageTitle = 'Application web et outil sur mesure à Évreux | Pertec';
-$pageDescription = 'Applications web et outils métier sur mesure : planning, réservation, espace client, organisation. Développés à Évreux pour les TPE et indépendants. Sur devis.';
+$pageTitle = 'Outils métier et applications web sur mesure à Évreux | Pertec';
+$pageDescription = 'Outils métier sur mesure : devis automatiques, plannings, rondes et main courante pour la sécurité privée, réservation, espace client. Développés à Évreux pour les TPE. Sur devis.';
 $canonicalUrl = '/sur-mesure';
 $activeMenu = 'secteurs';
 $schemaJson = json_encode([
@@ -19,12 +19,27 @@ require_once __DIR__ . '/includes/header.php';
 
   <section class="page-header">
     <div class="container">
-      <div class="hero-badge" data-animate><span class="dot"></span>Projets sur mesure</div>
-      <h1 data-animate>Des outils web <span class="gradient-text">taillés pour votre métier</span></h1>
-      <p data-animate>Quand un site ne suffit pas : planning automatique, réservation, espace client, outil interne. Je développe l'application dont vous avez besoin, simple à utiliser, sur ordinateur comme sur téléphone.</p>
+      <div class="hero-badge" data-animate><span class="dot"></span>Outils métier</div>
+      <h1 data-animate>Des outils qui vous font <span class="gradient-text">gagner du temps chaque semaine</span></h1>
+      <p data-animate>Devis qui partent tout seuls, plannings générés en un clic, rapports et main courante sur téléphone, espace client : je développe l'outil qui colle à votre façon de travailler, simple à utiliser, sur ordinateur comme sur téléphone.</p>
       <div class="hero-buttons" style="justify-content: center; margin-top: 2rem;" data-animate>
         <a href="/contact" class="btn btn-primary">Parler de votre projet</a>
         <a href="#exemples" class="btn btn-secondary">Voir des exemples</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sécurité privée : le métier que je connais le mieux -->
+  <section>
+    <div class="container">
+      <div class="v2-tile dark w6" style="padding: clamp(2rem, 4vw, 3.5rem);" data-animate>
+        <span class="v2-kicker">Sécurité privée</span>
+        <h2 class="section-title" style="color: #fff; text-align: left; margin-bottom: 1rem;">Les outils des sociétés de sécurité</h2>
+        <p>Planning des agents, rapports de ronde, main courante : trois outils sont déjà en ligne, gratuits et utilisables tels quels. Je prépare des versions pro (données enregistrées, partage avec les agents sur téléphone, envoi au client) avec les sociétés qui veulent les essayer.</p>
+        <div class="hero-buttons" style="margin-top: 1.5rem; justify-content: flex-start;">
+          <a href="/outils/" class="btn btn-primary">Voir les outils gratuits</a>
+          <a href="/secteurs/securite-privee" class="btn btn-secondary">Sites pour la sécurité privée</a>
+        </div>
       </div>
     </div>
   </section>
@@ -57,12 +72,14 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <div class="section-header">
         <h2 class="section-title" data-animate>Ce que je peux <span class="gradient-text">développer</span></h2>
-        <p class="section-subtitle" data-animate>Des besoins concrets, pour des équipes de 1 à 20 personnes.</p>
+        <p class="section-subtitle" data-animate>Des besoins concrets, pour des équipes de 1 à 50 personnes.</p>
       </div>
       <div class="v2-bento">
         <div class="v2-tile w2" data-animate><span class="v2-kicker">Organisation</span><h3>Plannings et tournées</h3><p>Répartition automatique des gardes, des tournées ou des créneaux, selon vos règles.</p></div>
         <div class="v2-tile w2" data-animate><span class="v2-kicker">Clients</span><h3>Réservation et espace client</h3><p>Prise de rendez-vous, inscriptions, documents à télécharger, suivi de dossier.</p></div>
-        <div class="v2-tile w2" data-animate><span class="v2-kicker">Interne</span><h3>Outils de gestion</h3><p>Fiches, devis, suivi d'activité : remplacer un tableur devenu ingérable.</p></div>
+        <div class="v2-tile w2" data-animate><span class="v2-kicker">Ventes</span><h3>Devis automatiques</h3><p>Le client compose sa demande, voit le prix et reçoit son devis en PDF. <a href="/devis" data-suivi="Démo devis : outils métier" style="text-decoration: underline;">Essayez celui de ce site</a>.</p></div>
+        <div class="v2-tile w3" data-animate><span class="v2-kicker">Interne</span><h3>Outils de gestion</h3><p>Fiches, suivi d'activité, relances : remplacer un tableur devenu ingérable.</p></div>
+        <div class="v2-tile w3" data-animate><span class="v2-kicker">Terrain</span><h3>Rapports sur téléphone</h3><p>Interventions, rondes, contrôles saisis sur place avec l'heure et les photos, envoyés au client sans ressaisie.</p></div>
       </div>
     </div>
   </section>

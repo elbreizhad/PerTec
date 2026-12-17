@@ -387,6 +387,8 @@ a.ville-tag:hover { border-color: var(--primary); color: var(--primary); }
 .mobile-menu-title { color: var(--muted); }
 .v2-tile.dark .btn-primary { background: #fff; color: var(--ink); }
 .v2-tile.dark .btn-primary:hover { color: #fff; }
+.v2-tile-lien { display: inline-block; margin-top: 0.5rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.v2-tile.dark .v2-tile-lien { color: #fff; }
 
 /* ==========================================
    Accueil : grille animée du héros (piste A)
@@ -841,3 +843,16 @@ td.v-CP { background: #d9f2e4; color: #14532d; } td.v-ABS { background: #fde2e2;
 .nav-link-simu { display: inline-flex; align-items: center; gap: 6px; }
 .nav-link-simu svg { color: var(--primary); }
 .mobile-menu-simu { grid-column: 1 / -1; display: flex !important; align-items: center; justify-content: center; gap: 8px; font-weight: 700; color: var(--primary) !important; }
+
+/* Bloc « Version pro » des outils de sécurité (includes/outil-pro.php) */
+.outil-pro { padding-top: 0; }
+.outil-pro-carte { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; background: var(--surface); border: 1.5px solid var(--primary); border-radius: var(--radius); box-shadow: var(--shadow); padding: clamp(1.5rem, 4vw, 2.5rem); }
+.outil-pro-carte h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); margin: 0.4rem 0 0.75rem; }
+.outil-pro-carte p { color: var(--muted); }
+.outil-pro-note { font-size: 0.9rem; margin-top: 0.75rem; }
+.outil-pro-form { display: grid; gap: 0.75rem; }
+.outil-pro-form label { display: grid; gap: 4px; font-weight: 600; font-size: 0.9rem; color: var(--ink); }
+.outil-pro-form input, .outil-pro-form select, .outil-pro-form textarea { font: inherit; font-weight: 400; padding: 10px 12px; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+.outil-pro-form [hidden] { display: none !important; }
+.outil-pro-retour { font-weight: 600; color: var(--ink) !important; background: var(--mint, #d1fae5); border-radius: 12px; padding: 12px 14px; margin: 0; }
+@media (max-width: 800px) { .outil-pro-carte { grid-template-columns: 1fr; } }

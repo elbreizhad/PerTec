@@ -90,6 +90,8 @@ require_once dirname(__DIR__) . '/includes/header.php';
     </div>
   </section>
 
+<?php require_once dirname(__DIR__) . '/includes/outil-pro.php'; echo outil_pro_bloc('ronde'); ?>
+
   <article class="outil-contenu">
     <div class="container">
       <div class="article-prose">

@@ -226,7 +226,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <div class="section-header">
         <h2 class="section-title" data-animate>Pour aller <span class="gradient-text">plus loin</span></h2>
-        <p class="section-subtitle" data-animate>Pour les entreprises qui couvrent plusieurs villes, plusieurs agences ou plusieurs langues.</p>
+        <p class="section-subtitle" data-animate>Pour les entreprises qui couvrent plusieurs villes, plusieurs agences ou plusieurs langues, ou qui veulent que leur site fasse les devis à leur place.</p>
       </div>
 
       <div class="features-grid">
@@ -235,6 +235,7 @@ require_once __DIR__ . '/includes/header.php';
           <h3><?= htmlspecialchars($opt['label']) ?></h3>
           <p><?= htmlspecialchars($opt['description']) ?><?php if (!empty($opt['villes'])): ?> S'ajoutent aux <?= $formules['complet']['villes'] ?> pages villes du Site Complet et de l'E-commerce.<?php endif; ?></p>
           <p class="option-price">+ <?= $opt['mensuel'] ?> €/mois <small>ou <?= $euros($opt['achat']) ?> € à l'achat</small></p>
+          <?php if ($id === 'simulateur'): ?><p><a href="/devis" data-suivi="Démo devis : tarifs" style="text-decoration: underline; font-weight: 600;">Essayez celui de ce site →</a></p><?php endif; ?>
         </div>
         <?php endforeach; ?>
       </div>

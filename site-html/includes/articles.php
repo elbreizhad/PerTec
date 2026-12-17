@@ -10,6 +10,22 @@
  */
 
 return [
+    'etre-recommande-par-chatgpt-tpe' => [
+        'titre' => 'Être recommandé par ChatGPT et Google quand on est une TPE',
+        'description' => 'Comment une TPE peut être citée par ChatGPT et les résumés de Google : fiche Google, avis, site clair, informations cohérentes, citations. Sans fausses promesses.',
+        'resume' => 'Les IA reprennent ce qu\'elles trouvent sur vous : site, fiche Google, avis, annuaires. Six actions concrètes pour être plus facile à recommander, et ce qui ne marche pas.',
+        'categorie' => 'Visibilité',
+        'date' => '2027-02-09',
+        'image' => '/images/conseils/referencement-local-3-piliers.webp',
+    ],
+    'site-internet-ia-ou-professionnel' => [
+        'titre' => 'Faire son site internet avec l\'IA ou passer par un professionnel ?',
+        'description' => 'Site créé avec l\'IA ou par un professionnel : ce que l\'IA fait bien, où elle coince (référencement local, mises à jour, sécurité), comparatif et bon choix selon votre cas.',
+        'resume' => 'Wix, Hostinger, ChatGPT : un site en quelques minutes. Quand ça suffit vraiment, quand ça coince, et comment choisir sans se tromper.',
+        'categorie' => 'Choisir son site',
+        'date' => '2026-12-17',
+        'image' => '/images/conseils/prix-site-cout-3-ans.webp',
+    ],
     'creer-centre-formation-ssiap' => [
         'titre' => 'Créer un centre de formation SSIAP ou APS : les étapes',
         'description' => 'Créer un centre de formation SSIAP ou agent de sécurité : agrément préfectoral SSIAP, autorisation CNAPS, déclaration d\'activité, Qualiopi, locaux, formateurs.',

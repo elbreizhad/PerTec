@@ -28,7 +28,7 @@ require_once __DIR__ . '/includes/header.php';
       <div>
         <div class="hero-badge" data-animate><span class="dot"></span>Évreux · Eure · Normandie</div>
         <h1 data-animate>Création de sites internet à Évreux, <span class="gradient-text">pensés pour vous amener des clients.</span></h1>
-        <p class="v2-lead" data-animate>Je conçois, rédige, héberge et fais évoluer votre site. Vous, vous recevez les demandes. Dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris, en ligne en 3 à 4 semaines.</p>
+        <p class="v2-lead" data-animate>Un site qui vous amène des demandes et fait une partie du travail à votre place : devis, rendez-vous, demandes bien remplies. Je le crée, je l'héberge et je m'en occupe. Dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris, en ligne en 3 à 4 semaines.</p>
         <div class="hero-buttons" data-animate>
           <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
           <a href="/realisations" class="btn btn-secondary">Voir les réalisations</a>
@@ -172,12 +172,28 @@ foreach ([false, true] as $copie):
     </div>
   </section>
 
+  <!-- Le site qui travaille : automatisations concrètes, avec la démo du devis en ligne -->
+  <section id="automatisations">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title" data-animate>Votre site peut faire <span class="gradient-text">une partie du travail</span></h2>
+        <p class="section-subtitle" data-animate>Un site ne sert pas qu'à être vu : il peut répondre, chiffrer et prendre des rendez-vous pendant que vous êtes sur le terrain.</p>
+      </div>
+      <div class="v2-bento">
+        <div class="v2-tile dark w2" data-animate><span class="v2-kicker">Devis en ligne</span><h3>Le devis part tout seul</h3><p>Votre client compose sa demande, voit le prix et reçoit aussitôt un devis numéroté en PDF. Vous êtes prévenu et vous le retrouvez dans votre espace.</p><p><a href="/devis" data-suivi="Démo devis : accueil" class="v2-tile-lien">Essayez le mien →</a></p></div>
+        <div class="v2-tile tint w2" data-animate><span class="v2-kicker">Rendez-vous</span><h3>Réservé sans un appel</h3><p>Le client choisit un créneau libre et reçoit la confirmation. Vous gardez la main sur vos disponibilités. Compris dans le <?= htmlspecialchars($formules['complet']['label']) ?>.</p></div>
+        <div class="v2-tile w2" data-animate><span class="v2-kicker">Demandes</span><h3>Des demandes complètes</h3><p>Le formulaire pose les bonnes questions (type de travaux, ville, délai) : vous rappelez avec tout en main, au lieu de courir après les informations.</p></div>
+      </div>
+      <p class="v2-note" data-animate>Un besoin propre à votre métier (planning, suivi, espace client) ? <a href="/sur-mesure" style="text-decoration: underline;">Je développe aussi des outils métier</a>.</p>
+    </div>
+  </section>
+
   <!-- Référencement et performance -->
   <section>
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title" data-animate>Trouvé sur Google, <span class="gradient-text">rapide sur téléphone</span></h2>
-        <p class="section-subtitle" data-animate>Le référencement et la performance ne sont pas une option : ils sont construits dans chaque site.</p>
+        <h2 class="section-title" data-animate>Trouvé sur Google, <span class="gradient-text">sur la carte et par les IA</span></h2>
+        <p class="section-subtitle" data-animate>Le référencement est construit dans chaque site. Et comme de plus en plus de gens posent leurs questions à ChatGPT ou lisent le résumé de Google, un site clair et précis a plus de chances d'y être repris.</p>
       </div>
       <div class="v2-bento">
         <div class="v2-tile w2" data-animate><span class="v2-kicker">SEO technique</span><h3>Un site que Google comprend</h3><p>Titres page par page, structure claire, données structurées, sitemap automatique, lisible par les IA.</p></div>

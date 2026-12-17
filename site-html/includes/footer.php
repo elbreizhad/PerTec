@@ -19,7 +19,7 @@
             <li><a href="/secteurs/securite-privee">Sécurité privée</a></li>
             <li><a href="/secteurs/societe-gardiennage">Site pour société de gardiennage</a></li>
             <li><a href="/secteurs/centre-formation-securite">Site pour centre de formation</a></li>
-            <li><a href="/sur-mesure">Projets sur mesure</a></li>
+            <li><a href="/sur-mesure">Outils métier</a></li>
             <li><a href="/tarifs">Tarifs</a></li>
             <li><a href="/devis">Devis en ligne</a></li>
             <li><a href="/realisations">Réalisations</a></li>

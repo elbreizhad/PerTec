@@ -166,11 +166,12 @@ return [
                 'mensuel' => 15,
                 'achat' => 290,
             ],
+            // Clé « simulateur » conservée (sélections déjà enregistrées dans les devis)
             'simulateur' => [
-                'label' => 'Simulateur ou estimateur',
-                'description' => 'Un outil sur votre site : le visiteur répond à quelques questions et obtient une estimation (budget, effectifs ou délai). Sa demande vous arrive par e-mail.',
-                'mensuel' => 15,
-                'achat' => 290,
+                'label' => 'Devis en ligne automatique',
+                'description' => 'Votre client compose sa demande, voit le prix et reçoit tout de suite un devis numéroté en PDF par e-mail ; vous êtes prévenu et le retrouvez dans votre espace. Comme celui de ce site.',
+                'mensuel' => 29,
+                'achat' => 590,
             ],
             'multilingue' => [
                 'label' => 'Site multilingue',
