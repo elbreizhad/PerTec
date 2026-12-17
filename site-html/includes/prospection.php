@@ -507,14 +507,19 @@ function prospection_lien(array $p, string $chemin): string {
 }
 
 /**
- * Prospect à relancer : un seul e-mail envoyé il y a au moins 5 jours, une vraie
+ * Prospect à relancer : pas encore relancé, dernier e-mail envoyé il y a au moins 5 jours, une vraie
  * réaction (ouverture ou clic), pas de réponse (étape Contacté ou Relance).
  */
 function prospection_a_relancer(array $p): bool {
     if (!empty($p['desabonne']) || ($p['email'] ?? '') === '' || !in_array($p['etape'] ?? '', ['contact', 'relance'], true)) return false;
     $envois = $p['envois'] ?? [];
-    if (count($envois) !== 1 || end($envois)['t'] > strtotime('-5 days')) return false;
+    if (!$envois || prospection_nb_relances($p) > 0 || end($envois)['t'] > strtotime('-5 days')) return false;
     return !empty($p['clics']) || prospection_ouvertures_reelles($p);
+}
+
+/** Relances déjà faites (envois marqués « relance », ou objet en « Re: » pour les anciens envois). */
+function prospection_nb_relances(array $p): int {
+    return count(array_filter($p['envois'] ?? [], fn($e) => !empty($e['relance']) || preg_match('/^re\s*:/i', (string) ($e['objet'] ?? ''))));
 }
 
 /**
@@ -523,15 +528,24 @@ function prospection_a_relancer(array $p): bool {
  */
 function prospection_relance(array $p, array $tarifs): array {
     $envois = $p['envois'] ?? [];
-    $premier = $envois ? end($envois) : null;
+    $initiaux = array_values(array_filter($envois, fn($e) => empty($e['relance']) && !preg_match('/^re\s*:/i', (string) $e['objet'])));
+    $premier = $initiaux ? end($initiaux) : ($envois ? end($envois) : null);
     $objet = $premier ? preg_replace('/^(re\s*:\s*)+/i', '', $premier['objet']) : 'Votre site';
     $offre = isset($tarifs['formule']['options'][$p['offre'] ?? '']) ? $p['offre'] : 'vitrine';
     $pack = prospection_pack_creation($p, $tarifs);
     $lien = 'pertec.fr/devis?f=' . $offre . ($pack ? '&creation=1' : '');
     $date = $premier ? ' du ' . date('d/m', $premier['t']) : '';
 
+    // Page de proposition préparée pour ce prospect : on la remet en avant si elle n'a pas encore été vue
+    $demo = (string) ($p['demo'] ?? '');
+    $propo = $demo !== '' && !prospection_vues_demo($p)
+        ? "Je vous remets le lien de la proposition que j'ai préparée pour {$p['nom']} : pertec.fr" . rtrim($demo, '/') . "/\nElle montre à quoi pourrait ressembler votre nouveau site, avec le détail de la formule.\n\n"
+        : '';
+
     $texte = "Bonjour,\n\nJe me permets de revenir vers vous au sujet de mon message{$date}.\n\n"
-        . "Si vous voulez vous faire une idée du budget, sans engagement, vous pouvez obtenir un devis détaillé en 2 minutes ici : {$lien}\n"
+        . $propo
+        . ($propo !== '' ? "Si vous préférez ajuster les options vous-même, le devis détaillé se fait en 2 minutes ici : {$lien}\n"
+            : "Si vous voulez vous faire une idée du budget, sans engagement, vous pouvez obtenir un devis détaillé en 2 minutes ici : {$lien}\n")
         . "Vous choisissez les options qui vous intéressent et vous recevez le devis en PDF par e-mail."
         . ($pack ? " Le Pack Création (logo et fiche Google offerts) y est déjà appliqué." : '') . "\n\n"
         . "Et si ce n'est pas le moment, aucun souci : dites-le-moi simplement et je ne vous relancerai pas.\n\n"

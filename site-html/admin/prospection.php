@@ -138,21 +138,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $settings = get_settings();
                     $ok = (new PertecMailer($settings))->send($p['email'], $objet, prospection_texte($texte, $p), $settings['contact_email'] ?? CONTACT_EMAIL, prospection_html($texte, $p, $pixel));
                     if (!$ok) return 'L\'envoi a échoué. Vérifiez les réglages SMTP dans Paramètres.';
-                    $p['envois'][] = ['t' => time(), 'id' => $envoi, 'objet' => $objet, 'pixel' => (bool) $pixel, 'via' => 'admin'];
+                    $p['envois'][] = ['t' => time(), 'id' => $envoi, 'objet' => $objet, 'pixel' => (bool) $pixel, 'via' => 'admin', 'relance' => !empty($_POST['relance'])];
                     $p['historique'][] = ['t' => time(), 'x' => 'E-mail envoyé : « ' . $objet . ' »'];
                     if ($p['etape'] === 'todo') $p['etape'] = 'contact';
                     elseif ($p['etape'] === 'contact') $p['etape'] = 'relance';
-                    $relance = count($p['envois']) > 1;
+                    $relance = !empty($_POST['relance']);
                     $p['action'] = date('Y-m-d', strtotime($relance ? '+14 days' : '+7 days'));
                     return $relance ? 'Relance envoyée à ' . $p['email'] . '. Point dans 14 jours.' : 'E-mail envoyé à ' . $p['email'] . '. Relance prévue dans 7 jours.';
 
                 case 'envoye_manuel':
-                    $p['envois'][] = ['t' => time(), 'id' => substr(bin2hex(random_bytes(4)), 0, 8), 'objet' => champ('objet', 150), 'pixel' => false, 'via' => 'messagerie'];
+                    $p['envois'][] = ['t' => time(), 'id' => substr(bin2hex(random_bytes(4)), 0, 8), 'objet' => champ('objet', 150), 'pixel' => false, 'via' => 'messagerie', 'relance' => !empty($_POST['relance'])];
                     $p['historique'][] = ['t' => time(), 'x' => 'E-mail envoyé depuis ma messagerie'];
                     if ($p['etape'] === 'todo') $p['etape'] = 'contact';
                     elseif ($p['etape'] === 'contact') $p['etape'] = 'relance';
-                    $p['action'] = date('Y-m-d', strtotime(count($p['envois']) > 1 ? '+14 days' : '+7 days'));
-                    return count($p['envois']) > 1 ? 'Relance notée. Point dans 14 jours.' : 'Envoi noté. Relance prévue dans 7 jours.';
+                    $p['action'] = date('Y-m-d', strtotime(!empty($_POST['relance']) ? '+14 days' : '+7 days'));
+                    return !empty($_POST['relance']) ? 'Relance notée. Point dans 14 jours.' : 'Envoi noté. Relance prévue dans 7 jours.';
 
                 case 'utiliser_email':
                     $em = filter_var(champ('email', 120), FILTER_VALIDATE_EMAIL);
@@ -485,7 +485,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                         <h2><?= $modeRelance ? 'Relancer le prospect' : 'Écrire au prospect' ?></h2>
                         <?php if ($modeRelance): $dernier = end($p['envois']); ?>
                             <p class="pr-gris-txt pr-relance-info">Dernier envoi le <?= e(date('d/m/Y', $dernier['t'])) ?> (« <?= e($dernier['objet']) ?> »).
-                                <?php if ($nbEnvois >= 2): ?><b>Déjà relancé : sans réponse, mieux vaut s'arrêter là.</b>
+                                <?php if (prospection_nb_relances($p) > 0): ?><b>Déjà relancé : sans réponse, mieux vaut s'arrêter là.</b>
                                 <?php elseif ($dernier['t'] > strtotime('-5 days')): ?>Attendez quelques jours de plus avant de relancer (une semaine environ).
                                 <?php else: ?>Relance courte avec le lien du devis en ligne, sous le même objet (« Re: »). Si le premier message est parti de votre messagerie, répondez plutôt à ce message-là avec ce texte : il restera dans la même conversation.<?php endif; ?>
                                 <a href="?id=<?= e($p['id']) ?>&amp;premier=1">Reprendre plutôt le premier modèle</a></p>
@@ -494,7 +494,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                         <?php endif; ?>
                         <?php if (!$modeRelance && $p['site_url'] !== '' && $p['site'] === 'inconnu'): ?><p class="pr-gris-txt">Regardez d'abord son site (<a href="<?= e(preg_match('#^https?://#', $p['site_url']) ? $p['site_url'] : 'https://' . $p['site_url']) ?>" target="_blank" rel="noopener noreferrer">ouvrir ↗</a>) et indiquez son état : le message s'adapte.</p><?php endif; ?>
                         <form method="post">
-                            <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="envoyer"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
+                            <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="envoyer"><input type="hidden" name="id" value="<?= e($p['id']) ?>"><?php if ($modeRelance): ?><input type="hidden" name="relance" value="1"><?php endif; ?>
                             <div class="form-group"><label for="e-objet">Objet</label><input id="e-objet" name="objet" value="<?= e($modele['objet']) ?>" maxlength="150"></div>
                             <div class="form-group"><label for="e-texte">Message</label><textarea id="e-texte" name="texte" rows="16"><?= e($modele['texte']) ?></textarea>
                                 <p class="form-hint">Chaque adresse « pertec.fr/… » du message devient un lien personnel (?r=<?= e($p['code']) ?>) : un clic est rattaché à cette fiche avec les pages vues.</p></div>
@@ -508,7 +508,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                             <p class="pr-gris-txt">Copiez ce texte (les liens sont déjà personnalisés, seuls les clics seront suivis), puis notez l'envoi.</p>
                             <textarea readonly rows="10" class="pr-copie" onclick="this.select()"><?= e($textePerso) ?></textarea>
                             <form method="post">
-                                <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="envoye_manuel"><input type="hidden" name="id" value="<?= e($p['id']) ?>"><input type="hidden" name="objet" value="<?= e($modele['objet']) ?>">
+                                <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="envoye_manuel"><input type="hidden" name="id" value="<?= e($p['id']) ?>"><?php if ($modeRelance): ?><input type="hidden" name="relance" value="1"><?php endif; ?><input type="hidden" name="objet" value="<?= e($modele['objet']) ?>">
                                 <button class="btn btn-small btn-secondary"<?= $p['desabonne'] ? ' disabled' : '' ?>>J'ai envoyé ce message</button>
                             </form>
                         </details>
