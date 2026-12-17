@@ -2,7 +2,7 @@
 $pageTitle = 'Site internet profession libérale et cabinet | Pertec';
 $pageDescription = 'Site internet pour professions libérales à Évreux et dans l\'Eure : avocats, kinés, comptables, thérapeutes. Prise de rendez-vous en ligne, dès {{vitrine}} €/mois.';
 $canonicalUrl = '/secteurs/professions-liberales';
-$activeMenu = '';
+$activeMenu = 'secteurs';
 
 $atouts = [
     ['📅', 'Rendez-vous en ligne', 'Vos patients ou clients réservent un créneau sans vous appeler. Intégration de votre outil existant (Doctolib, agenda en ligne) ou formulaire de demande simple.'],

@@ -103,7 +103,7 @@ $faq = [
           <p>Jusqu'à 15 pages : une page par formation et par lieu.</p>
         </div>
       </div>
-      <p class="home-pricing-note" data-animate>Engagement 24 mois : hébergement, nom de domaine, mises à jour des sessions et modifications compris. <a href="/tarifs" style="color: var(--primary);">Voir tous les tarifs →</a></p>
+      <p class="home-pricing-note" data-animate>Engagement {{engagement}} mois : hébergement, nom de domaine, mises à jour des sessions et modifications compris. <a href="/tarifs" style="color: var(--primary);">Voir tous les tarifs →</a></p>
       <p style="color: var(--gray-400); text-align: center; max-width: 700px; margin: 2rem auto 0;" data-animate>Besoin d'un vrai calendrier en ligne, d'un espace stagiaire ou d'un outil de suivi des recyclages ? Je développe aussi des <a href="/sur-mesure" style="color: var(--primary-light);">applications sur mesure</a>.</p>
     </div>
   </section>

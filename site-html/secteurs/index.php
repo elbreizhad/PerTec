@@ -2,7 +2,7 @@
 $pageTitle = 'Création de site internet par secteur d\'activité | Pertec';
 $pageDescription = 'Sites internet sur mesure pour artisans, commerces, restaurants, auto-écoles, thérapeutes et professionnels de Normandie. Devis gratuit.';
 $canonicalUrl = '/secteurs/';
-$activeMenu = '';
+$activeMenu = 'secteurs';
 
 require_once dirname(__DIR__) . '/includes/header.php';
 

@@ -2,7 +2,7 @@
 $pageTitle = 'Site internet restaurant, menu et réservation | Pertec';
 $pageDescription = 'Créez votre site internet de restaurant. Menu digital, réservation en ligne, photos appétissantes. Site clé en main pour restaurants, bistrots, brasseries.';
 $canonicalUrl = '/secteurs/restaurant';
-$activeMenu = '';
+$activeMenu = 'secteurs';
 
 require_once dirname(__DIR__) . '/config/site.php';
 $schemaJson = schema_service_metier('restaurants', '/secteurs/restaurant');

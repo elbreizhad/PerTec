@@ -2,7 +2,7 @@
 $pageTitle = 'Création site internet artisan | Devis en 24 h | Pertec';
 $pageDescription = 'Créez votre site internet d\'artisan. Site clé en main pour plombiers, électriciens, maçons, menuisiers. Devis gratuit, livraison 3-4 semaines.';
 $canonicalUrl = '/secteurs/artisan';
-$activeMenu = '';
+$activeMenu = 'secteurs';
 
 require_once dirname(__DIR__) . '/includes/form.php';
 require_once dirname(__DIR__) . '/config/site.php';

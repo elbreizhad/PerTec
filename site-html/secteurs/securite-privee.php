@@ -201,7 +201,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <p>Une page par prestation (gardiennage, rondes, SSIAP, événementiel…) ou par secteur.</p>
         </div>
       </div>
-      <p class="home-pricing-note" data-animate>Engagement 24 mois, tout inclus. <a href="/tarifs" style="color: var(--primary);">Voir tous les tarifs →</a></p>
+      <p class="home-pricing-note" data-animate>Engagement {{engagement}} mois, tout inclus. <a href="/tarifs" style="color: var(--primary);">Voir tous les tarifs →</a></p>
       <p style="color: var(--gray-400); text-align: center; max-width: 700px; margin: 2rem auto 0;" data-animate>Avant de vous lancer : <a href="/conseils/site-internet-entreprise-securite-privee" style="color: var(--primary-light);">la checklist du site d'une entreprise de sécurité</a> (mentions CNAPS, devis, recrutement), et <a href="/conseils/faire-connaitre-entreprise-securite-privee" style="color: var(--primary-light);">comment trouver des clients pour sa société de sécurité</a>.</p>
     </div>
   </section>

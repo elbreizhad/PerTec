@@ -6,7 +6,7 @@ $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
 
 $canonicalUrl = '/secteurs/auto-ecole';
-$activeMenu = '';
+$activeMenu = 'secteurs';
 
 require_once dirname(__DIR__) . '/config/site.php';
 $schemaJson = schema_service_metier('auto-écoles', '/secteurs/auto-ecole');
@@ -144,7 +144,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <p>+ Réservation de leçons en ligne.</p>
         </div>
       </div>
-      <p class="home-pricing-note" data-animate>Engagement 24 mois, tout inclus. <a href="/tarifs" style="color: var(--primary);">Voir tous les tarifs →</a></p>
+      <p class="home-pricing-note" data-animate>Engagement {{engagement}} mois, tout inclus. <a href="/tarifs" style="color: var(--primary);">Voir tous les tarifs →</a></p>
     </div>
   </section>
 

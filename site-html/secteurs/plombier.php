@@ -2,7 +2,7 @@
 $pageTitle = 'Site internet plombier, devis et dépannage | Pertec';
 $pageDescription = 'Créez votre site internet de plombier. Formulaire de devis, zone d\'intervention, avis clients. Site clé en main pour plombiers, chauffagistes, artisans.';
 $canonicalUrl = '/secteurs/plombier';
-$activeMenu = '';
+$activeMenu = 'secteurs';
 
 require_once dirname(__DIR__) . '/config/site.php';
 $schemaJson = schema_service_metier('plombier-chauffagiste', '/secteurs/plombier');

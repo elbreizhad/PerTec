@@ -128,7 +128,7 @@ $faq = [
           <p>Une page par prestation (gardiennage, rondes, chantiers, magasins…) et par ville.</p>
         </div>
       </div>
-      <p class="home-pricing-note" data-animate>Engagement 24 mois : hébergement, nom de domaine, mises à jour et modifications compris. <a href="/tarifs" style="color: var(--primary);">Voir tous les tarifs →</a></p>
+      <p class="home-pricing-note" data-animate>Engagement {{engagement}} mois : hébergement, nom de domaine, mises à jour et modifications compris. <a href="/tarifs" style="color: var(--primary);">Voir tous les tarifs →</a></p>
     </div>
   </section>
 

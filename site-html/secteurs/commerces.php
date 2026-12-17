@@ -2,7 +2,7 @@
 $pageTitle = 'Création site internet commerce et boutique | Pertec';
 $pageDescription = 'Site internet pour commerces de proximité à Évreux et dans l\'Eure : boutiques, fleuristes, épiceries, cavistes. Horaires, produits, click & collect. Dès {{vitrine}} €/mois.';
 $canonicalUrl = '/secteurs/commerces';
-$activeMenu = '';
+$activeMenu = 'secteurs';
 
 $atouts = [
     ['🕐', 'Horaires toujours à jour', 'Horaires d\'ouverture, fermetures exceptionnelles, congés : vos clients voient l\'information juste avant de se déplacer.'],
