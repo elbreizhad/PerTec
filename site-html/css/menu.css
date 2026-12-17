@@ -131,3 +131,27 @@
 .mmm .mmm-b2 { display: flex; align-items: center; justify-content: center; padding: 0.8rem; border-radius: 999px; background: var(--surface-2); font-weight: 600; }
 .mmm .mmm-bas .btn { margin: 0; padding: 0.8rem; }
 .portfolio-card[id] { scroll-margin-top: 110px; }
+
+/* Menu téléphone : icônes */
+.mmm-tete { display: flex; align-items: center; gap: 0.8rem; min-width: 0; }
+.mmm-tete > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.mmm-tete strong { font-weight: 600; font-size: 1.1rem; line-height: 1.2; }
+.mmm-tete small { font-size: 0.8rem; font-weight: 400; color: var(--muted); line-height: 1.3; }
+.mmm-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; background: #eceafe; color: var(--primary); display: grid; place-items: center; transition: background .2s, color .2s; }
+.mmm-ico svg { width: 21px; height: 21px; }
+.mmm-sec[open] > summary .mmm-ico { background: var(--primary); color: #fff; }
+.mmm .mmm-seul { min-height: 64px; padding: 0.6rem 1rem; }
+.mmm-sec summary { min-height: 64px; padding: 0.6rem 1rem; }
+.mmm .mmm-lien-ico { flex-direction: row; align-items: center; gap: 0.75rem; }
+.mmm-lien-ico > span:last-child { display: flex; flex-direction: column; }
+.mmm-ico-s { width: 34px; height: 34px; border-radius: 10px; }
+.mmm-ico-s svg { width: 18px; height: 18px; }
+.mmm .mmm-ia { position: relative; padding-left: 3.6rem; }
+.mmm-ia-ico { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.12); color: #fff; display: grid; place-items: center; }
+.mmm-ia-ico svg { width: 18px; height: 18px; }
+.mmm-bas a { gap: 0.5rem; }
+.mmm-bas a svg { width: 18px; height: 18px; flex: none; }
+.mmm .mmm-bas .btn { display: inline-flex; align-items: center; }
+.mmm .mmm-lien-ico > span:last-child { color: var(--ink); font-size: 1rem; }
+.mmm .mmm-lien-ico > span:last-child > span { color: var(--muted); font-size: 0.85rem; }
+.mmm .mmm-lien-ico .mmm-ico-s { color: var(--primary); font-size: 1rem; }
