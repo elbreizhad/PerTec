@@ -97,52 +97,89 @@ foreach ([false, true] as $copie):
   </section>
 
   <!-- Aperçu interactif -->
-  <section id="apercu" data-prix="<?= $formules['vitrine']['mensuel'] ?>" data-vitrine="Site Vitrine · dès <?= $formules['vitrine']['mensuel'] ?> €/mois" data-boutique="E-commerce · dès <?= $formules['ecommerce']['mensuel'] ?> €/mois">
+<?php
+$apercuData = [
+    'formules' => array_map(fn($f) => ['label' => $f['label'], 'mensuel' => $f['mensuel']], $formules),
+    'ia' => [
+        'mensuel' => $tarifs['options_recurrentes']['options']['assistant']['mensuel'],
+        'inclus' => $tarifs['options_recurrentes']['options']['assistant']['inclus'],
+    ],
+];
+?>
+  <section id="apercu">
+    <script type="application/json" id="apercu-data"><?= json_encode($apercuData, JSON_UNESCAPED_UNICODE) ?></script>
     <div class="container">
       <div class="d-config" data-animate>
         <div class="d-panel">
           <span class="v2-kicker">Aperçu en direct</span>
-          <h2 class="section-title" style="text-align: left;">Voyez votre projet <span class="gradient-text">avant de le commander.</span></h2>
-          <p class="d-lead">Site vitrine, boutique en ligne, application métier ou refonte : choisissez, l'aperçu se construit sous vos yeux.</p>
+          <h2 class="section-title" style="text-align: left;">Voyez votre site <span class="gradient-text">avant de le commander.</span></h2>
+          <p class="d-lead">Votre nom, votre métier, ce que le site doit faire pour vous : l'aperçu se construit sous vos yeux, et le prix suit.</p>
 
           <label class="d-label" for="d-nom">1 · Votre entreprise</label>
           <input id="d-nom" class="d-field" type="text" maxlength="32" placeholder="Nom de votre entreprise" autocomplete="organization">
 
-          <span class="d-label" id="d-l-projet">2 · Votre projet</span>
+          <span class="d-label" id="d-l-metier">2 · Votre métier</span>
+          <div class="d-metiers" role="group" aria-labelledby="d-l-metier">
+            <button type="button" class="d-style" data-metier="artisan" aria-pressed="true">🔧 Artisan</button>
+            <button type="button" class="d-style" data-metier="commerce" aria-pressed="false">🛍️ Commerce</button>
+            <button type="button" class="d-style" data-metier="restaurant" aria-pressed="false">🍽️ Restaurant</button>
+            <button type="button" class="d-style" data-metier="liberal" aria-pressed="false">⚖️ Libéral, santé</button>
+            <button type="button" class="d-style" data-metier="securite" aria-pressed="false">🛡️ Sécurité privée</button>
+          </div>
+
+          <span class="d-label" id="d-l-projet">3 · Votre projet</span>
           <div class="d-projets" role="group" aria-labelledby="d-l-projet">
-            <button type="button" class="d-choix" data-projet="vitrine" aria-pressed="true"><strong>Site vitrine</strong><span>Présenter, rassurer, être trouvé</span></button>
+            <button type="button" class="d-choix" data-projet="vitrine" aria-pressed="true"><strong>Site internet</strong><span>Présenter, rassurer, être trouvé</span></button>
             <button type="button" class="d-choix" data-projet="boutique" aria-pressed="false"><strong>Boutique en ligne</strong><span>Vendre, encaisser, livrer</span></button>
             <button type="button" class="d-choix" data-projet="app" aria-pressed="false"><strong>Application métier</strong><span>Planning, espace client, outil</span></button>
             <button type="button" class="d-choix" data-projet="refonte" aria-pressed="false"><strong>Refonte</strong><span>Moderniser un site existant</span></button>
           </div>
 
-          <span class="d-label" id="d-l-style">3 · Votre style</span>
+          <div class="d-bloc-fonctions">
+            <span class="d-label" id="d-l-fonctions">4 · Ce que votre site fait pour vous</span>
+            <div class="d-fonctions" role="group" aria-labelledby="d-l-fonctions">
+              <button type="button" class="d-fonction" data-fonction="devis" aria-pressed="false"><strong>Devis en ligne</strong><span>Formulaire détaillé</span></button>
+              <button type="button" class="d-fonction" data-fonction="resa" aria-pressed="false"><strong>Réservation</strong><span>Créneaux en ligne</span></button>
+              <button type="button" class="d-fonction" data-fonction="avis" aria-pressed="false"><strong>Avis Google</strong><span>Affichés sur le site</span></button>
+              <button type="button" class="d-fonction" data-fonction="ia" aria-pressed="false"><strong>Assistant IA <em>Nouveau</em></strong><span>Répond 24 h/24</span></button>
+            </div>
+          </div>
+
+          <span class="d-label" id="d-l-style">5 · Votre style</span>
           <div class="d-styles" role="group" aria-labelledby="d-l-style">
             <button type="button" class="d-style" data-style="clair" aria-pressed="true"><i style="background: #4f46e5;"></i>Clair</button>
             <button type="button" class="d-style" data-style="sombre" aria-pressed="false"><i style="background: #8ea2ff;"></i>Sombre</button>
             <button type="button" class="d-style" data-style="vif" aria-pressed="false"><i style="background: #ff5a36;"></i>Vif</button>
           </div>
 
-          <p class="d-note">Un aperçu, pas un modèle : chaque projet est dessiné sur mesure. Déjà réalisés : sites vitrines, 4 sites de sécurité privée, une application web (Il Manque 1), un outil de planning.</p>
           <div class="d-offre">
-            <span>Pour ce projet<strong id="d-formule">Site Vitrine · dès <?= $formules['vitrine']['mensuel'] ?> €/mois</strong></span>
-            <a id="d-cta" href="/contact?projet=creation" class="btn btn-primary">En parler sous 24 h</a>
+            <span>Pour ce projet<strong id="d-formule"><?= htmlspecialchars($formules['vitrine']['label']) ?> · <?= $formules['vitrine']['mensuel'] ?> €/mois</strong><small id="d-detail">Domaine, hébergement et modifications compris.</small></span>
+            <a id="d-cta" href="/devis?f=vitrine" class="btn btn-primary">Voir mon devis détaillé</a>
           </div>
+          <p class="d-note">Un aperçu, pas un modèle : chaque site est dessiné pour vous. Prix en location, hors options ; tout le détail sur la page <a href="/tarifs">Tarifs</a>.</p>
           <p class="sr-only" aria-live="polite" id="d-annonce"></p>
         </div>
 
-        <div class="d-browser" aria-hidden="true">
-          <div class="d-browser-bar"><i></i><i></i><i></i><span id="d-adresse">votre-entreprise.fr</span><b>Aperçu en direct</b></div>
+        <div class="d-browser" data-device="ordi">
+          <div class="d-browser-bar" aria-hidden="true"><i></i><i></i><i></i><span id="d-adresse">votre-entreprise.fr</span>
+            <div class="d-devices"><button type="button" data-device="ordi" aria-pressed="true" title="Vue ordinateur" tabindex="-1">🖥️</button><button type="button" data-device="mobile" aria-pressed="false" title="Vue téléphone" tabindex="-1">📱</button></div>
+          </div>
+          <div class="d-ecran" aria-hidden="true">
           <div class="d-preview" data-style="clair">
             <div class="d-vue" data-vue="vitrine">
-              <div class="d-top"><strong class="d-nom-site">Votre entreprise</strong><span class="d-menu">Accueil · Services · Réalisations · Contact</span></div>
+              <div class="d-top"><strong class="d-nom-site">Votre entreprise</strong><span class="d-menu" data-m="menu">Accueil · Prestations · Réalisations · Contact</span></div>
               <div class="d-hero">
-                <span class="d-badge">Votre ville · votre métier</span>
-                <h3>Votre savoir-faire, enfin visible.</h3>
-                <p>Une présentation claire, vos réalisations et une demande de devis en deux clics, sur téléphone.</p>
-                <span class="d-btn">Demander un devis</span>
+                <span class="d-badge" data-m="badge">Artisan · votre ville</span>
+                <h3 data-m="titre">Votre savoir-faire, enfin visible.</h3>
+                <p data-m="texte">Vos prestations, vos réalisations et une demande de devis en deux clics, sur téléphone.</p>
+                <span class="d-btn" data-m="bouton">Nous contacter</span>
               </div>
-              <div class="d-cards"><div><strong>Services</strong><span>Une page par prestation.</span></div><div><strong>Réalisations</strong><span>Vos plus beaux projets.</span></div><div><strong>Avis</strong><span>Reliés à votre fiche Google.</span></div></div>
+              <div class="d-extras">
+                <div class="d-x" data-x="devis"><strong>Votre devis en 2 minutes</strong><span class="d-champ" data-m="besoin">Votre besoin : rénovation</span><span class="d-champ">Code postal</span><span class="d-btn d-btn-s">Recevoir mon devis</span></div>
+                <div class="d-x" data-x="resa"><strong data-m="resa">Prendre rendez-vous</strong><span class="d-creneaux"><b>Mar · 9:00</b><b>Mar · 14:30</b><b>Mer · 10:00</b></span><span class="d-mini">Créneaux libres en temps réel</span></div>
+                <div class="d-x" data-x="avis"><strong><span class="d-g">G</span> Avis Google</strong><span class="d-skel"></span><span class="d-skel court"></span><span class="d-mini">Vos avis clients, repris de votre fiche</span></div>
+              </div>
+              <div class="d-cards" data-m="cartes"><div><strong>Prestations</strong><span>Une page par service.</span></div><div><strong>Réalisations</strong><span>Vos chantiers en photos.</span></div><div><strong>Zone</strong><span>Les communes que vous couvrez.</span></div></div>
             </div>
             <div class="d-vue" data-vue="boutique" hidden>
               <div class="d-top"><strong class="d-nom-site">Votre entreprise</strong><span class="d-menu">Nouveautés · Catalogue <span class="d-btn d-btn-s">Panier · 2</span></span></div>
@@ -152,7 +189,7 @@ foreach ([false, true] as $copie):
             <div class="d-vue d-app" data-vue="app" hidden>
               <div class="d-side"><strong class="d-nom-site">Votre entreprise</strong><span class="on">Planning</span><span>Équipe</span><span>Clients</span><span>Documents</span></div>
               <div class="d-main">
-                <div class="d-main-top"><strong>Planning de la semaine</strong><span class="d-btn d-btn-s">Générer automatiquement</span></div>
+                <div class="d-main-top"><strong data-m="app">Planning de la semaine</strong><span class="d-btn d-btn-s">Générer automatiquement</span></div>
                 <div class="d-grid">
                   <span></span><em>Lun</em><em>Mar</em><em>Mer</em><em>Jeu</em><em>Ven</em>
                   <em>Équipe A</em><b class="p">Tournée</b><b></b><b class="g">Garde</b><b class="p">Tournée</b><b></b>
@@ -166,6 +203,12 @@ foreach ([false, true] as $copie):
               <div><em>Avant</em><div class="d-avant"><div class="d-nom-site">Votre entreprise</div><p>Bienvenue sur notre site internet. Cliquez sur les liens ci-dessous pour découvrir nos activités.</p><i></i><small>Pas lisible sur téléphone · lent · introuvable sur Google</small></div></div>
               <div><em class="d-acc">Après</em><div class="d-apres"><strong class="d-nom-site">Votre entreprise</strong><h3>Clair, rapide, trouvé sur Google.</h3><span class="d-btn">Nous contacter</span><span class="d-jauge">Lisible sur téléphone</span><i></i><span class="d-jauge">Vitesse de chargement</span><i></i><span class="d-jauge">Pensé pour les recherches locales</span><i></i></div></div>
             </div>
+            <div class="d-chat" hidden>
+              <span class="d-chat-tag">Exemple · assistant IA</span>
+              <p class="d-q" data-m="q">Vous intervenez à Louviers ?</p>
+              <p class="d-r" data-m="r">Oui, Louviers fait partie de notre zone d'intervention. Voulez-vous une demande de devis ?</p>
+            </div>
+          </div>
           </div>
         </div>
       </div>
