@@ -15,18 +15,19 @@ foreach ($prospects as $p) {
     $ouv = prospection_ouvertures_reelles($p);
     $signal = $p['clics'] ? 'clic' : ($ouv ? 'vu' : ($p['envois'] ? 'nonvu' : 'jamais'));
     $appeler = prospection_a_appeler($p);
+    $relancer = prospection_a_relancer($p);
     $actif = in_array($p['etape'], $etapesActives, true);
     $retard = $actif && $p['action'] !== '' && $p['action'] <= $aujourdhui;
     $reactions = prospection_activites($p, true);
     $derniere = $reactions[0]['t'] ?? 0;
-    $lignes[] = compact('p', 'score', 'famille', 'signal', 'actif', 'retard', 'derniere', 'ouv', 'appeler');
+    $lignes[] = compact('p', 'score', 'famille', 'signal', 'actif', 'retard', 'derniere', 'ouv', 'appeler', 'relancer');
     foreach ($reactions as $r) if ($r['t'] >= strtotime('-30 days')) $fil[] = $r + ['p' => $p];
 }
 usort($fil, fn($a, $b) => $b['t'] <=> $a['t']);
 usort($lignes, fn($a, $b) => [$b['score'], $a['p']['action']] <=> [$a['score'], $b['p']['action']]);
 
 $compte = fn(callable $f) => count(array_filter($lignes, $f));
-$chipsEtape = ['actifs' => ['En cours', $compte(fn($l) => $l['actif'])], 'appeler' => ['☎ À appeler', $compte(fn($l) => $l['appeler'])], 'afaire' => ['À faire aujourd\'hui', $compte(fn($l) => $l['retard'])]];
+$chipsEtape = ['actifs' => ['En cours', $compte(fn($l) => $l['actif'])], 'appeler' => ['☎ À appeler', $compte(fn($l) => $l['appeler'])], 'relancer' => ['↻ À relancer', $compte(fn($l) => $l['relancer'])], 'afaire' => ['À faire aujourd\'hui', $compte(fn($l) => $l['retard'])]];
 foreach (PROSPECTION_ETAPES as $k => $nom) $chipsEtape[$k] = [$nom, $compte(fn($l) => $l['p']['etape'] === $k)];
 $chipsEtape['tous'] = ['Tous', count($lignes)];
 
@@ -52,8 +53,8 @@ $familles = array_filter(PROSPECTION_FAMILLES, fn($k) => $compte(fn($l) => $l['f
 
                 <div class="card pr-filtres" id="pr-filtres">
                     <div class="pr-chips" role="group" aria-label="Étape">
-                        <?php foreach ($chipsEtape as $k => [$nom, $n]): if (!$n && !in_array($k, ['actifs', 'appeler', 'afaire', 'tous'], true)) continue; ?>
-                            <button type="button" class="pr-chip<?= $k === 'actifs' ? ' actif' : '' ?><?= $k === 'afaire' && $n ? ' pr-chip-alerte' : '' ?><?= $k === 'appeler' && $n ? ' pr-chip-appeler' : '' ?>" data-etape="<?= e($k) ?>" aria-pressed="<?= $k === 'actifs' ? 'true' : 'false' ?>"><?= e($nom) ?> <span><?= $n ?></span></button>
+                        <?php foreach ($chipsEtape as $k => [$nom, $n]): if (!$n && !in_array($k, ['actifs', 'appeler', 'relancer', 'afaire', 'tous'], true)) continue; ?>
+                            <button type="button" class="pr-chip<?= $k === 'actifs' ? ' actif' : '' ?><?= $k === 'afaire' && $n ? ' pr-chip-alerte' : '' ?><?= $k === 'appeler' && $n ? ' pr-chip-appeler' : '' ?><?= $k === 'relancer' && $n ? ' pr-chip-relancer' : '' ?>" data-etape="<?= e($k) ?>" aria-pressed="<?= $k === 'actifs' ? 'true' : 'false' ?>"><?= e($nom) ?> <span><?= $n ?></span></button>
                         <?php endforeach; ?>
                     </div>
                     <div class="pr-outils">
@@ -93,14 +94,14 @@ $familles = array_filter(PROSPECTION_FAMILLES, fn($k) => $compte(fn($l) => $l['f
                         <tbody>
                         <?php foreach ($lignes as $l): $p = $l['p'];
                             $lieu = trim($p['commune'] . (!empty($p['km']) ? ' · ' . $p['km'] . ' km' : ($p['cp'] ? ' (' . substr($p['cp'], 0, 2) . ')' : ''))); ?>
-                            <tr data-etape="<?= e($p['etape']) ?>" data-actif="<?= $l['actif'] ? 1 : 0 ?>" data-afaire="<?= $l['retard'] ? 1 : 0 ?>" data-appeler="<?= $l['appeler'] ? 1 : 0 ?>"
+                            <tr data-etape="<?= e($p['etape']) ?>" data-actif="<?= $l['actif'] ? 1 : 0 ?>" data-afaire="<?= $l['retard'] ? 1 : 0 ?>" data-appeler="<?= $l['appeler'] ? 1 : 0 ?>" data-relancer="<?= $l['relancer'] ? 1 : 0 ?>"
                                 data-famille="<?= e($l['famille']) ?>" data-signal="<?= e($l['signal']) ?>" data-pot="<?= e($p['potentiel'] ?? '') ?>"
                                 data-score="<?= $l['score'] ?>" data-nom="<?= e(mb_strtolower($p['nom'])) ?>" data-action="<?= e($l['actif'] ? ($p['action'] ?: '9999') : '9999') ?>"
                                 data-ordre="<?= array_search($p['etape'], array_keys(PROSPECTION_ETAPES), true) ?>" data-sig="<?= ['clic' => 0, 'vu' => 1, 'nonvu' => 2, 'jamais' => 3][$l['signal']] ?>" data-recent="<?= $l['derniere'] ?>"
                                 data-q="<?= e(mb_strtolower($p['nom'] . ' ' . $p['enseigne'] . ' ' . $p['commune'] . ' ' . $p['cp'])) ?>">
                                 <td data-label="Score"><span class="pr-s <?= $scoreClasse($l['score']) ?>"><?= $l['score'] ?></span></td>
                                 <td class="pr-nom">
-                                    <a href="?id=<?= e($p['id']) ?>"><?= e($p['nom']) ?></a><?php if ($l['appeler']): ?> <span class="pr-appeler" title="A cliqué, ou a ouvert au moins 3 fois sur plusieurs jours">☎ à appeler</span><?php endif; ?>
+                                    <a href="?id=<?= e($p['id']) ?>"><?= e($p['nom']) ?></a><?php if ($l['appeler']): ?> <span class="pr-appeler" title="A cliqué, ou a ouvert au moins 3 fois sur plusieurs jours">☎ à appeler</span><?php endif; ?><?php if ($l['relancer']): ?> <span class="pr-relancer" title="Un seul e-mail, envoyé il y a plus de 5 jours, ouvert ou cliqué, sans réponse">↻ à relancer</span><?php endif; ?>
                                     <small><?= e(PROSPECTION_FAMILLES[$l['famille']]) ?><?= $lieu !== '' ? ' · ' . e($lieu) : '' ?><?php if (($p['potentiel'] ?? '') !== ''): ?> · <span class="pr-pot-txt pr-pot-<?= e($p['potentiel']) ?>-txt">potentiel <?= e($p['potentiel']) ?></span><?php endif; ?><?= $p['desabonne'] ? ' · <span class="pr-stop-txt">ne plus contacter</span>' : '' ?></small>
                                 </td>
                                 <td data-label="Étape"><span class="pr-etape pr-etape-<?= e($p['etape']) ?>"><?= e(PROSPECTION_ETAPES[$p['etape']]) ?></span></td>
@@ -137,7 +138,7 @@ $familles = array_filter(PROSPECTION_FAMILLES, fn($k) => $compte(fn($l) => $l['f
                         var n = 0, texte = etat.q.trim().toLowerCase();
                         lignes.forEach(function (tr) {
                             var d = tr.dataset, ok =
-                                (etat.etape === 'tous' || (etat.etape === 'actifs' ? d.actif === '1' : etat.etape === 'afaire' ? d.afaire === '1' : etat.etape === 'appeler' ? d.appeler === '1' : d.etape === etat.etape)) &&
+                                (etat.etape === 'tous' || (etat.etape === 'actifs' ? d.actif === '1' : etat.etape === 'afaire' ? d.afaire === '1' : etat.etape === 'appeler' ? d.appeler === '1' : etat.etape === 'relancer' ? d.relancer === '1' : d.etape === etat.etape)) &&
                                 (!etat.famille || d.famille === etat.famille) && (!etat.signal || d.signal === etat.signal) &&
                                 (!etat.pot || d.pot === etat.pot) && (!texte || d.q.indexOf(texte) !== -1);
                             tr.hidden = !ok; if (ok) n++;

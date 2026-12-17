@@ -142,15 +142,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $p['historique'][] = ['t' => time(), 'x' => 'E-mail envoyé : « ' . $objet . ' »'];
                     if ($p['etape'] === 'todo') $p['etape'] = 'contact';
                     elseif ($p['etape'] === 'contact') $p['etape'] = 'relance';
-                    $p['action'] = date('Y-m-d', strtotime('+7 days'));
-                    return 'E-mail envoyé à ' . $p['email'] . '. Relance prévue dans 7 jours.';
+                    $relance = count($p['envois']) > 1;
+                    $p['action'] = date('Y-m-d', strtotime($relance ? '+14 days' : '+7 days'));
+                    return $relance ? 'Relance envoyée à ' . $p['email'] . '. Point dans 14 jours.' : 'E-mail envoyé à ' . $p['email'] . '. Relance prévue dans 7 jours.';
 
                 case 'envoye_manuel':
                     $p['envois'][] = ['t' => time(), 'id' => substr(bin2hex(random_bytes(4)), 0, 8), 'objet' => champ('objet', 150), 'pixel' => false, 'via' => 'messagerie'];
                     $p['historique'][] = ['t' => time(), 'x' => 'E-mail envoyé depuis ma messagerie'];
                     if ($p['etape'] === 'todo') $p['etape'] = 'contact';
-                    $p['action'] = date('Y-m-d', strtotime('+7 days'));
-                    return 'Envoi noté. Relance prévue dans 7 jours.';
+                    elseif ($p['etape'] === 'contact') $p['etape'] = 'relance';
+                    $p['action'] = date('Y-m-d', strtotime(count($p['envois']) > 1 ? '+14 days' : '+7 days'));
+                    return count($p['envois']) > 1 ? 'Relance notée. Point dans 14 jours.' : 'Envoi noté. Relance prévue dans 7 jours.';
 
                 case 'utiliser_email':
                     $em = filter_var(champ('email', 120), FILTER_VALIDATE_EMAIL);
@@ -438,7 +440,10 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
 <?php else: /* fiche */
     $p = $fiche;
     [$score, $detail] = prospection_score($p);
-    $modele = prospection_modele($p, $tarifs);
+    // Déjà écrit : le formulaire propose la relance (le premier modèle reste accessible)
+    $nbEnvois = count($p['envois']);
+    $modeRelance = $nbEnvois > 0 && !isset($_GET['premier']);
+    $modele = $modeRelance ? prospection_relance($p, $tarifs) : prospection_modele($p, $tarifs);
     $textePerso = prospection_texte($modele['texte'], $p); ?>
             <p><a href="prospection.php" class="btn btn-small btn-secondary">← Liste des prospects</a></p>
             <div class="pr-fiche">
@@ -477,8 +482,17 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                     </div>
 
                     <div class="card">
-                        <h2>Écrire au prospect</h2>
-                        <?php if ($p['site_url'] !== '' && $p['site'] === 'inconnu'): ?><p class="pr-gris-txt">Regardez d'abord son site (<a href="<?= e(preg_match('#^https?://#', $p['site_url']) ? $p['site_url'] : 'https://' . $p['site_url']) ?>" target="_blank" rel="noopener noreferrer">ouvrir ↗</a>) et indiquez son état : le message s'adapte.</p><?php endif; ?>
+                        <h2><?= $modeRelance ? 'Relancer le prospect' : 'Écrire au prospect' ?></h2>
+                        <?php if ($modeRelance): $dernier = end($p['envois']); ?>
+                            <p class="pr-gris-txt pr-relance-info">Dernier envoi le <?= e(date('d/m/Y', $dernier['t'])) ?> (« <?= e($dernier['objet']) ?> »).
+                                <?php if ($nbEnvois >= 2): ?><b>Déjà relancé : sans réponse, mieux vaut s'arrêter là.</b>
+                                <?php elseif ($dernier['t'] > strtotime('-5 days')): ?>Attendez quelques jours de plus avant de relancer (une semaine environ).
+                                <?php else: ?>Relance courte avec le lien du devis en ligne, sous le même objet (« Re: »). Si le premier message est parti de votre messagerie, répondez plutôt à ce message-là avec ce texte : il restera dans la même conversation.<?php endif; ?>
+                                <a href="?id=<?= e($p['id']) ?>&amp;premier=1">Reprendre plutôt le premier modèle</a></p>
+                        <?php elseif ($nbEnvois > 0): ?>
+                            <p class="pr-gris-txt"><a href="?id=<?= e($p['id']) ?>">← Revenir au modèle de relance</a></p>
+                        <?php endif; ?>
+                        <?php if (!$modeRelance && $p['site_url'] !== '' && $p['site'] === 'inconnu'): ?><p class="pr-gris-txt">Regardez d'abord son site (<a href="<?= e(preg_match('#^https?://#', $p['site_url']) ? $p['site_url'] : 'https://' . $p['site_url']) ?>" target="_blank" rel="noopener noreferrer">ouvrir ↗</a>) et indiquez son état : le message s'adapte.</p><?php endif; ?>
                         <form method="post">
                             <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="envoyer"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
                             <div class="form-group"><label for="e-objet">Objet</label><input id="e-objet" name="objet" value="<?= e($modele['objet']) ?>" maxlength="150"></div>
@@ -486,7 +500,7 @@ $sirensConnus = array_filter(array_column($prospects, 'siren'));
                                 <p class="form-hint">Chaque adresse « pertec.fr/… » du message devient un lien personnel (?r=<?= e($p['code']) ?>) : un clic est rattaché à cette fiche avec les pages vues.</p></div>
                             <div class="form-group"><label class="pr-case"><input type="checkbox" name="pixel" value="1" checked> Suivre l'ouverture (image invisible, résultat indicatif)</label></div>
                             <div class="form-actions">
-                                <button class="btn btn-primary"<?= ($p['desabonne'] || !$p['email']) ? ' disabled' : '' ?>>Envoyer à <?= e($p['email'] ?: '(ajoutez un e-mail)') ?></button>
+                                <button class="btn btn-primary"<?= ($p['desabonne'] || !$p['email']) ? ' disabled' : '' ?>><?= $modeRelance ? 'Envoyer la relance à' : 'Envoyer à' ?> <?= e($p['email'] ?: '(ajoutez un e-mail)') ?></button>
                             </div>
                         </form>
                         <details class="pr-details">

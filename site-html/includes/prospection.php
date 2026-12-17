@@ -476,7 +476,9 @@ function prospection_activites(array $p, bool $reactions = false): array {
         $duree = (int) ($c['duree'] ?? 0);
         $a[] = [
             't' => $c['t'], 'type' => !empty($c['demande']) ? 'demande' : 'clic',
-            'texte' => (!empty($c['demande']) ? 'A visité votre site et envoyé une demande' : 'A visité votre site') . ' : ' . ($c['page'] ?? '/'),
+            'texte' => (!empty($c['demande'])
+                ? (array_filter($c['pages'] ?? [], fn($pg) => str_starts_with((string) $pg, '/devis')) ? 'A fait un devis en ligne' : 'A visité votre site et envoyé une demande')
+                : 'A visité votre site') . ' : ' . ($c['page'] ?? '/'),
             'detail' => count($c['pages'] ?? []) . ' page(s) en ' . ($duree >= 60 ? floor($duree / 60) . ' min' : $duree . ' s')
                 . (($c['appareil'] ?? '') !== '' ? ' · ' . $c['appareil'] : ''),
         ];
@@ -501,7 +503,40 @@ function prospection_vues_demo(array $p): array {
  * Lien personnel vers pertec.fr pour un prospect.
  */
 function prospection_lien(array $p, string $chemin): string {
-    return rtrim(SITE_URL, '/') . $chemin . '?r=' . $p['code'];
+    return rtrim(SITE_URL, '/') . $chemin . (str_contains($chemin, '?') ? '&' : '?') . 'r=' . $p['code'];
+}
+
+/**
+ * Prospect à relancer : un seul e-mail envoyé il y a au moins 5 jours, une vraie
+ * réaction (ouverture ou clic), pas de réponse (étape Contacté ou Relance).
+ */
+function prospection_a_relancer(array $p): bool {
+    if (!empty($p['desabonne']) || ($p['email'] ?? '') === '' || !in_array($p['etape'] ?? '', ['contact', 'relance'], true)) return false;
+    $envois = $p['envois'] ?? [];
+    if (count($envois) !== 1 || end($envois)['t'] > strtotime('-5 days')) return false;
+    return !empty($p['clics']) || prospection_ouvertures_reelles($p);
+}
+
+/**
+ * E-mail de relance : court, dans le fil du premier message (« Re: »), avec un
+ * lien vers le devis en ligne, formule de la fiche présélectionnée.
+ */
+function prospection_relance(array $p, array $tarifs): array {
+    $envois = $p['envois'] ?? [];
+    $premier = $envois ? end($envois) : null;
+    $objet = $premier ? preg_replace('/^(re\s*:\s*)+/i', '', $premier['objet']) : 'Votre site';
+    $offre = isset($tarifs['formule']['options'][$p['offre'] ?? '']) ? $p['offre'] : 'vitrine';
+    $pack = prospection_pack_creation($p, $tarifs);
+    $lien = 'pertec.fr/devis?f=' . $offre . ($pack ? '&creation=1' : '');
+    $date = $premier ? ' du ' . date('d/m', $premier['t']) : '';
+
+    $texte = "Bonjour,\n\nJe me permets de revenir vers vous au sujet de mon message{$date}.\n\n"
+        . "Si vous voulez vous faire une idée du budget, sans engagement, vous pouvez obtenir un devis détaillé en 2 minutes ici : {$lien}\n"
+        . "Vous choisissez les options qui vous intéressent et vous recevez le devis en PDF par e-mail."
+        . ($pack ? " Le Pack Création (logo et fiche Google offerts) y est déjà appliqué." : '') . "\n\n"
+        . "Et si ce n'est pas le moment, aucun souci : dites-le-moi simplement et je ne vous relancerai pas.\n\n"
+        . "Bien cordialement,\n\nFabien Perrin\nPertec · développeur web à Évreux\npertec.fr";
+    return ['objet' => 'Re: ' . $objet, 'texte' => $texte];
 }
 
 /** Page de réalisations la plus parlante selon le secteur. */
@@ -591,7 +626,7 @@ function prospection_modele(array $p, array $tarifs): array {
 function prospection_html(string $texte, array $p, ?string $pixel): string {
     $html = htmlspecialchars($texte, ENT_QUOTES, 'UTF-8');
     // Toute adresse pertec.fr du texte devient un lien personnel
-    $html = preg_replace_callback('#(?:https?://)?pertec\.fr(/[^\s<,;)]*)?#', function ($m) use ($p) {
+    $html = preg_replace_callback('#(?:https?://)?pertec\.fr(/[^\s<,;)]*[^\s<,;).:!?])?#', function ($m) use ($p) {
         $chemin = $m[1] ?? '';
         $chemin = preg_replace('/[?&]r=p[a-z0-9]{6}/', '', html_entity_decode($chemin, ENT_QUOTES, 'UTF-8'));
         $url = prospection_lien($p, $chemin === '' ? '/' : $chemin);
@@ -605,7 +640,7 @@ function prospection_html(string $texte, array $p, ?string $pixel): string {
 
 /** Version texte : même contenu, liens pertec.fr personnalisés en clair. */
 function prospection_texte(string $texte, array $p): string {
-    return preg_replace_callback('#(?:https?://)?pertec\.fr(/[^\s,;)]*)?#', function ($m) use ($p) {
+    return preg_replace_callback('#(?:https?://)?pertec\.fr(/[^\s,;)]*[^\s,;).:!?])?#', function ($m) use ($p) {
         $chemin = preg_replace('/[?&]r=p[a-z0-9]{6}/', '', $m[1] ?? '');
         return prospection_lien($p, $chemin === '' ? '/' : $chemin);
     }, $texte);
