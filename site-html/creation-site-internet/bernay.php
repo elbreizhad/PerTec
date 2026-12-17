@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/config/site.php';
-$pageTitle = 'Création site internet Bernay (27) | Dès {{vitrine}} €/mois | Pertec';
+$pageTitle = 'Création site internet Bernay (27) · dès {{vitrine}} €/mois';
 $pageDescription = 'Création de site internet à Bernay pour artisans, commerces et PME. Site clé en main avec SEO local. Devis gratuit sous 24h. Webmaster Eure.';
 $canonicalUrl = '/creation-site-internet/bernay';
 $activeMenu = '';

@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/config/site.php';
-$pageTitle = 'Création site internet Dreux (28) | Dès {{vitrine}} €/mois | Pertec';
+$pageTitle = 'Création site internet Dreux (28) · dès {{vitrine}} €/mois';
 $pageDescription = 'Création de site internet à Dreux pour artisans, commerces et PME. Site clé en main avec référencement local, à 45 min d\'Évreux. Devis gratuit sous 24h.';
 $canonicalUrl = '/creation-site-internet/dreux';
 $activeMenu = '';

@@ -3,7 +3,7 @@ require_once dirname(__DIR__) . '/includes/article.php';
 
 $article = article_debut(
     'site-internet-ia-ou-professionnel',
-    'Faire son site internet avec l\'IA ou passer par un pro ? | Pertec',
+    'Créer son site internet avec l\'IA ou un pro ? | Pertec',
     'Faire son site avec l\'IA <span class="gradient-text">ou passer par un professionnel ?</span>',
     7
 );
@@ -61,7 +61,7 @@ $article = article_debut(
 
         <h2>Comment je m'en sers, moi</h2>
         <p>Je ne vais pas vous faire croire que je code tout à la main en refusant l'IA : je l'utilise pour aller plus vite sur la technique. Le temps gagné, je le mets là où l'IA ne remplace personne : comprendre votre métier, écrire des textes justes, choisir les pages qui vont vous amener des demandes, et m'occuper du site ensuite.</p>
-        <p>C'est aussi ce qui permet d'aller plus loin qu'un site vitrine : un site qui <strong>fait une partie du travail</strong>, comme un devis en ligne qui calcule le prix et envoie un PDF au client. <a href="/devis" data-suivi="Démo devis : article IA">Vous pouvez essayer celui de ce site</a>.</p>
+        <p>C'est aussi ce qui permet d'aller plus loin qu'un site vitrine : un site qui <strong>fait une partie du travail</strong>, comme un devis en ligne qui calcule le prix et envoie un PDF au client. <a href="/devis" data-suivi="Démo devis : article IA">Vous pouvez essayer celui de ce site</a>. Autre usage concret : <a href="/conseils/assistant-ia-site-internet">un assistant IA qui répond à vos visiteurs</a>, quand c'est utile et quand ça ne l'est pas.</p>
 
         <h2>Le bon choix selon votre cas</h2>
         <ul>

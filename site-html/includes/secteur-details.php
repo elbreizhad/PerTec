@@ -436,6 +436,7 @@ $formuleConseillee = $formulesSecteur[$d['formule'][0]];
           <li><?= htmlspecialchars($item) ?></li>
 <?php endforeach; ?>
         </ul>
+        <p style="color: var(--gray-400); margin-top: 0.75rem;">Une fois le site en ligne, les avis font la différence : voici <a href="/conseils/obtenir-avis-google">comment obtenir des avis Google</a> sans forcer.</p>
       </div>
     </div>
 <?php endif; ?>

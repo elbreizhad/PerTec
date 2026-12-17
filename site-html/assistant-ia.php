@@ -15,8 +15,8 @@ $faq = [
     ['Ai-je quelque chose à faire ?', 'Rien de technique. Je prépare ses informations à partir de votre site et d\'un échange avec vous (vos questions les plus fréquentes, ce qu\'il ne doit pas dire), je le teste, puis je le mets en ligne. Ensuite, vous me signalez simplement ce qui change dans votre activité.'],
 ];
 
-$pageTitle = 'Agent IA pour site internet : un assistant qui répond 24 h/24 | Pertec';
-$pageDescription = 'Un assistant IA sur votre site répond à vos visiteurs à toute heure, à partir de vos informations, et les oriente vers votre devis. Option ' . $ia['mensuel'] . ' €/mois, inclus dans le Site Complet. Évreux, Eure et toute la France.';
+$pageTitle = 'Agent IA pour site internet : réponses 24 h/24 | Pertec';
+$pageDescription = 'Un assistant IA qui répond à vos visiteurs 24 h/24 à partir de vos informations et les oriente vers un devis. Option ' . $ia['mensuel'] . ' €/mois, incluse dans le Site Complet.';
 $canonicalUrl = '/assistant-ia';
 $activeMenu = 'assistant-ia';
 $schemaJson = json_encode([

@@ -1,7 +1,7 @@
 <?php
 require_once dirname(__DIR__) . '/config/site.php';
-$pageTitle = 'Création site internet Évreux · Dès {{vitrine}} €/mois | Pertec';
-$pageDescription = 'Création de site internet à Évreux pour artisans, commerces et PME. Site clé en main dès {{vitrine}} €/mois. Devis gratuit sous 24h. Créateur de sites basé à Évreux, rendez-vous sur place.';
+$pageTitle = 'Création site internet Évreux (27) · dès {{vitrine}} €/mois';
+$pageDescription = 'Création de site internet à Évreux pour artisans, commerces et PME : site clé en main dès {{vitrine}} €/mois, devis gratuit sous 24h, rendez-vous sur place.';
 $canonicalUrl = '/creation-site-internet/evreux';
 $activeMenu = '';
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';

@@ -13,7 +13,7 @@ $vitrine = $formules['vitrine']['mensuel'];
 $pro = $formules['pro']['mensuel'];
 $complet = $formules['complet']['mensuel'];
 
-$pageTitle = 'Trouver des clients pour sa société de sécurité privée | Pertec';
+$pageTitle = 'Trouver des clients pour sa société de sécurité | Pertec';
 $pageDescription = $article['description'];
 $canonicalUrl = '/conseils/' . $slug;
 $activeMenu = 'conseils';

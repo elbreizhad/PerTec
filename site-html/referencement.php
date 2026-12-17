@@ -5,7 +5,7 @@ $formules = $tarifs['formule']['options'];
 $seo = $tarifs['options_recurrentes']['options']['seo'];
 
 $pageTitle = 'Référencement naturel à Évreux et Vernon | Pertec';
-$pageDescription = 'Référencement naturel (SEO) et performance dans l\'Eure : site rapide, optimisé pour Google et les recherches locales, fiche Google, suivi. Audit de site existant.';
+$pageDescription = 'Référencement naturel (SEO) dans l\'Eure : site rapide, optimisé pour Google et les recherches locales, fiche Google, suivi. Audit de site existant.';
 $canonicalUrl = '/referencement';
 $activeMenu = 'referencement';
 $schemaJson = json_encode([
@@ -25,7 +25,7 @@ require_once __DIR__ . '/includes/header.php';
   <section class="page-header">
     <div class="container">
       <div class="hero-badge" data-animate><span class="dot"></span>Référencement et performance</div>
-      <h1 data-animate>Être trouvé sur Google, <span class="gradient-text">et charger en un éclair.</span></h1>
+      <h1 data-animate>Référencement naturel : <span class="gradient-text">être trouvé sur Google.</span></h1>
       <p data-animate>Référencement naturel (SEO) à Évreux, Vernon et dans toute l'Eure : un site rapide, construit pour Google et pour les recherches de vos clients, puis suivi dans le temps. Inclus dans chaque site, et possible sur un site existant.</p>
       <div class="hero-buttons" style="justify-content: center; margin-top: 2rem;" data-animate>
         <a href="/contact?projet=refonte" class="btn btn-primary">Faire analyser mon site</a>

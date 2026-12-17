@@ -60,7 +60,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
             </ul>
           </div>
           <div class="zone-map">
-            <img src="<?= asset('/images/secteurs/pompes-funebres.svg') ?>" alt="Illustration site pompes funèbres" style="max-width: 280px; height: auto;">
+            <img src="<?= asset('/images/secteurs/pompes-funebres.svg') ?>" width="400" height="300" alt="Illustration site pompes funèbres" style="max-width: 280px; width: 100%; height: auto;">
           </div>
         </div>
       </div>

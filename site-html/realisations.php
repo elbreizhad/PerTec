@@ -1,8 +1,17 @@
 <?php
 $pageTitle = 'Réalisations : sites internet en ligne | Pertec';
-$pageDescription = 'Sites internet réalisés et en ligne : sociétés de sécurité privée, centre de formation, artiste, application web sportive. Voyez le travail avant de demander un devis.';
+$pageDescription = 'Sites internet réalisés et en ligne : sociétés de sécurité privée, centre de formation, artiste, application web sportive. Voyez le travail avant le devis.';
 $canonicalUrl = '/realisations';
 $activeMenu = 'realisations';
+require_once __DIR__ . '/config/site.php';
+$schemaJson = schema_collection('Réalisations : sites internet en ligne', '/realisations', [
+    ['CFSSIS', 'https://cfssis.fr'],
+    ['Il Manque 1', 'https://ilmanque1.fr'],
+    ['Solution Sécurité', 'https://solution-securite.fr'],
+    ['STS Sécurité', 'https://sts-securite.fr'],
+    ['Vigiprestance', 'https://vigiprestance-securite.fr'],
+    ['Manou Bolomik', 'https://www.manoubolomik.com'],
+]);
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -14,7 +23,7 @@ require_once __DIR__ . '/includes/header.php';
         <span class="dot"></span>
         Portfolio
       </div>
-      <h1 data-animate>Mes <span class="gradient-text">réalisations</span></h1>
+      <h1 data-animate>Réalisations : <span class="gradient-text">sites internet en ligne</span></h1>
       <p data-animate>Découvrez quelques exemples de sites internet créés pour des entrepreneurs de Normandie et de l'Eure.</p>
       <p data-animate style="font-size: 1rem;">Sécurité privée : <a href="/conseils/site-internet-entreprise-securite-privee" style="color: var(--primary-light);">ce que j'ai appris en créant ces sites</a></p>
     </div>

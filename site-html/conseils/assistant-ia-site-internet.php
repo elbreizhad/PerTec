@@ -3,7 +3,7 @@ require_once dirname(__DIR__) . '/includes/article.php';
 
 $article = article_debut(
     'assistant-ia-site-internet',
-    'Assistant IA (chatbot) sur son site : utile pour une TPE ? | Pertec',
+    'Assistant IA sur son site : utile pour une TPE ? | Pertec',
     'Un assistant IA sur son site internet : <span class="gradient-text">utile pour trouver des clients ?</span>',
     7
 );

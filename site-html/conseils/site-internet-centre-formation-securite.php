@@ -10,7 +10,7 @@ $complet = $formules['complet']['mensuel'];
 
 $article = article_debut(
     'site-internet-centre-formation-securite',
-    'Site d\'un centre de formation SSIAP : Qualiopi, sessions, CPF | Pertec',
+    'Site d\'un centre de formation SSIAP : Qualiopi, CPF | Pertec',
     'Site d\'un centre de formation <span class="gradient-text">SSIAP ou APS</span> : Qualiopi, sessions, inscriptions',
     7
 );

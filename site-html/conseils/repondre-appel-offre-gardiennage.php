@@ -3,7 +3,7 @@ require_once dirname(__DIR__) . '/includes/article.php';
 
 $article = article_debut(
     'repondre-appel-offre-gardiennage',
-    'Répondre à un appel d\'offre de gardiennage : méthode | Pertec',
+    'Répondre à un appel d\'offre de gardiennage | Pertec',
     'Répondre à un appel d\'offres <span class="gradient-text">de gardiennage</span> : la méthode',
     8
 );

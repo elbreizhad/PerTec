@@ -27,7 +27,7 @@ require_once __DIR__ . '/includes/header.php';
         <span class="dot"></span>
         À propos
       </div>
-      <h1 data-animate>Votre partenaire web <span class="gradient-text">en Normandie</span></h1>
+      <h1 data-animate>Fabien Perrin, <span class="gradient-text">créateur de sites internet à Évreux</span></h1>
       <p data-animate>Créateur de sites internet passionné, basé à Évreux, au service des entrepreneurs de l'Eure.</p>
     </div>
   </section>

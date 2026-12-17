@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/config/site.php';
-$pageTitle = 'Création site internet Les Andelys (27) | Pertec';
+$pageTitle = 'Création site internet Les Andelys (27) · dès {{vitrine}} €/mois';
 $pageDescription = 'Création de site internet aux Andelys, cité du Château Gaillard. Site clé en main pour artisans, commerces et restaurants. Devis gratuit 24h.';
 $canonicalUrl = '/creation-site-internet/les-andelys';
 $activeMenu = '';

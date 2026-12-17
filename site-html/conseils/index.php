@@ -3,9 +3,12 @@ require_once dirname(__DIR__) . '/includes/conseils.php';
 $articles = conseils_publies();
 
 $pageTitle = 'Conseils site internet pour artisans et commerces | Pertec';
-$pageDescription = 'Prix, visibilité sur Google, avis clients, obligations légales : des conseils clairs pour les artisans, commerçants et indépendants qui veulent un site internet.';
+$pageDescription = 'Prix, visibilité sur Google, avis clients, obligations légales : des conseils clairs pour les artisans, commerçants et indépendants qui veulent un site.';
 $canonicalUrl = '/conseils/';
 $activeMenu = 'conseils';
+require_once dirname(__DIR__) . '/config/site.php';
+$schemaJson = schema_collection('Conseils pour créer votre site internet', '/conseils/',
+    array_map(fn($slug, $a) => [$a['titre'], '/conseils/' . $slug], array_keys($articles), $articles));
 
 
 require_once dirname(__DIR__) . '/includes/header.php';
@@ -17,7 +20,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <span class="dot"></span>
         Conseils
       </div>
-      <h1 data-animate>Conseils pour <span class="gradient-text">votre site internet</span></h1>
+      <h1 data-animate>Conseils pour créer <span class="gradient-text">votre site internet</span></h1>
       <p data-animate>Des réponses claires aux questions qu'on se pose avant de se lancer : prix, visibilité sur Google, avis clients, obligations.</p>
     </div>
   </section>

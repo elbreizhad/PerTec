@@ -4,8 +4,6 @@ $pageDescription = 'Sites internet sur mesure pour artisans, commerces, restaura
 $canonicalUrl = '/secteurs/';
 $activeMenu = 'secteurs';
 
-require_once dirname(__DIR__) . '/includes/header.php';
-
 $secteurs = [
     ['slug' => 'securite-privee', 'icone' => '🛡️', 'label' => 'Sécurité privée', 'desc' => 'Gardiennage, surveillance, centres de formation : ma spécialité, partout en France'],
     ['slug' => 'societe-gardiennage', 'icone' => '🏢', 'label' => 'Sociétés de gardiennage', 'desc' => 'Surveillance, rondes, chantiers : 3 sites réalisés'],
@@ -28,6 +26,12 @@ $secteurs = [
     ['slug' => 'artiste', 'icone' => '🎤', 'label' => 'Artistes', 'desc' => 'Portfolio, galerie, agenda'],
     ['slug' => 'assistante-maternelle', 'icone' => '🧸', 'label' => 'Assistantes maternelles', 'desc' => 'Présentation, places disponibles, contact'],
 ];
+require_once dirname(__DIR__) . '/config/site.php';
+$schemaJson = schema_collection('Création de site internet par secteur d\'activité', '/secteurs/',
+    array_map(fn($s) => [$s['label'], '/secteurs/' . $s['slug']], $secteurs));
+
+require_once dirname(__DIR__) . '/includes/header.php';
+
 ?>
 
   <section class="page-header">
@@ -36,7 +40,7 @@ $secteurs = [
         <span class="dot"></span>
         Secteurs
       </div>
-      <h1 data-animate>Sites internet par <span class="gradient-text">secteur d'activité</span></h1>
+      <h1 data-animate>Création de site internet <span class="gradient-text">par secteur d'activité</span></h1>
       <p data-animate>Chaque métier a ses besoins spécifiques. Découvrez nos solutions adaptées à votre activité.</p>
     </div>
   </section>

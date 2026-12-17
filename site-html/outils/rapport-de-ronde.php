@@ -2,7 +2,7 @@
 require_once dirname(__DIR__) . '/config/site.php';
 require_once dirname(__DIR__) . '/includes/conseils.php';
 $pageTitle = 'Modèle rapport de ronde gratuit (agent de sécurité) | Pertec';
-$pageDescription = 'Modèle de rapport de ronde à remplir en ligne, même sur téléphone, puis télécharger en PDF : points de contrôle, heures, anomalies, photos. Gratuit, sans inscription.';
+$pageDescription = 'Rapport de ronde à remplir en ligne, même sur téléphone, puis à télécharger en PDF : points de contrôle, heures, anomalies, photos. Gratuit, sans inscription.';
 $canonicalUrl = '/outils/rapport-de-ronde';
 $activeMenu = 'outils';
 $ogData = ['title' => 'Modèle de rapport de ronde gratuit', 'description' => 'Rapport de ronde d\'agent de sécurité à remplir en ligne puis télécharger en PDF.'];

@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/config/site.php';
-$pageTitle = 'Création site internet Vernon (27) | Dès {{vitrine}} €/mois | Pertec';
+$pageTitle = 'Création site internet Vernon (27) · dès {{vitrine}} €/mois';
 $pageDescription = 'Création de site internet à Vernon et Giverny : vitrine, e-commerce, catalogue ou institutionnel, référencement local inclus. Dès {{vitrine}} €/mois, devis en 24 h.';
 $canonicalUrl = '/creation-site-internet/vernon';
 $activeMenu = '';

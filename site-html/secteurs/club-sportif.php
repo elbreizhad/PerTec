@@ -57,7 +57,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
             </ul>
           </div>
           <div class="zone-map">
-            <img src="<?= asset('/images/secteurs/club-sportif.svg') ?>" alt="Illustration site club sportif" style="max-width: 280px; height: auto;">
+            <img src="<?= asset('/images/secteurs/club-sportif.svg') ?>" width="400" height="300" alt="Illustration site club sportif" style="max-width: 280px; width: 100%; height: auto;">
           </div>
         </div>
       </div>

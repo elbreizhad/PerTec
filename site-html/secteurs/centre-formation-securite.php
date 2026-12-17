@@ -1,6 +1,6 @@
 <?php
-$pageTitle = 'Site internet pour centre de formation SSIAP et sécurité | Pertec';
-$pageDescription = 'Création de site pour centre de formation SSIAP, APS et SST : une page par formation, sessions à jour, financement CPF, infos Qualiopi, inscriptions. Dès {{vitrine}} €/mois.';
+$pageTitle = 'Site internet centre de formation SSIAP et sécurité | Pertec';
+$pageDescription = 'Site pour centre de formation SSIAP, APS et SST : une page par formation, sessions à jour, financement CPF, infos Qualiopi, inscriptions. Dès {{vitrine}} €/mois.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];

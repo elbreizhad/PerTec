@@ -20,8 +20,8 @@ $total3ans = fn(int $mensuel) => number_format($mensuel * 36, 0, ',', ' ');
 // Titre et description pour Google : reprennent les deux formulations réellement cherchées
 // (« prix site internet artisan » et « combien coûte un site internet artisan ») et donnent
 // les ordres de grandeur de « La réponse courte » pour que l'extrait réponde déjà à la question.
-$pageTitle = 'Prix d\'un site internet artisan en 2026 : combien ça coûte ? | Pertec';
-$pageDescription = 'Combien coûte un site internet pour un artisan ? En général 50 à 150 €/mois tout compris, ou 2 500 à 8 000 € en agence. Comparatif, prix par métier, pièges à éviter.';
+$pageTitle = 'Prix d\'un site internet artisan en 2026 | Pertec';
+$pageDescription = 'Combien coûte un site internet pour un artisan ? En général 50 à 150 €/mois tout compris, ou 2 500 à 8 000 € en agence. Prix par métier, pièges à éviter.';
 $canonicalUrl = '/conseils/' . $slug;
 $activeMenu = 'conseils';
 $ogData = ['type' => 'article', 'title' => $article['titre']];
@@ -89,7 +89,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         </figure>
 
         <h3>Le créateur de site : pas cher, mais pas gratuit</h3>
-        <p>Les outils comme Wix ou Jimdo sont faciles à prendre en main et conviennent si vous aimez faire les choses vous-même. Le coût caché, c'est votre temps : rédiger les textes, choisir les photos, régler le référencement et tout mettre à jour prend souvent plusieurs dizaines d'heures, le soir après les chantiers. Et un site fait rapidement ressort rarement bien sur Google face à des concurrents mieux préparés.</p>
+        <p>Les outils comme Wix ou Jimdo sont faciles à prendre en main et conviennent si vous aimez faire les choses vous-même. Le coût caché, c'est votre temps : rédiger les textes, choisir les photos, régler le référencement et tout mettre à jour prend souvent plusieurs dizaines d'heures, le soir après les chantiers. Et un site fait rapidement ressort rarement bien sur Google face à des concurrents mieux préparés. Même question avec les sites générés par l'IA : <a href="/conseils/site-internet-ia-ou-professionnel">faire son site avec l'IA ou passer par un pro ?</a></p>
 
         <h3>L'abonnement avec engagement : comparer les conditions</h3>
         <p>De plus en plus d'indépendants (dont Pertec) proposent un site sans frais de création, contre un abonnement mensuel avec engagement. L'avantage : un investissement initial nul et un coût prévisible. Mais attention aux conditions ! Certains démarcheurs proposent des engagements de 3 ou 4 ans avec résiliation coûteuse, et vous ne récupérez jamais le site. Avant de signer, posez trois questions : quelle est la durée d'engagement, à qui appartient le nom de domaine, et que récupérez-vous si vous arrêtez ? Chez Pertec, l'engagement est de 24 mois et le site vous est transféré à la fin si vous le souhaitez.</p>

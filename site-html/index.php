@@ -7,7 +7,7 @@ $extraHead = '  <link rel="preload" as="image" href="/images/portfolio/solution-
 $tarifs = require __DIR__ . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
 $pageTitle = 'Création site internet à Évreux et dans l\'Eure | Pertec';
-$pageDescription = 'Création de sites internet à Évreux, dans l\'Eure et partout en France : site clé en main dès {{vitrine}} €/mois, hébergement et référencement inclus. Spécialité : sécurité privée.';
+$pageDescription = 'Création de sites internet à Évreux, dans l\'Eure et en France : clé en main dès {{vitrine}} €/mois, hébergement et référencement inclus. Spécialité : sécurité privée.';
 $canonicalUrl = '/';
 $activeMenu = '';
 $ogData = [
@@ -183,7 +183,7 @@ foreach ([false, true] as $copie):
         <div class="v2-tile tint w3" data-animate><span class="v2-kicker">Référencement local</span><h3>Trouvé dans votre ville</h3><p>Une page par service et par ville, fiche Google reliée, méthode pour obtenir des avis. Un site clair et précis a aussi plus de chances d'être repris par les assistants IA.</p></div>
         <div class="v2-tile w3" data-animate><span class="v2-kicker">Performance</span><h3>Rapide et lisible</h3><p>Code sur mesure, images légères, titres page par page, données structurées : un site que Google comprend et qui s'affiche vite sur téléphone.</p></div>
         <div class="v2-tile dark w3" data-animate><span class="v2-kicker">Devis en ligne</span><h3>Le devis part tout seul</h3><p>Votre client compose sa demande, voit le prix et reçoit aussitôt un devis en PDF. Vous êtes prévenu et vous le retrouvez dans votre espace.</p><p><a href="/devis" data-suivi="Démo devis : accueil" class="v2-tile-lien">Essayez le mien →</a></p></div>
-        <div class="v2-tile w3" data-animate><span class="v2-kicker">Rendez-vous et demandes</span><h3>Moins de temps au téléphone</h3><p>Le client réserve un créneau libre, ou remplit un formulaire qui pose les bonnes questions : vous rappelez avec tout en main. Réservation comprise dans le <?= htmlspecialchars($formules['complet']['label']) ?>.</p></div>
+        <div class="v2-tile w3" data-animate><span class="v2-kicker">Rendez-vous et demandes</span><h3>Moins de temps au téléphone</h3><p>Le client réserve un créneau libre, ou remplit un formulaire qui pose les bonnes questions : vous rappelez avec tout en main. Réservation et <a href="/assistant-ia">assistant IA 24 h/24</a> compris dans le <?= htmlspecialchars($formules['complet']['label']) ?>.</p></div>
       </div>
       <p class="v2-note" data-animate><a href="/referencement" style="text-decoration: underline;">Tout sur le référencement</a> · <a href="/sur-mesure" style="text-decoration: underline;">Outils métier sur mesure</a> · votre site existe déjà ? <a href="/contact?projet=refonte" style="text-decoration: underline;">faites-le analyser</a></p>
     </div>

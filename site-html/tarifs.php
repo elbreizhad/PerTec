@@ -12,7 +12,7 @@ $niveaux = $maintenance['niveaux'];
 $acompte = $tarifs['achat']['acompte'];
 $euros = fn(int $n) => number_format($n, 0, ',', ' ');
 
-$pageTitle = 'Tarifs création site internet | Dès ' . $formules['vitrine']['mensuel'] . ' €/mois ou à l\'achat | Pertec';
+$pageTitle = 'Tarifs création site internet : dès ' . $formules['vitrine']['mensuel'] . ' €/mois | Pertec';
 $pageDescription = 'Site internet en location dès ' . $formules['vitrine']['mensuel'] . ' €/mois ou à l\'achat dès ' . $euros($formules['vitrine']['achat']) . ' €. Site vitrine, pro, complet ou e-commerce. Hébergement, maintenance et modifications compris.';
 $canonicalUrl = '/tarifs';
 $activeMenu = 'tarifs';
@@ -226,7 +226,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="faq-toggle">+</span>
           </button>
           <div class="faq-answer">
-            <p>La location ne demande aucune avance et comprend les modifications illimitées : <?= $formules['vitrine']['mensuel'] ?> €/mois au lieu de <?= $euros($formules['vitrine']['achat']) ?> € d'un coup pour un Site Vitrine. L'achat demande un investissement au départ mais revient moins cher si vous gardez votre site plusieurs années. Je vous chiffre les deux dans le devis.</p>
+            <p>La location ne demande aucune avance et comprend les modifications illimitées : <?= $formules['vitrine']['mensuel'] ?> €/mois au lieu de <?= $euros($formules['vitrine']['achat']) ?> € d'un coup pour un Site Vitrine. L'achat demande un investissement au départ mais revient moins cher si vous gardez votre site plusieurs années. Je vous chiffre les deux dans le devis. Pour comparer à tête reposée : <a href="/conseils/location-site-internet">location de site internet, bien choisir sa formule</a>.</p>
           </div>
         </div>
 

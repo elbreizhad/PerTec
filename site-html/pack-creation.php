@@ -16,8 +16,8 @@ $mois = $pack['age_max_mois'];
 $vitrine = $formules['vitrine']['mensuel'];
 $engagement = $tarifs['formule']['engagement'];
 
-$pageTitle = 'Site internet pour création d\'entreprise : Pack Création | Pertec';
-$pageDescription = 'Vous venez de créer votre entreprise ? Site clé en main dès ' . $vitrine . ' €/mois, logo et fiche Google offerts (' . $valeur . ' € de valeur), rien à avancer. Évreux, Eure et partout en France.';
+$pageTitle = 'Site internet pour création d\'entreprise | Pertec';
+$pageDescription = 'Vous venez de créer votre entreprise ? Site clé en main dès ' . $vitrine . ' €/mois, logo et fiche Google offerts (' . $valeur . ' € de valeur), rien à avancer. Partout en France.';
 $canonicalUrl = '/pack-creation';
 $activeMenu = 'tarifs';
 
@@ -73,7 +73,7 @@ require_once __DIR__ . '/includes/header.php';
 <?php foreach ($offerts as $o): ?>
         <div class="v2-tile tint w3" data-animate><span class="v2-kicker">Offert · <?= $o['prix'] ?> € de valeur</span><h3><?= htmlspecialchars($o['label']) ?></h3><p><?= htmlspecialchars($o['description']) ?></p></div>
 <?php endforeach; ?>
-        <div class="v2-tile w3" data-animate><span class="v2-kicker">Au démarrage</span><h3>0 € à avancer en location</h3><p>L'abonnement démarre à la mise en ligne : rien à payer avant. Votre trésorerie reste pour votre activité.</p></div>
+        <div class="v2-tile w3" data-animate><span class="v2-kicker">Au démarrage</span><h3>0 € à avancer en location</h3><p>L'abonnement démarre à la mise en ligne : rien à payer avant. Votre trésorerie reste pour votre activité. <a href="/conseils/location-site-internet">Location ou achat ?</a></p></div>
       </div>
     </div>
   </section>
@@ -86,7 +86,7 @@ require_once __DIR__ . '/includes/header.php';
       <div class="v2-steps">
         <div class="v2-step" data-animate><h3>Être trouvé tout de suite</h3><p>Google met du temps à connaître une nouvelle entreprise : plus le site et la fiche arrivent tôt, plus vite vous apparaissez.</p></div>
         <div class="v2-step" data-animate><h3>Faire sérieux</h3><p>Un logo et un site cohérents rassurent les premiers clients, qui ne vous connaissent pas encore.</p></div>
-        <div class="v2-step" data-animate><h3>Collecter les premiers avis</h3><p>Avec une fiche Google prête, chaque client satisfait peut laisser un avis dès le premier chantier.</p></div>
+        <div class="v2-step" data-animate><h3>Collecter les premiers avis</h3><p>Avec une fiche Google prête, chaque client satisfait peut laisser un avis dès le premier chantier. <a href="/conseils/obtenir-avis-google">Comment les demander</a>.</p></div>
         <div class="v2-step" data-animate><h3>Rester sur votre métier</h3><p>Je m'occupe du site et de ses évolutions. Vous gardez votre temps pour lancer votre activité.</p></div>
       </div>
     </div>

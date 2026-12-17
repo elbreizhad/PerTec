@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/config/site.php';
-$pageTitle = 'Création site internet Chartres (28) | Dès {{vitrine}} €/mois | Pertec';
+$pageTitle = 'Création site internet Chartres (28) · dès {{vitrine}} €/mois';
 $pageDescription = 'Création de site internet à Chartres pour artisans, commerces, PME et indépendants. Site clé en main, référencement local, abonnement mensuel. Devis gratuit.';
 $canonicalUrl = '/creation-site-internet/chartres';
 $activeMenu = '';

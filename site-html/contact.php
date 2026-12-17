@@ -22,6 +22,14 @@ $pageTitle = 'Contact : création de sites internet à Évreux | Pertec';
 $pageDescription = 'Contactez-moi pour votre projet de création de site internet à Évreux et en Normandie. Devis gratuit sous 24h, sans engagement.';
 $canonicalUrl = '/contact';
 $activeMenu = 'contact';
+$schemaJson = json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'ContactPage',
+    'name' => 'Contact Pertec',
+    'url' => 'https://pertec.fr/contact',
+    'inLanguage' => 'fr-FR',
+    'about' => ['@id' => 'https://pertec.fr/#entreprise'],
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
 $extraHead = $turnstileSiteKey ? '  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' . "\n" : '';
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -33,7 +41,7 @@ require_once __DIR__ . '/includes/header.php';
         <span class="dot"></span>
         Contact
       </div>
-      <h1 data-animate>Parlons de <span class="gradient-text">votre projet</span></h1>
+      <h1 data-animate>Contact : parlons de <span class="gradient-text">votre site internet</span></h1>
       <p data-animate>Une question ? Un projet en tête ? Je vous réponds sous 24h maximum.</p>
     </div>
   </section>

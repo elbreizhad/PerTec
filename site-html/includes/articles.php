@@ -12,7 +12,7 @@
 return [
     'assistant-ia-site-internet' => [
         'titre' => 'Un assistant IA sur son site internet : utile pour trouver des clients ?',
-        'description' => 'Chatbot ou agent IA sur le site d\'une TPE : ce qu\'il fait, quand il amène vraiment des demandes de devis, quand il ne sert à rien, les règles à respecter et comment mesurer.',
+        'description' => 'Chatbot ou agent IA sur le site d\'une TPE : ce qu\'il fait, quand il amène des demandes de devis, quand il ne sert à rien, les règles et comment mesurer.',
         'resume' => 'Un assistant qui répond à vos visiteurs le soir et le week-end : dans quels cas il transforme des visiteurs en demandes de devis, dans quels cas il est inutile, et les règles pour qu\'il ne fasse pas fuir vos clients.',
         'categorie' => 'Visibilité',
         'date' => '2026-12-17',
@@ -28,7 +28,7 @@ return [
     ],
     'site-internet-ia-ou-professionnel' => [
         'titre' => 'Faire son site internet avec l\'IA ou passer par un professionnel ?',
-        'description' => 'Site créé avec l\'IA ou par un professionnel : ce que l\'IA fait bien, où elle coince (référencement local, mises à jour, sécurité), comparatif et bon choix selon votre cas.',
+        'description' => 'Site créé avec l\'IA ou par un professionnel : ce que l\'IA fait bien, où elle coince (référencement local, mises à jour, sécurité) et comment choisir.',
         'resume' => 'Wix, Hostinger, ChatGPT : un site en quelques minutes. Quand ça suffit vraiment, quand ça coince, et comment choisir sans se tromper.',
         'categorie' => 'Choisir son site',
         'date' => '2026-12-17',
@@ -150,7 +150,7 @@ return [
     ],
     'faire-connaitre-entreprise-securite-privee' => [
         'titre' => 'Trouver des clients et développer son entreprise de sécurité privée',
-        'description' => 'Comment trouver des clients et développer une société de sécurité privée : site internet, référencement local, fiche Google, réseau, appels d\'offres. Plan sur 3 mois.',
+        'description' => 'Comment trouver des clients et développer une société de sécurité privée : site internet, référencement local, fiche Google, appels d\'offres. Plan sur 3 mois.',
         'resume' => 'Site internet, référencement local, fiche Google, réseau, appels d\'offres : les leviers pour trouver de nouveaux clients quand on dirige une entreprise de sécurité.',
         'categorie' => 'Sécurité privée',
         'date' => '2026-10-06',

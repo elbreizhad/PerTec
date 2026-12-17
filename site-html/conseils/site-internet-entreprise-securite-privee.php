@@ -20,7 +20,7 @@ $realisations = [
     ['nom' => 'CFSSIS', 'url' => 'https://cfssis.fr', 'image' => 'cfssis.webp', 'type' => 'Centre de formation sécurité incendie et sûreté', 'texte' => 'Site multi-pages pour présenter les formations et recevoir les demandes d\'inscription.'],
 ];
 
-$pageTitle = 'Site d\'entreprise de sécurité : la checklist du contenu | Pertec';
+$pageTitle = 'Site d\'entreprise de sécurité : la checklist | Pertec';
 $pageDescription = $article['description'];
 $canonicalUrl = '/conseils/' . $slug;
 $activeMenu = 'conseils';

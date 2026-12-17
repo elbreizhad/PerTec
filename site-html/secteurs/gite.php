@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Site internet gîte et chambre d\'hôtes, Giverny | Pertec';
-$pageDescription = 'Site internet pour gîte, chambre d\'hôtes ou location saisonnière à Giverny, dans l\'Eure et en Normandie. Photos, tarifs, réservation en ligne. À partir de {{vitrine}} €/mois.';
+$pageDescription = 'Site internet pour gîte, chambre d\'hôtes ou location saisonnière à Giverny et en Normandie : photos, tarifs, réservation en ligne. Dès {{vitrine}} €/mois.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
@@ -57,7 +57,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
             </ul>
           </div>
           <div class="zone-map">
-            <img src="<?= asset('/images/secteurs/gite.svg') ?>" alt="Illustration site gîte chambre d'hôtes" style="max-width: 280px; height: auto;">
+            <img src="<?= asset('/images/secteurs/gite.svg') ?>" width="400" height="300" alt="Illustration site gîte chambre d'hôtes" style="max-width: 280px; width: 100%; height: auto;">
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Site internet clé en main : ce qui est inclus | Pertec';
-$pageDescription = 'Création de sites internet clé en main à Évreux et en Normandie. Sites vitrines, sur-mesure. Domaine, hébergement, design et maintenance inclus, textes rédigés dès le Site Pro.';
+$pageDescription = 'Création de sites internet clé en main : domaine, hébergement, design et maintenance inclus, textes rédigés dès le Site Pro. Basé à Évreux, partout en France.';
 $canonicalUrl = '/services';
 $activeMenu = 'services';
 $formules = (require __DIR__ . '/config/tarifs.php')['formule']['options'];
@@ -15,7 +15,7 @@ require_once __DIR__ . '/includes/header.php';
         <span class="dot"></span>
         Services
       </div>
-      <h1 data-animate>Un site clé en main, <span class="gradient-text">de A à Z</span></h1>
+      <h1 data-animate>Création de site internet <span class="gradient-text">clé en main, de A à Z</span></h1>
       <p data-animate>De la conception à la mise en ligne, je m'occupe de tout. Vous n'avez qu'à vous concentrer sur votre activité.</p>
     </div>
   </section>
@@ -181,7 +181,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="feature-card glass" data-animate>
           <div class="feature-icon">📅</div>
           <h3>Site avec réservation</h3>
-          <p>Permettez à vos clients de réserver en ligne. Parfait pour restaurants, salons et prestataires de services.</p>
+          <p>Permettez à vos clients de réserver en ligne. Parfait pour restaurants, salons et prestataires de services. L'<a href="/assistant-ia" style="color: var(--primary-light);">assistant IA</a> est aussi inclus (<a href="/conseils/assistant-ia-site-internet" style="color: var(--primary-light);">utile pour vous ?</a>).</p>
           <p style="color: var(--primary); font-weight: 600; margin-top: 1rem;">À partir de <?= $formules['complet']['mensuel'] ?> €/mois</p>
         </div>
 
@@ -385,7 +385,7 @@ require_once __DIR__ . '/includes/header.php';
             <span>+</span>
           </button>
           <div class="faq-answer">
-            <p>En location, tout est compris tant que l'abonnement court : hébergement, mises à jour de sécurité, sauvegardes, modifications et support. À l'achat, une maintenance prend le relais (dès {{maintenance}} €/mois, {{maintenance_min}} mois minimum, puis sans engagement). Le détail est sur la page <a href="/tarifs">Tarifs</a>.</p>
+            <p>En location, tout est compris tant que l'abonnement court : hébergement, mises à jour de sécurité, sauvegardes, modifications et support. À l'achat, une maintenance prend le relais (dès {{maintenance}} €/mois, {{maintenance_min}} mois minimum, puis sans engagement). Le détail est sur la page <a href="/tarifs">Tarifs</a>, et les questions à se poser avant de louer un site dans <a href="/conseils/location-site-internet">ce guide sur la location de site internet</a>.</p>
           </div>
         </div>
 

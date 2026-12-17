@@ -1,6 +1,6 @@
 <?php
-$pageTitle = 'Site internet pour société de gardiennage et surveillance | Pertec';
-$pageDescription = 'Création de site web pour société de gardiennage, surveillance et agence de sécurité : une page par prestation, zone, devis, mentions CNAPS. 3 sites réalisés, dès {{vitrine}} €/mois.';
+$pageTitle = 'Site internet pour société de gardiennage | Pertec';
+$pageDescription = 'Site web pour société de gardiennage, de surveillance ou de sécurité : une page par prestation, zone, devis, mentions CNAPS. 3 sites réalisés, dès {{vitrine}} €/mois.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];

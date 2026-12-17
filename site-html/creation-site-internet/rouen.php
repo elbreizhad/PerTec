@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/config/site.php';
-$pageTitle = 'Création site internet Rouen (76) | Dès {{vitrine}} €/mois | Pertec';
+$pageTitle = 'Création site internet Rouen (76) · dès {{vitrine}} €/mois';
 $pageDescription = 'Création de site professionnel à Rouen pour artisans et PME : site vitrine, e-commerce, référencement local. Dès {{vitrine}} €/mois, devis gratuit en 24h.';
 $canonicalUrl = '/creation-site-internet/rouen';
 $activeMenu = '';

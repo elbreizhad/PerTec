@@ -65,10 +65,34 @@ $pages = [
 header('Content-Type: application/xml; charset=utf-8');
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-foreach ($pages as [$chemin, $frequence, $priorite]) {
-    echo "  <url>\n    <loc>https://pertec.fr$chemin</loc>\n    <changefreq>$frequence</changefreq>\n    <priority>$priorite</priority>\n  </url>\n";
+/**
+ * Date de dernière modification d'une page fixe : celle de son fichier, ou du gabarit
+ * qui porte son contenu (pages secteurs et villes) s'il est plus récent.
+ */
+function sitemap_lastmod(string $chemin): ?string {
+    $fichier = __DIR__ . ($chemin === '/' ? '/index.php' : (substr($chemin, -1) === '/' ? $chemin . 'index.php' : $chemin . '.php'));
+    if (!is_file($fichier)) {
+        return null;
+    }
+    $dates = [filemtime($fichier)];
+    if (strpos($chemin, '/secteurs/') === 0 && $chemin !== '/secteurs/') {
+        $dates[] = filemtime(__DIR__ . '/includes/secteur-details.php');
+    }
+    if (strpos($chemin, '/creation-site-internet/') === 0) {
+        $dates[] = filemtime(__DIR__ . '/includes/ville-details.php');
+    }
+    return date('Y-m-d', max($dates));
 }
-foreach (conseils_publies() as $slug => $article) {
+
+$articles = conseils_publies();
+foreach ($pages as [$chemin, $frequence, $priorite]) {
+    $maj = $chemin === '/conseils/' && $articles
+        ? max(array_map(fn($a) => $a['modifie'] ?? $a['date'], $articles))
+        : sitemap_lastmod($chemin);
+    $lastmod = $maj ? "\n    <lastmod>$maj</lastmod>" : '';
+    echo "  <url>\n    <loc>https://pertec.fr$chemin</loc>$lastmod\n    <changefreq>$frequence</changefreq>\n    <priority>$priorite</priority>\n  </url>\n";
+}
+foreach ($articles as $slug => $article) {
     $maj = $article['modifie'] ?? $article['date'];
     echo "  <url>\n    <loc>https://pertec.fr/conseils/$slug</loc>\n    <lastmod>$maj</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n";
 }

@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Site internet VTC et taxi avec réservation en ligne | Pertec';
-$pageDescription = 'Création de site internet pour chauffeur VTC ou taxi : réservation en ligne, transferts gares et aéroports, tarifs. Clients directs, sans commission. Devis gratuit.';
+$pageDescription = 'Site internet pour chauffeur VTC ou taxi : réservation en ligne, transferts gares et aéroports, tarifs. Clients directs, sans commission. Devis gratuit.';
 $canonicalUrl = '/secteurs/vtc-taxi';
 $activeMenu = 'secteurs';
 

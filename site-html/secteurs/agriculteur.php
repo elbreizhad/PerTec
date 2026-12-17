@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Site internet agriculteur et vente directe | Pertec';
-$pageDescription = 'Site internet pour agriculteur, producteur local ou exploitation agricole. Vente directe, horaires, produits de saison. À partir de {{vitrine}} €/mois. Devis gratuit 24h.';
+$pageDescription = 'Site internet pour agriculteur, producteur local ou exploitation agricole : vente directe, horaires, produits de saison. Dès {{vitrine}} €/mois, devis gratuit.';
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
@@ -57,7 +57,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
             </ul>
           </div>
           <div class="zone-map">
-            <img src="<?= asset('/images/secteurs/agriculteur.svg') ?>" alt="Illustration site agriculteur producteur local" style="max-width: 280px; height: auto;">
+            <img src="<?= asset('/images/secteurs/agriculteur.svg') ?>" width="400" height="300" alt="Illustration site agriculteur producteur local" style="max-width: 280px; width: 100%; height: auto;">
           </div>
         </div>
       </div>
