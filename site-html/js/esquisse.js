@@ -274,15 +274,30 @@
   var mini = $('e-mini-ecran'), grand = $('e-grand'), dialogue = $('e-dialogue');
   var C = null, Sdernier = null;
 
+  // Vignette : l'esquisse en version ordinateur (1100 px), réduite à la largeur du cadre
+  var LARGEUR = 1100;
+  function echelle() {
+    var ek = mini.firstElementChild;
+    if (!ek || !mini.clientWidth) return 1;
+    var k = mini.clientWidth / LARGEUR;
+    ek.style.transform = 'scale(' + k + ')';
+    return k;
+  }
+  if (window.ResizeObserver) new ResizeObserver(function () { echelle(); }).observe(mini);
+
   function dessiner(animer) {
     if (!C || !Sdernier) return;
     var defil = mini.scrollTop;
     var contenu = html(C, Sdernier);
     mini.innerHTML = contenu;
-    if (!animer) { mini.scrollTop = defil; mini.firstChild.classList.add('ek-fixe'); }
+    mini.firstChild.classList.add('ek-fixe');
+    var k = echelle();
+    // Ce qui vient d'apparaître est amené dans la vignette ; sinon on reste où on était
+    var neuf = animer ? null : mini.querySelector('.ek-nouveau:not(.ek-bulle)');
+    mini.scrollTop = animer ? 0 : neuf ? Math.max(0, neuf.offsetTop * k - 24) : defil;
     if (dialogue.open) { grand.innerHTML = contenu; if (!animer) grand.firstChild.classList.add('ek-fixe'); }
     var slug = C.nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'votre-entreprise';
-    $('e-adresse').textContent = slug + '.fr';
+    $('e-adresse').textContent = $('e-mini-adresse').textContent = slug + '.fr';
   }
 
   // Sens 2 : le devis change, l'esquisse suit
@@ -372,6 +387,7 @@
   function ouvrir() {
     if (!dialogue.showModal) return;
     grand.innerHTML = mini.innerHTML;
+    if (grand.firstElementChild) grand.firstElementChild.style.transform = '';
     if (!dialogue.open) dialogue.showModal();
     grand.scrollTop = 0;
   }
