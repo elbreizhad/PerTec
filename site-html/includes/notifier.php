@@ -106,3 +106,22 @@ function telegram_trouver_chat(string $token): ?array {
     }
     return null;
 }
+
+/** Journal court des appels reçus de Telegram (diagnostic dans admin > Paramètres). */
+function telegram_journal(string $evenement): void {
+    $chemin = pertec_data_file('telegram-journal.log');
+    $lignes = is_file($chemin) ? array_slice(file($chemin, FILE_IGNORE_NEW_LINES) ?: [], -29) : [];
+    $lignes[] = date('d/m H:i:s') . ' · ' . $evenement;
+    @file_put_contents($chemin, implode("\n", $lignes) . "\n", LOCK_EX);
+}
+
+function telegram_journal_lire(): array {
+    $chemin = pertec_data_file('telegram-journal.log');
+    return is_file($chemin) ? array_reverse(file($chemin, FILE_IGNORE_NEW_LINES) ?: []) : [];
+}
+
+/** État du branchement vu par Telegram : adresse, dernière erreur, messages en attente. */
+function telegram_etat_branchement(string $token): ?array {
+    $rep = telegram_api($token, 'getWebhookInfo');
+    return ($rep['ok'] ?? false) ? ($rep['result'] ?? []) : null;
+}

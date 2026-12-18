@@ -24,6 +24,7 @@ $settings = pertec_settings();
 $secret = (string)($settings['telegram_secret'] ?? '');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $secret === ''
     || !hash_equals($secret, (string)($_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'] ?? ''))) {
+    telegram_journal('refusé : secret absent ou différent (' . ($_SERVER['REQUEST_METHOD'] ?? '?') . ')');
     http_response_code(403);
     exit;
 }
@@ -32,6 +33,7 @@ $maj = json_decode((string)file_get_contents('php://input'), true);
 $msg = is_array($maj) ? ($maj['message'] ?? null) : null;
 $tg = telegram_reglages();
 if (!is_array($msg) || (string)($msg['chat']['id'] ?? '') !== $tg['chat']) {
+    telegram_journal('ignoré : message d\'une autre discussion (' . ($msg['chat']['id'] ?? 'aucune') . ', attendu ' . $tg['chat'] . ')');
     webhook_fin(); // autre personne que Fabien : ignoré
 }
 
@@ -57,11 +59,13 @@ if (!$filId) {
     $devine = true;
 }
 if (!$filId || !($fil = fil_ajouter($filId, 'fabien', mb_substr($texte, 0, 2000)))) {
+    telegram_journal('reçu mais aucun visiteur trouvé (réponse à ' . $repondA . ')');
     telegram_envoyer('Je ne sais pas à quel visiteur l\'envoyer. Appuyez longuement sur son alerte, puis « Répondre ».', null, $monId);
     webhook_fin();
 }
 fil_lier_tg($monId, $filId);
 $prenom = $fil['prenom'] ?? 'le visiteur';
+telegram_journal("réponse transmise à $prenom" . ($devine ? ' (discussion la plus récente)' : '') . (fil_en_ligne($fil) ? ', en ligne' : ', hors ligne'));
 
 if (fil_en_ligne($fil)) {
     // Le visiteur a le site ouvert : il voit le message dans la bulle

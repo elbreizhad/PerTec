@@ -263,6 +263,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <span class="form-hint" style="align-self:center;margin:0;"><?= telegram_actif() ? '✅ Alertes actives' . (!empty($settings['telegram_reponses']) ? ' · ✅ réponses depuis Telegram' : ' · ⚠️ réponses depuis Telegram non branchées (enregistrez à nouveau)') : 'Alertes inactives' ?></span>
                         </div>
                     </div>
+                    <?php if (!empty($settings['telegram_token'])):
+                        $etatTg = telegram_etat_branchement($settings['telegram_token']);
+                        $journalTg = array_slice(telegram_journal_lire(), 0, 8); ?>
+                    <details style="margin-top:1rem;">
+                        <summary style="cursor:pointer;">Diagnostic des réponses depuis Telegram</summary>
+                        <div class="form-hint" style="margin-top:.6rem;line-height:1.7;">
+                            <?php if ($etatTg === null): ?>
+                                ⚠️ Telegram ne répond pas avec cette clé (clé erronée ou serveur bloqué).<br>
+                            <?php else: ?>
+                                Adresse branchée : <code><?= e($etatTg['url'] ?? '') ?: 'aucune — cliquez sur « Enregistrer »' ?></code><br>
+                                Messages en attente chez Telegram : <?= (int)($etatTg['pending_update_count'] ?? 0) ?><br>
+                                <?php if (!empty($etatTg['last_error_message'])): ?>
+                                    ⚠️ Dernière erreur vue par Telegram (<?= date('d/m H:i', (int)($etatTg['last_error_date'] ?? 0)) ?>) : <code><?= e($etatTg['last_error_message']) ?></code><br>
+                                <?php else: ?>
+                                    ✅ Aucune erreur signalée par Telegram.<br>
+                                <?php endif; ?>
+                            <?php endif; ?>
+                            Derniers messages reçus par le site :
+                            <?php if (!$journalTg): ?> aucun pour l'instant.<?php else: ?>
+                                <br><?php foreach ($journalTg as $l): ?><code><?= e($l) ?></code><br><?php endforeach; ?>
+                            <?php endif; ?>
+                        </div>
+                    </details>
+                    <?php endif; ?>
                 </div>
 
                 <div class="card">
