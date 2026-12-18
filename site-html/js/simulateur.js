@@ -294,4 +294,11 @@
   }
 
   rendre();
+
+  // Projet décrit dans l'esquisse de l'accueil : repris dans le message s'il est vide
+  try {
+    var projetEsquisse = sessionStorage.getItem('pertec_esquisse');
+    var champMessage = document.getElementById('d-message');
+    if (projetEsquisse && champMessage && !champMessage.value) champMessage.value = projetEsquisse;
+  } catch (e) {}
 })();

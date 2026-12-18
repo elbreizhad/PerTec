@@ -2,6 +2,7 @@
 require_once __DIR__ . '/config.php';
 require_login();
 require_once __DIR__ . '/../includes/assistant.php';
+require_once __DIR__ . '/../includes/esquisse.php';
 
 $settings = get_settings();
 $success = false;
@@ -31,6 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'assistant_actif' => !empty($_POST['assistant_actif']),
         'anthropic_api_key' => trim($_POST['anthropic_api_key'] ?? ''),
         'assistant_modele' => isset(ASSISTANT_MODELES[$_POST['assistant_modele'] ?? '']) ? $_POST['assistant_modele'] : ASSISTANT_MODELE_DEFAUT,
+        'esquisse_actif' => !empty($_POST['esquisse_actif']),
+        'esquisse_modele' => isset(ASSISTANT_MODELES[$_POST['esquisse_modele'] ?? '']) ? $_POST['esquisse_modele'] : ESQUISSE_MODELE_DEFAUT,
     ]);
 
     if (save_settings($settings)) {
@@ -180,6 +183,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                         <div class="form-group full-width">
                             <label><input type="checkbox" name="assistant_actif" value="1" <?= !empty($settings['assistant_actif']) ? 'checked' : '' ?>> Afficher l'assistant à tous les visiteurs</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="esquisse">
+                    <h2>Esquisse de site (accueil)</h2>
+                    <p class="form-hint">Sur l'accueil, le visiteur décrit son projet et voit une esquisse dessinée de son site, avec la formule conseillée. Avec l'IA, les textes reprennent sa description ; sans elle, une esquisse générique est dessinée à partir de mots-clés. Même clé API que l'assistant ; limites : <?= ESQUISSE_PAR_IP_JOUR ?> esquisses par visiteur et <?= ESQUISSE_PAR_JOUR ?> par jour. Tant que ce n'est pas activé, l'IA ne sert que pour vous (admin connecté). Descriptions reçues : <a href="assistant.php#esquisses">Assistant IA</a>.</p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="esquisse_modele">Modèle</label>
+                            <select id="esquisse_modele" name="esquisse_modele">
+                                <?php foreach (ASSISTANT_MODELES as $id => $m): ?>
+                                    <option value="<?= e($id) ?>" <?= ($settings['esquisse_modele'] ?? ESQUISSE_MODELE_DEFAUT) === $id ? 'selected' : '' ?>><?= e($m['label']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label><input type="checkbox" name="esquisse_actif" value="1" <?= !empty($settings['esquisse_actif']) ? 'checked' : '' ?>> Esquisses par IA pour tous les visiteurs</label>
                         </div>
                     </div>
                 </div>

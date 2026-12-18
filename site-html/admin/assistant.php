@@ -2,9 +2,13 @@
 require_once __DIR__ . '/config.php';
 require_login();
 require_once __DIR__ . '/../includes/assistant.php';
+require_once __DIR__ . '/../includes/esquisse.php';
 
 $reglages = assistant_reglages();
 $conversations = assistant_conversations();
+$esquisses = esquisse_journal();
+$esquissesMois = array_filter($esquisses, fn($x) => str_starts_with($x['date'] ?? '', date('Y-m')));
+$esquissesCout = array_sum(array_map(fn($x) => (float)($x['cout'] ?? 0), $esquissesMois));
 
 // Totaux par mois
 $parMois = [];
@@ -110,6 +114,28 @@ $nomsMois = ['01' => 'janvier', '02' => 'février', '03' => 'mars', '04' => 'avr
                 </table>
             </div>
             <?php endif; ?>
+
+            <div class="card" id="esquisses">
+                <h2>Esquisses demandées</h2>
+                <p class="form-hint">Projets décrits sur l'accueil : <?= count($esquissesMois) ?> ce mois-ci, coût estimé <?= dollars($esquissesCout) ?>. Conservés <?= ESQUISSE_JOURNAL_MOIS ?> mois, sans adresse IP. Ce sont des pistes : le visiteur n'a pas forcément laissé ses coordonnées.</p>
+                <?php if (!$esquisses): ?>
+                    <p class="form-hint">Aucune esquisse pour l'instant.</p>
+                <?php else: ?>
+                    <table class="data-table">
+                        <thead><tr><th>Date</th><th>Projet décrit</th><th>Métier · formule</th><th>Coût</th></tr></thead>
+                        <tbody>
+                        <?php foreach (array_slice($esquisses, 0, 100) as $x): ?>
+                            <tr>
+                                <td style="white-space: nowrap;"><?= e(date('d/m H:i', strtotime($x['date']))) ?></td>
+                                <td><?= e($x['description'] ?? '') ?><?php if (($x['nom'] ?? '') !== '' || ($x['ville'] ?? '') !== ''): ?><br><small><?= e(trim(($x['nom'] ?? '') . ' · ' . ($x['ville'] ?? ''), ' ·')) ?></small><?php endif; ?></td>
+                                <td><?= e(trim(($x['metier'] ?? '') . ' · ' . ($x['type'] ?? ''), ' ·')) ?: '–' ?><?= !empty($x['echec']) ? ' <small>(échec : ' . e($x['echec']) . ')</small>' : '' ?><?= !empty($x['cache']) ? ' <small>(déjà dessinée)</small>' : '' ?></td>
+                                <td><?= dollars((float)($x['cout'] ?? 0)) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                <?php endif; ?>
+            </div>
 
             <div class="card">
                 <h2>Conversations</h2>

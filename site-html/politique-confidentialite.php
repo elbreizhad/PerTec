@@ -139,6 +139,9 @@ require_once __DIR__ . '/includes/header.php';
           <p>
             Les messages que vous y écrivez sont envoyés à Anthropic, qui les traite pour générer la réponse, pour le compte de Pertec. Ils sont aussi conservés par Pertec pendant 6 mois, sans votre adresse IP, pour vérifier la qualité des réponses et améliorer le site. Un cookie de session garde la conversation en cours ; il disparaît à la fermeture du navigateur. Merci de ne pas y écrire d'informations personnelles ou sensibles : pour un projet, utilisez le <a href="/contact">formulaire de contact</a>. Base légale : l'intérêt légitime de Pertec à répondre aux questions des visiteurs. Pour faire supprimer une conversation, écrivez à <strong>contact@pertec.fr</strong>.
           </p>
+          <p>
+            L'esquisse de site de l'accueil fonctionne de la même façon : la description de votre projet (et le nom et la ville, si vous les indiquez) est envoyée à Anthropic pour rédiger les textes de l'esquisse, puis conservée par Pertec pendant 6 mois, sans votre adresse IP, pour comprendre les projets des visiteurs et améliorer le service. Les textes de l'esquisse sont des propositions générées automatiquement, à valider ensemble.
+          </p>
         </div>
 
         <div class="legal-section glass" data-animate>
