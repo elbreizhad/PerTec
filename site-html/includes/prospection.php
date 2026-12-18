@@ -1077,6 +1077,7 @@ function prospection_export_relances(array $prospects, array $tarifs): array {
     foreach ($prospects as $p) {
         if (!empty($p['archive']) || in_array($p['etape'], ['gagne', 'perdu'], true)) continue;
         [$score] = prospection_score($p);
+        $p += ['mail_texte' => '', 'mail_objet' => ''];
         $relanceModele = $p['envois'] ? prospection_relance($p, $tarifs) : prospection_modele($p, $tarifs);
         $lignes[] = [
             'ref' => $p['id'], 'nom' => $p['nom'], 'enseigne' => $p['enseigne'] ?? '',
@@ -1085,12 +1086,15 @@ function prospection_export_relances(array $prospects, array $tarifs): array {
             'creation' => $p['creation'], 'pack_creation_possible' => prospection_pack_creation($p, $tarifs),
             'site_url' => $p['site_url'], 'etat_site' => PROSPECTION_SITES[$p['site']] ?? $p['site'], 'constats_site' => $p['analyse']['constats'] ?? [],
             'potentiel' => $p['potentiel'] ?? '', 'justification' => $p['justification'] ?? '', 'accroche' => $p['accroche'] ?? '',
-            'notes' => $p['notes'], 'offre_visee' => $p['offre'], 'demo' => $p['demo'] ?? '', 'demo_vue' => (bool) prospection_vues_demo($p),
+            'notes' => $p['notes'], 'premier_email_prepare' => ($p['mail_texte'] ?? '') !== '' ? ['objet' => $p['mail_objet'] ?? '', 'texte' => $p['mail_texte']] : null, 'offre_visee' => $p['offre'], 'demo' => $p['demo'] ?? '', 'demo_vue' => (bool) prospection_vues_demo($p),
             'page_realisations' => prospection_page_secteur($p),
             'etape' => PROSPECTION_ETAPES[$p['etape']] ?? $p['etape'], 'score' => $score,
             'peut_recevoir_un_email' => prospection_envoi_bloque($p) === '', 'blocage' => prospection_envoi_bloque($p),
             'a_relancer' => prospection_a_relancer($p), 'a_appeler' => prospection_a_appeler($p), 'relances_deja_faites' => prospection_nb_relances($p),
-            'envois' => array_map(fn($e) => ['date' => $d($e['t']), 'objet' => $e['objet'], 'texte' => $e['texte'] ?? null, 'relance' => !empty($e['relance']),
+            // Texte envoyé : gardé dans l'envoi depuis décembre 2026 ; avant, celui rédigé à l'import (même objet)
+            'envois' => array_map(fn($e) => ['date' => $d($e['t']), 'objet' => $e['objet'],
+                'texte' => $e['texte'] ?? ((!empty($p['mail_texte']) && trim((string) ($p['mail_objet'] ?? '')) === trim((string) $e['objet'])) ? $p['mail_texte'] : null),
+                'via' => $e['via'] ?? '', 'relance' => !empty($e['relance']),
                 'ouvertures_reelles' => count(array_filter(prospection_ouvertures_reelles($p), fn($o) => ($o['envoi'] ?? '') === $e['id']))], $p['envois']),
             'clics' => array_map(fn($c) => ['date' => $d($c['t']), 'pages' => $c['pages'], 'duree_s' => $c['duree'], 'appareil' => $c['appareil'], 'demande' => (bool) $c['demande']], $p['clics']),
             'historique' => array_map(fn($h) => $d($h['t']) . ' · ' . $h['x'], array_slice($p['historique'], -15)),
