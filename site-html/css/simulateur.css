@@ -92,3 +92,7 @@
 .simu-creation:has(input:focus-visible) { outline: 3px solid var(--spark); outline-offset: 2px; }
 .simu-opt input:disabled { opacity: 1; }
 .simu-opt s { font-weight: 400; color: var(--muted); margin-right: 4px; }
+
+/* Lien vers le devis guidé, pour ceux qui ne savent pas quoi choisir */
+.simu-guide { display: inline-block; margin-top: 1.25rem; padding: 0.75rem 1.2rem; border-radius: 99px; background: #eef0ff; color: var(--primary, #4f46e5); text-decoration: none; font-size: 0.95rem; }
+.simu-guide:hover { background: #e2e5ff; }

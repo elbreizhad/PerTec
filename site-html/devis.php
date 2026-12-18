@@ -63,6 +63,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <h1>Devis site internet <span class="gradient-text">en 2 minutes</span></h1>
       <p>Composez votre site : le prix se calcule au fur et à mesure, en location comme à l'achat. Laissez vos coordonnées et recevez tout de suite votre devis détaillé par e-mail. Gratuit et sans engagement.</p>
+      <a class="simu-guide" href="/devis-beta">Vous ne savez pas quoi choisir ? <strong>Laissez-vous guider en 5 questions →</strong></a>
     </div>
   </section>
 
