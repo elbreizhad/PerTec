@@ -198,10 +198,10 @@ function prospection_lire_import(string $contenu): array {
     return $resultat;
 }
 
-function prospection_importer(array $lignes): array {
+function prospection_importer(array $lignes, bool $valider = false): array {
     $txt = fn($v, $n) => mb_substr(trim(is_array($v) ? implode(' · ', $v) : (string) $v), 0, $n);
-    return prospection_modifier(function (array &$d) use ($lignes, $txt) {
-        $bilan = ['ajoutes' => 0, 'mis_a_jour' => 0, 'doublons' => 0, 'ignores' => 0];
+    return prospection_modifier(function (array &$d) use ($lignes, $txt, $valider) {
+        $bilan = ['ajoutes' => 0, 'mis_a_jour' => 0, 'doublons' => 0, 'ignores' => 0, 'programmes' => 0];
         foreach ($lignes as $l) {
             $nom = $txt($l['nom'] ?? '', 120);
             if ($nom === '' || in_array(strtolower((string) ($l['statut'] ?? '')), ['fermé', 'ferme', 'radié', 'radie'], true)) { $bilan['ignores']++; continue; }
@@ -264,9 +264,21 @@ function prospection_importer(array $lignes): array {
                 continue;
             }
             $f['historique'][] = ['t' => time(), 'x' => 'Importé (liste)'];
+            // Premier e-mail prêt avec sa date d'envoi : programmé dans la foulée (à valider, ou validé si demandé)
+            $quand = prospection_lire_date((string) ($l['envoyer_le'] ?? ''));
+            if ($quand && $f['mail_texte'] !== '' && $f['mail_objet'] !== '' && $f['email'] !== '') {
+                $f['programmes'][] = [
+                    'id' => bin2hex(random_bytes(5)), 't' => max(time(), $quand), 'objet' => $f['mail_objet'], 'texte' => $f['mail_texte'],
+                    'relance' => false, 'pixel' => true, 'statut' => $valider ? 'valide' : 'a_valider', 'cree' => time(), 'maj' => time(),
+                    'source' => 'import', 'raison' => '', 'note' => $txt($l['pourquoi'] ?? '', 400),
+                ];
+                $f['historique'][] = ['t' => time(), 'x' => 'Premier e-mail ' . ($valider ? 'programmé' : 'préparé, à valider') . ' : « ' . $f['mail_objet'] . ' »'];
+                $bilan['programmes']++;
+            }
             $d['prospects'][] = $f;
             $bilan['ajoutes']++;
         }
+        if ($bilan['programmes']) prospection_prochain_maj($d);
         return $bilan;
     });
 }

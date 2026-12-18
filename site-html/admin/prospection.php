@@ -73,8 +73,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (!$f || $f['error'] !== UPLOAD_ERR_OK || $f['size'] > 2000000) retour('vue=recherche', 'Fichier manquant ou trop lourd (2 Mo maxi).');
         $lignes = prospection_lire_import((string) file_get_contents($f['tmp_name']));
         if (!$lignes) retour('vue=recherche', 'Fichier illisible : JSON (tableau) ou CSV avec une ligne d\'en-tête.');
-        $b = prospection_importer($lignes);
-        retour('', $b['ajoutes'] . ' prospect(s) importé(s)' . ($b['mis_a_jour'] ? ', ' . $b['mis_a_jour'] . ' fiche(s) complétée(s)' : '') . ($b['doublons'] ? ', ' . $b['doublons'] . ' déjà à jour' : '') . ($b['ignores'] ? ', ' . $b['ignores'] . ' ignoré(s) (fermés ou sans nom)' : '') . '.');
+        $b = prospection_importer($lignes, !empty($_POST['valider']));
+        retour($b['programmes'] ? 'vue=envois' : '', $b['ajoutes'] . ' prospect(s) importé(s)' . ($b['programmes'] ? ', ' . $b['programmes'] . ' premier(s) e-mail(s) ' . (!empty($_POST['valider']) ? 'programmé(s)' : 'à valider dans « Envois programmés »') : '') . ($b['mis_a_jour'] ? ', ' . $b['mis_a_jour'] . ' fiche(s) complétée(s)' : '') . ($b['doublons'] ? ', ' . $b['doublons'] . ' déjà à jour' : '') . ($b['ignores'] ? ', ' . $b['ignores'] . ' ignoré(s) (fermés ou sans nom)' : '') . '.');
     }
 
     // Recherche automatique du site et de l'e-mail (hors verrou : quelques secondes par fiche)
@@ -522,6 +522,7 @@ $sirensConnus = array_filter(array_column($tousProspects, 'siren'));
                 <form method="post" enctype="multipart/form-data" class="pr-note">
                     <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="importer">
                     <input type="file" name="fichier" accept=".json,.csv,text/csv,application/json" required>
+                    <label class="pr-check"><input type="checkbox" name="valider" value="1"> Programmer directement les e-mails prêts (colonnes mail_objet, mail_texte, envoyer_le)</label>
                     <button class="btn btn-small btn-primary">Importer</button>
                 </form>
             </div>
