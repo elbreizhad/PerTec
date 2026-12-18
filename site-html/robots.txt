@@ -22,6 +22,7 @@ Disallow: /data/
 Disallow: /contact-handler.php
 Disallow: /devis-handler.php
 Disallow: /devis-guide-handler.php
+Disallow: /cron-prospection.php
 Disallow: /devis-pdf
 Disallow: /outil-pro-handler.php
 Disallow: /envoi-estimation.php

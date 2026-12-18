@@ -18,3 +18,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $corps && !suivi_refuse()) 
 }
 
 http_response_code(204);
+
+// Envois de prospection programmés arrivés à échéance : une visite suffit à les déclencher
+// (après la réponse, le visiteur n'attend pas), en secours de la tâche planifiée.
+require_once __DIR__ . '/includes/prospection.php';
+if (prospection_envois_dus()) {
+    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    ignore_user_abort(true);
+    prospection_envoyer_programmes();
+}
