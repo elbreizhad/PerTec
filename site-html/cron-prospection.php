@@ -2,7 +2,7 @@
 /**
  * Envoi des e-mails de prospection programmés - Pertec.fr
  * À appeler toutes les 10-15 minutes par une tâche planifiée de l'hébergeur :
- *   https://pertec.fr/cron-prospection.php?cle=<clé affichée dans Admin › Prospection › Envois programmés>
+ *   https://pertec.fr/cron-prospection?cle=<clé affichée dans Admin › Prospection › Envois programmés>
  * ou en ligne de commande : php cron-prospection.php
  * Seuls les envois validés dans l'admin partent, en semaine de 8 h à 19 h.
  */

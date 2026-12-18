@@ -5,7 +5,7 @@
  * Variables reçues : $programmes, $enAttente, $aValider, $jeton.
  */
 $passageCron = @filemtime(pertec_data_subdir('prospection') . '/dernier-cron.txt');
-$adresseCron = rtrim(SITE_URL, '/') . '/cron-prospection.php?cle=' . prospection_cle_cron();
+$adresseCron = rtrim(SITE_URL, '/') . '/cron-prospection?cle=' . prospection_cle_cron();
 $faits = array_values(array_filter($programmes, fn($g) => in_array($g['statut'], ['envoye', 'annule'], true)));
 usort($faits, fn($a, $b) => ($b['maj'] ?? $b['t']) <=> ($a['maj'] ?? $a['t']));
 $faits = array_slice($faits, 0, 30);
