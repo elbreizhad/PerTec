@@ -74,9 +74,11 @@
   function haut() { var y = carte.getBoundingClientRect().top; if (y < 70 || y > innerHeight * 0.6) carte.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   function focusTitre() { var t = carte.querySelector('.db-q'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } }
 
+  // Le formulaire est déplacé dans la carte ; on le sort avant chaque redessin pour ne pas le détruire
+  function rangerForm() { if (carte.contains(form)) { form.hidden = true; document.querySelector('.db').appendChild(form); } }
+
   function render(focus) {
     garder();
-    if (form.parentNode === carte) { form.hidden = true; document.querySelector('.db').appendChild(form); }
     if (S.step === -1) return accueil();
     if (S.step === 'appel') return appel(focus);
     if (S.step < Q.length) return question(focus);
@@ -84,17 +86,19 @@
   }
 
   function accueil() {
+    rangerForm();
     carte.innerHTML = '<p class="db-q">Comment préférez-vous avancer ?</p>' +
       '<div class="db-entrees">' +
       '<button type="button" class="db-entree db-principal" data-go="guide"><span class="db-ic">' + ico('q') + '</span><span><strong>Aidez-moi à choisir</strong><small>5 questions simples, 1 minute. Je vous dis ce qu\'il vous faut, et pourquoi.</small></span><span class="db-fl" aria-hidden="true">→</span></button>' +
       '<a class="db-entree" href="/devis"><span class="db-ic">' + ico('tune') + '</span><span><strong>Je sais ce que je veux</strong><small>Composer mon site formule par formule, prix en direct.</small></span><span class="db-fl" aria-hidden="true">→</span></a>' +
-      '<button type="button" class="db-entree" data-go="appel"><span class="db-ic">' + ico('phone') + '</span><span><strong>Je préfère en parler</strong><small>Laissez un numéro, je vous rappelle sous 24 h ouvrées.</small></span><span class="db-fl" aria-hidden="true">→</span></button>' +
+      '<button type="button" class="db-entree" data-go="appel"><span class="db-ic">' + ico('phone') + '</span><span><strong>Je préfère en parler</strong><small>Je vous rappelle, ou écrivez-moi un message. Réponse sous 24 h ouvrées.</small></span><span class="db-fl" aria-hidden="true">→</span></button>' +
       '</div>';
     carte.querySelector('[data-go=guide]').onclick = function () { S.step = 0; render(true); haut(); };
     carte.querySelector('[data-go=appel]').onclick = function () { S.step = 'appel'; S.way = 'rappel'; S.sent = false; render(true); haut(); };
   }
 
   function question(focus) {
+    rangerForm();
     var q = Q[S.step], v = S.r[q.k];
     var h = prog() + '<p class="db-etape">Question ' + (S.step + 1) + ' sur ' + Q.length + '</p><p class="db-q">' + esc(q.q) + '</p>' + (q.h ? '<p class="db-aide">' + esc(q.h) + '</p>' : '') + '<div class="db-opts">';
     Object.keys(q.o).forEach(function (id) {
@@ -131,10 +135,11 @@
   }
 
   function resultat(focus) {
+    rangerForm();
     var c = calculer(S.r), f = F[c.f];
     var pages = 'Jusqu\'à ' + f.p + ' pages' + (f.v ? ' + ' + f.v + ' pages villes' : '') + (c.f === 'ecommerce' ? ' + boutique' : '');
     var lien = '/devis?f=' + c.f + (c.ia ? '&rec=assistant' : '');
-    var ways = [['conseil', 'Recevoir ce conseil par e-mail'], ['rappel', 'Être rappelé']];
+    var ways = [['conseil', 'Recevoir ce conseil par e-mail'], ['rappel', 'Être rappelé'], ['message', 'Écrire un message']];
     if (data.assistant) ways.push(['ia', 'Poser une question']);
     var h = prog() + '<span class="db-tag">Mon conseil pour vous</span>' +
       '<div class="db-res-h"><p class="db-q db-formule">' + esc(f.n) + (c.ia ? ' + assistant IA' : '') + '</p>' + prixHtml(c) + '</div>' +
@@ -161,7 +166,13 @@
   }
 
   function appel(focus) {
-    carte.innerHTML = '<p class="db-q">On en parle de vive voix</p><p class="db-aide">Quelques minutes au téléphone suffisent souvent pour y voir clair. Je vous rappelle sous 24 h ouvrées, sans engagement.</p><div id="db-way"></div><div class="db-nav"><button type="button" class="db-lien" id="db-retour">← Retour</button></div>';
+    rangerForm();
+    if (S.way !== 'rappel' && S.way !== 'message') S.way = 'rappel';
+    carte.innerHTML = '<p class="db-q">On en parle ?</p><p class="db-aide">Comme vous préférez : je vous rappelle, ou vous m\'écrivez quelques mots. Réponse sous 24 h ouvrées, sans engagement.</p>' +
+      '<div class="db-ways" role="group" aria-label="Comment en parler">' +
+      [['rappel', 'Être rappelé'], ['message', 'Écrire un message']].map(function (w) { return '<button type="button" class="db-way" data-w="' + w[0] + '" aria-pressed="' + (S.way === w[0]) + '">' + w[1] + '</button>'; }).join('') +
+      '</div><div id="db-way"></div><div class="db-nav"><button type="button" class="db-lien" id="db-retour">← Retour</button></div>';
+    carte.querySelectorAll('.db-way').forEach(function (b) { b.onclick = function () { S.way = b.dataset.w; S.sent = false; garder(); appel(false); var nb = carte.querySelector('[data-w="' + S.way + '"]'); if (nb) nb.focus(); }; });
     document.getElementById('db-retour').onclick = function () { S.step = -1; render(true); };
     contact(document.getElementById('db-way'), null);
     if (focus) focusTitre();
@@ -180,25 +191,27 @@
       };
       return;
     }
-    var rappel = S.way === 'rappel';
-    document.getElementById('db-mode').value = rappel ? 'rappel' : 'conseil';
+    var mode = S.way === 'rappel' || S.way === 'message' ? S.way : 'conseil';
+    document.getElementById('db-mode').value = mode;
     document.getElementById('db-reponses').value = JSON.stringify(S.r);
     form.querySelectorAll('[data-pour]').forEach(function (l) {
-      var on = l.dataset.pour === (rappel ? 'rappel' : 'conseil');
-      l.hidden = !on;
-      var i = l.querySelector('input'); if (i) i.required = on;
+      l.hidden = l.dataset.pour.split(' ').indexOf(mode) === -1;
+      var i = l.querySelector('input, textarea');
+      if (i && l.dataset.requis !== undefined) i.required = !l.hidden && l.dataset.requis.split(' ').indexOf(mode) !== -1;
     });
-    document.getElementById('db-envoyer').textContent = rappel ? 'Être rappelé' : 'Recevoir mon conseil';
+    document.getElementById('db-envoyer').textContent = { conseil: 'Recevoir mon conseil', rappel: 'Être rappelé', message: 'Envoyer mon message' }[mode];
     document.getElementById('db-erreur').hidden = true;
     box.appendChild(form);
     form.hidden = false;
   }
 
+  form.addEventListener('input', function () { document.getElementById('db-erreur').hidden = true; });
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var err = document.getElementById('db-erreur');
     var manque = Array.prototype.filter.call(form.querySelectorAll('[required]'), function (i) { return !i.value.trim() || (i.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.value.trim())); });
-    if (manque.length) { err.textContent = manque[0].type === 'email' && manque[0].value ? 'Cette adresse e-mail semble incomplète.' : 'Il manque : ' + manque[0].closest('label').firstChild.textContent.trim().toLowerCase() + '.'; err.hidden = false; manque[0].focus(); return; }
+    if (manque.length) { err.textContent = manque[0].type === 'email' && manque[0].value ? 'Cette adresse e-mail semble incomplète.' : 'Il manque : ' + manque[0].closest('label').firstChild.textContent.replace('(facultatif)', '').trim().toLowerCase() + '.'; err.hidden = false; manque[0].focus(); return; }
     var bouton = document.getElementById('db-envoyer'), texte = bouton.textContent;
     bouton.disabled = true; bouton.textContent = 'Envoi…'; err.hidden = true;
     fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin' })

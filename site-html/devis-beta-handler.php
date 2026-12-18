@@ -3,6 +3,7 @@
  * Devis guidé (beta) : reçoit la prise de contact légère
  *  - mode « conseil » : prénom + e-mail, le visiteur reçoit son conseil par e-mail
  *  - mode « rappel »  : prénom + téléphone, Fabien rappelle
+ *  - mode « message » : prénom + e-mail + message écrit (téléphone facultatif)
  * Le conseil est recalculé côté serveur à partir des réponses (includes/conseil.php).
  * La demande rejoint les messages de l'admin, comme le formulaire de contact.
  */
@@ -41,7 +42,8 @@ $settings = pertec_settings();
 
 // Champs d'une ligne : sans caractères de contrôle (ils finissent dans l'objet et les en-têtes de l'e-mail)
 $ligne = fn(string $cle, int $max) => mb_substr(trim(preg_replace('/[\x00-\x1F\x7F<>]+/u', ' ', (string) ($_POST[$cle] ?? ''))), 0, $max);
-$mode = ($_POST['mode'] ?? '') === 'rappel' ? 'rappel' : 'conseil';
+$mode = in_array($_POST['mode'] ?? '', ['rappel', 'message'], true) ? $_POST['mode'] : 'conseil';
+$texte = mb_substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/u', '', (string) ($_POST['message'] ?? ''))), 0, 2000);
 $prenom = $ligne('prenom', 80);
 $email = $ligne('email', 160);
 $telephone = $ligne('telephone', 40);
@@ -62,7 +64,10 @@ foreach (conseil_questions($tarifs) as $q) {
 if ($prenom === '') {
     repondre(false, 'Il manque votre prénom.', 400);
 }
-if ($mode === 'conseil' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+if ($mode === 'message' && mb_strlen($texte) < 3) {
+    repondre(false, 'Il manque votre message.', 400);
+}
+if ($mode !== 'rappel' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     repondre(false, 'Cette adresse e-mail semble incomplète.', 400);
 }
 if ($mode === 'rappel' && !preg_match('/\d{6,}/', preg_replace('/\D/', '', $telephone))) {
@@ -88,7 +93,9 @@ $nomFormule = $conseil ? $tarifs['formule']['options'][$conseil['f']]['label'] .
 $prix = $conseil ? conseil_prix_texte($conseil, $propres, $tarifs) : '';
 $pourquoi = $conseil ? implode("\n", array_map(fn($k) => '- ' . $raisons[$k], $conseil['raisons'])) : '';
 
-$message = ($mode === 'rappel' ? "Demande de rappel" . ($quand !== '' ? " ($quand)" : '') : "Demande de conseil par e-mail") . "\n\n"
+$intitules = ['rappel' => 'Demande de rappel' . ($quand !== '' ? " ($quand)" : ''), 'message' => 'Message écrit', 'conseil' => 'Demande de conseil par e-mail'];
+$message = $intitules[$mode] . "\n\n"
+    . ($mode === 'message' ? "Message du visiteur :\n$texte\n\n" : '')
     . ($conseil ? "Conseil affiché : $nomFormule, $prix\n$pourquoi\n\nRéponses :\n" . conseil_reponses_texte($propres, $tarifs) : "Pas de questionnaire : le visiteur préfère en parler.");
 
 // Enregistrement avec les autres messages de l'admin
@@ -101,7 +108,7 @@ $messages[] = [
     'email' => $email,
     'telephone' => $telephone,
     'ville' => '',
-    'projet' => 'Devis guidé (beta)' . ($conseil ? ' : ' . $nomFormule : ' : rappel'),
+    'projet' => 'Devis guidé (beta) : ' . ($conseil ? $nomFormule : ($mode === 'message' ? 'message' : 'rappel')),
     'message' => $message,
     'read' => false,
     'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
@@ -116,10 +123,17 @@ $url = $settings['site_url'] ?? 'https://pertec.fr';
 // Notification à Fabien
 $mailer->send(
     $contact,
-    "[$site] Devis guidé : " . ($mode === 'rappel' ? "rappeler $prenom" : "conseil envoyé à $prenom"),
+    "[$site] Devis guidé : " . ['rappel' => "rappeler $prenom", 'message' => "message de $prenom", 'conseil' => "conseil envoyé à $prenom"][$mode],
     "Prénom : $prenom\nE-mail : " . ($email ?: '-') . "\nTéléphone : " . ($telephone ?: '-') . "\n\n$message\n\n---\nDate : " . date('d/m/Y H:i:s') . "\nVoir dans l'admin : $url/admin/messages.php",
     $email !== '' ? "$prenom <$email>" : null
 );
+
+// Accusé de réception d'un message écrit
+if ($mode === 'message') {
+    $mailer->send($email, "Votre message - $site",
+        "Bonjour $prenom,\n\nMerci pour votre message, je l'ai bien reçu. Je vous réponds sous 24 h ouvrées.\n\nVotre message :\n$texte\n\nÀ bientôt,\nFabien Perrin\n$site · $url",
+        null);
+}
 
 // Le conseil au visiteur
 if ($mode === 'conseil' && $email !== '') {
@@ -138,6 +152,8 @@ if ($mode === 'conseil' && $email !== '') {
 
 stats_track_event('devis');
 
-repondre(true, $mode === 'rappel'
-    ? "C'est noté, merci $prenom ! Je vous rappelle sous 24 h ouvrées" . ($quand !== '' && $quand !== 'Dès que possible' ? ', ' . mb_strtolower($quand) : '') . '.'
-    : "C'est envoyé, merci $prenom ! Votre conseil arrive par e-mail, et je vous recontacte sous 24 h ouvrées.");
+repondre(true, match ($mode) {
+    'rappel' => "C'est noté, merci $prenom ! Je vous rappelle sous 24 h ouvrées" . ($quand !== '' && $quand !== 'Dès que possible' ? ', ' . mb_strtolower($quand) : '') . '.',
+    'message' => "Message bien reçu, merci $prenom ! Je vous réponds sous 24 h ouvrées.",
+    default => "C'est envoyé, merci $prenom ! Votre conseil arrive par e-mail, et je vous recontacte sous 24 h ouvrées.",
+});

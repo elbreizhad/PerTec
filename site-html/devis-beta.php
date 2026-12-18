@@ -64,9 +64,12 @@ require_once __DIR__ . '/includes/header.php';
       <input type="hidden" name="reponses" id="db-reponses" value="">
       <div class="db-ligne">
         <label for="db-prenom">Prénom<input type="text" id="db-prenom" name="prenom" autocomplete="given-name" required></label>
-        <label for="db-email" data-pour="conseil">E-mail<input type="email" id="db-email" name="email" autocomplete="email" required></label>
-        <label for="db-tel" data-pour="rappel" hidden>Téléphone<input type="tel" id="db-tel" name="telephone" autocomplete="tel" inputmode="tel"></label>
+        <label for="db-email" data-pour="conseil message" data-requis="conseil message">E-mail<input type="email" id="db-email" name="email" autocomplete="email" required></label>
+        <label for="db-tel" data-pour="rappel message" data-requis="rappel" hidden><span>Téléphone<span class="db-fac" data-pour="message" hidden> (facultatif)</span></span><input type="tel" id="db-tel" name="telephone" autocomplete="tel" inputmode="tel"></label>
       </div>
+      <label for="db-message" data-pour="message" data-requis="message" hidden>Votre message
+        <textarea id="db-message" name="message" rows="4" maxlength="2000" placeholder="Votre activité, votre projet, vos questions… Quelques mots suffisent."></textarea>
+      </label>
       <label for="db-quand" data-pour="rappel" hidden>Quand vous appeler ?
         <select id="db-quand" name="quand">
           <option>Dès que possible</option>
@@ -77,7 +80,7 @@ require_once __DIR__ . '/includes/header.php';
       </label>
       <?= form_turnstile() ?>
       <button type="submit" class="btn btn-primary db-envoyer" id="db-envoyer">Recevoir mon conseil</button>
-      <p class="db-fin" id="db-fin">Gratuit, sans engagement. En envoyant, vous acceptez d'être recontacté au sujet de ce conseil (<a href="/politique-confidentialite">confidentialité</a>).</p>
+      <p class="db-fin" id="db-fin">Gratuit, sans engagement. En envoyant, vous acceptez d'être recontacté au sujet de votre demande (<a href="/politique-confidentialite">confidentialité</a>).</p>
       <p class="db-erreur" id="db-erreur" role="alert" hidden></p>
     </form>
   </section>
