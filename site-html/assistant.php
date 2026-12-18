@@ -47,7 +47,7 @@ session_start();
 
 // Nouvelle conversation à la demande du visiteur
 if (($entree['action'] ?? '') === 'nouveau') {
-    unset($_SESSION['assistant']);
+    unset($_SESSION['assistant'], $_SESSION['fil']);
     assistant_repondre(200, ['ok' => true]);
 }
 

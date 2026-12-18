@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/config.php';
 require_login();
+require_once __DIR__ . '/../includes/fil.php';
 
 $messages_file = pertec_data_file('messages.json');
 $messages = [];
@@ -94,6 +95,15 @@ if (isset($_GET['view']) && is_numeric($_GET['view'])) {
                             <p style="margin:0 0 .6rem;opacity:.85;"><strong>Assistant :</strong> <?= nl2br(e($x['assistant'] ?? '')) ?></p>
                         <?php endforeach; endif; ?>
                     </div>
+                    <?php $filDirect = !empty($viewing['fil']) ? fil_charger((string)$viewing['fil']) : null; ?>
+                    <?php if ($filDirect && !empty($filDirect['messages'])): ?>
+                    <div class="message-body">
+                        <h3>Échange en direct (Telegram)</h3>
+                        <?php foreach ($filDirect['messages'] as $m): ?>
+                            <p style="margin:.4rem 0;"><small style="opacity:.6;"><?= date('d/m H:i', (int)$m['t']) ?></small> <strong><?= $m['de'] === 'fabien' ? 'Vous' : e($filDirect['prenom'] ?? 'Visiteur') ?> :</strong> <?= nl2br(e($m['texte'])) ?></p>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php endif; ?>
                     <?php endif; ?>
 
                     <div class="message-actions">

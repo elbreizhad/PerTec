@@ -10,6 +10,7 @@
 require_once __DIR__ . '/admin/mailer.php';
 require_once __DIR__ . '/includes/stats.php';
 require_once __DIR__ . '/includes/notifier.php';
+require_once __DIR__ . '/includes/fil.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Robots-Tag: noindex');
@@ -35,7 +36,7 @@ if (!is_array($entree)) {
     contact_repondre(400, ['erreur' => 'Requête invalide.']);
 }
 
-$merci = 'C\'est transmis à Fabien : il vous recontacte dès que possible, sous 24 h ouvrées (du lundi au vendredi, 9 h - 18 h).';
+$merci = 'C\'est transmis à Fabien. S\'il est disponible, il vous répond ici même ; sinon il vous recontacte sous 24 h ouvrées (du lundi au vendredi, 9 h - 18 h).';
 
 // Piège à robots : on fait comme si tout allait bien
 if (!empty($entree['site'])) {
@@ -73,6 +74,9 @@ $_SESSION['assistant_contacts'][] = $maintenant;
 $conv = $_SESSION['assistant'] ?? [];
 $echanges = array_slice(is_array($conv['echanges'] ?? null) ? $conv['echanges'] : [], -20);
 $page = $propre($entree['page'] ?? '', 200);
+// Fil de discussion en direct : Fabien pourra répondre depuis Telegram
+$filId = fil_creer($prenom, $email, $telephone, $page);
+$_SESSION['fil'] = $filId;
 session_write_close();
 
 $fil = '';
@@ -98,6 +102,7 @@ if ($f) {
         'source' => 'assistant',
         'page' => $page,
         'conversation' => $echanges,
+        'fil' => $filId,
         'read' => false,
         'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
     ];
@@ -125,10 +130,12 @@ $envoye = $mailer->send($contact, "[Pertec] $prenom veut vous parler · assistan
 
 // Alerte sur le téléphone
 $derniere = $echanges ? end($echanges)['visiteur'] : '';
-telegram_envoyer("💬 $prenom veut vous parler\n$joindreTexte"
+$tgId = telegram_envoyer("💬 $prenom veut vous parler\n$joindreTexte"
     . ($precision !== '' ? "\n« " . mb_substr($precision, 0, 300) . " »" : '')
     . ($derniere !== '' ? "\nDernière question : « " . mb_substr($derniere, 0, 200) . " »" : '')
+    . "\n\n↩️ Répondez à ce message : $prenom verra votre réponse dans la bulle du site."
     . "\n$base/admin/messages.php");
+fil_lier_tg($tgId, $filId);
 
 stats_track_event('devis'); // compté avec les demandes, comme le formulaire de contact
 

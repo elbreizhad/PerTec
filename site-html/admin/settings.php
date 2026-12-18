@@ -52,6 +52,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // Réponses depuis Telegram : Telegram transmet les messages de Fabien au site (secret partagé)
+    if ($settings['telegram_token'] !== '' && $settings['telegram_chat_id'] !== '') {
+        if (empty($settings['telegram_secret'])) {
+            $settings['telegram_secret'] = bin2hex(random_bytes(24));
+        }
+        $settings['telegram_reponses'] = telegram_brancher($settings['telegram_token'], $settings['site_url'] ?? 'https://pertec.fr', $settings['telegram_secret']);
+    } else {
+        $settings['telegram_reponses'] = false;
+    }
+
     if (save_settings($settings)) {
         $success = true;
         if ($actionTg === 'tester') {
@@ -232,7 +242,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="card" id="telegram">
                     <h2>Alertes sur votre téléphone (Telegram)</h2>
-                    <p class="form-hint">Quand un visiteur clique sur « Parler à Fabien » dans l'assistant, vous recevez toujours un e-mail avec toute la conversation. Avec Telegram, vous recevez en plus une alerte immédiate sur votre téléphone.</p>
+                    <p class="form-hint">Quand un visiteur clique sur « Parler à Fabien » dans l'assistant, vous recevez toujours un e-mail avec toute la conversation. Avec Telegram, vous recevez en plus une alerte immédiate sur votre téléphone, et vous pouvez répondre au visiteur : appuyez longuement sur l'alerte, « Répondre », et votre message s'affiche dans la bulle du site. S'il a quitté le site, votre réponse lui part par e-mail.</p>
                     <ol class="form-hint" style="margin:0 0 1rem 1.2rem;padding:0;">
                         <li>Dans Telegram, écrivez à <strong>@BotFather</strong>, envoyez <code>/newbot</code> et choisissez un nom (ex. « Pertec alertes »). Il vous donne une clé.</li>
                         <li>Collez la clé ci-dessous, puis ouvrez votre nouveau bot dans Telegram et envoyez-lui <code>/start</code>.</li>
@@ -250,7 +260,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="form-group full-width" style="display:flex;gap:8px;flex-wrap:wrap;">
                             <button type="submit" name="telegram_action" value="trouver" class="btn btn-secondary">Trouver mon identifiant</button>
                             <button type="submit" name="telegram_action" value="tester" class="btn btn-secondary">Envoyer un test</button>
-                            <span class="form-hint" style="align-self:center;margin:0;"><?= telegram_actif() ? '✅ Alertes actives' : 'Alertes inactives' ?></span>
+                            <span class="form-hint" style="align-self:center;margin:0;"><?= telegram_actif() ? '✅ Alertes actives' . (!empty($settings['telegram_reponses']) ? ' · ✅ réponses depuis Telegram' : ' · ⚠️ réponses depuis Telegram non branchées (enregistrez à nouveau)') : 'Alertes inactives' ?></span>
                         </div>
                     </div>
                 </div>

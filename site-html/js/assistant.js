@@ -10,6 +10,7 @@
   var script = document.currentScript;
   var URL_API = script.getAttribute('data-url') || '/assistant.php';
   var URL_CONTACT = '/assistant-contact.php';
+  var URL_FIL = '/assistant-fil.php';
   var CLE = 'pertec-assistant';
   var ACCUEIL = 'Bonjour ! Je suis l\'assistant IA de Pertec. Je réponds à vos questions sur les sites internet, les tarifs et la démarche. Pour un projet précis, Fabien vous répond lui-même sous 24 h.';
   var SUGGESTIONS = [
@@ -81,7 +82,8 @@
   var saisie = racine.querySelector('#pa-saisie');
 
   function bulle(qui, texte) {
-    var b = el('div', 'pa-msg pa-' + qui);
+    var b = el('div', 'pa-msg ' + (qui === 'fabien' ? 'pa-assistant pa-de-fabien' : 'pa-' + qui));
+    if (qui === 'fabien') b.appendChild(el('span', 'pa-qui', 'Fabien'));
     texteAvecLiens(b, texte);
     fil.appendChild(b);
     fil.scrollTop = fil.scrollHeight;
@@ -142,6 +144,9 @@
         if (r.ok && r.d.ok) {
           etat.formulaire = false;
           etat.contactEnvoye = true;
+          etat.contactT = Date.now();
+          etat.filVu = 0;
+          planifier();
           etat.echanges.push({ qui: 'assistant', texte: r.d.message, type: 'envoye' });
           garder();
           afficherTout();
@@ -159,7 +164,95 @@
       });
   }
 
+  /* ---------- Discussion en direct avec Fabien (il répond depuis Telegram) ---------- */
+  var titre = racine.querySelector('.pa-tete strong');
+  var badge = racine.querySelector('.pa-badge');
+  var mention = racine.querySelector('.pa-mention');
+  var MENTION_IA = mention.innerHTML;
+
+  function modeFabien() { return !!etat.direct && !etat.forceIA; }
+
+  function majMode() {
+    var f = modeFabien();
+    titre.textContent = f ? 'Fabien · Pertec' : 'Assistant Pertec';
+    badge.textContent = f ? 'en direct' : 'IA';
+    badge.classList.toggle('pa-badge-direct', f);
+    saisie.placeholder = f ? 'Écrire à Fabien…' : 'Posez votre question…';
+    if (f) {
+      mention.innerHTML = 'Vous écrivez à Fabien, il vous répond ici. <button type="button" class="pa-fabien-lien" data-pa-ia>Revenir à l\'assistant IA</button>';
+    } else if (etat.direct) {
+      mention.innerHTML = 'Vous parlez à l\'assistant IA. <button type="button" class="pa-fabien-lien" data-pa-direct>Reprendre avec Fabien</button>';
+    } else {
+      mention.innerHTML = MENTION_IA;
+    }
+  }
+
+  var minuteur = null;
+  function planifier() {
+    clearTimeout(minuteur);
+    if (!etat.contactEnvoye || document.hidden) return;
+    if (etat.contactT && Date.now() - etat.contactT > 6 * 3600 * 1000) return; // plus d'attente au-delà de 6 h
+    minuteur = setTimeout(synchroniser, panneau.hidden ? 15000 : 4000);
+  }
+
+  // Ajoute les nouveaux messages de Fabien à la conversation affichée
+  function fusionner(d) {
+    if (!d || !d.fil) { if (d && d.fil === false) etat.contactEnvoye = false; return false; }
+    var nouveaux = 0;
+    for (var i = etat.filVu || 0; i < d.messages.length; i++) {
+      if (d.messages[i].de === 'fabien') { etat.echanges.push({ qui: 'fabien', texte: d.messages[i].texte }); nouveaux++; }
+    }
+    etat.filVu = d.messages.length;
+    if (nouveaux) etat.forceIA = false;
+    etat.direct = !!d.direct;
+    garder();
+    return nouveaux;
+  }
+
+  function synchroniser() {
+    fetch(URL_FIL, { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var nouveaux = fusionner(d);
+        if (nouveaux) {
+          if (panneau.hidden) {
+            lanceur.classList.add('pa-notif');
+            lanceur.querySelector('span').textContent = 'Fabien vous a répondu';
+          } else if (!enCours) {
+            afficherTout();
+          }
+          if (window.pertecSuivi) window.pertecSuivi('Assistant', 'reçoit une réponse de Fabien');
+        }
+        majMode();
+      })
+      .catch(function () {})
+      .then(planifier);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) synchroniser(); else clearTimeout(minuteur); });
+
+  function envoyerFabien(texte) {
+    enCours = true;
+    etat.echanges.push({ qui: 'visiteur', texte: texte });
+    garder();
+    bulle('visiteur', texte);
+    saisie.value = '';
+    ajuster();
+    fetch(URL_FIL, {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ texte: texte })
+    })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (d) {
+        if (d.erreur || !d.fil) etat.echanges.push({ qui: 'assistant', texte: d.erreur || 'Le message n\'est pas parti. Écrivez à contact@pertec.fr.' });
+        else fusionner(d);
+      })
+      .catch(function () { etat.echanges.push({ qui: 'assistant', texte: 'La connexion a échoué. Réessayez.' }); })
+      .then(function () { enCours = false; garder(); afficherTout(); saisie.focus(); planifier(); });
+  }
+
   function afficherTout() {
+    majMode();
     fil.innerHTML = '';
     bulle('assistant', ACCUEIL);
     etat.echanges.forEach(function (e, i) {
@@ -202,6 +295,11 @@
     document.documentElement.classList.toggle('pa-bloque', oui && tactile.matches);
     if (oui) {
       cacherTeaser(true);
+      if (lanceur.classList.contains('pa-notif')) {
+        lanceur.classList.remove('pa-notif');
+        lanceur.querySelector('span').textContent = 'Une question ?';
+      }
+      planifier();
       afficherTout();
       caler();
       // Pas de clavier d'office sur téléphone : le visiteur voit d'abord l'accueil et les suggestions
@@ -252,6 +350,7 @@
   function envoyer(texte) {
     texte = (texte || '').trim();
     if (!texte || enCours) return;
+    if (modeFabien()) { envoyerFabien(texte); return; }
     enCours = true;
     etat.echanges.push({ qui: 'visiteur', texte: texte });
     garder();
@@ -307,11 +406,19 @@
     etat.fin = false;
     etat.formulaire = false;
     etat.contactEnvoye = false;
+    etat.direct = false;
+    etat.forceIA = false;
+    etat.filVu = 0;
+    clearTimeout(minuteur);
     garder();
     afficherTout();
     saisie.focus();
   });
-  racine.addEventListener('click', function (e) { if (e.target.closest('[data-pa-fabien]')) ouvrirContact(); });
+  racine.addEventListener('click', function (e) {
+    if (e.target.closest('[data-pa-fabien]')) ouvrirContact();
+    if (e.target.closest('[data-pa-ia]')) { etat.forceIA = true; garder(); majMode(); saisie.focus(); }
+    if (e.target.closest('[data-pa-direct]')) { etat.forceIA = false; garder(); majMode(); saisie.focus(); }
+  });
   // Liens de la page vers la mise en relation (ex. « Parler à Fabien » sur la page contact)
   document.querySelectorAll('[data-parler-fabien]').forEach(function (b) {
     b.addEventListener('click', function (e) { e.preventDefault(); ouvrirContact(); });
@@ -324,4 +431,7 @@
   panneau.addEventListener('keydown', function (e) { if (e.key === 'Escape') ouvrir(false); });
 
   if (etat.ouvert) ouvrir(true);
+  majMode();
+  // Discussion avec Fabien en cours : on reprend de page en page
+  if (etat.contactEnvoye) synchroniser();
 })();

@@ -116,3 +116,11 @@ html.pa-bloque, html.pa-bloque body { overflow: hidden; }
 .pa-contact-annuler { border: 1px solid var(--pa-line); background: #fff; color: var(--pa-ink); }
 .pa-contact-rgpd { margin: .4rem 0 0; color: var(--pa-muted); font-size: .72rem; }
 .pa-contact-rgpd a { color: inherit; }
+
+/* Discussion en direct avec Fabien */
+.pa-de-fabien { border-left: 3px solid #16a34a; }
+.pa-qui { display: block; margin-bottom: .2rem; font-size: .72rem; font-weight: 700; letter-spacing: .03em; color: #15803d; text-transform: uppercase; }
+.pa-badge.pa-badge-direct { background: #16a34a; color: #fff; }
+.pa-lanceur.pa-notif { background: #16a34a; animation: pa-notif 1.6s ease-in-out 3; }
+@keyframes pa-notif { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .pa-lanceur.pa-notif { animation: none; } }

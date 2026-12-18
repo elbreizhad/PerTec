@@ -26,7 +26,7 @@ function telegram_api(string $token, string $methode, array $params = []): ?arra
     if (!preg_match('/^\d+:[\w-]{20,}$/', $token) || !function_exists('curl_init')) {
         return null;
     }
-    $ch = curl_init('https://api.telegram.org/bot' . $token . '/' . $methode);
+    $ch = curl_init((getenv('TELEGRAM_API_BASE') ?: 'https://api.telegram.org') . '/bot' . $token . '/' . $methode);
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
         CURLOPT_POSTFIELDS => http_build_query($params),
@@ -40,26 +40,60 @@ function telegram_api(string $token, string $methode, array $params = []): ?arra
     return is_array($j) ? $j : null;
 }
 
-/** Envoie un message texte à Fabien. Ne bloque jamais la demande du visiteur. */
-function telegram_envoyer(string $texte, ?array $reglages = null): bool {
+/**
+ * Envoie un message texte à Fabien. Ne bloque jamais la demande du visiteur.
+ * Retourne l'identifiant du message Telegram (pour relier les réponses), ou 0 en cas d'échec.
+ */
+function telegram_envoyer(string $texte, ?array $reglages = null, int $enReponseA = 0): int {
     $r = $reglages ?? telegram_reglages();
     if ($r['token'] === '' || $r['chat'] === '') {
-        return false;
+        return 0;
     }
-    $rep = telegram_api($r['token'], 'sendMessage', [
+    $params = [
         'chat_id' => $r['chat'],
         'text' => mb_substr($texte, 0, 4000),
         'disable_web_page_preview' => 'true',
-    ]);
+    ];
+    if ($enReponseA > 0) {
+        $params['reply_parameters'] = json_encode(['message_id' => $enReponseA, 'allow_sending_without_reply' => true]);
+    }
+    $rep = telegram_api($r['token'], 'sendMessage', $params);
     if (!($rep['ok'] ?? false)) {
         error_log('Telegram : envoi impossible (' . ($rep['description'] ?? 'pas de réponse') . ')');
-        return false;
+        return 0;
     }
-    return true;
+    return (int)($rep['result']['message_id'] ?? 0);
+}
+
+/** Petite réaction sur un message de Fabien (ex. 👍 : le visiteur l'a reçu). */
+function telegram_reagir(int $messageId, string $emoji): void {
+    $r = telegram_reglages();
+    if ($r['token'] !== '' && $r['chat'] !== '' && $messageId > 0) {
+        telegram_api($r['token'], 'setMessageReaction', [
+            'chat_id' => $r['chat'],
+            'message_id' => $messageId,
+            'reaction' => json_encode([['type' => 'emoji', 'emoji' => $emoji]]),
+        ]);
+    }
+}
+
+/**
+ * Branche les réponses : Telegram transmet les messages de Fabien à telegram-webhook.php.
+ * Le secret partagé empêche quiconque d'autre d'écrire dans les discussions.
+ */
+function telegram_brancher(string $token, string $urlSite, string $secret): bool {
+    $rep = telegram_api($token, 'setWebhook', [
+        'url' => rtrim($urlSite, '/') . '/telegram-webhook.php',
+        'secret_token' => $secret,
+        'allowed_updates' => json_encode(['message']),
+        'drop_pending_updates' => 'true',
+    ]);
+    return (bool)($rep['ok'] ?? false);
 }
 
 /** Identifiant de la dernière discussion ouverte avec le bot (après /start). */
 function telegram_trouver_chat(string $token): ?array {
+    telegram_api($token, 'deleteWebhook');
     $rep = telegram_api($token, 'getUpdates', ['limit' => 20]);
     if (!($rep['ok'] ?? false)) {
         return null;
