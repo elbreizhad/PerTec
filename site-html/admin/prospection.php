@@ -2,7 +2,6 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/mailer.php';
 require_once dirname(__DIR__) . '/includes/prospection.php';
-require_once dirname(__DIR__) . '/includes/prospection-chasse.php';
 require_login();
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
@@ -67,28 +66,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             retour(http_build_query(array_intersect_key($_POST, array_flip(['naf_r', 'dep_r', 'q_r', 'page_r'])) + ['vue' => 'recherche', 'chercher' => 1]), $nouvel ? 'Ajouté au pipeline : ' . $champs['nom'] : 'Déjà dans le pipeline.');
         }
         retour($nouvel ? 'id=' . $nouvel : 'vue=recherche', $nouvel ? 'Fiche créée.' : 'Déjà dans le pipeline.');
-    }
-
-    // Recherche automatique de prospects dans un rayon
-    if ($action === 'chasse_lancer') {
-        $nafs = array_map('strval', (array) ($_POST['naf'] ?? []));
-        $deps = array_map('strval', (array) ($_POST['dep'] ?? []));
-        if (!$nafs || !$deps) retour('vue=chasse', 'Choisissez au moins un métier et un département.');
-        chasse_lancer($nafs, $deps, (int) ($_POST['rayon'] ?? 100), !empty($_POST['employeurs']), (int) ($_POST['ans'] ?? 0));
-        retour('vue=chasse&go=1', 'Recherche lancée : laissez cette page ouverte pendant qu\'elle travaille.');
-    }
-    if ($action === 'chasse_etape') {
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(chasse_etape(), JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-    if ($action === 'chasse_ajouter') {
-        $n = chasse_ajouter((array) ($_POST['siren'] ?? []));
-        retour('vue=chasse', $n ? $n . ' prospect(s) ajouté(s) au pipeline, étape « À contacter ».' : 'Aucun prospect ajouté.');
-    }
-    if ($action === 'chasse_vider') {
-        chasse_modifier(function (array &$d) { $d = chasse_vide(); });
-        retour('vue=chasse', 'Recherche effacée.');
     }
 
     if ($action === 'importer') {
@@ -289,20 +266,6 @@ $prospects = array_values(array_filter($tousProspects, fn($p) => empty($p['archi
 
 // ---------- Export des statistiques (JSON à analyser) ----------
 // Sans e-mails, téléphones ni textes des e-mails : seulement l'activité.
-if (($_GET['export'] ?? '') === 'chasse') {
-    $lignes = array_filter(chasse_charger()['candidats'], fn($c) => in_array($c['statut'], ['cible', 'ajoute'], true));
-    usort($lignes, fn($a, $b) => $a['km'] <=> $b['km']);
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="prospects-' . date('Y-m-d') . '.csv"');
-    $out = fopen('php://output', 'w');
-    fwrite($out, "\xEF\xBB\xBF");
-    fputcsv($out, ['nom', 'metier', 'commune', 'cp', 'km', 'effectif', 'creation', 'site', 'site_url', 'email', 'email_devine', 'constats', 'siren', 'dans_le_pipeline'], ';');
-    foreach ($lignes as $c) {
-        fputcsv($out, [$c['nom'], chasse_naf_libelle($c['naf']), $c['commune'], $c['cp'], $c['km'], $c['effectif'], $c['creation'], PROSPECTION_SITES[$c['site']] ?? $c['site'], $c['site_url'], $c['email'], $c['email_devine'] ? 'oui' : 'non', implode(' | ', $c['analyse']['constats'] ?? []), $c['siren'], $c['statut'] === 'ajoute' ? 'oui' : 'non'], ';');
-    }
-    exit;
-}
-
 if (($_GET['export'] ?? '') === 'stats') {
     $d = fn(int $t) => date('Y-m-d H:i', $t);
     $lignes = [];
@@ -383,7 +346,7 @@ $fiche = null;
 if (isset($_GET['id'])) {
     foreach ($tousProspects as $p) if ($p['id'] === $_GET['id']) $fiche = $p;
 }
-$vue = $fiche ? 'fiche' : (in_array($_GET['vue'] ?? '', ['recherche', 'chasse', 'colonnes', 'archives', 'envois'], true) ? $_GET['vue'] : 'tableau');
+$vue = $fiche ? 'fiche' : (in_array($_GET['vue'] ?? '', ['recherche', 'colonnes', 'archives', 'envois'], true) ? $_GET['vue'] : 'tableau');
 
 // Envois préparés et programmés, toutes fiches confondues
 $programmes = [];
@@ -429,7 +392,6 @@ $sirensConnus = array_filter(array_column($tousProspects, 'siren'));
                     <a href="prospection.php" class="btn btn-small <?= $vue === 'tableau' ? 'btn-primary' : 'btn-secondary' ?>">Liste</a>
                     <a href="prospection.php?vue=colonnes" class="btn btn-small <?= $vue === 'colonnes' ? 'btn-primary' : 'btn-secondary' ?>">Colonnes</a>
                     <a href="prospection.php?vue=recherche" class="btn btn-small <?= $vue === 'recherche' ? 'btn-primary' : 'btn-secondary' ?>">Trouver des entreprises</a>
-                    <a href="prospection.php?vue=chasse" class="btn btn-small <?= $vue === 'chasse' ? 'btn-primary' : 'btn-secondary' ?>">Recherche automatique</a>
                     <a href="prospection.php?vue=envois" class="btn btn-small <?= $vue === 'envois' ? 'btn-primary' : 'btn-secondary' ?>">Envois programmés<?= $enAttente ? ' (' . count($enAttente) . ')' : '' ?></a>
                     <a href="prospection.php?export=stats" class="btn btn-small btn-secondary" download title="Fichier JSON sans e-mails ni téléphones, à donner à Claude pour analyse">⬇ Exporter les stats</a>
                     <a href="prospection.php?vue=archives" class="btn btn-small <?= $vue === 'archives' ? 'btn-primary' : 'btn-secondary' ?>">Archives<?= $archives ? ' (' . count($archives) . ')' : '' ?></a>
@@ -497,7 +459,6 @@ $sirensConnus = array_filter(array_column($tousProspects, 'siren'));
             <?php else: $modeArchives = true; $prospects = $archives; include __DIR__ . '/prospection-liste.php'; endif; ?>
 
 <?php elseif ($vue === 'envois'): include __DIR__ . '/prospection-envois.php'; ?>
-<?php elseif ($vue === 'chasse'): include __DIR__ . '/prospection-chasse.php'; ?>
 
 <?php elseif ($vue === 'recherche'): ?>
             <div class="card">

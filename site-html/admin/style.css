@@ -805,19 +805,3 @@ a:hover { text-decoration: underline; }
 
 .pr-check{display:flex;align-items:center;gap:6px;font-size:.9em;margin:6px 0}
 .pr-check input{width:auto;margin:0}
-
-/* Prospection › Recherche automatique */
-.pr-chasse fieldset{border:1px solid var(--border,#e2e2ea);border-radius:8px;padding:10px 14px;margin:0 0 14px}
-.pr-chasse legend{font-weight:600;padding:0 6px}
-.pr-chasse-groupe{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin:4px 0}
-.pr-chasse-groupe>b{flex-basis:100%;font-size:.85em;margin-top:6px}
-.pr-chasse-options{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin:0 0 14px}
-.pr-chasse-options input[type=number]{display:inline-block;padding:4px 6px}
-.pr-chasse-ligne{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-.pr-chasse-ligne b{min-width:9em}
-.pr-chasse-ligne progress{flex:1 1 200px;max-width:360px;height:12px}
-.pr-chasse-actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.pr-chasse-table td{vertical-align:top}
-.pr-chasse-table small{color:#666}
-.pr-alerte-txt{color:#b45309}
-.admin-main [hidden]{display:none!important}
