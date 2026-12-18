@@ -3,6 +3,8 @@ require_once __DIR__ . '/config.php';
 require_login();
 require_once __DIR__ . '/../includes/assistant.php';
 require_once __DIR__ . '/../includes/esquisse.php';
+require_once __DIR__ . '/../includes/notifier.php';
+$telegramInfo = '';
 
 $settings = get_settings();
 $success = false;
@@ -34,10 +36,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'assistant_modele' => isset(ASSISTANT_MODELES[$_POST['assistant_modele'] ?? '']) ? $_POST['assistant_modele'] : ASSISTANT_MODELE_DEFAUT,
         'esquisse_actif' => !empty($_POST['esquisse_actif']),
         'esquisse_modele' => isset(ASSISTANT_MODELES[$_POST['esquisse_modele'] ?? '']) ? $_POST['esquisse_modele'] : ESQUISSE_MODELE_DEFAUT,
+        'telegram_token' => trim($_POST['telegram_token'] ?? ''),
+        'telegram_chat_id' => trim($_POST['telegram_chat_id'] ?? ''),
     ]);
+
+    // Telegram : trouver l'identifiant de la discussion (après /start au bot), ou envoyer un test
+    $actionTg = $_POST['telegram_action'] ?? '';
+    if ($actionTg === 'trouver') {
+        $chat = $settings['telegram_token'] !== '' ? telegram_trouver_chat($settings['telegram_token']) : null;
+        if ($chat) {
+            $settings['telegram_chat_id'] = $chat['id'];
+            $telegramInfo = 'Discussion trouvée' . ($chat['nom'] !== '' ? ' (' . $chat['nom'] . ')' : '') . ' : identifiant enregistré. Envoyez un test pour vérifier.';
+        } else {
+            $telegramInfo = 'Aucune discussion trouvée. Vérifiez la clé du bot, envoyez /start à votre bot dans Telegram, puis réessayez.';
+        }
+    }
 
     if (save_settings($settings)) {
         $success = true;
+        if ($actionTg === 'tester') {
+            $telegramInfo = telegram_envoyer("✅ Test Pertec : les demandes « Parler à Fabien » arriveront ici.", ['token' => $settings['telegram_token'], 'chat' => $settings['telegram_chat_id']])
+                ? 'Message de test envoyé : regardez Telegram.'
+                : 'Le test n\'est pas parti. Vérifiez la clé du bot et l\'identifiant de discussion.';
+        }
     } else {
         $error = 'Erreur lors de la sauvegarde';
     }
@@ -62,6 +83,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <?php if ($success): ?>
                 <div class="alert alert-success">Paramètres sauvegardés avec succès !</div>
+            <?php endif; ?>
+
+            <?php if ($telegramInfo): ?>
+                <div class="alert <?= str_starts_with($telegramInfo, 'Aucune') || str_starts_with($telegramInfo, 'Le test') ? 'alert-error' : 'alert-success' ?>"><?= e($telegramInfo) ?></div>
             <?php endif; ?>
 
             <?php if ($error): ?>
@@ -201,6 +226,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                         <div class="form-group full-width">
                             <label><input type="checkbox" name="esquisse_actif" value="1" <?= !empty($settings['esquisse_actif']) ? 'checked' : '' ?>> Esquisses par IA pour tous les visiteurs</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="telegram">
+                    <h2>Alertes sur votre téléphone (Telegram)</h2>
+                    <p class="form-hint">Quand un visiteur clique sur « Parler à Fabien » dans l'assistant, vous recevez toujours un e-mail avec toute la conversation. Avec Telegram, vous recevez en plus une alerte immédiate sur votre téléphone.</p>
+                    <ol class="form-hint" style="margin:0 0 1rem 1.2rem;padding:0;">
+                        <li>Dans Telegram, écrivez à <strong>@BotFather</strong>, envoyez <code>/newbot</code> et choisissez un nom (ex. « Pertec alertes »). Il vous donne une clé.</li>
+                        <li>Collez la clé ci-dessous, puis ouvrez votre nouveau bot dans Telegram et envoyez-lui <code>/start</code>.</li>
+                        <li>Cliquez sur « Trouver mon identifiant », puis sur « Envoyer un test ».</li>
+                    </ol>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="telegram_token">Clé du bot</label>
+                            <input type="password" id="telegram_token" name="telegram_token" value="<?= e($settings['telegram_token'] ?? '') ?>" autocomplete="off" placeholder="123456789:AA…">
+                        </div>
+                        <div class="form-group">
+                            <label for="telegram_chat_id">Identifiant de discussion</label>
+                            <input type="text" id="telegram_chat_id" name="telegram_chat_id" value="<?= e($settings['telegram_chat_id'] ?? '') ?>" placeholder="rempli automatiquement">
+                        </div>
+                        <div class="form-group full-width" style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="submit" name="telegram_action" value="trouver" class="btn btn-secondary">Trouver mon identifiant</button>
+                            <button type="submit" name="telegram_action" value="tester" class="btn btn-secondary">Envoyer un test</button>
+                            <span class="form-hint" style="align-self:center;margin:0;"><?= telegram_actif() ? '✅ Alertes actives' : 'Alertes inactives' ?></span>
                         </div>
                     </div>
                 </div>

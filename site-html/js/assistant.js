@@ -9,6 +9,7 @@
 
   var script = document.currentScript;
   var URL_API = script.getAttribute('data-url') || '/assistant.php';
+  var URL_CONTACT = '/assistant-contact.php';
   var CLE = 'pertec-assistant';
   var ACCUEIL = 'Bonjour ! Je suis l\'assistant IA de Pertec. Je réponds à vos questions sur les sites internet, les tarifs et la démarche. Pour un projet précis, Fabien vous répond lui-même sous 24 h.';
   var SUGGESTIONS = [
@@ -67,8 +68,8 @@
     '<form class="pa-form"><label class="pa-sr" for="pa-saisie">Votre question</label>' +
     '<textarea id="pa-saisie" rows="1" maxlength="800" placeholder="Posez votre question…"></textarea>' +
     '<button type="submit" aria-label="Envoyer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>' +
-    '<p class="pa-mention">Réponses générées par une IA, elles peuvent contenir des erreurs. Ne partagez pas d\'informations personnelles ici. ' +
-    '<a href="/politique-confidentialite#assistant">En savoir plus</a> · <a href="/contact">Écrire à Fabien</a></p>' +
+    '<p class="pa-mention"><button type="button" class="pa-fabien-lien" data-pa-fabien>Parler à Fabien</button> · Réponses générées par une IA, elles peuvent contenir des erreurs. Pas de coordonnées dans la discussion : utilisez « Parler à Fabien ». ' +
+    '<a href="/politique-confidentialite#assistant">En savoir plus</a></p>' +
     '</div>';
   document.body.appendChild(racine);
   document.body.classList.add('has-assistant');
@@ -87,10 +88,87 @@
     return b;
   }
 
+  /* ---------- Parler à Fabien ---------- */
+  function boutonFabien() {
+    var b = el('button', 'pa-fabien', 'Parler à Fabien');
+    b.type = 'button';
+    b.setAttribute('data-pa-fabien', '');
+    fil.appendChild(b);
+    return b;
+  }
+
+  function carteContact() {
+    var c = el('form', 'pa-contact');
+    c.noValidate = true;
+    c.innerHTML =
+      '<p class="pa-contact-titre">Fabien vous recontacte</p>' +
+      '<p class="pa-contact-aide">Il reçoit votre demande tout de suite, avec cette discussion. Réponse sous 24 h ouvrées.</p>' +
+      '<label for="pa-c-prenom">Prénom</label><input id="pa-c-prenom" name="prenom" autocomplete="given-name" maxlength="60" required>' +
+      '<label for="pa-c-joindre">E-mail ou téléphone</label><input id="pa-c-joindre" name="joindre" autocomplete="email" maxlength="120" required>' +
+      '<label for="pa-c-precision">Un mot pour Fabien <span>(facultatif)</span></label><textarea id="pa-c-precision" name="precision" rows="2" maxlength="600" placeholder="Ex. : plutôt l\'après-midi, par téléphone"></textarea>' +
+      '<input class="pa-sr" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<p class="pa-contact-erreur" role="alert" hidden></p>' +
+      '<div class="pa-contact-actions"><button type="submit">Envoyer à Fabien</button><button type="button" class="pa-contact-annuler">Annuler</button></div>' +
+      '<p class="pa-contact-rgpd">Vos coordonnées servent uniquement à vous recontacter. <a href="/politique-confidentialite#assistant">Confidentialité</a></p>';
+    fil.appendChild(c);
+    c.querySelector('.pa-contact-annuler').addEventListener('click', function () { etat.formulaire = false; garder(); afficherTout(); });
+    c.addEventListener('submit', function (ev) { ev.preventDefault(); envoyerContact(c); });
+    return c;
+  }
+
+  function ouvrirContact() {
+    if (!etat.ouvert) ouvrir(true);
+    etat.formulaire = true;
+    garder();
+    afficherTout();
+    var c = fil.querySelector('.pa-contact');
+    if (c) { c.scrollIntoView({ block: 'nearest' }); c.querySelector('input').focus({ preventScroll: true }); }
+    if (window.pertecSuivi) window.pertecSuivi('Assistant', 'ouvre « Parler à Fabien »');
+  }
+
+  function envoyerContact(c) {
+    var bouton = c.querySelector('[type=submit]'), erreur = c.querySelector('.pa-contact-erreur');
+    var v = function (n) { return c.elements[n].value.trim(); };
+    if (!v('prenom')) { erreur.textContent = 'Indiquez votre prénom.'; erreur.hidden = false; c.elements.prenom.focus(); return; }
+    if (!v('joindre')) { erreur.textContent = 'Indiquez un e-mail ou un téléphone.'; erreur.hidden = false; c.elements.joindre.focus(); return; }
+    bouton.disabled = true; bouton.textContent = 'Envoi…'; erreur.hidden = true;
+    fetch(URL_CONTACT, {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prenom: v('prenom'), joindre: v('joindre'), precision: v('precision'), site: c.elements.site.value, page: location.pathname })
+    })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (r) {
+        if (r.ok && r.d.ok) {
+          etat.formulaire = false;
+          etat.contactEnvoye = true;
+          etat.echanges.push({ qui: 'assistant', texte: r.d.message, type: 'envoye' });
+          garder();
+          afficherTout();
+          if (window.pertecSuivi) window.pertecSuivi('Assistant', 'demande envoyée à Fabien');
+        } else {
+          erreur.textContent = r.d.erreur || 'L\'envoi a échoué. Réessayez, ou écrivez à contact@pertec.fr.';
+          erreur.hidden = false;
+          if (r.d.champ && c.elements[r.d.champ]) c.elements[r.d.champ].focus();
+          bouton.disabled = false; bouton.textContent = 'Envoyer à Fabien';
+        }
+      })
+      .catch(function () {
+        erreur.textContent = 'La connexion a échoué. Réessayez, ou écrivez à contact@pertec.fr.';
+        erreur.hidden = false; bouton.disabled = false; bouton.textContent = 'Envoyer à Fabien';
+      });
+  }
+
   function afficherTout() {
     fil.innerHTML = '';
     bulle('assistant', ACCUEIL);
-    etat.echanges.forEach(function (e) { bulle(e.qui, e.texte); });
+    etat.echanges.forEach(function (e, i) {
+      var b = bulle(e.qui, e.texte);
+      if (e.type === 'envoye') b.classList.add('pa-ok');
+      // Bouton proposé par l'assistant, seulement sous sa dernière réponse et avant tout envoi
+      if (e.contact && !etat.contactEnvoye && !etat.formulaire && i === etat.echanges.length - 1) boutonFabien();
+    });
+    if (etat.formulaire) carteContact();
     if (!etat.echanges.length) {
       var zoneSugg = el('div', 'pa-suggestions');
       fil.appendChild(zoneSugg);
@@ -196,12 +274,12 @@
     })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (d) {
-        var rep = d.reponse || d.erreur || 'Je n\'arrive pas à répondre pour le moment. Écrivez à Fabien : https://pertec.fr/contact';
-        etat.echanges.push({ qui: 'assistant', texte: rep });
+        var rep = d.reponse || d.erreur || 'Je n\'arrive pas à répondre pour le moment. Laissez vos coordonnées à Fabien, il vous recontacte.';
+        etat.echanges.push({ qui: 'assistant', texte: rep, contact: !!d.contact || !d.reponse });
         if (d.fin) etat.fin = true;
       })
       .catch(function () {
-        etat.echanges.push({ qui: 'assistant', texte: 'La connexion a échoué. Réessayez, ou écrivez à Fabien : https://pertec.fr/contact' });
+        etat.echanges.push({ qui: 'assistant', texte: 'La connexion a échoué. Réessayez, ou laissez vos coordonnées à Fabien.', contact: true });
       })
       .then(function () {
         enCours = false;
@@ -227,9 +305,16 @@
     }).catch(function () {});
     etat.echanges = [];
     etat.fin = false;
+    etat.formulaire = false;
+    etat.contactEnvoye = false;
     garder();
     afficherTout();
     saisie.focus();
+  });
+  racine.addEventListener('click', function (e) { if (e.target.closest('[data-pa-fabien]')) ouvrirContact(); });
+  // Liens de la page vers la mise en relation (ex. « Parler à Fabien » sur la page contact)
+  document.querySelectorAll('[data-parler-fabien]').forEach(function (b) {
+    b.addEventListener('click', function (e) { e.preventDefault(); ouvrirContact(); });
   });
   form.addEventListener('submit', function (e) { e.preventDefault(); envoyer(saisie.value); });
   saisie.addEventListener('input', ajuster);
