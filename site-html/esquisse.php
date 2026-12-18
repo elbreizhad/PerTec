@@ -91,7 +91,7 @@ if (!is_array($donnees)) {
     esquisse_repondre(502, ['erreur' => 'reponse']);
 }
 
-$esquisse = esquisse_nettoyer($donnees);
+$esquisse = esquisse_respecter(esquisse_nettoyer($donnees), $desc);
 esquisse_cache_ecrire($cle, $esquisse);
 esquisse_journaliser($journal + ['type' => $esquisse['type'], 'metier' => $esquisse['metier'], 'modele' => $reglages['modele'], 'cout' => $cout]);
 

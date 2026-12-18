@@ -142,6 +142,9 @@ Règles :
 {$formules}
   - surmesure : application métier (planning, espace client, outil interne), sur devis.
   Repères : la réservation en ligne n'existe que dans le Site Complet ; le paiement en ligne seulement dans l'E-commerce. Ne monte pas en gamme sans raison tirée de la description.
+  E-commerce SEULEMENT si le client veut que ses clients commandent et paient sur le site. Vendre en magasin, sur un marché ou en boutique physique (fleuriste, boulanger, commerçant…) n'est PAS de la vente en ligne.
+  Ce que le client écarte (« pas de e-commerce », « pas besoin de… ») n'est jamais proposé, ni en formule ni en option.
+  Un client qui veut être trouvé sur Google, attirer de nouveaux clients ou « un bon référencement » : le Site Pro (textes rédigés pour Google, une page par prestation) plutôt que le Site Vitrine.
   Pour une application métier (surmesure), "options" reste vide.
 - "raison" : pourquoi cette formule, 1 phrase de 140 caractères au plus.
 - "options" : 0 à 3 options du devis, SEULEMENT si la description les justifie clairement (sinon liste vide). Jamais une option déjà comprise dans la formule choisie (l'assistant IA est compris dans le Site Complet et l'E-commerce, 5 pages villes aussi). "raison" en 1 phrase de 100 caractères au plus qui reprend ce que le client a dit. Options possibles :
@@ -227,7 +230,7 @@ function esquisse_nettoyer(array $d): array {
 
 function esquisse_cle_cache(string $desc, string $nom, string $ville): string {
     $norm = fn($s) => mb_strtolower(trim(preg_replace('/\s+/u', ' ', $s)));
-    return substr(hash('sha256', 'v2|' . $norm($desc) . '|' . $norm($nom) . '|' . $norm($ville)), 0, 24);
+    return substr(hash('sha256', 'v3|' . $norm($desc) . '|' . $norm($nom) . '|' . $norm($ville)), 0, 24);
 }
 
 /** Esquisse déjà générée pour la même demande (30 jours) : resservie sans nouvel appel. */
@@ -348,4 +351,26 @@ function esquisse_pour_devis(string $json): ?array {
         }
     }
     return ['description' => $desc, 'nom' => $nom, 'ville' => $ville, 'ia' => $ia, 'donnees' => $donnees];
+}
+
+/** Le client a écarté la vente en ligne (« pas de e-commerce », « pas besoin de vente en ligne »…). */
+function esquisse_refuse_vente(string $desc): bool {
+    return (bool) preg_match("/\\b(pas|sans|aucune?|ni|jamais)\\s+(?:de |d'|du |la |une? |besoin (?:de |d'|du )?(?:la |une? )?)?(?:site )?(?:e-?commerce|boutique en ligne|vente (?:en ligne|sur (?:internet|le site))|vendre en ligne|paiement en ligne|panier)/iu", $desc);
+}
+
+/**
+ * Garde-fou après l'IA : ce que le client a écarté n'est pas proposé.
+ * E-commerce refusé : on revient au Site Pro (ou Complet si la réservation est demandée).
+ */
+function esquisse_respecter(array $e, string $desc): array {
+    if ($e['type'] === 'ecommerce' && esquisse_refuse_vente($desc)) {
+        $resa = preg_match('/r[ée]serv|rendez-vous|cr[ée]neau/iu', $desc);
+        $e['type'] = $resa ? 'complet' : 'pro';
+        $e['raison'] = $resa
+            ? 'Sans vente en ligne, mais avec la réservation : le Site Complet.'
+            : 'Sans vente en ligne : le Site Pro, avec des textes rédigés pour être trouvé sur Google.';
+        $e['sections'] = array_values(array_diff($e['sections'], ['produits']));
+        $e['produits'] = [];
+    }
+    return $e;
 }

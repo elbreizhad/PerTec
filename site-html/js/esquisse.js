@@ -38,20 +38,35 @@
     [/peint|d[ée]co/i, 'Peintre décorateur', 'pinceau', 'sobre'],
     [/menuis|charpent|ma[çc]on|couvreur|carrel/i, 'Artisan du bâtiment', 'outil', 'sobre']
   ];
+  // « à Évreux », « sur strasbourg », « près de Vernon » : la ville, avec une majuscule
+  var PAS_VILLE = /^(internet|mesure|place|rendez|google|facebook|instagram|devis|le|la|les|un|une|des|mon|ma|mes|notre|nos|tout|toute|tous|domicile|distance|moi|nous|vous)$/i;
+  function trouverVille(texte) {
+    var re = /(?:^|\s)(?:à|a|sur|près de|autour d'|vers)\s+([A-Za-zÀ-ÿ][\wÀ-ÿ'-]+)/gi, m;
+    while ((m = re.exec(texte))) {
+      var v = m[1].replace(/['-]+$/, '');
+      if (v.length > 2 && !PAS_VILLE.test(v.split(/['-]/)[0])) {
+        return v.split('-').map(function (x) { return /^(sur|sous|en|de|du|la|le|les|lès)$/i.test(x) ? x.toLowerCase() : x.charAt(0).toUpperCase() + x.slice(1); }).join('-');
+      }
+    }
+    return '';
+  }
+
   function generique(texte, nomIn, villeIn) {
     var metier = 'Votre activité', icone = 'etoile', couleur = 'ocean';
     for (var i = 0; i < MOTS.length; i++) {
       if (MOTS[i][0].test(texte)) { metier = MOTS[i][1]; icone = MOTS[i][2]; couleur = MOTS[i][3]; break; }
     }
-    var m = texte.match(/(?:^|\s)(?:à|sur|près de|autour d')\s+([A-ZÉÈ][\wÀ-ÿ'-]+)/);
-    var ville = villeIn || (m ? m[1] : 'votre ville');
+    var ville = villeIn || trouverVille(texte) || 'votre ville';
     var nom = nomIn || 'Votre entreprise';
-    var vente = /vend|boutique en ligne|e-?commerce|commander|livraison|panier/i.test(texte);
+    // Vendre en magasin n'est pas vendre en ligne, et ce que le client écarte ne compte pas
+    var refuseVente = /\b(pas|sans|aucune?|ni|jamais)\s+(?:de |d'|du |la |une? |besoin (?:de |d'|du )?(?:la |une? )?)?(?:site )?(?:e-?commerce|boutique en ligne|vente (?:en ligne|sur (?:internet|le site))|vendre en ligne|paiement en ligne|panier)/i.test(texte);
+    var vente = !refuseVente && /vendre en ligne|vente en ligne|vendre sur (?:internet|le site)|boutique en ligne|e-?commerce|command\w*[^.]{0,30}en ligne|livraison|panier|paiement en ligne/i.test(texte);
     var resa = /r[ée]serv|rendez-vous|cr[ée]neau/i.test(texte);
+    var visibilite = /r[ée]f[ée]renc|google|nouveaux clients|visibilit/i.test(texte);
     var resto = /carte|menu|restau|cr[êe]pe/i.test(texte);
     var visuel = /montrer|photo|r[ée]alisation|composition|ambiance|galerie|chantier/i.test(texte);
     var app = /planning|espace client|application|logiciel|outil interne/i.test(texte);
-    var type = vente ? 'ecommerce' : app ? 'surmesure' : resa ? 'complet' : 'vitrine';
+    var type = vente ? 'ecommerce' : app ? 'surmesure' : resa ? 'complet' : visibilite ? 'pro' : 'vitrine';
     var options = [];
     if (/secteur|alentours|d[ée]partement|tout l[ea] |je me d[ée]place|communes/i.test(texte) && type !== 'surmesure') options.push({ cle: type === 'vitrine' ? 'villes' : 'villes', raison: 'Vous intervenez sur un secteur : une page par ville aide à être trouvé.' });
     if (/anglais|english|touris|[ée]tranger/i.test(texte)) options.push({ cle: 'multilingue', raison: 'Vous parlez d\'une clientèle étrangère.' });
@@ -66,6 +81,7 @@
       raison: vente ? 'Vous parlez de vendre en ligne : il faut un panier et le paiement.'
         : app ? 'Votre besoin ressemble à un outil métier : on en parle ensemble.'
         : resa ? 'La réservation en ligne est comprise dans le Site Complet.'
+        : visibilite ? 'Pour être trouvé sur Google : une page par prestation et des textes rédigés pour le référencement.'
         : 'Pour présenter votre activité et être contacté, un site vitrine suffit pour commencer.',
       slogan: metier + ' · ' + ville,
       titre: vente ? 'Commandez en ligne, livré chez vous' : metier + ' à ' + ville,
