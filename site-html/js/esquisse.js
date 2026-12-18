@@ -9,15 +9,7 @@
  */
 (function () {
   'use strict';
-  var D = window.pertecDevis;
-  var racine = document.getElementById('esquisse');
-  if (!D || !racine) return;
-  var T = D.donnees, E = {};
-  try { E = JSON.parse(document.getElementById('esquisse-data').textContent); } catch (e) {}
-
-  var $ = function (id) { return document.getElementById(id); };
-  var form = $('e-form'), desc = $('e-desc'), btn = $('e-go'), statut = $('e-statut');
-  var mini = $('e-mini-ecran'), grand = $('e-grand'), dialogue = $('e-dialogue');
+  var T = null;  // données du simulateur (formules, options), fournies par la page
 
   var SURLIGNE = { sobre: '#bcd3ea', chaleureux: '#f6c9a8', moderne: '#d3c8f7', nature: '#bfe2cb', elegant: '#ecc6d4', ocean: '#bcdcf7', ardoise: '#d3dae3' };
   var ICONES = { outil: '🔧', maison: '🏠', eclair: '⚡', goutte: '💧', flamme: '🔥', feuille: '🌿', fleur: '🌸', calendrier: '📅', bouclier: '🛡️', camion: '🚚',
@@ -141,7 +133,7 @@
   }
 
   /* ---------- Dessin ---------- */
-  var C = null, Sdernier = null, avant = {};
+  var avant = {};
 
   function html(c, S) {
     var F = fonctions(S);
@@ -247,6 +239,25 @@
     return h;
   }
 
+  /* Dessin seul, sans surlignage : utilisé par l'admin pour revoir l'esquisse d'un devis reçu. */
+  window.pertecEsquisse = {
+    dessiner: function (c, S, donnees) { T = donnees; avant = {}; return html(c, S); },
+    generique: generique
+  };
+
+  /* ================= Page /devis : esquisse et devis reliés ================= */
+  var D = window.pertecDevis;
+  var racine = document.getElementById('esquisse');
+  if (!D || !racine || !document.getElementById('e-form')) return;
+  T = D.donnees;
+  var E = {};
+  try { E = JSON.parse(document.getElementById('esquisse-data').textContent); } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('e-form'), desc = $('e-desc'), btn = $('e-go'), statut = $('e-statut');
+  var mini = $('e-mini-ecran'), grand = $('e-grand'), dialogue = $('e-dialogue');
+  var C = null, Sdernier = null;
+
   function dessiner(animer) {
     if (!C || !Sdernier) return;
     var defil = mini.scrollTop;
@@ -311,6 +322,8 @@
     var secours = generique(texte, nom, ville);
     var fin = function (c, ia, message) {
       C = c; avant = {};
+      // Joint au devis envoyé : l'admin revoit la même esquisse (l'IA est revérifiée côté serveur)
+      if ($('d-esquisse')) $('d-esquisse').value = JSON.stringify({ description: texte, nom: nom, ville: ville, donnees: c });
       conseiller(c, ia);            // règle le devis : l'esquisse se redessine via surChangement
       dessiner(true);
       remplirFormulaire(texte, nom, c.ville !== 'votre ville' ? (ville || c.ville) : ville);

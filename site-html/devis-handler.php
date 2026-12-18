@@ -10,6 +10,7 @@ require_once __DIR__ . '/admin/mailer.php';
 require_once __DIR__ . '/includes/turnstile.php';
 require_once __DIR__ . '/includes/stats.php';
 require_once __DIR__ . '/includes/devis.php';
+require_once __DIR__ . '/includes/esquisse.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -74,6 +75,12 @@ if (isset($calcul['erreur'])) {
     devis_reponse(400, ['success' => false, 'message' => 'Votre sélection est incomplète : ' . $calcul['erreur'] . '.']);
 }
 
+// Esquisse dessinée sur la page (facultative) : gardée avec le devis pour l'admin
+$esquisse = esquisse_pour_devis((string) ($_POST['esquisse'] ?? ''));
+if ($esquisse) {
+    $calcul['esquisse'] = $esquisse;
+}
+
 try {
     $devis = devis_enregistrer($calcul, $client, $_SERVER['REMOTE_ADDR'] ?? '');
 } catch (Throwable $e) {
@@ -117,6 +124,7 @@ $notif = "Nouveau devis en ligne {$devis['numero']}\n\n$resume\n\n"
     . "Client : {$client['nom']}" . ($client['entreprise'] ? " ({$client['entreprise']})" : '') . "\n"
     . "E-mail : {$client['email']}\nTéléphone : {$client['telephone']}\n" . ($client['ville'] ? "Ville : {$client['ville']}\n" : '')
     . ($client['message'] !== '' ? "\nMessage :\n{$client['message']}\n" : '')
+    . ($esquisse ? "\nEsquisse dessinée (" . ($esquisse['ia'] ? 'IA' : 'générique') . ") à partir de : {$esquisse['description']}\n" : '')
     . "\n" . devis_texte($devis) . "\n\nDevis envoyé au client : " . ($envoyeClient ? 'oui' : 'NON, à renvoyer à la main') . "\n"
     . "Document : $lien\nAdmin : " . rtrim($base, '/') . "/admin/devis.php?n=" . rawurlencode($devis['numero']) . "\n";
 $mailer->send($contact, "[Pertec] Devis {$devis['numero']} · {$client['nom']} · $resume", $notif, "{$client['nom']} <{$client['email']}>", null, $pieces);

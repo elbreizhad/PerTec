@@ -317,3 +317,35 @@ function esquisse_journal(): array {
     usort($toutes, fn($a, $b) => strcmp($b['date'] ?? '', $a['date'] ?? ''));
     return $toutes;
 }
+
+/**
+ * Esquisse jointe à un devis (champ caché « esquisse » du formulaire /devis).
+ * Si la même demande a été dessinée par l'IA (cache), on garde la version du serveur ;
+ * sinon c'est l'esquisse générique du navigateur, nettoyée comme une réponse de l'IA.
+ */
+function esquisse_pour_devis(string $json): ?array {
+    if ($json === '' || strlen($json) > 30000) {
+        return null;
+    }
+    $e = json_decode($json, true);
+    if (!is_array($e)) {
+        return null;
+    }
+    $propre = fn($v, int $max) => mb_substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/u', '', is_scalar($v) ? (string) $v : '')), 0, $max);
+    $desc = $propre($e['description'] ?? '', ESQUISSE_DESC_MAX);
+    $nom = $propre($e['nom'] ?? '', 50);
+    $ville = $propre($e['ville'] ?? '', 40);
+    if (mb_strlen($desc) < ESQUISSE_DESC_MIN) {
+        return null;
+    }
+    $donnees = esquisse_cache_lire(esquisse_cle_cache($desc, $nom, $ville));
+    $ia = $donnees !== null;
+    if (!$ia) {
+        try {
+            $donnees = esquisse_nettoyer(is_array($e['donnees'] ?? null) ? $e['donnees'] : []);
+        } catch (\Throwable $x) {
+            return null;
+        }
+    }
+    return ['description' => $desc, 'nom' => $nom, 'ville' => $ville, 'ia' => $ia, 'donnees' => $donnees];
+}
