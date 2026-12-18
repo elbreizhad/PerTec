@@ -143,7 +143,7 @@ ob_start();
             <div class="mm-panel mm-p-tarifs" id="mm-tarifs">
               <div class="mm-prix">
 <?php foreach ($menuFormules as $id => $f): ?>
-                <a class="mm-formule<?= $f['badge'] ? ' mm-reco' : '' ?>" href="/devis?f=<?= $id ?>"><?php if ($f['badge']): ?><em><?= $e($f['badge']) ?></em><?php endif; ?><strong><?= $e($f['label']) ?></strong><b><?= $f['mensuel'] ?> €<small>/mois</small></b><span><?= $e($menuResumes[$id] ?? '') ?></span></a>
+                <a class="mm-formule<?= $f['badge'] ? ' mm-reco' : '' ?>" href="/devis-detaille?f=<?= $id ?>"><?php if ($f['badge']): ?><em><?= $e($f['badge']) ?></em><?php endif; ?><strong><?= $e($f['label']) ?></strong><b><?= $f['mensuel'] ?> €<small>/mois</small></b><span><?= $e($menuResumes[$id] ?? '') ?></span></a>
 <?php endforeach; ?>
               </div>
               <div class="mm-pied"><span>Location, engagement <?= $menuTarifs['formule']['engagement'] ?> mois, ou achat en une fois. <?= $e($menuTarifs['config']['tva_mention']) ?>.</span><a class="mm-lien" href="/tarifs">Tous les tarifs et options →</a><a class="mm-lien" href="/pack-creation">Pack Création →</a></div>
@@ -188,7 +188,7 @@ ob_start();
     <details name="mmm" class="mmm-sec">
       <summary><span class="mmm-tete"><span class="mmm-ico"><?= $menuIcones['tarifs'] ?></span><span><strong>Tarifs</strong><small>Dès <?= $menuFormules['vitrine']['mensuel'] ?> €/mois, tout compris</small></span></span> <?= $menuChevron ?></summary>
 <?php foreach ($menuFormules as $id => $f): ?>
-      <a class="mmm-lien" href="/devis?f=<?= $id ?>"><strong><?= $e($f['label']) ?> · <?= $f['mensuel'] ?> €/mois</strong><span><?= $e($menuResumes[$id] ?? '') ?></span></a>
+      <a class="mmm-lien" href="/devis-detaille?f=<?= $id ?>"><strong><?= $e($f['label']) ?> · <?= $f['mensuel'] ?> €/mois</strong><span><?= $e($menuResumes[$id] ?? '') ?></span></a>
 <?php endforeach; ?>
       <a class="mmm-tous" href="/tarifs">Tous les tarifs et options →</a>
     </details>

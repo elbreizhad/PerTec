@@ -1,8 +1,7 @@
-/* Devis guidé (beta) */
+/* Devis guidé (/devis) */
 .db { padding: 8.5rem 0 4rem; }
 .db-grille { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
 .db-intro { position: sticky; top: 7rem; }
-.db-beta { display: inline-block; font-size: 0.8rem; font-weight: 700; color: var(--primary); background: #eef0ff; padding: 0.3rem 0.75rem; border-radius: 99px; margin-bottom: 1rem; }
 .db-intro h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); line-height: 1.04; letter-spacing: -0.04em; margin: 0 0 1rem; }
 .db-intro p { color: var(--muted); font-size: 1.08rem; margin: 0 0 1.25rem; }
 .db-rassure { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; font-size: 0.95rem; color: var(--ink-soft); }
@@ -89,16 +88,46 @@
   .db-intro { position: static; }
   .db-intro h1 { font-size: clamp(1.9rem, 8vw, 2.4rem); margin-bottom: 0.6rem; }
   .db-intro p { font-size: 1rem; margin-bottom: 0.8rem; }
-  .db-beta { margin-bottom: 0.7rem; }
   .db-rassure { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.85rem; }
   .db-grille { gap: 1.25rem; }
 }
 @media (max-width: 560px) {
   .db { padding-top: 6rem; }
-  .db-beta, .db-intro p { display: none; } /* la carte pose déjà la question : on la montre dès le premier écran */
+  .db-intro p { display: none; } /* la carte pose déjà la question : on la montre dès le premier écran */
   .db-rassure li:last-child { display: none; }
   .db-ligne { grid-template-columns: minmax(0, 1fr); }
   .db-res-h .db-prix, .db-res-h .db-sous { text-align: left; }
   .db-carte { border-radius: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .db-entree, .db-prog b { transition: none; } }
+
+/* Contenu lisible sans JavaScript (référencement) */
+.db-h1-k { display: block; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.02em; color: var(--primary); margin-bottom: 0.6rem; }
+.db-seo { padding-top: 2rem; }
+.db-seo .section-title { margin-top: 3.5rem; }
+.db-seo .section-title:first-child { margin-top: 0; }
+.db-etapes { list-style: none; counter-reset: e; padding: 0; margin: 1.5rem 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.db-etapes li { counter-increment: e; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 1.25rem; display: grid; gap: 0.35rem; }
+.db-etapes li::before { content: counter(e); width: 2rem; height: 2rem; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; display: grid; place-items: center; margin-bottom: 0.35rem; }
+.db-etapes span { color: var(--muted); font-size: 0.95rem; }
+.db-etapes a { text-decoration: underline; }
+.db-formules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.db-fcarte { position: relative; display: flex; flex-direction: column; gap: 0.3rem; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 1.25rem; color: var(--ink); text-decoration: none; transition: border-color .2s, transform .2s; }
+.db-fcarte:hover { border-color: var(--primary); transform: translateY(-2px); }
+.db-freco { border-color: var(--primary); }
+.db-fcarte em { position: absolute; top: -0.7rem; left: 1rem; font-style: normal; font-size: 0.75rem; font-weight: 700; color: #fff; background: var(--primary); padding: 0.15rem 0.6rem; border-radius: 99px; }
+.db-fcarte b { font-size: 1.6rem; letter-spacing: -0.02em; }
+.db-fcarte b small { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
+.db-fcarte > small { color: var(--muted); }
+.db-fcarte span { font-size: 0.92rem; color: var(--ink-soft); margin-top: 0.35rem; flex: 1; }
+.db-fcarte i { font-style: normal; font-weight: 700; color: var(--primary); font-size: 0.92rem; margin-top: 0.5rem; }
+.db-plus { text-align: center; margin-top: 1.25rem; color: var(--muted); }
+.db-plus a { text-decoration: underline; }
+@media (max-width: 900px) {
+  .db-etapes { grid-template-columns: 1fr; }
+  .db-formules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .db-formules { grid-template-columns: 1fr; }
+  .db-h1-k { font-size: 0.8rem; margin-bottom: 0.4rem; }
+}

@@ -1,8 +1,8 @@
 <?php
 /**
- * Devis guidé (beta) : cinq questions simples -> une formule conseillée.
+ * Devis guidé (/devis) : cinq questions simples -> une formule conseillée.
  * Les prix et les règles viennent de config/tarifs.php. La même logique existe en JS
- * (js/devis-beta.js) pour l'affichage instantané ; ce fichier sert au serveur (e-mails, admin)
+ * (js/devis-guide.js) pour l'affichage instantané ; ce fichier sert au serveur (e-mails, admin)
  * et fournit à la page les questions et les textes des raisons (source unique des textes).
  */
 

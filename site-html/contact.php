@@ -50,7 +50,7 @@ require_once __DIR__ . '/includes/header.php';
   <section>
     <div class="container">
 <?php if ($messageSimulation === ''): ?>
-      <a class="simu-banniere" href="/devis" style="margin: 0 auto 2.5rem;" data-animate>
+      <a class="simu-banniere" href="/devis-detaille" style="margin: 0 auto 2.5rem;" data-animate>
         <span class="simu-banniere-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg></span>
         <span><strong>Besoin d'un prix tout de suite ?</strong>Composez votre site en ligne et recevez immédiatement votre devis détaillé par e-mail.</span>
         <span class="simu-banniere-fleche" aria-hidden="true">→</span>

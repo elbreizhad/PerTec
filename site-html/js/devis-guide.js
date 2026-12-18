@@ -1,5 +1,5 @@
 /**
- * Devis guidé (beta) - Pertec.fr
+ * Devis guidé (/devis) - Pertec.fr
  * 5 questions -> formule conseillée (même logique que includes/conseil.php) -> prise de contact légère.
  */
 (function () {
@@ -90,7 +90,7 @@
     carte.innerHTML = '<p class="db-q">Comment préférez-vous avancer ?</p>' +
       '<div class="db-entrees">' +
       '<button type="button" class="db-entree db-principal" data-go="guide"><span class="db-ic">' + ico('q') + '</span><span><strong>Aidez-moi à choisir</strong><small>5 questions simples, 1 minute. Je vous dis ce qu\'il vous faut, et pourquoi.</small></span><span class="db-fl" aria-hidden="true">→</span></button>' +
-      '<a class="db-entree" href="/devis"><span class="db-ic">' + ico('tune') + '</span><span><strong>Je sais ce que je veux</strong><small>Composer mon site formule par formule, prix en direct.</small></span><span class="db-fl" aria-hidden="true">→</span></a>' +
+      '<a class="db-entree" href="/devis-detaille"><span class="db-ic">' + ico('tune') + '</span><span><strong>Je sais ce que je veux</strong><small>Composer mon site formule par formule, prix en direct.</small></span><span class="db-fl" aria-hidden="true">→</span></a>' +
       '<button type="button" class="db-entree" data-go="appel"><span class="db-ic">' + ico('phone') + '</span><span><strong>Je préfère en parler</strong><small>Je vous rappelle, ou écrivez-moi un message. Réponse sous 24 h ouvrées.</small></span><span class="db-fl" aria-hidden="true">→</span></button>' +
       '</div>';
     carte.querySelector('[data-go=guide]').onclick = function () { S.step = 0; render(true); haut(); };
@@ -138,7 +138,7 @@
     rangerForm();
     var c = calculer(S.r), f = F[c.f];
     var pages = 'Jusqu\'à ' + f.p + ' pages' + (f.v ? ' + ' + f.v + ' pages villes' : '') + (c.f === 'ecommerce' ? ' + boutique' : '');
-    var lien = '/devis?f=' + c.f + (c.ia ? '&rec=assistant' : '');
+    var lien = '/devis-detaille?f=' + c.f + (c.ia ? '&rec=assistant' : '');
     var ways = [['conseil', 'Recevoir ce conseil par e-mail'], ['rappel', 'Être rappelé'], ['message', 'Écrire un message']];
     if (data.assistant) ways.push(['ia', 'Poser une question']);
     var h = prog() + '<span class="db-tag">Mon conseil pour vous</span>' +

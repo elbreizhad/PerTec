@@ -115,7 +115,7 @@ foreach ([false, true] as $copie):
       <div class="v2-bento">
         <div class="v2-tile tint w3" data-animate><span class="v2-kicker">Référencement local</span><h3>Trouvé dans votre ville</h3><p>Une page par service et par ville, fiche Google reliée, méthode pour obtenir des avis. Un site clair et précis a aussi plus de chances d'être repris par les assistants IA.</p></div>
         <div class="v2-tile w3" data-animate><span class="v2-kicker">Performance</span><h3>Rapide et lisible</h3><p>Code sur mesure, images légères, titres page par page, données structurées : un site que Google comprend et qui s'affiche vite sur téléphone.</p></div>
-        <div class="v2-tile dark w3" data-animate><span class="v2-kicker">Devis en ligne</span><h3>Le devis part tout seul</h3><p>Votre client compose sa demande, voit le prix et reçoit aussitôt un devis en PDF. Vous êtes prévenu et vous le retrouvez dans votre espace.</p><p><a href="/devis" data-suivi="Démo devis : accueil" class="v2-tile-lien">Essayez le mien →</a></p></div>
+        <div class="v2-tile dark w3" data-animate><span class="v2-kicker">Devis en ligne</span><h3>Le devis part tout seul</h3><p>Votre client compose sa demande, voit le prix et reçoit aussitôt un devis en PDF. Vous êtes prévenu et vous le retrouvez dans votre espace.</p><p><a href="/devis-detaille" data-suivi="Démo devis : accueil" class="v2-tile-lien">Essayez le mien →</a></p></div>
         <div class="v2-tile w3" data-animate><span class="v2-kicker">Rendez-vous et demandes</span><h3>Moins de temps au téléphone</h3><p>Le client réserve un créneau libre, ou remplit un formulaire qui pose les bonnes questions : vous rappelez avec tout en main. Réservation et <a href="/assistant-ia">assistant IA 24 h/24</a> compris dans le <?= htmlspecialchars($formules['complet']['label']) ?>.</p></div>
       </div>
       <p class="v2-note" data-animate><a href="/referencement" style="text-decoration: underline;">Tout sur le référencement</a> · <a href="/sur-mesure" style="text-decoration: underline;">Outils métier sur mesure</a> · votre site existe déjà ? <a href="/contact?projet=refonte" style="text-decoration: underline;">faites-le analyser</a></p>
@@ -195,7 +195,7 @@ foreach ([false, true] as $copie):
           <h2 class="section-title">Décrivez votre projet, <span class="gradient-text">voyez l'esquisse.</span></h2>
           <p>Racontez votre activité avec vos mots : une esquisse de votre futur site se dessine, la formule qui vous correspond est choisie, et le prix s'affiche aussitôt.</p>
         </div>
-        <form action="/devis#esquisse" method="get">
+        <form action="/devis-detaille#esquisse" method="get">
           <label class="sr-only" for="e-projet">Votre projet en quelques phrases</label>
           <textarea id="e-projet" name="projet" maxlength="800" required minlength="15" placeholder="Ex. : Je suis fleuriste à Vernon, j'ouvre ma boutique au printemps. Je voudrais montrer mes compositions et permettre de commander un bouquet en ligne."></textarea>
           <input type="hidden" name="go" value="1">
@@ -235,11 +235,11 @@ foreach ([false, true] as $copie):
           <div class="v2-amount"><?= $formule['mensuel'] ?> €<small>/mois</small></div>
           <p><?= htmlspecialchars($formule['description']) ?></p>
           <p class="v2-achat">ou <?= number_format($formule['achat'], 0, ',', ' ') ?> € à l'achat</p>
-          <a href="/devis?f=<?= $id ?>" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Demander un devis gratuit</a>
+          <a href="/devis-detaille?f=<?= $id ?>" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Demander un devis gratuit</a>
         </div>
 <?php endforeach; ?>
       </div>
-      <a class="simu-banniere" href="/devis" data-animate>
+      <a class="simu-banniere" href="/devis-detaille" data-animate>
         <span class="simu-banniere-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg></span>
         <span><strong>Votre devis détaillé en 2 minutes</strong>Choisissez formule et options, voyez le prix en direct (location ou achat) et recevez le devis par e-mail.</span>
         <span class="simu-banniere-fleche" aria-hidden="true">→</span>

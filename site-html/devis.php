@@ -1,214 +1,147 @@
 <?php
 /**
- * Pertec - Devis en ligne
- * Le client compose son site (simulateur), laisse ses coordonnées et reçoit tout de suite un devis numéroté.
- * Les montants affichés sont lus dans config/tarifs.php ; le devis envoyé est recalculé côté serveur.
+ * Pertec - Devis (page d'entrée)
+ * Pour le visiteur qui ne sait pas ce qu'il lui faut : 5 questions en mots courants,
+ * une formule conseillée avec ses raisons, puis une prise de contact légère
+ * (conseil par e-mail, rappel, message ou assistant).
+ * Le configurateur complet (devis PDF détaillé) est sur /devis-detaille.
  */
+// Anciens liens vers le configurateur (/devis?f=pro, ?projet=…&go=1, ?creation=1…) : ils vont au devis détaillé
+if (array_intersect(['f', 'rec', 'projet', 'go', 'creation'], array_keys($_GET))) {
+    header('Location: /devis-detaille?' . http_build_query($_GET), true, 301);
+    exit;
+}
+
 require_once __DIR__ . '/config/site.php';
 require_once __DIR__ . '/includes/form.php';
-require_once __DIR__ . '/includes/esquisse.php';
-require_once __DIR__ . '/includes/devis.php';
+require_once __DIR__ . '/includes/conseil.php';
+require_once __DIR__ . '/includes/assistant.php';
 
 $tarifs = require __DIR__ . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
-$maintenance = $tarifs['maintenance'];
+$assistantActif = assistant_disponible();
+$ia = $tarifs['options_recurrentes']['options']['assistant'];
 
-$simulation = devis_simulation();
+$donnees = [
+    'questions' => conseil_questions($tarifs),
+    'raisons' => conseil_raisons($tarifs),
+    'formules' => array_map(fn($f) => ['n' => $f['label'], 'm' => $f['mensuel'], 'a' => $f['achat'], 'p' => $f['pages'], 'v' => $f['villes'] ?? 0], $formules),
+    'ia' => ['m' => $ia['mensuel'], 'in' => $ia['inclus']],
+    'engagement' => $tarifs['formule']['engagement'],
+    'maint' => [
+        'min' => $tarifs['maintenance']['minimum'],
+        'm' => min(array_column($tarifs['maintenance']['niveaux'], 'mensuel')),
+        'mE' => min(array_column($tarifs['maintenance']['niveaux'], 'ecommerce')),
+    ],
+    'assistant' => $assistantActif,
+];
 
-$pageTitle = 'Devis site internet en ligne, immédiat et gratuit | Pertec';
-$pageDescription = 'Composez votre site (formule, options, location dès ' . $formules['vitrine']['mensuel'] . ' €/mois ou achat) et recevez tout de suite votre devis détaillé par e-mail. Gratuit et sans engagement.';
+$pageTitle = 'Devis site internet gratuit en 5 questions | Pertec';
+$pageDescription = '5 questions simples sur votre activité : la formule qu\'il vous faut, pourquoi, et son prix dès ' . $formules['vitrine']['mensuel'] . ' €/mois tout compris. Gratuit, sans engagement.';
 $canonicalUrl = '/devis';
 $activeMenu = 'devis';
-$extraHead = '  <link rel="stylesheet" href="' . asset('/css/simulateur.css') . '">' . "\n";
-$extraHead .= '  <link rel="stylesheet" href="' . asset('/css/esquisse.css') . '">' . "\n";
-
-// Projet décrit depuis l'accueil (/devis?projet=…&go=1#esquisse) : pré-rempli, esquisse lancée
-$projet = mb_substr(trim((string)($_GET['projet'] ?? '')), 0, ESQUISSE_DESC_MAX);
-$esquisseData = ['ia' => esquisse_ia_disponible(), 'auto' => $projet !== '' && !empty($_GET['go'])];
+$extraHead = '  <link rel="stylesheet" href="' . asset('/css/devis-guide.css') . '">' . "\n";
 
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-  <section class="page-header simu-entete">
+  <section class="db">
+    <div class="container db-grille">
+      <div class="db-intro">
+        <h1><span class="db-h1-k">Devis site internet gratuit</span>Quel site internet vous faut-il ?</h1>
+        <p>Pas besoin de rien connaître en technique. Répondez à 5 questions sur votre activité : je vous dis ce qu'il vous faut, pourquoi, et combien ça coûte.</p>
+        <ul class="db-rassure">
+          <li>Gratuit et sans engagement</li>
+          <li>Prix affichés, dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris</li>
+          <li>Un seul interlocuteur, à Évreux</li>
+        </ul>
+      </div>
+
+      <div class="db-carte" id="db" aria-live="polite">
+        <noscript><p>Ce questionnaire a besoin de JavaScript. Vous pouvez <a href="/contact">m'écrire</a> ou consulter les <a href="/tarifs">tarifs</a>.</p></noscript>
+      </div>
+    </div>
+
+    <!-- Formulaire de prise de contact : déplacé dans la carte par le script au bon moment -->
+    <form id="db-form" class="db-form" action="/devis-guide-handler.php" method="POST" novalidate hidden>
+      <?= form_hidden_fields() ?>
+      <input type="hidden" name="mode" id="db-mode" value="conseil">
+      <input type="hidden" name="reponses" id="db-reponses" value="">
+      <div class="db-ligne">
+        <label for="db-prenom">Prénom<input type="text" id="db-prenom" name="prenom" autocomplete="given-name" required></label>
+        <label for="db-email" data-pour="conseil message" data-requis="conseil message">E-mail<input type="email" id="db-email" name="email" autocomplete="email" required></label>
+        <label for="db-tel" data-pour="rappel message" data-requis="rappel" hidden><span>Téléphone<span class="db-fac" data-pour="message" hidden> (facultatif)</span></span><input type="tel" id="db-tel" name="telephone" autocomplete="tel" inputmode="tel"></label>
+      </div>
+      <label for="db-message" data-pour="message" data-requis="message" hidden>Votre message
+        <textarea id="db-message" name="message" rows="4" maxlength="2000" placeholder="Votre activité, votre projet, vos questions… Quelques mots suffisent."></textarea>
+      </label>
+      <label for="db-quand" data-pour="rappel" hidden>Quand vous appeler ?
+        <select id="db-quand" name="quand">
+          <option>Dès que possible</option>
+          <option>Le matin</option>
+          <option>L'après-midi</option>
+          <option>En fin de journée</option>
+        </select>
+      </label>
+      <?= form_turnstile() ?>
+      <button type="submit" class="btn btn-primary db-envoyer" id="db-envoyer">Recevoir mon conseil</button>
+      <p class="db-fin" id="db-fin">Gratuit, sans engagement. En envoyant, vous acceptez d'être recontacté au sujet de votre demande (<a href="/politique-confidentialite">confidentialité</a>).</p>
+      <p class="db-erreur" id="db-erreur" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <section class="section db-seo">
     <div class="container">
-      <h1>Devis site internet <span class="gradient-text">en 2 minutes</span></h1>
-      <p>Composez votre site : le prix se calcule au fur et à mesure, en location comme à l'achat. Laissez vos coordonnées et recevez tout de suite votre devis détaillé par e-mail. Gratuit et sans engagement.</p>
-      <a class="simu-guide" href="/devis-beta">Vous ne savez pas quoi choisir ? <strong>Laissez-vous guider en 5 questions →</strong></a>
+      <h2 class="section-title" data-animate>Comment se passe <span class="gradient-text">votre devis</span></h2>
+      <ol class="db-etapes" data-animate>
+        <li><strong>Vous répondez à 5 questions</strong><span>Votre activité, ce que le site doit faire, où sont vos clients. Aucun mot technique.</span></li>
+        <li><strong>Vous voyez la formule conseillée et son prix</strong><span>Avec les raisons du choix, en location dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris ou à l'achat dès <?= number_format($formules['vitrine']['achat'], 0, ',', ' ') ?> €.</span></li>
+        <li><strong>Vous choisissez la suite</strong><span>Recevoir le conseil par e-mail, être rappelé, m'écrire, ou composer votre <a href="/devis-detaille">devis détaillé</a> option par option.</span></li>
+      </ol>
+
+      <h2 class="section-title" data-animate>Les formules <span class="gradient-text">et leurs prix</span></h2>
+      <p class="section-subtitle" data-animate>Création, hébergement, nom de domaine et modifications compris. Location sur <?= $tarifs['formule']['engagement'] ?> mois, ou achat en une fois.</p>
+      <div class="db-formules">
+<?php foreach ($formules as $id => $f): ?>
+        <a class="db-fcarte<?= $f['badge'] ? ' db-freco' : '' ?>" href="/devis-detaille?f=<?= $id ?>" data-animate>
+          <?php if ($f['badge']): ?><em><?= htmlspecialchars($f['badge']) ?></em><?php endif; ?>
+          <strong><?= htmlspecialchars($f['label']) ?></strong>
+          <b><?= $f['mensuel'] ?> €<small>/mois</small></b>
+          <small>ou <?= number_format($f['achat'], 0, ',', ' ') ?> € à l'achat</small>
+          <span><?= htmlspecialchars($f['description']) ?></span>
+          <i>Composer ce devis →</i>
+        </a>
+<?php endforeach; ?>
+      </div>
+      <p class="db-plus" data-animate>Tout comparer : <a href="/tarifs">tarifs détaillés</a> · <a href="/referencement">référencement et garantie 100/100</a> · <a href="/zone-intervention">zone d'intervention</a></p>
+
+      <h2 class="section-title" data-animate>Questions fréquentes <span class="gradient-text">sur le devis</span></h2>
+      <div class="faq-list">
+        <div class="faq-item glass" data-animate>
+          <button class="faq-question"><span>Le devis est-il vraiment gratuit ?</span><span class="faq-toggle">+</span></button>
+          <div class="faq-answer"><p>Oui, gratuit et sans engagement. Vous pouvez répondre aux questions, voir le prix et vous arrêter là : rien n'est réservé tant que vous n'avez pas validé.</p></div>
+        </div>
+        <div class="faq-item glass" data-animate>
+          <button class="faq-question"><span>Je ne connais rien en technique, est-ce un problème ?</span><span class="faq-toggle">+</span></button>
+          <div class="faq-answer"><p>Non. Les questions portent sur votre activité, pas sur la technique. Je m'occupe du reste : création, hébergement, nom de domaine, mises à jour et modifications.</p></div>
+        </div>
+        <div class="faq-item glass" data-animate>
+          <button class="faq-question"><span>Devis guidé ou devis détaillé : lequel choisir ?</span><span class="faq-toggle">+</span></button>
+          <div class="faq-answer"><p>Si vous ne savez pas ce qu'il vous faut, le devis guidé de cette page vous conseille une formule en 5 questions. Si vous savez déjà ce que vous voulez, le <a href="/devis-detaille">devis détaillé</a> vous laisse choisir la formule et les options, et vous envoie un devis numéroté par e-mail.</p></div>
+        </div>
+        <div class="faq-item glass" data-animate>
+          <button class="faq-question"><span>Combien de temps pour avoir une réponse ?</span><span class="faq-toggle">+</span></button>
+          <div class="faq-answer"><p>Le prix s'affiche tout de suite. Si vous laissez vos coordonnées, je vous recontacte sous 24 h ouvrées. Une fois le devis validé, comptez en général 3 à 4 semaines avant la mise en ligne.</p></div>
+        </div>
+        <div class="faq-item glass" data-animate>
+          <button class="faq-question"><span>Que se passe-t-il après <?= $tarifs['formule']['engagement'] ?> mois de location ?</span><span class="faq-toggle">+</span></button>
+          <div class="faq-answer"><p><?= htmlspecialchars($tarifs['location']['apres']) ?></p></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="simu-zone">
-    <div class="container">
-      <div class="simu-grille">
-        <div>
-          <div class="simu-carte e-carte" id="esquisse">
-            <h2>Votre projet en quelques mots <span class="e-facultatif">facultatif</span></h2>
-            <p class="simu-aide">Décrivez votre activité avec vos mots : je règle le devis ci-dessous et je dessine l'esquisse de votre site. Vous pouvez aussi passer directement à l'étape 1.</p>
-            <form id="e-form" novalidate>
-              <label class="sr-only" for="e-desc">Votre projet en quelques phrases</label>
-              <textarea id="e-desc" class="e-field" maxlength="<?= ESQUISSE_DESC_MAX ?>" rows="4" placeholder="Ex. : Je suis fleuriste à Vernon, j'ouvre ma boutique au printemps. Je voudrais montrer mes compositions et permettre de commander un bouquet en ligne."><?= htmlspecialchars($projet) ?></textarea>
-              <div class="e-ligne">
-                <div class="e-exemples">Exemples :
-                  <button type="button" data-exemple="Je suis plombier chauffagiste à Évreux, je travaille seul depuis 2 ans et je me déplace dans tout le sud de l'Eure. Je veux que les gens du coin me trouvent pour les dépannages et l'installation de chaudières.">Plombier</button>
-                  <button type="button" data-exemple="On ouvre une crêperie à Louviers avec mon associée. On veut montrer la carte, l'ambiance de la salle, et que les clients puissent réserver une table.">Crêperie</button>
-                  <button type="button" data-exemple="Je fabrique des bougies artisanales à Pacy-sur-Eure et je voudrais les vendre en ligne, avec des coffrets cadeaux et la livraison. Je n'ai pas encore de logo.">Boutique en ligne</button>
-                  <button type="button" data-exemple="Je dirige une société de sécurité privée à Rouen. Je veux un site qui rassure les donneurs d'ordre, présente nos prestations (gardiennage, événementiel, rondes) et permette de demander un devis.">Sécurité privée</button>
-                </div>
-                <span class="e-compte"><span id="e-compte"><?= mb_strlen($projet) ?></span>/<?= ESQUISSE_DESC_MAX ?></span>
-              </div>
-              <details class="e-plus">
-                <summary>Préciser le nom et la ville (facultatif)</summary>
-                <div class="e-duo">
-                  <input id="e-nom" class="e-field" type="text" maxlength="50" placeholder="Nom de l'entreprise" autocomplete="organization" aria-label="Nom de l'entreprise">
-                  <input id="e-ville" class="e-field" type="text" maxlength="40" placeholder="Ville" autocomplete="address-level2" aria-label="Ville">
-                </div>
-              </details>
-              <button type="submit" class="e-go" id="e-go">✎ Dessiner mon esquisse</button>
-            </form>
-            <p class="e-statut" id="e-statut" role="status" aria-live="polite"></p>
-            <div class="e-conseil" id="e-conseil" hidden></div>
-            <p class="e-note">Une esquisse, pas un modèle : le vrai site est conçu avec vous, avec vos photos et vos textes.<?= $esquisseData['ia'] ? ' Textes et conseils proposés par une IA à partir de votre description, à vérifier ensemble.' : '' ?></p>
-          </div>
-
-
-          <div class="simu-carte">
-            <h2>1. Location ou achat ?</h2>
-            <p class="simu-aide">Même site, deux façons de payer.</p>
-            <div class="simu-mode" role="group" aria-label="Mode de paiement">
-              <button type="button" id="m-location" data-mode="location" aria-pressed="true">Location mensuelle</button>
-              <button type="button" id="m-achat" data-mode="achat" aria-pressed="false">Achat</button>
-            </div>
-            <p class="simu-note" id="modenote"></p>
-            <div id="maint-box" hidden>
-              <h2 class="simu-sous-titre">Maintenance</h2>
-              <p class="simu-aide">Obligatoire la première année, puis vous la gardez ou vous partez avec votre site.</p>
-              <p class="simu-question">Où sera hébergé votre site ?</p>
-              <div class="simu-mode" role="group" aria-label="Hébergement du site">
-                <button type="button" id="hp-non" data-hp="0" aria-pressed="true">Chez Pertec</button>
-                <button type="button" id="hp-oui" data-hp="1" aria-pressed="false">Chez mon hébergeur</button>
-              </div>
-              <p class="simu-note" id="hpnote"></p>
-              <div class="simu-cartes" id="maint" role="radiogroup" aria-label="Maintenance"></div>
-            </div>
-<?php if (isset($tarifs['pack_creation'])):
-    $pc = $tarifs['pack_creation'];
-    $valeurPack = array_sum(array_map(fn($k) => $tarifs['options_uniques']['options'][$k]['prix'], $pc['offerts']));
-    $nomsPack = implode(' et ', array_map(fn($k) => lcfirst($tarifs['options_uniques']['options'][$k]['label']), $pc['offerts'])); ?>
-            <label class="simu-creation" for="creation">
-              <input type="checkbox" id="creation">
-              <span>Entreprise créée il y a moins de <?= $pc['age_max_mois'] ?> mois : <?= htmlspecialchars($nomsPack) ?> offerts (<?= $valeurPack ?> €). <a href="/pack-creation">En savoir plus</a></span>
-            </label>
-<?php endif; ?>
-          </div>
-
-          <div class="simu-carte">
-            <h2>2. Votre formule</h2>
-            <p class="simu-aide">Le nombre de pages et les fonctions incluses font la différence. <?= htmlspecialchars($tarifs['config']['pages_hors']) ?> <a href="/tarifs#comparatif">Voir le comparatif détaillé</a></p>
-            <div class="simu-cartes" id="formules" role="radiogroup" aria-label="Formule"></div>
-          </div>
-
-          <div class="simu-carte" id="montee-sec">
-            <h2 id="montee-titre">Compléter la formule</h2>
-            <p class="simu-aide">Ajoutez seulement ce qui vous manque.</p>
-            <div class="simu-opts" id="montee"></div>
-            <div class="simu-conseil" id="nudge" hidden></div>
-          </div>
-
-          <div class="simu-carte">
-            <h2>3. Options</h2>
-            <p class="simu-aide">Facultatives, à ajouter maintenant ou plus tard.</p>
-            <details open><summary>Pour aller plus loin <span class="simu-n" id="n-plus"></span></summary><div class="simu-opts" id="plus"></div></details>
-            <details><summary>Options mensuelles <span class="simu-n" id="n-rec"></span></summary><div class="simu-opts" id="rec"></div></details>
-            <details><summary>Prestations ponctuelles <span class="simu-n" id="n-uni"></span></summary><div class="simu-opts" id="uni"></div></details>
-          </div>
-        </div>
-
-        <div class="simu-cote">
-        <aside class="simu-resultat" aria-live="polite">
-          <div class="e-mini" id="e-mini">
-            <div class="e-mini-haut"><i></i><i></i><i></i><span id="e-mini-adresse">votre-entreprise.fr</span><button type="button" class="e-agrandir" data-esquisse-ouvrir>Agrandir ↗</button></div>
-            <div class="e-mini-ecran" id="e-mini-ecran" data-esquisse-ouvrir title="Agrandir l'esquisse" aria-label="Esquisse de votre site, mise à jour avec vos choix"></div>
-          </div>
-          <p class="simu-k" id="r-label">Votre abonnement</p>
-          <p class="simu-big" id="r-big"><?= $formules['complet']['mensuel'] ?> €<small> /mois</small></p>
-          <p class="simu-sub" id="r-sub"></p>
-          <ul class="simu-lignes" id="r-lines"></ul>
-          <div class="simu-cmp">
-            <p>Coût total sur 3 ans</p>
-            <div class="simu-barre" id="b-loc"><span>Location</span><i></i><b></b></div>
-            <div class="simu-barre" id="b-ach"><span>Achat</span><i></i><b></b></div>
-            <p class="simu-verdict" id="verdict"></p>
-          </div>
-          <a class="btn btn-primary simu-cta" id="cta" href="#coordonnees">Recevoir ce devis</a>
-          <p class="simu-tva"><?= htmlspecialchars($tarifs['config']['tva_mention']) ?>. Estimation indicative, le devis fait foi.</p>
-          <button type="button" class="simu-reset" id="reset">Tout réinitialiser</button>
-        </aside>
-        </div>
-      </div>
-
-      <div class="simu-carte simu-coord" id="coordonnees">
-        <h2>4. Recevez votre devis</h2>
-        <p class="simu-aide">Votre devis numéroté arrive tout de suite par e-mail, avec le devis en PDF. Je vous recontacte ensuite sous 24 h ouvrées pour en parler.</p>
-        <form id="devis-form" action="/devis-handler.php" method="POST" novalidate>
-          <?= form_hidden_fields() ?>
-          <input type="hidden" name="selection" id="selection" value="">
-          <input type="hidden" name="esquisse" id="d-esquisse" value="">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="d-nom">Nom et prénom <span>*</span></label>
-              <input type="text" id="d-nom" name="nom" autocomplete="name" required>
-            </div>
-            <div class="form-group">
-              <label for="d-entreprise">Entreprise <span>*</span></label>
-              <input type="text" id="d-entreprise" name="entreprise" autocomplete="organization" required>
-            </div>
-            <div class="form-group">
-              <label for="d-email">E-mail <span>*</span></label>
-              <input type="email" id="d-email" name="email" autocomplete="email" required>
-            </div>
-            <div class="form-group">
-              <label for="d-telephone">Téléphone <span>*</span></label>
-              <input type="tel" id="d-telephone" name="telephone" autocomplete="tel" required>
-            </div>
-            <div class="form-group full">
-              <label for="d-ville">Ville</label>
-              <input type="text" id="d-ville" name="ville" autocomplete="address-level2">
-            </div>
-            <div class="form-group full">
-              <label for="d-message">Votre activité, votre site actuel, vos questions (facultatif)</label>
-              <textarea id="d-message" name="message" rows="4"></textarea>
-            </div>
-            <div class="form-group full checkbox-group">
-              <input type="checkbox" id="d-consent" name="consent" value="1" required>
-              <label for="d-consent">J'accepte d'être recontacté au sujet de ce devis <span>*</span></label>
-            </div>
-            <?= form_turnstile() ?>
-            <div class="form-group full">
-              <p class="simu-recap" id="d-recap"></p>
-              <button type="submit" class="btn btn-primary form-submit">Recevoir mon devis par e-mail</button>
-              <p class="simu-erreur" id="d-erreur" role="alert" hidden></p>
-            </div>
-          </div>
-        </form>
-        <div class="simu-envoye" id="d-envoye" hidden tabindex="-1"></div>
-      </div>
-
-      <noscript><p class="simu-note">Le devis en ligne a besoin de JavaScript. Tous les prix sont sur la page <a href="/tarifs">Tarifs</a>, et vous pouvez aussi <a href="/contact">m'écrire</a>.</p></noscript>
-    </div>
-  </section>
-
-  <button type="button" class="e-pastille" data-esquisse-ouvrir>✎ Mon esquisse</button>
-  <dialog class="e-dialogue" id="e-dialogue" aria-label="Esquisse de votre site">
-    <div class="e-barre"><i></i><i></i><i></i><span id="e-adresse">votre-entreprise.fr</span>
-      <div class="e-vues"><button type="button" data-vue="ordi" aria-pressed="true" title="Vue ordinateur">🖥️</button><button type="button" data-vue="mobile" aria-pressed="false" title="Vue téléphone">📱</button></div>
-      <button type="button" class="e-fermer" data-esquisse-fermer>Continuer mon devis ✕</button>
-    </div>
-    <div class="e-grand" id="e-grand" data-vue="ordi"></div>
-  </dialog>
-
-  <script type="application/json" id="simu-data"><?= json_encode($simulation, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
-  <script type="application/json" id="esquisse-data"><?= json_encode($esquisseData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
-  <script src="<?= asset('/js/simulateur.js') ?>" defer></script>
-  <script src="<?= asset('/js/esquisse.js') ?>" defer></script>
+  <script type="application/json" id="db-data"><?= json_encode($donnees, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+  <script src="<?= asset('/js/devis-guide.js') ?>" defer></script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

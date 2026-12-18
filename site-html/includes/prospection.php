@@ -533,7 +533,7 @@ function prospection_relance(array $p, array $tarifs): array {
     $objet = $premier ? preg_replace('/^(re\s*:\s*)+/i', '', $premier['objet']) : 'Votre site';
     $offre = isset($tarifs['formule']['options'][$p['offre'] ?? '']) ? $p['offre'] : 'vitrine';
     $pack = prospection_pack_creation($p, $tarifs);
-    $lien = 'pertec.fr/devis?f=' . $offre . ($pack ? '&creation=1' : '');
+    $lien = 'pertec.fr/devis-detaille?f=' . $offre . ($pack ? '&creation=1' : '');
     $date = $premier ? ' du ' . date('d/m', $premier['t']) : '';
 
     // Page de proposition préparée pour ce prospect : on la remet en avant si elle n'a pas encore été vue
