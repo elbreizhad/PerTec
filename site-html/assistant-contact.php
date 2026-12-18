@@ -11,6 +11,7 @@ require_once __DIR__ . '/admin/mailer.php';
 require_once __DIR__ . '/includes/stats.php';
 require_once __DIR__ . '/includes/notifier.php';
 require_once __DIR__ . '/includes/fil.php';
+require_once __DIR__ . '/includes/assistant.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Robots-Tag: noindex');
@@ -114,29 +115,49 @@ if ($f) {
     fclose($f);
 }
 
+// Le visiteur a sa réponse tout de suite ; le résumé, l'e-mail et l'alerte partent ensuite
+stats_track_event('devis'); // compté avec les demandes, comme le formulaire de contact
+$json = json_encode(['ok' => true, 'message' => $merci], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+header('Content-Length: ' . strlen($json));
+echo $json;
+ignore_user_abort(true);
+@set_time_limit(60);
+if (function_exists('litespeed_finish_request')) {
+    litespeed_finish_request();
+} elseif (function_exists('fastcgi_finish_request')) {
+    fastcgi_finish_request();
+} else {
+    flush();
+}
+
 $settings = pertec_settings();
 $base = rtrim($settings['site_url'] ?? 'https://pertec.fr', '/');
 $contact = $settings['contact_email'] ?? 'contact@pertec.fr';
 $joindreTexte = $email !== '' ? "E-mail : $email" : "Téléphone : $telephone";
 
-// E-mail à Fabien, avec toute la conversation
+// Résumé de ce qu'il a demandé avant, pour reprendre sans contresens
+$resume = assistant_resumer($echanges);
+$questions = '';
+foreach (array_slice($echanges, -6) as $x) {
+    $questions .= '• ' . mb_substr(preg_replace('/\s+/u', ' ', (string)$x['visiteur']), 0, 160) . "\n";
+}
+
+// E-mail à Fabien, avec le résumé et toute la conversation
 $corps = "$prenom veut vous parler (depuis l'assistant du site).\n\n$joindreTexte\n"
     . ($precision !== '' ? "Précision : $precision\n" : '')
     . ($page !== '' ? "Page : $base$page\n" : '')
+    . ($resume !== '' ? "\nRésumé :\n$resume\n" : '')
     . "\nConversation avec l'assistant :\n" . ($fil !== '' ? $fil : "(aucune question posée)\n")
     . "\nAdmin : $base/admin/messages.php\n";
 $mailer = new PertecMailer($settings);
-$envoye = $mailer->send($contact, "[Pertec] $prenom veut vous parler · assistant", $corps, $email !== '' ? "$prenom <$email>" : null);
+$mailer->send($contact, "[Pertec] $prenom veut vous parler · assistant", $corps, $email !== '' ? "$prenom <$email>" : null);
 
-// Alerte sur le téléphone
-$derniere = $echanges ? end($echanges)['visiteur'] : '';
+// Alerte sur le téléphone : qui, comment le joindre, et ce qu'il a demandé avant
 $tgId = telegram_envoyer("💬 $prenom veut vous parler\n$joindreTexte"
-    . ($precision !== '' ? "\n« " . mb_substr($precision, 0, 300) . " »" : '')
-    . ($derniere !== '' ? "\nDernière question : « " . mb_substr($derniere, 0, 200) . " »" : '')
-    . "\n\n↩️ Répondez à ce message : $prenom verra votre réponse dans la bulle du site."
+    . ($page !== '' ? "\nDepuis : $page" : '')
+    . ($precision !== '' ? "\nSon mot : « " . mb_substr($precision, 0, 300) . " »" : '')
+    . ($resume !== '' ? "\n\n🧾 Résumé\n" . mb_substr($resume, 0, 1500) : '')
+    . ($questions !== '' ? "\n\n❓ Ses questions\n" . $questions : "\n\n(aucune question posée à l'assistant avant)")
+    . "\n↩️ Répondez à ce message : $prenom verra votre réponse dans la bulle du site."
     . "\n$base/admin/messages.php");
 fil_lier_tg($tgId, $filId);
-
-stats_track_event('devis'); // compté avec les demandes, comme le formulaire de contact
-
-contact_repondre(200, ['ok' => true, 'message' => $merci, 'email_envoye' => (bool)$envoye]);

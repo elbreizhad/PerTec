@@ -226,3 +226,44 @@ function assistant_conversations(): array {
     uasort($toutes, fn($a, $b) => strcmp($b['maj'] ?? '', $a['maj'] ?? ''));
     return $toutes;
 }
+
+/**
+ * Résumé court d'une conversation pour Fabien (alerte Telegram et e-mail « Parler à Fabien »),
+ * pour qu'il reprenne la discussion sans contresens. Retourne '' si l'IA n'est pas joignable.
+ */
+function assistant_resumer(array $echanges): string {
+    $r = assistant_reglages();
+    if (!$echanges || $r['cle'] === '' || PHP_VERSION_ID < 80100 || !is_file(PERTEC_SITE_ROOT . '/vendor/autoload.php')) {
+        return '';
+    }
+    $fil = '';
+    foreach (array_slice($echanges, -12) as $x) {
+        $fil .= "Visiteur : {$x['visiteur']}\nAssistant : " . mb_substr((string)$x['assistant'], 0, 700) . "\n\n";
+    }
+    try {
+        $rep = assistant_client($r['cle'])->messages->create(
+            model: 'claude-haiku-5-5',
+            maxTokens: 600,
+            system: "Tu résumes, pour Fabien (créateur de sites internet, Pertec), la discussion qu'un visiteur vient d'avoir avec l'assistant IA du site, juste avant de demander à lui parler. "
+                . "Réponds en français, en texte brut (pas de Markdown, pas de titre), 3 à 5 lignes courtes commençant par :\n"
+                . "Projet : son activité, sa ville et ce qu'il veut, si c'est dit.\n"
+                . "Ce qu'il demande : ses questions ou attentes principales, y compris ce qu'il refuse.\n"
+                . "Ce que l'assistant lui a dit : formules, prix ou délais annoncés, pour que Fabien reste cohérent.\n"
+                . "À clarifier (seulement si utile) : ce qui reste flou ou sans réponse.\n"
+                . "N'invente rien : uniquement ce qui figure dans la discussion.",
+            messages: [['role' => 'user', 'content' => $fil]],
+            outputConfig: ['effort' => 'low'],
+            requestOptions: ['timeout' => 20, 'maxRetries' => 1],
+        );
+        $texte = '';
+        foreach ($rep->content as $bloc) {
+            if (($bloc->type ?? '') === 'text') {
+                $texte .= $bloc->text;
+            }
+        }
+        return $rep->stopReason === 'refusal' ? '' : trim(str_replace(['**', '#'], '', $texte));
+    } catch (\Throwable $e) {
+        error_log('Résumé pour Fabien : ' . $e->getMessage());
+        return '';
+    }
+}
