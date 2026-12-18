@@ -1019,15 +1019,16 @@ function prospection_lire_date(string $s): ?int {
 
 /**
  * Import des e-mails préparés (JSON) : { "envois": [ { "ref", "objet", "texte", "envoyer_le", "relance", "suivi_ouverture" } ] }.
- * Chaque e-mail arrive « à valider » dans la fiche ; un envoi déjà en attente pour la même fiche est remplacé.
+ * Chaque e-mail arrive « à valider » dans la fiche (ou directement programmé avec $valider, sauf date
+ * illisible) ; un envoi déjà en attente pour la même fiche est remplacé.
  */
-function prospection_importer_envois(string $contenu): array {
+function prospection_importer_envois(string $contenu, bool $valider = false): array {
     $json = json_decode(preg_replace('/^\xEF\xBB\xBF/', '', $contenu), true);
     $lignes = is_array($json) ? ($json['envois'] ?? (array_is_list($json) ? $json : null)) : null;
-    if (!is_array($lignes)) return ['ajoutes' => 0, 'remplaces' => 0, 'erreurs' => ['Fichier illisible : un JSON avec une liste « envois » est attendu.']];
+    if (!is_array($lignes)) return ['ajoutes' => 0, 'remplaces' => 0, 'valides' => 0, 'erreurs' => ['Fichier illisible : un JSON avec une liste « envois » est attendu.']];
 
-    return prospection_modifier(function (array &$d) use ($lignes) {
-        $b = ['ajoutes' => 0, 'remplaces' => 0, 'erreurs' => []];
+    return prospection_modifier(function (array &$d) use ($lignes, $valider) {
+        $b = ['ajoutes' => 0, 'remplaces' => 0, 'valides' => 0, 'erreurs' => []];
         $index = [];
         foreach ($d['prospects'] as $i => $p) $index[$p['id']] = $i;
         foreach (array_slice($lignes, 0, 300) as $n => $l) {
@@ -1043,6 +1044,7 @@ function prospection_importer_envois(string $contenu): array {
             if ($raison = prospection_envoi_bloque($p)) { $b['erreurs'][] = $ligne . ' : ignoré, ' . $raison . '.'; unset($p); continue; }
             $t = prospection_lire_date((string) ($l['envoyer_le'] ?? ''));
             if (($l['envoyer_le'] ?? '') !== '' && $t === null) { $b['erreurs'][] = $ligne . ' : date « ' . $l['envoyer_le'] . ' » illisible, à corriger avant validation.'; }
+            $ok = $valider && !(($l['envoyer_le'] ?? '') !== '' && $t === null);
             $remplace = false;
             foreach ($p['programmes'] ?? [] as $k => $g) {
                 if (in_array($g['statut'], ['a_valider', 'valide', 'echec'], true)) {
@@ -1054,16 +1056,17 @@ function prospection_importer_envois(string $contenu): array {
                 'id' => bin2hex(random_bytes(5)), 't' => max(time(), $t ?? time()), 'objet' => $objet, 'texte' => $texte,
                 'relance' => array_key_exists('relance', $l) ? (bool) $l['relance'] : !empty($p['envois']),
                 'pixel' => array_key_exists('suivi_ouverture', $l) ? (bool) $l['suivi_ouverture'] : true,
-                'statut' => 'a_valider', 'cree' => time(), 'maj' => time(), 'source' => 'import', 'raison' => '',
+                'statut' => $ok ? 'valide' : 'a_valider', 'cree' => time(), 'maj' => time(), 'source' => 'import', 'raison' => '',
                 'note' => mb_substr(trim((string) ($l['pourquoi'] ?? '')), 0, 400),
             ];
-            $p['historique'][] = ['t' => time(), 'x' => 'E-mail préparé importé, à valider : « ' . $objet . ' »'];
+            $p['historique'][] = ['t' => time(), 'x' => 'E-mail préparé importé, ' . ($ok ? 'programmé' : 'à valider') . ' : « ' . $objet . ' »'];
             $remplace ? $b['remplaces']++ : $b['ajoutes']++;
+            if ($ok) $b['valides']++;
             unset($p);
         }
         prospection_prochain_maj($d);
         return $b;
-    }) ?? ['ajoutes' => 0, 'remplaces' => 0, 'erreurs' => ['Fichier des prospects inaccessible.']];
+    }) ?? ['ajoutes' => 0, 'remplaces' => 0, 'valides' => 0, 'erreurs' => ['Fichier des prospects inaccessible.']];
 }
 
 /**

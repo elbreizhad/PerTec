@@ -16,10 +16,11 @@ $faits = array_slice($faits, 0, 30);
                     <li><b>Exportez les prospects</b> : activité, site, notes et e-mails déjà envoyés, sans adresse e-mail ni téléphone.
                         <a class="btn btn-small btn-primary" href="prospection.php?export=relances" download>⬇ Exporter pour Claude</a></li>
                     <li><b>Donnez le fichier à Claude</b> : il analyse les réactions, prépare un e-mail par prospect à recontacter et propose une date d'envoi. Il vous rend un fichier JSON (le format attendu est décrit dans l'export).</li>
-                    <li><b>Importez le fichier rendu</b> : les e-mails arrivent ci-dessous « à valider ». Rien ne part sans votre validation.
+                    <li><b>Importez le fichier rendu</b> : les e-mails arrivent ci-dessous « à valider ». Rien ne part sans votre validation, sauf si vous cochez « Valider directement ».
                         <form method="post" enctype="multipart/form-data" class="pr-note">
                             <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="importer_envois">
                             <input type="file" name="fichier" accept=".json,application/json" required>
+                            <label class="pr-check"><input type="checkbox" name="valider" value="1"> Valider directement (les e-mails partent à leur date sans relecture)</label>
                             <button class="btn btn-small btn-primary">Importer les e-mails préparés</button>
                         </form></li>
                 </ol>

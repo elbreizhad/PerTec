@@ -107,9 +107,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if ($action === 'importer_envois') {
         $f = $_FILES['fichier'] ?? null;
         if (!$f || $f['error'] !== UPLOAD_ERR_OK || $f['size'] > 2000000) retour('vue=envois', 'Fichier manquant ou trop lourd (2 Mo maxi).');
-        $b = prospection_importer_envois((string) file_get_contents($f['tmp_name']));
+        $b = prospection_importer_envois((string) file_get_contents($f['tmp_name']), !empty($_POST['valider']));
         $_SESSION['prospection_erreurs'] = $b['erreurs'];
-        retour('vue=envois', ($b['ajoutes'] + $b['remplaces']) ? ($b['ajoutes'] + $b['remplaces']) . ' e-mail(s) préparé(s) importé(s), à relire et valider' . ($b['remplaces'] ? ' (dont ' . $b['remplaces'] . ' en remplacement d\'un envoi déjà prévu)' : '') . '.' : 'Aucun e-mail importé.');
+        $n = $b['ajoutes'] + $b['remplaces'];
+        $etat = $b['valides'] === $n ? 'validé(s) et programmé(s)' : ($b['valides'] ? 'dont ' . $b['valides'] . ' programmé(s), le reste à valider' : 'à relire et valider');
+        retour('vue=envois', $n ? $n . ' e-mail(s) préparé(s) importé(s), ' . $etat . ($b['remplaces'] ? ' (' . $b['remplaces'] . ' en remplacement d\'un envoi déjà prévu)' : '') . '.' : 'Aucun e-mail importé.');
     }
 
     // Envois préparés : modifier, valider, annuler, envoyer tout de suite
