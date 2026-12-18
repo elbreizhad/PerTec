@@ -87,8 +87,8 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
         <div class="feature-card glass" data-animate>
           <div class="feature-icon">📈</div>
-          <h3>Croissance garantie</h3>
-          <p>Un site bien référencé sur Rouen génère des demandes de devis en continu. Investissement rentabilisé rapidement.</p>
+          <h3>Pensé pour les demandes</h3>
+          <p>Un site bien référencé sur Rouen vous rend visible quand on cherche votre métier, avec un formulaire de devis toujours accessible.</p>
         </div>
       </div>
     </div>
