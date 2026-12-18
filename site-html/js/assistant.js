@@ -57,6 +57,8 @@
     '<button type="button" class="pa-lanceur" aria-expanded="false" aria-controls="pa-panneau">' +
     '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.1A8.5 8.5 0 1 1 21 12z"/></svg>' +
     '<span>Une question ?</span></button>' +
+    '<div class="pa-teaser" hidden><button type="button" class="pa-teaser-txt">Bonjour ! Une question sur votre futur site ? <strong>Je réponds tout de suite.</strong></button>' +
+    '<button type="button" class="pa-teaser-x" aria-label="Masquer">&times;</button></div>' +
     '<div class="pa-panneau" id="pa-panneau" role="dialog" aria-label="Assistant IA Pertec" hidden>' +
     '<div class="pa-tete"><div><strong>Assistant Pertec</strong><span class="pa-badge">IA</span></div>' +
     '<div class="pa-tete-actions"><button type="button" class="pa-nouveau" title="Nouvelle conversation">Recommencer</button>' +
@@ -102,18 +104,71 @@
     form.hidden = !!etat.fin;
   }
 
+  // Sur téléphone, le panneau occupe la partie visible de l'écran, au-dessus du clavier
+  var tactile = window.matchMedia('(max-width: 560px)');
+  var vv = window.visualViewport;
+  function caler() {
+    if (!vv || panneau.hidden || !tactile.matches) { panneau.style.removeProperty('--pa-h'); panneau.style.removeProperty('--pa-y'); return; }
+    panneau.style.setProperty('--pa-h', vv.height + 'px');
+    panneau.style.setProperty('--pa-y', vv.offsetTop + 'px');
+    fil.scrollTop = fil.scrollHeight;
+  }
+  if (vv) { vv.addEventListener('resize', caler); vv.addEventListener('scroll', caler); }
+
   function ouvrir(oui) {
     etat.ouvert = oui;
     garder();
     panneau.hidden = !oui;
     lanceur.setAttribute('aria-expanded', oui ? 'true' : 'false');
     racine.classList.toggle('pa-ouvert', oui);
+    document.documentElement.classList.toggle('pa-bloque', oui && tactile.matches);
     if (oui) {
+      cacherTeaser(true);
       afficherTout();
-      setTimeout(function () { saisie.focus(); }, 50);
+      caler();
+      // Pas de clavier d'office sur téléphone : le visiteur voit d'abord l'accueil et les suggestions
+      if (!tactile.matches) setTimeout(function () { saisie.focus(); }, 50);
     } else {
-      lanceur.focus();
+      lanceur.focus({ preventScroll: true });
     }
+  }
+
+  // Petite bulle d'invitation, une fois par visite, si le visiteur n'a pas encore ouvert l'assistant
+  var teaser = racine.querySelector('.pa-teaser');
+  var CLE_TEASER = 'pertec-assistant-teaser';
+  function cacherTeaser(definitif) {
+    teaser.hidden = true;
+    if (definitif) { try { sessionStorage.setItem(CLE_TEASER, '1'); } catch (e) {} }
+  }
+  var teaserPret = false;
+  function montrerTeaser() {
+    var discret = racine.classList.contains('pa-discret');
+    if (teaserPret && panneau.hidden && !discret) { teaser.hidden = false; teaserPret = false; }
+  }
+  var dejaVu = false;
+  try { dejaVu = sessionStorage.getItem(CLE_TEASER) === '1'; } catch (e) {}
+  if (!dejaVu && !etat.ouvert && !etat.echanges.length) {
+    setTimeout(function () { teaserPret = true; montrerTeaser(); }, 5000);
+  }
+  teaser.querySelector('.pa-teaser-txt').addEventListener('click', function () { ouvrir(true); });
+  teaser.querySelector('.pa-teaser-x').addEventListener('click', function () { cacherTeaser(true); });
+
+  // Boutons de la page qui ouvrent l'assistant (ex. « Essayez l'assistant » sur l'accueil)
+  document.querySelectorAll('[data-ouvrir-assistant]').forEach(function (b) {
+    b.hidden = false;
+    b.addEventListener('click', function (e) { e.preventDefault(); ouvrir(true); });
+  });
+  // Tant qu'un de ces boutons est à l'écran, la bulle flottante s'efface (pas de doublon ni de chevauchement)
+  var boutonsPage = document.querySelectorAll('[data-ouvrir-assistant]');
+  if (boutonsPage.length && 'IntersectionObserver' in window) {
+    var visibles = new Set();
+    var obs = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (en) { if (en.isIntersecting) visibles.add(en.target); else visibles.delete(en.target); });
+      racine.classList.toggle('pa-discret', visibles.size > 0 && panneau.hidden);
+      if (visibles.size > 0 && !teaser.hidden) { teaser.hidden = true; teaserPret = true; }
+      montrerTeaser();
+    });
+    boutonsPage.forEach(function (b) { obs.observe(b); });
   }
 
   function envoyer(texte) {

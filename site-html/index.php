@@ -28,11 +28,16 @@ require_once __DIR__ . '/includes/header.php';
       <div>
         <div class="hero-badge" data-animate><span class="dot"></span>Basé à Évreux · partout en France</div>
         <h1 data-animate>Création de sites internet à Évreux, <span class="gradient-text">pensés pour vous amener des clients.</span></h1>
-        <p class="v2-lead" data-animate>Un site qui vous amène des demandes et fait une partie du travail à votre place : devis, rendez-vous, demandes bien remplies. Je le crée, je l'héberge et je m'en occupe. Dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris, en ligne en 3 à 4 semaines.</p>
+        <p class="v2-lead" data-animate>Un site qui vous amène des demandes<span class="v2-lead-plus"> et fait une partie du travail à votre place : devis, rendez-vous, demandes bien remplies</span>. Je le crée, je l'héberge et je m'en occupe. Dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris, en ligne en 3 à 4 semaines.</p>
         <div class="hero-buttons" data-animate>
           <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
           <a href="/realisations" class="btn btn-secondary">Voir les réalisations</a>
         </div>
+        <button type="button" class="v2-ia-essai" data-ouvrir-assistant hidden data-animate>
+          <span class="v2-ia-essai-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10h8M8 14h5M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.1A8.5 8.5 0 1 1 21 12z"/></svg></span>
+          <span><strong>Posez votre question à l'assistant IA</strong>Il répond tout de suite, 24 h/24. Le même peut répondre sur votre site.</span>
+          <span class="v2-ia-essai-fleche" aria-hidden="true">→</span>
+        </button>
 <?php if (!empty($avisClients)): ?>
         <a class="v2-proof" href="<?= GOOGLE_BUSINESS_URL ?>" target="_blank" rel="noopener" data-animate>
           <span class="v2-stars" aria-hidden="true">★★★★★</span>
