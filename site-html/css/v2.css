@@ -950,3 +950,16 @@ td.v-CP { background: #d9f2e4; color: #14532d; } td.v-ABS { background: #fde2e2;
   .v2-ia-essai > span:nth-child(2) { font-size: 0.8rem; }
   .v2-hero-grid { gap: 2rem; }
 }
+
+/* Garantie 100/100 PageSpeed : les quatre notes, façon PageSpeed Insights */
+.ps-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.ps-note { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; font-size: 0.88rem; font-weight: 600; color: var(--ink-soft); }
+.ps-rond { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-size: 1.45rem; font-weight: 800; color: #0a7d45; background: radial-gradient(closest-side, #e8f8ef 79%, transparent 80% 100%), conic-gradient(#0cce6b 100%, #e8f8ef 0); }
+.ps-conditions { margin-top: 1.5rem; border-top: 1px solid var(--line, #e7e5df); padding-top: 1rem; color: var(--muted); font-size: 0.88rem; }
+.ps-conditions summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.ps-conditions ul { margin: 0.75rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.5rem; }
+.a-tile.a-ps { display: flex; align-items: center; gap: 0.9rem; text-decoration: none; color: inherit; }
+.a-tile.a-ps .ps-rond { flex: none; width: 58px; height: 58px; font-size: 1.1rem; }
+
+/* Liens dans un paragraphe : soulignés pour être repérables sans la couleur (accessibilité) */
+.feature-card p a, .inclus-item p a { text-decoration: underline; }

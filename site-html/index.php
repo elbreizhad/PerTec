@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . '/config/site.php';
 require_once __DIR__ . '/includes/form.php';
+require_once __DIR__ . '/includes/assistant.php';
+// Affiché dès le rendu serveur (et non par le script) pour que rien ne bouge au chargement
+$assistantActif = assistant_disponible();
 $extraHead = '  <link rel="preload" as="image" href="/images/portfolio/solution-securite.webp" imagesrcset="/images/portfolio/solution-securite-480.webp 480w, /images/portfolio/solution-securite-800.webp 800w, /images/portfolio/solution-securite.webp 1280w" imagesizes="(max-width: 760px) 260px, 400px">' . "\n";
 
 // Prix lus depuis la grille tarifaire (source unique)
@@ -26,18 +29,20 @@ require_once __DIR__ . '/includes/header.php';
   <section class="v2-hero">
     <div class="container v2-hero-grid">
       <div>
-        <div class="hero-badge" data-animate><span class="dot"></span>Basé à Évreux · partout en France</div>
-        <h1 data-animate>Création de sites internet à Évreux, <span class="gradient-text">pensés pour vous amener des clients.</span></h1>
-        <p class="v2-lead" data-animate>Un site qui vous amène des demandes<span class="v2-lead-plus"> et fait une partie du travail à votre place : devis, rendez-vous, demandes bien remplies</span>. Je le crée, je l'héberge et je m'en occupe. Dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris, en ligne en 3 à 4 semaines.</p>
+        <div class="hero-badge"><span class="dot"></span>Basé à Évreux · partout en France</div>
+        <h1>Création de sites internet à Évreux, <span class="gradient-text">pensés pour vous amener des clients.</span></h1>
+        <p class="v2-lead">Un site qui vous amène des demandes<span class="v2-lead-plus"> et fait une partie du travail à votre place : devis, rendez-vous, demandes bien remplies</span>. Je le crée, je l'héberge et je m'en occupe. Dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris, en ligne en 3 à 4 semaines.</p>
         <div class="hero-buttons" data-animate>
           <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
           <a href="/realisations" class="btn btn-secondary">Voir les réalisations</a>
         </div>
-        <button type="button" class="v2-ia-essai" data-ouvrir-assistant hidden data-animate>
+<?php if ($assistantActif): ?>
+        <button type="button" class="v2-ia-essai" data-ouvrir-assistant>
           <span class="v2-ia-essai-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10h8M8 14h5M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.1A8.5 8.5 0 1 1 21 12z"/></svg></span>
           <span><strong>Posez votre question à l'assistant IA</strong>Il répond tout de suite, 24 h/24. Le même peut répondre sur votre site.</span>
           <span class="v2-ia-essai-fleche" aria-hidden="true">→</span>
         </button>
+<?php endif; ?>
 <?php if (!empty($avisClients)): ?>
         <a class="v2-proof" href="<?= GOOGLE_BUSINESS_URL ?>" target="_blank" rel="noopener" data-animate>
           <span class="v2-stars" aria-hidden="true">★★★★★</span>
@@ -73,9 +78,9 @@ require_once __DIR__ . '/includes/header.php';
           <svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="#eceae4" stroke-width="7"/><circle class="a-ring-arc" cx="32" cy="32" r="28" fill="none" stroke="#4f46e5" stroke-width="7" stroke-linecap="round" stroke-dasharray="176"/></svg>
           <span><strong class="a-mid">48 h</strong>Pour chaque modification : vous écrivez, c'est en ligne.</span>
         </div>
-        <a class="a-tile a-pin" href="/referencement">
-          <span class="a-pin-ico" aria-hidden="true"><span></span><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></span>
-          <span><strong class="a-mid">Trouvé à Évreux</strong>Pages par ville et fiche Google reliée au site.</span>
+        <a class="a-tile a-pin a-ps" href="/referencement#garantie">
+          <span class="ps-rond" aria-hidden="true">100</span>
+          <span><strong class="a-mid">100/100 garanti</strong>Sur les 4 notes de PageSpeed (Google), mobile et ordinateur.</span>
         </a>
       </div>
     </div>

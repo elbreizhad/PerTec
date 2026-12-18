@@ -222,6 +222,16 @@ require_once __DIR__ . '/includes/header.php';
       <div class="faq-list">
         <div class="faq-item glass" data-animate>
           <button class="faq-question">
+            <span>Que veut dire « 100/100 sur PageSpeed, garanti » ?</span>
+            <span class="faq-toggle">+</span>
+          </button>
+          <div class="faq-answer">
+            <p><?= htmlspecialchars($tarifs['garantie_pagespeed']['texte']) ?> Les outils extérieurs ajoutés à votre demande (carte Google interactive, vidéo YouTube, module de réservation d'un autre prestataire…) ne sont pas couverts. <a href="/referencement#garantie">Toutes les conditions</a>.</p>
+          </div>
+        </div>
+
+        <div class="faq-item glass" data-animate>
+          <button class="faq-question">
             <span>Location ou achat : lequel est le plus avantageux ?</span>
             <span class="faq-toggle">+</span>
           </button>

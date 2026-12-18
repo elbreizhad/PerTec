@@ -81,6 +81,14 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <div class="inclus-item glass" data-animate>
+          <span>⚡</span>
+          <div>
+            <strong>100/100 sur PageSpeed, garanti</strong>
+            <p>Les quatre notes de l'outil de Google à 100, sur mobile et ordinateur, ou je corrige sans frais. <a href="/referencement#garantie">Conditions</a>.</p>
+          </div>
+        </div>
+
+        <div class="inclus-item glass" data-animate>
           <span>🎨</span>
           <div>
             <strong>Design sur-mesure</strong>

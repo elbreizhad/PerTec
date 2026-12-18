@@ -98,11 +98,24 @@ return [
         'Réservation en ligne' => ['vitrine' => false, 'pro' => false, 'complet' => true, 'ecommerce' => false],
         'Paiement en ligne' => ['vitrine' => false, 'pro' => false, 'complet' => false, 'ecommerce' => true],
         'Gestion produits / stocks' => ['vitrine' => false, 'pro' => false, 'complet' => false, 'ecommerce' => true],
+        'Note 100/100 sur PageSpeed (garantie)' => ['vitrine' => true, 'pro' => true, 'complet' => true, 'ecommerce' => true],
         'Modifications (location)' => [
             'vitrine' => 'Illimitées',
             'pro' => 'Illimitées',
             'complet' => 'Illimitées',
             'ecommerce' => 'Illimitées',
+        ],
+    ],
+
+    // Garantie de performance, la même pour toutes les formules (affichée sur /referencement, /tarifs, l'accueil)
+    'garantie_pagespeed' => [
+        'label' => 'Garantie 100/100 PageSpeed',
+        'court' => '100/100 sur PageSpeed Insights, garanti',
+        'texte' => 'À la mise en ligne, les pages de votre site obtiennent 100 dans les quatre notes de PageSpeed Insights, l\'outil de mesure de Google (Performance, Accessibilité, Bonnes pratiques, SEO), sur mobile comme sur ordinateur. Si une note est en dessous, je corrige sans frais jusqu\'à y arriver.',
+        'conditions' => [
+            'Les outils extérieurs que vous demandez d\'ajouter (carte Google interactive, vidéo YouTube, module de réservation ou de paiement d\'un autre prestataire, outils publicitaires ou de suivi, discussion d\'un autre service) ne sont pas couverts : ils chargent leur propre code, que je ne contrôle pas. Je vous dis avant de les ajouter ce qu\'ils coûtent en vitesse.',
+            'La note de performance peut varier de quelques points d\'une mesure à l\'autre selon le réseau de Google : on se base sur la mesure faite ensemble à la mise en ligne, refaite si besoin.',
+            'La garantie porte sur les sites que je crée. Sur un site existant fait ailleurs (WordPress, Wix…), j\'améliore les notes et je vous montre l\'avant et l\'après, sans promettre 100.',
         ],
     ],
 
