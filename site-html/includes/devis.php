@@ -28,6 +28,52 @@ function devis_tarifs(): array {
     return $t ??= require dirname(__DIR__) . '/config/tarifs.php';
 }
 
+
+/** Données du simulateur (#simu-data) : formules et options, lues dans config/tarifs.php. */
+function devis_simulation(): array {
+    $tarifs = devis_tarifs();
+    $formules = $tarifs['formule']['options'];
+    $maintenance = $tarifs['maintenance'];
+    $opts = fn(array $liste, array $champs) => array_map(
+        fn($o) => array_filter([
+            'label' => $o['label'],
+            'd' => $o['description'],
+            'm' => in_array('m', $champs, true) ? $o['mensuel'] : null,
+            'a' => in_array('a', $champs, true) ? $o['achat'] : null,
+            'p' => in_array('p', $champs, true) ? $o['prix'] : null,
+            'v' => $o['villes'] ?? null,
+            'in' => $o['inclus'] ?? null, // formules qui comprennent déjà l'option
+        ], fn($v) => $v !== null),
+        $liste
+    );
+
+    $simulation = [
+        'engagement' => $tarifs['formule']['engagement'],
+        'acompte' => $tarifs['achat']['acompte'],
+        'maintMin' => $maintenance['minimum'],
+        'heure' => $maintenance['heure'],
+        'sansHeb' => $maintenance['sans_hebergement'],
+        'maint' => array_map(fn($n) => [
+            'label' => $n['label'], 'd' => $n['description'], 'dP' => $n['description_sans_hebergement'],
+            'm' => $n['mensuel'], 'mE' => $n['ecommerce'],
+        ], $maintenance['niveaux']),
+        'formules' => array_map(fn($f) => array_filter([
+            'label' => $f['label'], 'd' => $f['description'], 'm' => $f['mensuel'], 'a' => $f['achat'], 'badge' => $f['badge'], 'v' => $f['villes'] ?? 0,
+        ], fn($v) => $v !== null), $formules),
+        'montee' => array_map(fn($g) => [
+            'vers' => $g['vers'], 'opts' => $opts($g['options'], ['m', 'a']),
+        ], $tarifs['options_montee']['groupes']),
+        'plus' => $opts($tarifs['options_plus']['options'], ['m', 'a']),
+        'rec' => $opts($tarifs['options_recurrentes']['options'], ['m']),
+        'uni' => $opts($tarifs['options_uniques']['options'], ['p']),
+        'creation' => isset($tarifs['pack_creation']) ? [
+            'label' => $tarifs['pack_creation']['label'],
+            'age' => $tarifs['pack_creation']['age_max_mois'],
+            'offerts' => $tarifs['pack_creation']['offerts'],
+        ] : null,
+    ];
+    return $simulation;
+}
 function devis_euros(int|float $n): string {
     return number_format($n, 0, ',', ' ') . ' €';
 }
@@ -105,7 +151,7 @@ function devis_calculer(array $sel): array {
             'montee' => $montee, 'plus' => $plus, 'rec' => $rec, 'uni' => $uni, 'creation' => $creation],
         'lignes' => $lignes,
         'totaux' => ['unique' => $unique, 'mensuel' => $mensuel, 'acompte' => $acompte],
-        'conditions' => array_merge(devis_conditions($mode, $hebPerso, $unique, $acompte), $creation
+        'conditions' => array_merge(devis_conditions($mode, $hebPerso, $unique, $acompte), [$formule['label'] . ' : jusqu\'à ' . $formule['pages'] . ' pages' . (($formule['villes'] ?? 0) ? ' + ' . $formule['villes'] . ' pages villes' : '') . '. ' . $t['config']['pages_hors']], $creation
             ? [$t['pack_creation']['label'] . ' : réservé aux entreprises créées depuis moins de ' . $t['pack_creation']['age_max_mois'] . ' mois à la signature (date vérifiée avec le numéro SIRET).']
             : []),
     ];

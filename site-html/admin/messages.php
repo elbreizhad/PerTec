@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/config.php';
 require_login();
+require_once __DIR__ . '/../includes/fil.php';
 
 $messages_file = pertec_data_file('messages.json');
 $messages = [];
@@ -80,12 +81,34 @@ if (isset($_GET['view']) && is_numeric($_GET['view'])) {
                     </div>
 
                     <div class="message-body">
-                        <h3>Message</h3>
-                        <p><?= nl2br(e($viewing['message'] ?? '')) ?></p>
+                        <h3><?= ($viewing['source'] ?? '') === 'assistant' ? 'Son mot' : 'Message' ?></h3>
+                        <p><?= nl2br(e(($viewing['message'] ?? '') !== '' ? $viewing['message'] : '—')) ?></p>
                     </div>
 
+                    <?php if (($viewing['source'] ?? '') === 'assistant'): ?>
+                    <div class="message-body">
+                        <h3>Conversation avec l'assistant<?= !empty($viewing['page']) ? ' · depuis ' . e($viewing['page']) : '' ?></h3>
+                        <?php if (empty($viewing['conversation'])): ?>
+                            <p>Aucune question posée avant la demande.</p>
+                        <?php else: foreach ($viewing['conversation'] as $x): ?>
+                            <p style="margin:.6rem 0 .2rem;"><small style="opacity:.6;"><?= e($x['h'] ?? '') ?></small> <strong>Visiteur :</strong> <?= nl2br(e($x['visiteur'] ?? '')) ?></p>
+                            <p style="margin:0 0 .6rem;opacity:.85;"><strong>Assistant :</strong> <?= nl2br(e($x['assistant'] ?? '')) ?></p>
+                        <?php endforeach; endif; ?>
+                    </div>
+                    <?php $filDirect = !empty($viewing['fil']) ? fil_charger((string)$viewing['fil']) : null; ?>
+                    <?php if ($filDirect && !empty($filDirect['messages'])): ?>
+                    <div class="message-body">
+                        <h3>Échange en direct (Telegram)</h3>
+                        <?php foreach ($filDirect['messages'] as $m): ?>
+                            <p style="margin:.4rem 0;"><small style="opacity:.6;"><?= date('d/m H:i', (int)$m['t']) ?></small> <strong><?= $m['de'] === 'fabien' ? 'Vous' : e($filDirect['prenom'] ?? 'Visiteur') ?> :</strong> <?= nl2br(e($m['texte'])) ?></p>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php endif; ?>
+                    <?php endif; ?>
+
                     <div class="message-actions">
-                        <a href="mailto:<?= e($viewing['email'] ?? '') ?>?subject=Re: Votre demande de devis - Pertec" class="btn btn-primary">Répondre par email</a>
+                        <?php if (!empty($viewing['email'])): ?><a href="mailto:<?= e($viewing['email']) ?>?subject=<?= rawurlencode(($viewing['source'] ?? '') === 'assistant' ? 'Votre question sur pertec.fr' : 'Re: Votre demande de devis - Pertec') ?>" class="btn btn-primary">Répondre par email</a><?php endif; ?>
+                        <?php if (!empty($viewing['telephone'])): ?><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $viewing['telephone'])) ?>" class="btn btn-primary">Appeler</a><?php endif; ?>
                     </div>
                 </div>
             <?php else: ?>
@@ -111,7 +134,7 @@ if (isset($_GET['view']) && is_numeric($_GET['view'])) {
                                     <td><?= e($msg['nom'] ?? '') ?></td>
                                     <td><?= e($msg['email'] ?? '') ?></td>
                                     <td><?= e($msg['telephone'] ?? '') ?></td>
-                                    <td><?= e($msg['projet'] ?? '-') ?></td>
+                                    <td><?= ($msg['source'] ?? '') === 'assistant' ? '💬 ' : '' ?><?= e($msg['projet'] ?? '-') ?></td>
                                     <td>
                                         <a href="messages.php?view=<?= $i ?>" class="btn btn-small">Voir</a>
                                         <a href="messages.php?delete=<?= $i ?>" class="btn btn-small btn-danger" onclick="return confirm('Supprimer ?')">X</a>

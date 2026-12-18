@@ -34,7 +34,7 @@ $secteurs = [
             ['macon', 'Maçon, carreleur, peintre', 'Les clients comparent les finitions : une galerie de chantiers récents, le type de travaux acceptés (neuf, rénovation, extérieur) et vos délais font la différence.'],
             ['menuisier', 'Menuisier, charpentier, couvreur', 'Escaliers, cuisines, fenêtres, toitures : des photos bien classées et une demande de devis avec dimensions ou photos du projet.'],
         ],
-        'formule' => ['vitrine', 'Un site vitrine de 5 pages suffit à la plupart des artisans. Le site complet devient utile avec plusieurs métiers ou une page par ville.'],
+        'formule' => ['vitrine', 'Un site vitrine de 6 pages suffit à la plupart des artisans. Le site complet devient utile avec plusieurs métiers ou une page par ville.'],
         'lien' => ['/conseils/prix-site-internet-artisan', 'Combien coûte un site internet pour un artisan ?'],
     ],
     'plombier' => [

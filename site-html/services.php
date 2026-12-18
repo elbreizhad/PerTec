@@ -76,7 +76,7 @@ require_once __DIR__ . '/includes/header.php';
           <span>🚀</span>
           <div>
             <strong>Hébergement performant</strong>
-            <p>Serveurs rapides et fiables avec 99.9% de disponibilité garantie.</p>
+            <p>Serveurs rapides et fiables, sauvegardes comprises.</p>
           </div>
         </div>
 

@@ -18,10 +18,10 @@ return [
         'options' => [
             'vitrine' => [
                 'label' => 'Site Vitrine',
-                'description' => 'Jusqu\'à 5 pages. L\'essentiel pour présenter votre activité et être trouvé sur Google.',
+                'description' => 'Jusqu\'à 6 pages. L\'essentiel pour présenter votre activité et être trouvé sur Google.',
                 'mensuel' => 59,
                 'achat' => 1190,
-                'pages' => 5,
+                'pages' => 6,
                 'villes' => 0, // pages zones d'intervention incluses
                 'badge' => null,
             ],
@@ -36,7 +36,7 @@ return [
             ],
             'complet' => [
                 'label' => 'Site Complet',
-                'description' => 'Jusqu\'à 15 pages. Tout le Pro, plus zones d\'intervention, recrutement, avis Google et FAQ.',
+                'description' => 'Jusqu\'à 15 pages + 5 pages villes. Tout le Pro, plus recrutement, avis Google et FAQ.',
                 'mensuel' => 139,
                 'achat' => 2890,
                 'pages' => 15,
@@ -45,7 +45,7 @@ return [
             ],
             'ecommerce' => [
                 'label' => 'E-commerce',
-                'description' => 'Boutique en ligne avec paiement sécurisé et gestion des stocks.',
+                'description' => 'Jusqu\'à 15 pages + 5 pages villes, et la boutique en ligne avec paiement sécurisé et gestion des stocks.',
                 'mensuel' => 249,
                 'achat' => 4990,
                 'pages' => 15,
@@ -58,10 +58,10 @@ return [
     // Comparatif des fonctionnalités par formule
     'comparatif' => [
         'Pages' => [
-            'vitrine' => 'Jusqu\'à 5',
+            'vitrine' => 'Jusqu\'à 6',
             'pro' => 'Jusqu\'à 10',
-            'complet' => 'Jusqu\'à 15',
-            'ecommerce' => 'Jusqu\'à 15 + boutique',
+            'complet' => 'Jusqu\'à 15 + 5 pages villes',
+            'ecommerce' => 'Jusqu\'à 15 + 5 pages villes + boutique',
         ],
         'Design sur-mesure responsive' => ['vitrine' => true, 'pro' => true, 'complet' => true, 'ecommerce' => true],
         'Domaine + hébergement' => ['vitrine' => true, 'pro' => true, 'complet' => true, 'ecommerce' => true],
@@ -128,7 +128,7 @@ return [
                 'label' => 'Pour le Site Vitrine',
                 'vers' => 'pro',
                 'options' => [
-                    'pages5' => ['label' => '+5 pages', 'description' => 'Passe de 5 à 10 pages.', 'mensuel' => 19, 'achat' => 390],
+                    'pages5' => ['label' => '+4 pages', 'description' => 'Passe de 6 à 10 pages.', 'mensuel' => 19, 'achat' => 390],
                     'redaction' => ['label' => 'Rédaction optimisée pour Google', 'description' => 'Je rédige vos textes à partir d\'un échange, au lieu de relire les vôtres.', 'mensuel' => 25, 'achat' => 490],
                 ],
             ],
@@ -298,5 +298,7 @@ return [
         'contact_email' => 'contact@pertec.fr',
         'contact_tel' => '',
         'tva_mention' => 'Prix HT / TVA non applicable, art. 293 B du CGI',
+        // Affiché sous les formules (tarifs, devis, accueil) et dans les conditions du devis
+        'pages_hors' => 'Mentions légales, politique de confidentialité et page contact ne comptent pas dans le nombre de pages.',
     ],
 ];

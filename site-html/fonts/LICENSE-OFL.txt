@@ -1,0 +1,5 @@
+Caveat (caveat-700.woff2) - Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+Patrick Hand (patrick-hand.woff2) - Copyright (c) 2012 Patrick Wagesreiter
+
+These Font Software are licensed under the SIL Open Font License, Version 1.1.
+The license is available with a FAQ at: https://openfontlicense.org

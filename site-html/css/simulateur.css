@@ -84,14 +84,79 @@
 [hidden] { display: none !important; }
 
 /* Pack Création (case en haut du devis) */
-.simu-creation { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; padding: 16px 18px; margin-bottom: 16px; background: var(--mint); border: 1.5px solid #0f5132; border-radius: 16px; cursor: pointer; }
-.simu-creation input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: #0f5132; }
-.simu-creation b { display: block; color: #0f5132; font-size: 1rem; }
-.simu-creation em { font-style: normal; font-size: 0.9rem; color: #14532d; }
-.simu-creation a { color: #0f5132; text-decoration: underline; }
+.simu-creation { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); cursor: pointer; }
+.simu-creation input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--primary); }
+.simu-creation a { color: inherit; text-decoration: underline; }
+.simu-creation:has(input:checked) { color: var(--ink); }
 .simu-creation:has(input:focus-visible) { outline: 3px solid var(--spark); outline-offset: 2px; }
 .simu-opt input:disabled { opacity: 1; }
 .simu-opt s { font-weight: 400; color: var(--muted); margin-right: 4px; }
+
+/* Carte « Décrivez votre projet » */
+.e-facultatif { font-size: 0.72rem; font-weight: 600; letter-spacing: 0; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; vertical-align: middle; margin-left: 4px; }
+.e-go { font: inherit; font-weight: 700; font-size: 0.95rem; padding: 10px 18px; min-height: 44px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; transition: transform .15s, opacity .15s; }
+.e-go:hover { transform: translateY(-1px); }
+.e-go:disabled { opacity: .6; cursor: wait; transform: none; }
+.e-go:focus-visible { outline: 3px solid var(--spark); outline-offset: 2px; }
+.e-field { font: inherit; font-size: 1rem; padding: 0.8rem 1rem; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); width: 100%; box-sizing: border-box; }
+.e-field:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(79,70,229,.14); }
+textarea.e-field { resize: vertical; line-height: 1.5; min-height: 110px; }
+.e-ligne { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin: 8px 0; }
+.e-compte { font-size: 0.75rem; color: var(--gray-500); white-space: nowrap; padding-top: 6px; }
+.e-exemples { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.82rem; color: var(--gray-500); }
+.e-exemples button { font: inherit; font-size: 0.78rem; cursor: pointer; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); min-height: 32px; }
+.e-exemples button:hover { border-color: var(--ink); }
+.e-plus { margin-bottom: 12px; }
+.e-plus summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--primary); min-height: 32px; display: flex; align-items: center; }
+.e-carte .e-plus { border-top: 0; padding-top: 0; margin-top: 0; }
+.e-carte .e-plus summary::after { content: none; }
+.e-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.e-statut { font-size: 0.88rem; color: var(--muted); min-height: 1.3em; margin: 10px 0 0; }
+.e-statut:empty { display: none; }
+.e-conseil { margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); font-size: 0.9rem; color: var(--ink); }
+.e-conseil ul { margin: 6px 0; padding-left: 18px; display: grid; gap: 4px; }
+.e-conseil-titre { margin: 0; font-weight: 700; }
+.e-conseil-pied { margin: 6px 0 0; color: var(--muted); font-size: 0.85rem; }
+.e-conseil a { color: var(--primary); text-decoration: underline; }
+.e-note { font-size: 0.8rem; color: var(--gray-500); margin: 12px 0 0; }
+
+/* Colonne de droite : esquisse au-dessus du prix, l'ensemble reste visible */
+.simu-cote { position: sticky; top: 100px; max-height: calc(100vh - 116px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; }
+.simu-cote .simu-resultat { position: static; }
+.e-mini { margin: -8px -8px 20px; border-radius: 12px; overflow: hidden; background: #fdfcf7; box-shadow: 0 0 0 1px rgba(255,255,255,.08); transition: opacity .2s; }
+.e-mini.e-occupe { opacity: .5; }
+.e-mini-haut { display: flex; align-items: center; gap: 5px; padding: 0 4px 0 10px; height: 30px; background: #2a2a33; color: #c9c8d3; font-size: 0.72rem; }
+.e-mini-haut i { width: 8px; height: 8px; border-radius: 50%; background: #ff6159; flex: none; } .e-mini-haut i:nth-child(2) { background: #ffbd2e; } .e-mini-haut i:nth-child(3) { background: #28c941; }
+.e-mini-haut span { margin-left: 6px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.e-agrandir { font: inherit; font-size: 0.72rem; font-weight: 600; color: #fff; background: none; border: 0; cursor: pointer; min-height: 30px; padding: 0 8px; }
+.e-agrandir:hover { text-decoration: underline; }
+.e-mini-ecran { position: relative; height: 190px; overflow: hidden; cursor: zoom-in; }
+.e-mini-ecran > .ek { width: 1100px; transform-origin: 0 0; }
+
+/* Vue agrandie */
+.e-dialogue { width: min(1100px, calc(100vw - 24px)); height: min(860px, calc(100vh - 24px)); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-lg); }
+.e-dialogue[open] { display: flex; flex-direction: column; }
+.e-dialogue::backdrop { background: rgba(14, 14, 22, .55); }
+.e-barre { display: flex; align-items: center; gap: 7px; padding: 0 12px 0 16px; min-height: 48px; background: #f1efe9; border-bottom: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
+.e-barre i { width: 11px; height: 11px; border-radius: 50%; background: #ff6159; flex: none; } .e-barre i:nth-child(2) { background: #ffbd2e; } .e-barre i:nth-child(3) { background: #28c941; }
+.e-barre span { margin-left: 8px; flex: 1; min-width: 0; max-width: 320px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.e-vues { margin-left: auto; display: flex; gap: 4px; }
+.e-vues button { font: inherit; font-size: 0.9rem; line-height: 1; padding: 6px 9px; border-radius: 8px; border: 1px solid transparent; background: transparent; cursor: pointer; opacity: .6; min-height: 36px; }
+.e-vues button[aria-pressed="true"] { background: #fff; border-color: var(--line); opacity: 1; }
+.e-fermer { font: inherit; font-size: 0.85rem; font-weight: 700; border: 0; border-radius: 999px; padding: 8px 14px; min-height: 40px; background: var(--ink); color: #fff; cursor: pointer; white-space: nowrap; }
+.e-grand { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+.e-grand[data-vue="mobile"] { padding: 16px 0; background: #e9e6df; }
+.e-grand[data-vue="mobile"] .ek { max-width: 375px; margin: 0 auto; border: 9px solid #1b1f24; border-radius: 28px; overflow: hidden; }
+.e-pastille { display: none; }
+@media (max-width: 900px) {
+  .simu-cote { position: static; max-height: none; overflow: visible; }
+  .e-mini { display: none; }
+  .e-pastille { display: inline-flex; position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 50; align-items: center; gap: 6px; font: inherit; font-weight: 700; font-size: 0.92rem; padding: 10px 16px; min-height: 44px; border-radius: 999px; border: 2px solid #2b2b2b; background: #fdfcf7; color: #222; box-shadow: var(--shadow); cursor: pointer; }
+  .e-dialogue { width: 100vw; height: 100dvh; border-radius: 0; }
+  .e-vues { display: none; }
+  .e-duo { grid-template-columns: 1fr; }
+  .e-ligne { flex-direction: column; }
+}
 
 /* Lien vers le devis guidé, pour ceux qui ne savent pas quoi choisir */
 .simu-guide { display: inline-block; margin-top: 1.25rem; padding: 0.75rem 1.2rem; border-radius: 99px; background: #eef0ff; color: var(--primary, #4f46e5); text-decoration: none; font-size: 0.95rem; }

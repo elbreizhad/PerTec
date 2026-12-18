@@ -92,3 +92,35 @@ html.pa-bloque, html.pa-bloque body { overflow: hidden; }
 .pa.pa-discret .pa-teaser { opacity: 0; transform: translateY(12px) scale(.96); pointer-events: none; }
 .pa .pa-lanceur, .pa .pa-teaser { transition: opacity .25s, transform .25s, box-shadow .2s; }
 @media (prefers-reduced-motion: reduce) { .pa .pa-lanceur, .pa .pa-teaser { transition: none; } }
+
+/* Parler à Fabien : bouton proposé par l'assistant, lien du pied, formulaire dans la discussion */
+.pa-fabien { align-self: flex-start; display: inline-flex; align-items: center; gap: .4rem; padding: .55rem .95rem; min-height: 40px; border: 0; border-radius: 999px; background: var(--pa-ink); color: #fff; font-family: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.pa-fabien::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .25); }
+.pa-fabien:hover { background: var(--pa-primary); }
+.pa-fabien:focus-visible, .pa-fabien-lien:focus-visible, .pa-contact button:focus-visible { outline: 3px solid var(--pa-primary); outline-offset: 2px; }
+.pa-fabien-lien { padding: 0; border: 0; background: none; color: var(--pa-ink); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.pa-ok { border-color: rgba(34, 197, 94, .45); background: #f0fdf4; }
+.pa-contact { flex: none; display: flex; flex-direction: column; gap: .3rem; padding: .9rem; border: 1px solid var(--pa-line); border-radius: 16px; background: #fff; }
+.pa-contact-titre { margin: 0; font-weight: 700; font-size: .95rem; }
+.pa-contact-aide { margin: 0 0 .3rem; color: var(--pa-muted); font-size: .8rem; line-height: 1.4; }
+.pa-contact label { margin-top: .25rem; font-size: .8rem; font-weight: 600; }
+.pa-contact label span { font-weight: 400; color: var(--pa-muted); }
+.pa-contact input, .pa-contact textarea { width: 100%; box-sizing: border-box; padding: .55rem .7rem; border: 1px solid var(--pa-line); border-radius: 10px; background: var(--pa-bg); color: var(--pa-ink); font-family: inherit; font-size: 16px; line-height: 1.35; resize: vertical; }
+.pa-contact input:focus, .pa-contact textarea:focus { outline: 2px solid var(--pa-primary); outline-offset: 0; border-color: transparent; }
+.pa-contact-erreur { margin: .2rem 0 0; color: #b42318; font-size: .82rem; }
+.pa-contact-actions { display: flex; gap: .5rem; margin-top: .5rem; }
+.pa-contact-actions button { min-height: 42px; padding: 0 1rem; border-radius: 999px; font-family: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.pa-contact-actions [type=submit] { border: 0; background: var(--pa-ink); color: #fff; }
+.pa-contact-actions [type=submit]:hover { background: var(--pa-primary); }
+.pa-contact-actions [type=submit]:disabled { opacity: .6; cursor: wait; }
+.pa-contact-annuler { border: 1px solid var(--pa-line); background: #fff; color: var(--pa-ink); }
+.pa-contact-rgpd { margin: .4rem 0 0; color: var(--pa-muted); font-size: .72rem; }
+.pa-contact-rgpd a { color: inherit; }
+
+/* Discussion en direct avec Fabien */
+.pa-de-fabien { border-left: 3px solid #16a34a; }
+.pa-qui { display: block; margin-bottom: .2rem; font-size: .72rem; font-weight: 700; letter-spacing: .03em; color: #15803d; text-transform: uppercase; }
+.pa-badge.pa-badge-direct { background: #16a34a; color: #fff; }
+.pa-lanceur.pa-notif { background: #16a34a; animation: pa-notif 1.6s ease-in-out 3; }
+@keyframes pa-notif { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .pa-lanceur.pa-notif { animation: none; } }

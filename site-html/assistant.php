@@ -19,7 +19,7 @@ function assistant_repondre(int $code, array $donnees): void {
     exit;
 }
 
-const ASSISTANT_REPLI = 'Le plus simple est d\'écrire directement à Fabien : https://pertec.fr/contact (réponse sous 24 h en semaine).';
+const ASSISTANT_REPLI = 'Le plus simple est de laisser vos coordonnées à Fabien avec le bouton « Parler à Fabien », ou de lui écrire : https://pertec.fr/contact (réponse sous 24 h en semaine).';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     assistant_repondre(405, ['erreur' => 'Méthode non autorisée.']);
@@ -47,7 +47,7 @@ session_start();
 
 // Nouvelle conversation à la demande du visiteur
 if (($entree['action'] ?? '') === 'nouveau') {
-    unset($_SESSION['assistant']);
+    unset($_SESSION['assistant'], $_SESSION['fil']);
     assistant_repondre(200, ['ok' => true]);
 }
 
@@ -104,6 +104,9 @@ foreach ($blocs as $bloc) {
     }
 }
 $texteReponse = trim($texteReponse);
+// [[contact]] en fin de réponse : le site affiche le bouton « Parler à Fabien »
+$proposeContact = str_contains($texteReponse, '[[contact]]');
+$texteReponse = trim(str_replace('[[contact]]', '', $texteReponse));
 
 $u = $reponse->usage;
 $usage = [
@@ -139,4 +142,5 @@ assistant_journaliser($journal);
 assistant_repondre(200, [
     'reponse' => $texteReponse,
     'fin' => $conv['tours'] >= ASSISTANT_TOURS_MAX,
+    'contact' => $proposeContact,
 ]);

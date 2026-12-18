@@ -2,6 +2,9 @@
 require_once __DIR__ . '/config.php';
 require_login();
 require_once __DIR__ . '/../includes/assistant.php';
+require_once __DIR__ . '/../includes/esquisse.php';
+require_once __DIR__ . '/../includes/notifier.php';
+$telegramInfo = '';
 
 $settings = get_settings();
 $success = false;
@@ -31,10 +34,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'assistant_actif' => !empty($_POST['assistant_actif']),
         'anthropic_api_key' => trim($_POST['anthropic_api_key'] ?? ''),
         'assistant_modele' => isset(ASSISTANT_MODELES[$_POST['assistant_modele'] ?? '']) ? $_POST['assistant_modele'] : ASSISTANT_MODELE_DEFAUT,
+        'esquisse_actif' => !empty($_POST['esquisse_actif']),
+        'esquisse_modele' => isset(ASSISTANT_MODELES[$_POST['esquisse_modele'] ?? '']) ? $_POST['esquisse_modele'] : ESQUISSE_MODELE_DEFAUT,
+        'telegram_token' => trim($_POST['telegram_token'] ?? ''),
+        'telegram_chat_id' => trim($_POST['telegram_chat_id'] ?? ''),
     ]);
+
+    // Telegram : trouver l'identifiant de la discussion (après /start au bot), ou envoyer un test
+    $actionTg = $_POST['telegram_action'] ?? '';
+    if ($actionTg === 'trouver') {
+        $chat = $settings['telegram_token'] !== '' ? telegram_trouver_chat($settings['telegram_token']) : null;
+        if ($chat) {
+            $settings['telegram_chat_id'] = $chat['id'];
+            $telegramInfo = 'Discussion trouvée' . ($chat['nom'] !== '' ? ' (' . $chat['nom'] . ')' : '') . ' : identifiant enregistré. Envoyez un test pour vérifier.';
+        } else {
+            $telegramInfo = 'Aucune discussion trouvée. Vérifiez la clé du bot, envoyez /start à votre bot dans Telegram, puis réessayez.';
+        }
+    }
+
+    // Réponses depuis Telegram : Telegram transmet les messages de Fabien au site (secret partagé)
+    if ($settings['telegram_token'] !== '' && $settings['telegram_chat_id'] !== '') {
+        if (empty($settings['telegram_secret'])) {
+            $settings['telegram_secret'] = bin2hex(random_bytes(24));
+        }
+        $settings['telegram_reponses'] = telegram_brancher($settings['telegram_token'], $settings['site_url'] ?? 'https://pertec.fr', $settings['telegram_secret']);
+    } else {
+        $settings['telegram_reponses'] = false;
+    }
 
     if (save_settings($settings)) {
         $success = true;
+        if ($actionTg === 'tester') {
+            $telegramInfo = telegram_envoyer("✅ Test Pertec : les demandes « Parler à Fabien » arriveront ici.", ['token' => $settings['telegram_token'], 'chat' => $settings['telegram_chat_id']])
+                ? 'Message de test envoyé : regardez Telegram.'
+                : 'Le test n\'est pas parti. Vérifiez la clé du bot et l\'identifiant de discussion.';
+        }
     } else {
         $error = 'Erreur lors de la sauvegarde';
     }
@@ -59,6 +93,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <?php if ($success): ?>
                 <div class="alert alert-success">Paramètres sauvegardés avec succès !</div>
+            <?php endif; ?>
+
+            <?php if ($telegramInfo): ?>
+                <div class="alert <?= str_starts_with($telegramInfo, 'Aucune') || str_starts_with($telegramInfo, 'Le test') ? 'alert-error' : 'alert-success' ?>"><?= e($telegramInfo) ?></div>
             <?php endif; ?>
 
             <?php if ($error): ?>
@@ -182,6 +220,73 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <label><input type="checkbox" name="assistant_actif" value="1" <?= !empty($settings['assistant_actif']) ? 'checked' : '' ?>> Afficher l'assistant à tous les visiteurs</label>
                         </div>
                     </div>
+                </div>
+
+                <div class="card" id="esquisse">
+                    <h2>Esquisse de site (page Devis)</h2>
+                    <p class="form-hint">Sur la page Devis, le visiteur décrit son projet : l'IA choisit la formule et les options (appliquées au devis) et dessine une esquisse du site, qui se redessine ensuite à chaque option cochée, sans nouvel appel. Avec l'IA, les textes reprennent sa description ; sans elle, une esquisse générique est dessinée à partir de mots-clés. Même clé API que l'assistant ; limites : <?= ESQUISSE_PAR_IP_JOUR ?> esquisses par visiteur et <?= ESQUISSE_PAR_JOUR ?> par jour. Tant que ce n'est pas activé, l'IA ne sert que pour vous (admin connecté). Descriptions reçues : <a href="assistant.php#esquisses">Assistant IA</a>.</p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="esquisse_modele">Modèle</label>
+                            <select id="esquisse_modele" name="esquisse_modele">
+                                <?php foreach (ASSISTANT_MODELES as $id => $m): ?>
+                                    <option value="<?= e($id) ?>" <?= ($settings['esquisse_modele'] ?? ESQUISSE_MODELE_DEFAUT) === $id ? 'selected' : '' ?>><?= e($m['label']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label><input type="checkbox" name="esquisse_actif" value="1" <?= !empty($settings['esquisse_actif']) ? 'checked' : '' ?>> Esquisses par IA pour tous les visiteurs</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="telegram">
+                    <h2>Alertes sur votre téléphone (Telegram)</h2>
+                    <p class="form-hint">Quand un visiteur clique sur « Parler à Fabien » dans l'assistant, vous recevez toujours un e-mail avec toute la conversation. Avec Telegram, vous recevez en plus une alerte immédiate sur votre téléphone, et vous pouvez répondre au visiteur : appuyez longuement sur l'alerte, « Répondre », et votre message s'affiche dans la bulle du site. S'il a quitté le site, votre réponse lui part par e-mail.</p>
+                    <ol class="form-hint" style="margin:0 0 1rem 1.2rem;padding:0;">
+                        <li>Dans Telegram, écrivez à <strong>@BotFather</strong>, envoyez <code>/newbot</code> et choisissez un nom (ex. « Pertec alertes »). Il vous donne une clé.</li>
+                        <li>Collez la clé ci-dessous, puis ouvrez votre nouveau bot dans Telegram et envoyez-lui <code>/start</code>.</li>
+                        <li>Cliquez sur « Trouver mon identifiant », puis sur « Envoyer un test ».</li>
+                    </ol>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="telegram_token">Clé du bot</label>
+                            <input type="password" id="telegram_token" name="telegram_token" value="<?= e($settings['telegram_token'] ?? '') ?>" autocomplete="off" placeholder="123456789:AA…">
+                        </div>
+                        <div class="form-group">
+                            <label for="telegram_chat_id">Identifiant de discussion</label>
+                            <input type="text" id="telegram_chat_id" name="telegram_chat_id" value="<?= e($settings['telegram_chat_id'] ?? '') ?>" placeholder="rempli automatiquement">
+                        </div>
+                        <div class="form-group full-width" style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="submit" name="telegram_action" value="trouver" class="btn btn-secondary">Trouver mon identifiant</button>
+                            <button type="submit" name="telegram_action" value="tester" class="btn btn-secondary">Envoyer un test</button>
+                            <span class="form-hint" style="align-self:center;margin:0;"><?= telegram_actif() ? '✅ Alertes actives' . (!empty($settings['telegram_reponses']) ? ' · ✅ réponses depuis Telegram' : ' · ⚠️ réponses depuis Telegram non branchées (enregistrez à nouveau)') : 'Alertes inactives' ?></span>
+                        </div>
+                    </div>
+                    <?php if (!empty($settings['telegram_token'])):
+                        $etatTg = telegram_etat_branchement($settings['telegram_token']);
+                        $journalTg = array_slice(telegram_journal_lire(), 0, 8); ?>
+                    <details style="margin-top:1rem;">
+                        <summary style="cursor:pointer;">Diagnostic des réponses depuis Telegram</summary>
+                        <div class="form-hint" style="margin-top:.6rem;line-height:1.7;">
+                            <?php if ($etatTg === null): ?>
+                                ⚠️ Telegram ne répond pas avec cette clé (clé erronée ou serveur bloqué).<br>
+                            <?php else: ?>
+                                Adresse branchée : <code><?= e($etatTg['url'] ?? '') ?: 'aucune — cliquez sur « Enregistrer »' ?></code><br>
+                                Messages en attente chez Telegram : <?= (int)($etatTg['pending_update_count'] ?? 0) ?><br>
+                                <?php if (!empty($etatTg['last_error_message'])): ?>
+                                    ⚠️ Dernière erreur vue par Telegram (<?= date('d/m H:i', (int)($etatTg['last_error_date'] ?? 0)) ?>) : <code><?= e($etatTg['last_error_message']) ?></code><br>
+                                <?php else: ?>
+                                    ✅ Aucune erreur signalée par Telegram.<br>
+                                <?php endif; ?>
+                            <?php endif; ?>
+                            Derniers messages reçus par le site :
+                            <?php if (!$journalTg): ?> aucun pour l'instant.<?php else: ?>
+                                <br><?php foreach ($journalTg as $l): ?><code><?= e($l) ?></code><br><?php endforeach; ?>
+                            <?php endif; ?>
+                        </div>
+                    </details>
+                    <?php endif; ?>
                 </div>
 
                 <div class="card">

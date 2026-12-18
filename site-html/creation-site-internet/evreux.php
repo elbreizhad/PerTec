@@ -163,7 +163,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
       <div class="features-grid">
         <div class="feature-card glass" data-animate>
           <h3><?= htmlspecialchars($formules['vitrine']['label']) ?> · <?= $formules['vitrine']['mensuel'] ?> €/mois</h3>
-          <p>Pour être présent et joignable : jusqu'à 5 pages. Vous fournissez vos textes, je les relis.</p>
+          <p>Pour être présent et joignable : jusqu'à 6 pages. Vous fournissez vos textes, je les relis.</p>
         </div>
         <div class="feature-card glass" data-animate>
           <h3><?= htmlspecialchars($formules['pro']['label']) ?> · <?= $formules['pro']['mensuel'] ?> €/mois</h3>

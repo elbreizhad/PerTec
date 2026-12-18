@@ -6,55 +6,25 @@
  */
 require_once __DIR__ . '/config/site.php';
 require_once __DIR__ . '/includes/form.php';
+require_once __DIR__ . '/includes/esquisse.php';
+require_once __DIR__ . '/includes/devis.php';
 
 $tarifs = require __DIR__ . '/config/tarifs.php';
 $formules = $tarifs['formule']['options'];
 $maintenance = $tarifs['maintenance'];
 
-$opts = fn(array $liste, array $champs) => array_map(
-    fn($o) => array_filter([
-        'label' => $o['label'],
-        'd' => $o['description'],
-        'm' => in_array('m', $champs, true) ? $o['mensuel'] : null,
-        'a' => in_array('a', $champs, true) ? $o['achat'] : null,
-        'p' => in_array('p', $champs, true) ? $o['prix'] : null,
-        'v' => $o['villes'] ?? null,
-        'in' => $o['inclus'] ?? null, // formules qui comprennent déjà l'option
-    ], fn($v) => $v !== null),
-    $liste
-);
-
-$simulation = [
-    'engagement' => $tarifs['formule']['engagement'],
-    'acompte' => $tarifs['achat']['acompte'],
-    'maintMin' => $maintenance['minimum'],
-    'heure' => $maintenance['heure'],
-    'sansHeb' => $maintenance['sans_hebergement'],
-    'maint' => array_map(fn($n) => [
-        'label' => $n['label'], 'd' => $n['description'], 'dP' => $n['description_sans_hebergement'],
-        'm' => $n['mensuel'], 'mE' => $n['ecommerce'],
-    ], $maintenance['niveaux']),
-    'formules' => array_map(fn($f) => array_filter([
-        'label' => $f['label'], 'd' => $f['description'], 'm' => $f['mensuel'], 'a' => $f['achat'], 'badge' => $f['badge'], 'v' => $f['villes'] ?? 0,
-    ], fn($v) => $v !== null), $formules),
-    'montee' => array_map(fn($g) => [
-        'vers' => $g['vers'], 'opts' => $opts($g['options'], ['m', 'a']),
-    ], $tarifs['options_montee']['groupes']),
-    'plus' => $opts($tarifs['options_plus']['options'], ['m', 'a']),
-    'rec' => $opts($tarifs['options_recurrentes']['options'], ['m']),
-    'uni' => $opts($tarifs['options_uniques']['options'], ['p']),
-    'creation' => isset($tarifs['pack_creation']) ? [
-        'label' => $tarifs['pack_creation']['label'],
-        'age' => $tarifs['pack_creation']['age_max_mois'],
-        'offerts' => $tarifs['pack_creation']['offerts'],
-    ] : null,
-];
+$simulation = devis_simulation();
 
 $pageTitle = 'Devis site internet en ligne, immédiat et gratuit | Pertec';
 $pageDescription = 'Composez votre site (formule, options, location dès ' . $formules['vitrine']['mensuel'] . ' €/mois ou achat) et recevez tout de suite votre devis détaillé par e-mail. Gratuit et sans engagement.';
 $canonicalUrl = '/devis';
 $activeMenu = 'devis';
 $extraHead = '  <link rel="stylesheet" href="' . asset('/css/simulateur.css') . '">' . "\n";
+$extraHead .= '  <link rel="stylesheet" href="' . asset('/css/esquisse.css') . '">' . "\n";
+
+// Projet décrit depuis l'accueil (/devis?projet=…&go=1#esquisse) : pré-rempli, esquisse lancée
+$projet = mb_substr(trim((string)($_GET['projet'] ?? '')), 0, ESQUISSE_DESC_MAX);
+$esquisseData = ['ia' => esquisse_ia_disponible(), 'auto' => $projet !== '' && !empty($_GET['go'])];
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -71,16 +41,35 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <div class="simu-grille">
         <div>
-<?php if (isset($tarifs['pack_creation'])):
-    $pc = $tarifs['pack_creation'];
-    $valeurPack = array_sum(array_map(fn($k) => $tarifs['options_uniques']['options'][$k]['prix'], $pc['offerts']));
-    $nomsPack = implode(' et ', array_map(fn($k) => lcfirst($tarifs['options_uniques']['options'][$k]['label']), $pc['offerts'])); ?>
-          <label class="simu-creation" for="creation">
-            <input type="checkbox" id="creation">
-            <span><b>Mon entreprise a moins de <?= $pc['age_max_mois'] ?> mois</b>
-            <em><?= htmlspecialchars($pc['label']) ?> : <?= htmlspecialchars($nomsPack) ?> offerts (<?= $valeurPack ?> € de valeur). <a href="/pack-creation">En savoir plus</a></em></span>
-          </label>
-<?php endif; ?>
+          <div class="simu-carte e-carte" id="esquisse">
+            <h2>Votre projet en quelques mots <span class="e-facultatif">facultatif</span></h2>
+            <p class="simu-aide">Décrivez votre activité avec vos mots : je règle le devis ci-dessous et je dessine l'esquisse de votre site. Vous pouvez aussi passer directement à l'étape 1.</p>
+            <form id="e-form" novalidate>
+              <label class="sr-only" for="e-desc">Votre projet en quelques phrases</label>
+              <textarea id="e-desc" class="e-field" maxlength="<?= ESQUISSE_DESC_MAX ?>" rows="4" placeholder="Ex. : Je suis fleuriste à Vernon, j'ouvre ma boutique au printemps. Je voudrais montrer mes compositions et permettre de commander un bouquet en ligne."><?= htmlspecialchars($projet) ?></textarea>
+              <div class="e-ligne">
+                <div class="e-exemples">Exemples :
+                  <button type="button" data-exemple="Je suis plombier chauffagiste à Évreux, je travaille seul depuis 2 ans et je me déplace dans tout le sud de l'Eure. Je veux que les gens du coin me trouvent pour les dépannages et l'installation de chaudières.">Plombier</button>
+                  <button type="button" data-exemple="On ouvre une crêperie à Louviers avec mon associée. On veut montrer la carte, l'ambiance de la salle, et que les clients puissent réserver une table.">Crêperie</button>
+                  <button type="button" data-exemple="Je fabrique des bougies artisanales à Pacy-sur-Eure et je voudrais les vendre en ligne, avec des coffrets cadeaux et la livraison. Je n'ai pas encore de logo.">Boutique en ligne</button>
+                  <button type="button" data-exemple="Je dirige une société de sécurité privée à Rouen. Je veux un site qui rassure les donneurs d'ordre, présente nos prestations (gardiennage, événementiel, rondes) et permette de demander un devis.">Sécurité privée</button>
+                </div>
+                <span class="e-compte"><span id="e-compte"><?= mb_strlen($projet) ?></span>/<?= ESQUISSE_DESC_MAX ?></span>
+              </div>
+              <details class="e-plus">
+                <summary>Préciser le nom et la ville (facultatif)</summary>
+                <div class="e-duo">
+                  <input id="e-nom" class="e-field" type="text" maxlength="50" placeholder="Nom de l'entreprise" autocomplete="organization" aria-label="Nom de l'entreprise">
+                  <input id="e-ville" class="e-field" type="text" maxlength="40" placeholder="Ville" autocomplete="address-level2" aria-label="Ville">
+                </div>
+              </details>
+              <button type="submit" class="e-go" id="e-go">✎ Dessiner mon esquisse</button>
+            </form>
+            <p class="e-statut" id="e-statut" role="status" aria-live="polite"></p>
+            <div class="e-conseil" id="e-conseil" hidden></div>
+            <p class="e-note">Une esquisse, pas un modèle : le vrai site est conçu avec vous, avec vos photos et vos textes.<?= $esquisseData['ia'] ? ' Textes et conseils proposés par une IA à partir de votre description, à vérifier ensemble.' : '' ?></p>
+          </div>
+
 
           <div class="simu-carte">
             <h2>1. Location ou achat ?</h2>
@@ -101,11 +90,20 @@ require_once __DIR__ . '/includes/header.php';
               <p class="simu-note" id="hpnote"></p>
               <div class="simu-cartes" id="maint" role="radiogroup" aria-label="Maintenance"></div>
             </div>
+<?php if (isset($tarifs['pack_creation'])):
+    $pc = $tarifs['pack_creation'];
+    $valeurPack = array_sum(array_map(fn($k) => $tarifs['options_uniques']['options'][$k]['prix'], $pc['offerts']));
+    $nomsPack = implode(' et ', array_map(fn($k) => lcfirst($tarifs['options_uniques']['options'][$k]['label']), $pc['offerts'])); ?>
+            <label class="simu-creation" for="creation">
+              <input type="checkbox" id="creation">
+              <span>Entreprise créée il y a moins de <?= $pc['age_max_mois'] ?> mois : <?= htmlspecialchars($nomsPack) ?> offerts (<?= $valeurPack ?> €). <a href="/pack-creation">En savoir plus</a></span>
+            </label>
+<?php endif; ?>
           </div>
 
           <div class="simu-carte">
             <h2>2. Votre formule</h2>
-            <p class="simu-aide">Le nombre de pages et les fonctions incluses font la différence. <a href="/tarifs#comparatif">Voir le comparatif détaillé</a></p>
+            <p class="simu-aide">Le nombre de pages et les fonctions incluses font la différence. <?= htmlspecialchars($tarifs['config']['pages_hors']) ?> <a href="/tarifs#comparatif">Voir le comparatif détaillé</a></p>
             <div class="simu-cartes" id="formules" role="radiogroup" aria-label="Formule"></div>
           </div>
 
@@ -125,7 +123,12 @@ require_once __DIR__ . '/includes/header.php';
           </div>
         </div>
 
+        <div class="simu-cote">
         <aside class="simu-resultat" aria-live="polite">
+          <div class="e-mini" id="e-mini">
+            <div class="e-mini-haut"><i></i><i></i><i></i><span id="e-mini-adresse">votre-entreprise.fr</span><button type="button" class="e-agrandir" data-esquisse-ouvrir>Agrandir ↗</button></div>
+            <div class="e-mini-ecran" id="e-mini-ecran" data-esquisse-ouvrir title="Agrandir l'esquisse" aria-label="Esquisse de votre site, mise à jour avec vos choix"></div>
+          </div>
           <p class="simu-k" id="r-label">Votre abonnement</p>
           <p class="simu-big" id="r-big"><?= $formules['complet']['mensuel'] ?> €<small> /mois</small></p>
           <p class="simu-sub" id="r-sub"></p>
@@ -140,6 +143,7 @@ require_once __DIR__ . '/includes/header.php';
           <p class="simu-tva"><?= htmlspecialchars($tarifs['config']['tva_mention']) ?>. Estimation indicative, le devis fait foi.</p>
           <button type="button" class="simu-reset" id="reset">Tout réinitialiser</button>
         </aside>
+        </div>
       </div>
 
       <div class="simu-carte simu-coord" id="coordonnees">
@@ -148,6 +152,7 @@ require_once __DIR__ . '/includes/header.php';
         <form id="devis-form" action="/devis-handler.php" method="POST" novalidate>
           <?= form_hidden_fields() ?>
           <input type="hidden" name="selection" id="selection" value="">
+          <input type="hidden" name="esquisse" id="d-esquisse" value="">
           <div class="form-grid">
             <div class="form-group">
               <label for="d-nom">Nom et prénom <span>*</span></label>
@@ -192,7 +197,18 @@ require_once __DIR__ . '/includes/header.php';
     </div>
   </section>
 
+  <button type="button" class="e-pastille" data-esquisse-ouvrir>✎ Mon esquisse</button>
+  <dialog class="e-dialogue" id="e-dialogue" aria-label="Esquisse de votre site">
+    <div class="e-barre"><i></i><i></i><i></i><span id="e-adresse">votre-entreprise.fr</span>
+      <div class="e-vues"><button type="button" data-vue="ordi" aria-pressed="true" title="Vue ordinateur">🖥️</button><button type="button" data-vue="mobile" aria-pressed="false" title="Vue téléphone">📱</button></div>
+      <button type="button" class="e-fermer" data-esquisse-fermer>Continuer mon devis ✕</button>
+    </div>
+    <div class="e-grand" id="e-grand" data-vue="ordi"></div>
+  </dialog>
+
   <script type="application/json" id="simu-data"><?= json_encode($simulation, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+  <script type="application/json" id="esquisse-data"><?= json_encode($esquisseData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
   <script src="<?= asset('/js/simulateur.js') ?>" defer></script>
+  <script src="<?= asset('/js/esquisse.js') ?>" defer></script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

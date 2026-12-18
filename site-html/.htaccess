@@ -69,7 +69,7 @@ RewriteRule ^(.+)\.html$ /$1 [R=301,L]
 # /page.php → /page (uniquement les visites, pas les envois de formulaire)
 RewriteCond %{REQUEST_METHOD} =GET
 RewriteCond %{REQUEST_URI} !^/admin/
-RewriteCond %{REQUEST_URI} !^/(contact-handler|envoi-estimation|deploy|ouvert)\.php
+RewriteCond %{REQUEST_URI} !^/(contact-handler|envoi-estimation|deploy|ouvert|assistant|assistant-fil|assistant-contact|esquisse|telegram-webhook)\.php
 RewriteCond %{THE_REQUEST} \s/+([^?\s]+)\.php[\s?]
 RewriteRule ^ /%1 [R=301,L]
 
