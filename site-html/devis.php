@@ -102,7 +102,7 @@ require_once __DIR__ . '/includes/header.php';
 
           <div class="simu-carte">
             <h2>2. Votre formule</h2>
-            <p class="simu-aide">Le nombre de pages et les fonctions incluses font la différence. <a href="/tarifs#comparatif">Voir le comparatif détaillé</a></p>
+            <p class="simu-aide">Le nombre de pages et les fonctions incluses font la différence. <?= htmlspecialchars($tarifs['config']['pages_hors']) ?> <a href="/tarifs#comparatif">Voir le comparatif détaillé</a></p>
             <div class="simu-cartes" id="formules" role="radiogroup" aria-label="Formule"></div>
           </div>
 

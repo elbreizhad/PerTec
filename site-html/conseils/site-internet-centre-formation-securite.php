@@ -63,7 +63,7 @@ $article = article_debut(
         </ul>
 
         <h2>Combien coûte un site de centre de formation ?</h2>
-        <p>Le nombre de pages dépend surtout du catalogue. Un petit centre avec quelques formations peut démarrer avec un Site Vitrine à <?= $vitrine ?> €/mois (jusqu'à 5 pages), un catalogue plus large avec un Site Pro à <?= $pro ?> €/mois (jusqu'à 10 pages, une page par formation) ou un Site Complet à <?= $complet ?> €/mois (jusqu'à 15 pages, avec plusieurs lieux de formation). Engagement de 24 mois, tout compris : hébergement, mises à jour et modifications, y compris les sessions. Après les 24 mois, l'abonnement continue au même tarif sans engagement, ou le site vous est transféré. Le plus simple est d'en parler : je vous fais une proposition adaptée à votre catalogue.</p>
+        <p>Le nombre de pages dépend surtout du catalogue. Un petit centre avec quelques formations peut démarrer avec un Site Vitrine à <?= $vitrine ?> €/mois (jusqu'à 6 pages), un catalogue plus large avec un Site Pro à <?= $pro ?> €/mois (jusqu'à 10 pages, une page par formation) ou un Site Complet à <?= $complet ?> €/mois (jusqu'à 15 pages, avec plusieurs lieux de formation). Engagement de 24 mois, tout compris : hébergement, mises à jour et modifications, y compris les sessions. Après les 24 mois, l'abonnement continue au même tarif sans engagement, ou le site vous est transféré. Le plus simple est d'en parler : je vous fais une proposition adaptée à votre catalogue.</p>
 
         <h2>Questions fréquentes</h2>
 <?php article_faq([

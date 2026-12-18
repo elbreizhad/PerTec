@@ -146,7 +146,7 @@ require_once __DIR__ . '/includes/header.php';
           </tbody>
         </table>
       </div>
-      <p class="v2-note" data-animate><strong>Dans chaque formule, sans supplément :</strong> <?= htmlspecialchars(implode(' · ', $tarifs['inclus'])) ?>.</p>
+      <p class="v2-note" data-animate><strong>Dans chaque formule, sans supplément :</strong> <?= htmlspecialchars(implode(' · ', $tarifs['inclus'])) ?>. <?= htmlspecialchars($tarifs['config']['pages_hors']) ?></p>
     </div>
   </section>
 
@@ -276,7 +276,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="faq-toggle">+</span>
           </button>
           <div class="faq-answer">
-            <p><strong><?= htmlspecialchars($formules['vitrine']['label']) ?></strong> (<?= $formules['vitrine']['mensuel'] ?> €/mois) : jusqu'à 5 pages, pour présenter votre activité.<br>
+            <p><strong><?= htmlspecialchars($formules['vitrine']['label']) ?></strong> (<?= $formules['vitrine']['mensuel'] ?> €/mois) : jusqu'à 6 pages, pour présenter votre activité.<br>
             <strong><?= htmlspecialchars($formules['pro']['label']) ?></strong> (<?= $formules['pro']['mensuel'] ?> €/mois) : jusqu'à 10 pages, une page par prestation et des textes rédigés pour Google.<br>
             <strong><?= htmlspecialchars($formules['complet']['label']) ?></strong> (<?= $formules['complet']['mensuel'] ?> €/mois) : jusqu'à 15 pages, avec zones d'intervention, recrutement, avis Google et FAQ. Le bon choix si vous couvrez plusieurs villes ou recrutez régulièrement.</p>
           </div>

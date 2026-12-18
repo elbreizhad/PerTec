@@ -244,7 +244,7 @@ foreach ([false, true] as $copie):
         <span><strong>Votre devis détaillé en 2 minutes</strong>Choisissez formule et options, voyez le prix en direct (location ou achat) et recevez le devis par e-mail.</span>
         <span class="simu-banniere-fleche" aria-hidden="true">→</span>
       </a>
-      <p class="v2-note">Location : engagement <?= $tarifs['formule']['engagement'] ?> mois, puis sans engagement. Achat : maintenance dès <?= $tarifs['maintenance']['mensuel'] ?> €/mois, <?= $tarifs['maintenance']['minimum'] ?> mois minimum. <?= htmlspecialchars($tarifs['config']['tva_mention']) ?> · <a href="/tarifs" style="text-decoration: underline;">Comparer les formules</a></p>
+      <p class="v2-note">Location : engagement <?= $tarifs['formule']['engagement'] ?> mois, puis sans engagement. Achat : maintenance dès <?= $tarifs['maintenance']['mensuel'] ?> €/mois, <?= $tarifs['maintenance']['minimum'] ?> mois minimum. <?= htmlspecialchars($tarifs['config']['pages_hors']) ?> <?= htmlspecialchars($tarifs['config']['tva_mention']) ?> · <a href="/tarifs" style="text-decoration: underline;">Comparer les formules</a></p>
     </div>
   </section>
 

@@ -151,7 +151,7 @@ function devis_calculer(array $sel): array {
             'montee' => $montee, 'plus' => $plus, 'rec' => $rec, 'uni' => $uni, 'creation' => $creation],
         'lignes' => $lignes,
         'totaux' => ['unique' => $unique, 'mensuel' => $mensuel, 'acompte' => $acompte],
-        'conditions' => array_merge(devis_conditions($mode, $hebPerso, $unique, $acompte), $creation
+        'conditions' => array_merge(devis_conditions($mode, $hebPerso, $unique, $acompte), [$formule['label'] . ' : jusqu\'à ' . $formule['pages'] . ' pages' . (($formule['villes'] ?? 0) ? ' + ' . $formule['villes'] . ' pages villes' : '') . '. ' . $t['config']['pages_hors']], $creation
             ? [$t['pack_creation']['label'] . ' : réservé aux entreprises créées depuis moins de ' . $t['pack_creation']['age_max_mois'] . ' mois à la signature (date vérifiée avec le numéro SIRET).']
             : []),
     ];

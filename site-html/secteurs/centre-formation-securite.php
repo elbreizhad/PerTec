@@ -95,7 +95,7 @@ $faq = [
         <div class="feature-card glass" data-animate>
           <h3>Site Vitrine</h3>
           <p class="home-price"><?= $formules['vitrine']['mensuel'] ?> €<span style="font-size: 1rem; font-weight: 400;">/mois</span></p>
-          <p>Jusqu'à 5 pages : quelques formations, sessions, financement, contact.</p>
+          <p>Jusqu'à 6 pages : quelques formations, sessions, financement, contact.</p>
         </div>
         <div class="feature-card glass portfolio-featured" data-animate>
           <h3>Site Complet</h3>

@@ -61,7 +61,7 @@ $menuRealisations = [
 
 // Résumé court de chaque formule pour le menu (le détail reste sur /tarifs)
 $menuResumes = [
-    'vitrine' => 'Jusqu\'à 5 pages, pour être présent et joignable.',
+    'vitrine' => 'Jusqu\'à 6 pages, pour être présent et joignable.',
     'pro' => 'Une page par prestation, textes rédigés pour Google.',
     'complet' => 'Pages villes, avis, réservation, et l\'assistant IA inclus.',
     'ecommerce' => 'Boutique en ligne et paiement sécurisé.',
