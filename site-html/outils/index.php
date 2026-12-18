@@ -47,10 +47,10 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <span class="outil-lien">Ouvrir l'outil →</span>
         </a>
 <?php endforeach; ?>
-        <a class="outil-carte" href="/#esquisse" data-animate>
+        <a class="outil-carte" href="/devis#esquisse" data-animate>
           <span class="outil-ico" aria-hidden="true">✨</span>
           <h2>Esquisse de votre futur site</h2>
-          <p>Décrivez votre projet en quelques phrases : une première esquisse de votre page d'accueil se dessine, avec la formule conseillée.</p>
+          <p>Décrivez votre projet en quelques phrases : une esquisse de votre site se dessine et le devis se règle tout seul sur la formule conseillée.</p>
           <span class="outil-lien">Essayer →</span>
         </a>
       </div>

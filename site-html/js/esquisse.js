@@ -1,18 +1,23 @@
 /**
- * Esquisse de site - Pertec.fr
- * Le visiteur décrit son projet ; /esquisse.php renvoie le contenu (textes courts,
- * sections, formule conseillée) et on le dessine ici dans un gabarit « croquis ».
- * Sans IA (désactivée, quota, erreur), une esquisse générique est construite
- * à partir de mots-clés. Tout texte est échappé avant d'entrer dans le HTML.
+ * Esquisse de site, reliée au devis (/devis) - Pertec.fr
+ *
+ * Sens 1 : le visiteur décrit son projet ; /esquisse.php renvoie les textes de l'esquisse
+ *          et la formule + les options conseillées, appliquées au simulateur.
+ * Sens 2 : chaque choix du simulateur (formule, options) redessine l'esquisse, sans appel.
+ * Sans IA (désactivée, quota, erreur), le contenu vient de mots-clés.
+ * Tout texte est échappé avant d'entrer dans le HTML.
  */
 (function () {
+  'use strict';
+  var D = window.pertecDevis;
   var racine = document.getElementById('esquisse');
-  if (!racine) return;
-  var T;
-  try { T = JSON.parse(document.getElementById('esquisse-data').textContent); } catch (e) { return; }
+  if (!D || !racine) return;
+  var T = D.donnees, E = {};
+  try { E = JSON.parse(document.getElementById('esquisse-data').textContent); } catch (e) {}
 
   var $ = function (id) { return document.getElementById(id); };
-  var form = $('e-form'), desc = $('e-desc'), btn = $('e-go'), statut = $('e-statut'), ecran = $('e-ecran'), cadre = $('e-cadre');
+  var form = $('e-form'), desc = $('e-desc'), btn = $('e-go'), statut = $('e-statut');
+  var mini = $('e-mini-ecran'), grand = $('e-grand'), dialogue = $('e-dialogue');
 
   var SURLIGNE = { sobre: '#bcd3ea', chaleureux: '#f6c9a8', moderne: '#d3c8f7', nature: '#bfe2cb', elegant: '#ecc6d4', ocean: '#bcdcf7', ardoise: '#d3dae3' };
   var ICONES = { outil: '🔧', maison: '🏠', eclair: '⚡', goutte: '💧', flamme: '🔥', feuille: '🌿', fleur: '🌸', calendrier: '📅', bouclier: '🛡️', camion: '🚚',
@@ -24,7 +29,7 @@
   }
   function ico(k) { return ICONES[k] || ICONES.etoile; }
 
-  /* ---------- Esquisse générique, sans IA : quelques mots-clés ---------- */
+  /* ---------- Contenu générique, sans IA : quelques mots-clés ---------- */
   var MOTS = [
     [/fleur|bouquet/i, 'Fleuriste', 'fleur', 'elegant'],
     [/plomb|chauff|chaudi/i, 'Plombier chauffagiste', 'goutte', 'sobre'],
@@ -50,10 +55,15 @@
     var ville = villeIn || (m ? m[1] : 'votre ville');
     var nom = nomIn || 'Votre entreprise';
     var vente = /vend|boutique en ligne|e-?commerce|commander|livraison|panier/i.test(texte);
-    var resto = /carte|menu|restau|cr[êe]pe|r[ée]serv/i.test(texte);
+    var resa = /r[ée]serv|rendez-vous|cr[ée]neau/i.test(texte);
+    var resto = /carte|menu|restau|cr[êe]pe/i.test(texte);
     var visuel = /montrer|photo|r[ée]alisation|composition|ambiance|galerie|chantier/i.test(texte);
     var app = /planning|espace client|application|logiciel|outil interne/i.test(texte);
-    var type = vente ? 'ecommerce' : app ? 'surmesure' : 'vitrine';
+    var type = vente ? 'ecommerce' : app ? 'surmesure' : resa ? 'complet' : 'vitrine';
+    var options = [];
+    if (/secteur|alentours|d[ée]partement|tout l[ea] |je me d[ée]place|communes/i.test(texte) && type !== 'surmesure') options.push({ cle: type === 'vitrine' ? 'villes' : 'villes', raison: 'Vous intervenez sur un secteur : une page par ville aide à être trouvé.' });
+    if (/anglais|english|touris|[ée]tranger/i.test(texte)) options.push({ cle: 'multilingue', raison: 'Vous parlez d\'une clientèle étrangère.' });
+    if (/pas (encore )?de logo|sans logo/i.test(texte)) options.push({ cle: 'logo', raison: 'Vous n\'avez pas encore de logo.' });
     var sections = [];
     if (vente) sections.push('produits');
     if (resto) sections.push('carte');
@@ -63,6 +73,7 @@
       nom: nom, metier: metier, ville: ville, icone: icone, type: type, couleur: couleur,
       raison: vente ? 'Vous parlez de vendre en ligne : il faut un panier et le paiement.'
         : app ? 'Votre besoin ressemble à un outil métier : on en parle ensemble.'
+        : resa ? 'La réservation en ligne est comprise dans le Site Complet.'
         : 'Pour présenter votre activité et être contacté, un site vitrine suffit pour commencer.',
       slogan: metier + ' · ' + ville,
       titre: vente ? 'Commandez en ligne, livré chez vous' : metier + ' à ' + ville,
@@ -84,7 +95,8 @@
         { q: 'Quels sont vos horaires ?', r: 'À compléter ensemble.' }
       ],
       cta: vente ? 'Voir la boutique' : 'Nous contacter',
-      pages: vente ? ['Accueil', 'Boutique', 'À propos', 'Livraison', 'Contact'] : ['Accueil', 'Services', 'À propos', 'Contact']
+      pages: [],
+      options: options
     };
   }
 
@@ -104,126 +116,251 @@
       '</svg>';
   }
 
-  /* ---------- Dessin de l'esquisse ---------- */
-  function dessiner(c) {
+  /* ---------- Ce que la sélection du devis ajoute au site ---------- */
+  function fonctions(S) {
+    var f = S.f, a = function (g, k) { return S[g].indexOf(k) !== -1; };
+    var g = T.montee[f];
+    var villes = (T.formules[f].v || 0);
+    if (g) S.montee.forEach(function (k) { if (g.opts[k] && g.opts[k].v) villes += g.opts[k].v; });
+    S.plus.forEach(function (k) { if (T.plus[k] && T.plus[k].v) villes += T.plus[k].v; });
+    var avance = f === 'complet' || f === 'ecommerce';
+    return {
+      pages5: a('montee', 'pages5'),
+      redaction: a('montee', 'redaction') || f !== 'vitrine',      // textes rédigés pour Google dès le Site Pro
+      prestations: f !== 'vitrine',                                // une page par prestation
+      devisForm: f !== 'vitrine',                                  // formulaire de devis détaillé
+      villes: villes,
+      avis: avance, faq: avance, recrutement: avance, blog: avance || a('rec', 'articles'),
+      resa: f === 'complet',
+      boutique: f === 'ecommerce',
+      assistant: a('rec', 'assistant') || !!(T.rec.assistant && T.rec.assistant.in && T.rec.assistant.in.indexOf(f) !== -1),
+      simulateur: a('plus', 'simulateur'), agence: a('plus', 'agence'), multilingue: a('plus', 'multilingue'),
+      articles: a('rec', 'articles'), reseaux: a('rec', 'reseaux'), seo: a('rec', 'seo'),
+      logo: a('uni', 'logo'), shooting: a('uni', 'shooting'), gmb: a('uni', 'gmb')
+    };
+  }
+
+  /* ---------- Dessin ---------- */
+  var C = null, Sdernier = null, avant = {};
+
+  function html(c, S) {
+    var F = fonctions(S);
     var hl = SURLIGNE[c.couleur] || SURLIGNE.ocean;
-    var a = function (s) { return c.sections.indexOf(s) !== -1; };
-    var slug = c.nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'votre-entreprise';
-    $('e-adresse').textContent = slug + '.fr';
-    var nav = ['Accueil', a('produits') ? 'Boutique' : 'Services', a('carte') ? 'La carte' : '', a('galerie') ? 'Galerie' : '', 'Contact'].filter(Boolean);
+    var sec = function (s) { return c.sections.indexOf(s) !== -1; };
+    var o = function (cle, cond) { return cond ? ' data-o="' + cle + '"' : ''; };
+    var nouveau = function (cle) { return avant[cle] === false ? ' ek-nouveau' : ''; };
+    var metier = c.metier || 'Votre métier';
+
+    var nav = ['Accueil', F.boutique ? 'Boutique' : (F.prestations ? 'Prestations ▾' : 'Services')];
+    if (sec('carte')) nav.push('La carte');
+    if (sec('galerie') || F.shooting) nav.push('Galerie');
+    if (F.pages5) nav.push('Réalisations', 'Équipe');
+    if (F.villes) nav.push('Zones');
+    if (F.blog) nav.push(F.articles ? 'Conseils' : 'Actualités');
+    if (F.recrutement) nav.push('Recrutement');
+    nav.push('Contact');
 
     var h = '<div class="ek" style="--hl:' + hl + '">' +
       '<div class="ek-mot">✎ Esquisse : le vrai site se dessine avec vous</div>' +
-      '<div class="ek-haut"><div class="ek-logo"><i>' + ico(c.icone) + '</i>' + esc(c.nom) + '<span class="ek-note cote">← votre logo</span></div>' +
+      '<div class="ek-haut"><div class="ek-logo"><i>' + ico(c.icone) + '</i>' + esc(c.nom) +
+      '<span class="ek-note cote' + nouveau('logo') + '">' + (F.logo ? '← logo créé pour vous' : '← votre logo') + '</span></div>' +
       '<div class="ek-nav">' + nav.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</div>' +
-      '<span class="ek-bouton petit">' + esc(c.cta) + '</span></div>' +
-      '<div class="ek-hero"><div><div class="ek-kicker">' + esc(c.slogan) + '</div><h4>' + esc(c.titre) + '</h4><p>' + esc(c.intro) + '</p>' +
-      '<span class="ek-bouton">' + esc(c.cta) + '</span><span class="ek-lien">En savoir plus →</span>' +
-      '<span class="ek-note bloc">accroche à affiner ensemble ✎</span></div>' + croquis(hl) + '</div>';
+      '<div class="ek-actions">' +
+      (F.multilingue ? '<span class="ek-langues' + nouveau('multilingue') + '">FR · EN</span>' : '') +
+      (F.boutique ? '<span class="ek-panier">🧺 Panier</span>' : '') +
+      '<span class="ek-bouton petit">' + esc(c.cta) + '</span></div></div>';
 
-    if (a('produits') && c.produits.length) {
+    h += '<div class="ek-hero"><div><div class="ek-kicker">' + esc(c.slogan) + '</div><h4>' + esc(c.titre) + '</h4><p>' + esc(c.intro) + '</p>' +
+      '<span class="ek-bouton">' + esc(c.cta) + '</span><span class="ek-lien">En savoir plus →</span>' +
+      '<span class="ek-note bloc' + nouveau('redaction') + '">' + (F.redaction ? 'textes rédigés pour Google ✓' : 'accroche à affiner ensemble ✎') + '</span></div>' + croquis(hl) + '</div>';
+
+    if (F.boutique && c.produits.length) {
       h += '<section><h5>La boutique <span class="ek-note">vos produits, vos prix</span></h5><div class="ek-cartes">' +
         c.produits.map(function (p) { return '<div class="ek-boite"><div class="ek-img"></div><b>' + esc(p.nom) + '</b><small>' + esc(p.texte) + '</small><span class="ek-prix">Prix à définir</span><span class="ek-bouton petit">Ajouter au panier</span></div>'; }).join('') +
         '</div></section>';
     }
-    h += '<section><h5>' + (a('produits') ? 'Nos engagements' : 'Nos services') + '</h5><div class="ek-cartes">' +
+    h += '<section><h5>' + (F.boutique ? 'Nos engagements' : F.prestations ? 'Nos prestations <span class="ek-note">une page chacune</span>' : 'Nos services') + '</h5><div class="ek-cartes">' +
       c.services.map(function (s) { return '<div class="ek-boite"><span class="ek-ico">' + ico(s.icone) + '</span><b>' + esc(s.titre) + '</b><small>' + esc(s.texte) + '</small></div>'; }).join('') +
       '</div></section>';
-    if (a('carte') && c.carte.length) {
+    if (!F.boutique && sec('produits') && c.produits.length) {
+      h += '<section><h5>Nos produits <span class="ek-note">vente en ligne : formule E-commerce</span></h5><div class="ek-cartes">' +
+        c.produits.map(function (p) { return '<div class="ek-boite"><div class="ek-img"></div><b>' + esc(p.nom) + '</b><small>' + esc(p.texte) + '</small></div>'; }).join('') + '</div></section>';
+    }
+    if (F.resa) {
+      h += '<section' + o('resa', 1) + ' class="' + nouveau('resa') + '"><h5>Réserver en ligne</h5><div class="ek-creneaux"><span class="ek-boite">Mar · 12:00</span><span class="ek-boite">Mar · 19:30</span><span class="ek-boite">Mer · 20:00</span></div><span class="ek-note bloc">créneaux libres en temps réel</span></section>';
+    }
+    if (sec('carte') && c.carte.length) {
       h += '<section><h5>La carte <span class="ek-note">vos plats, vos prix</span></h5><div class="ek-menu">' +
         c.carte.map(function (k) { return '<div><h6>' + esc(k.categorie) + '</h6><ul>' + k.plats.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>'; }).join('') +
         '</div></section>';
     }
-    if (a('galerie') && c.galerie.length) {
-      h += '<section><h5>En images <span class="ek-note">vos vraies photos</span></h5><div class="ek-gal">' +
-        c.galerie.map(function (g) { return '<div><span>' + esc(g) + '</span></div>'; }).join('') + '</div></section>';
+    if (F.simulateur || F.devisForm) {
+      h += '<section class="' + nouveau('simulateur') + '"><h5>' + (F.simulateur ? 'Votre devis en 2 minutes' : 'Demander un devis') + '</h5><div class="ek-form">' +
+        '<span class="ek-champ">Votre besoin ▾</span><span class="ek-champ">Code postal</span>' +
+        (F.simulateur ? '<span class="ek-champ large">Prix calculé : … €  → devis PDF par e-mail</span>' : '<span class="ek-champ large">Décrivez votre demande</span>') +
+        '</div><span class="ek-bouton">' + (F.simulateur ? 'Recevoir mon devis' : 'Envoyer ma demande') + '</span>' +
+        (F.simulateur ? '<span class="ek-note bloc">comme le devis de cette page</span>' : '') + '</section>';
+    }
+    if (sec('galerie') || F.shooting) {
+      var legendes = c.galerie.length ? c.galerie : ['Photo 1', 'Photo 2', 'Photo 3', 'Photo 4', 'Photo 5', 'Photo 6'];
+      h += '<section class="' + nouveau('shooting') + '"><h5>En images <span class="ek-note">' + (F.shooting ? 'photos pro (shooting compris)' : 'vos vraies photos') + '</span></h5><div class="ek-gal">' +
+        legendes.map(function (g) { return '<div><span>' + esc(g) + '</span></div>'; }).join('') + '</div></section>';
+    }
+    if (F.villes) {
+      var noms = c.communes.slice(0);
+      for (var i = noms.length; i < F.villes; i++) noms.push('Ville ' + (i + 1));
+      h += '<section class="' + nouveau('villes') + '"><h5>Près de chez vous <span class="ek-note">' + F.villes + ' pages villes</span></h5><div class="ek-zone">' +
+        noms.slice(0, F.villes).map(function (v) { return '<span>' + esc(metier) + ' à ' + esc(v) + '</span>'; }).join('') + '</div></section>';
+    }
+    if (F.agence) {
+      h += '<section class="' + nouveau('agence') + '"><h5>Nos agences</h5><div class="ek-cartes"><div class="ek-boite"><b>' + esc(c.ville) + '</b><small>Adresse · horaires · carte</small></div><div class="ek-boite"><b>Seconde agence</b><small>Adresse · horaires · carte</small></div></div></section>';
+    }
+    if (F.avis) {
+      h += '<section class="' + nouveau('avis') + '"><h5>Avis Google</h5><div class="ek-cartes"><div class="ek-boite"><b>★★★★★</b><small>Vos avis clients, repris de votre fiche Google.</small></div><div class="ek-boite"><b>★★★★★</b><small>Mis à jour automatiquement.</small></div></div></section>';
     }
     h += '<section><h5>À propos</h5><p style="margin:0;max-width:65ch">' + esc(c.apropos) + '</p>' +
-      (a('zone') && c.communes.length ? '<div class="ek-zone">' + c.communes.map(function (x) { return '<span>📍 ' + esc(x) + '</span>'; }).join('') + '</div>' : '') + '</section>';
-    h += '<section><h5>Questions fréquentes</h5><ul class="ek-faq">' +
-      c.faq.map(function (x) { return '<li><b>' + esc(x.q) + '</b><span>' + esc(x.r) + '</span></li>'; }).join('') + '</ul></section>';
+      (sec('zone') && c.communes.length ? '<div class="ek-zone">' + c.communes.map(function (x) { return '<span>📍 ' + esc(x) + '</span>'; }).join('') + '</div>' : '') + '</section>';
+    if (F.articles || F.blog) {
+      h += '<section class="' + nouveau('articles') + '"><h5>' + (F.articles ? 'Le conseil du mois' : 'Actualités') + '</h5><div class="ek-cartes"><div class="ek-boite"><div class="ek-img"></div><b>' + (F.articles ? 'Un article rédigé chaque mois' : 'Vos nouvelles') + '</b><small>' + esc(metier) + ' : conseils et actualités.</small></div></div></section>';
+    }
+    if (F.faq) {
+      h += '<section><h5>Questions fréquentes</h5><ul class="ek-faq">' +
+        c.faq.map(function (x) { return '<li><b>' + esc(x.q) + '</b><span>' + esc(x.r) + '</span></li>'; }).join('') + '</ul></section>';
+    }
+    if (F.recrutement) {
+      h += '<section><h5>On recrute</h5><div class="ek-form"><span class="ek-champ">Poste souhaité</span><span class="ek-champ">Déposer mon CV 📎</span></div></section>';
+    }
     h += '<section><h5>Contact</h5><div class="ek-form"><span class="ek-champ">Votre nom</span><span class="ek-champ">Votre e-mail</span><span class="ek-champ large">Votre message</span></div><span class="ek-bouton">Envoyer</span></section>';
-    h += '<div class="ek-bas"><span>© ' + esc(c.nom) + ' · ' + esc(c.ville) + '</span><span>Site réalisé par Pertec</span></div></div>';
-    ecran.innerHTML = h;
-    ecran.scrollTop = 0;
+    h += '<div class="ek-bas"><span>© ' + esc(c.nom) + ' · ' + esc(c.ville) + '</span><span>' +
+      (F.gmb ? '<b class="' + nouveau('gmb') + '">📍 Fiche Google</b> ' : '') +
+      (F.reseaux ? '<b class="' + nouveau('reseaux') + '">ⓕ ⓘ ⓛ</b> ' : '') +
+      (F.seo ? '<b class="' + nouveau('seo') + '">suivi Google mensuel</b> ' : '') +
+      'Site réalisé par Pertec</span></div>';
+    if (F.assistant) h += '<div class="ek-bulle' + nouveau('assistant') + '"><span>Bonjour ! Une question sur nos services ?</span><i>💬</i></div>';
+    h += '</div>';
 
-    // Formule conseillée, pages, lien vers le devis
-    var f = T.formules[c.type];
-    var offre = f
-      ? '<strong>' + esc(f.label) + ' · ' + esc(f.mensuel) + ' €/mois</strong>'
-      : '<strong>Outil sur mesure · sur devis</strong>';
-    var lien = f ? '/devis?f=' + encodeURIComponent(c.type) : '/sur-mesure';
-    $('e-resume').innerHTML =
-      '<div><h3>Formule conseillée</h3>' + offre + '<p>' + esc(c.raison) + '</p></div>' +
-      '<div><h3>Pages proposées</h3><ul>' + c.pages.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>' +
-      '<div><h3>Étape suivante</h3><p style="margin:0 0 6px">' + (f ? 'Le devis détaillé reprend cette formule, à ajuster en 2 minutes.' : 'Décrivez votre besoin, je vous réponds sous 24 h.') + '</p>' +
-      '<a href="' + lien + '" data-suivi="Esquisse : vers le devis">' + (f ? 'Voir mon devis détaillé →' : 'En savoir plus →') + '</a></div>';
+    // Ce qui vient d'apparaître (pour le surligner au prochain dessin) : on retient l'état
+    avant = {};
+    ['logo', 'multilingue', 'redaction', 'resa', 'simulateur', 'shooting', 'villes', 'agence', 'avis', 'articles', 'gmb', 'reseaux', 'seo', 'assistant'].forEach(function (k) {
+      avant[k] = k === 'simulateur' ? !!F.simulateur : k === 'villes' ? !!F.villes : !!F[k];
+    });
+    return h;
   }
 
-  /* ---------- Formulaire ---------- */
+  function dessiner(animer) {
+    if (!C || !Sdernier) return;
+    var defil = mini.scrollTop;
+    var contenu = html(C, Sdernier);
+    mini.innerHTML = contenu;
+    if (!animer) { mini.scrollTop = defil; mini.firstChild.classList.add('ek-fixe'); }
+    if (dialogue.open) { grand.innerHTML = contenu; if (!animer) grand.firstChild.classList.add('ek-fixe'); }
+    var slug = C.nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'votre-entreprise';
+    $('e-adresse').textContent = slug + '.fr';
+  }
+
+  // Sens 2 : le devis change, l'esquisse suit
+  D.surChangement(function (S) {
+    var premier = !Sdernier;
+    Sdernier = S;
+    if (!C) C = generique('', '', '');
+    if (premier) { avant = {}; html(C, S); }  // état de départ, sans surlignage
+    dessiner(premier);
+  });
+
+  /* ---------- Sens 1 : la description règle le devis ---------- */
+  function conseiller(c, ia) {
+    var cle = c.type, f = T.formules[cle];
+    var opts = (c.options || []).filter(function (o) { return T.plus[o.cle] || T.rec[o.cle] || T.uni[o.cle] || (T.montee[cle] && T.montee[cle].opts[o.cle]); });
+    var nomOpt = function (k) {
+      var g = T.montee[cle];
+      return (g && g.opts[k] && g.opts[k].label) || (T.plus[k] && T.plus[k].label) || (T.rec[k] && T.rec[k].label) || (T.uni[k] && T.uni[k].label) || k;
+    };
+    var box = $('e-conseil');
+    if (f) {
+      D.appliquer(cle, opts.map(function (o) { return o.cle; }));
+      box.innerHTML = '<p class="e-conseil-titre">' + (ia ? 'Ce que je vous conseille' : 'Première suggestion') + ', déjà réglé dans le devis ci-dessous :</p><ul>' +
+        '<li><b>' + esc(f.label) + '</b> : ' + esc(c.raison) + '</li>' +
+        opts.map(function (o) { return '<li><b>' + esc(nomOpt(o.cle)) + '</b> : ' + esc(o.raison) + '</li>'; }).join('') +
+        '</ul><p class="e-conseil-pied">Ajustez librement : l\'esquisse suit vos choix.' + (ia ? '' : ' Pour un conseil sur mesure, précisez votre projet dans le message du devis.') + '</p>';
+    } else {
+      box.innerHTML = '<p class="e-conseil-titre">Votre projet ressemble à un outil métier (planning, espace client…)</p>' +
+        '<p class="e-conseil-pied">' + esc(c.raison) + ' <a href="/sur-mesure">Voir les outils sur mesure</a>. Le devis ci-dessous concerne le site internet qui l\'accompagne.</p>';
+    }
+    box.hidden = false;
+  }
+
+  function remplirFormulaire(texte, nom, ville) {
+    var msg = $('d-message');
+    if (msg && (!msg.value || msg.value === remplirFormulaire.dernier)) { msg.value = texte; remplirFormulaire.dernier = texte; }
+    if (nom && $('d-entreprise') && !$('d-entreprise').value) $('d-entreprise').value = nom;
+    if (ville && $('d-ville') && !$('d-ville').value) $('d-ville').value = ville;
+  }
+
   function compter() { $('e-compte').textContent = desc.value.length; }
   desc.addEventListener('input', compter);
   Array.prototype.forEach.call(racine.querySelectorAll('[data-exemple]'), function (b) {
     b.addEventListener('click', function () { desc.value = b.getAttribute('data-exemple'); compter(); desc.focus(); });
   });
 
-  Array.prototype.forEach.call(racine.querySelectorAll('.e-vues button'), function (b) {
-    b.addEventListener('click', function () {
-      cadre.setAttribute('data-vue', b.getAttribute('data-vue'));
-      Array.prototype.forEach.call(racine.querySelectorAll('.e-vues button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-    });
-  });
-
+  var petit = window.matchMedia('(max-width: 900px)');
   var enCours = false;
-  form.addEventListener('submit', function (ev) {
-    ev.preventDefault();
+  function lancer() {
     if (enCours) return;
     var texte = desc.value.trim(), nom = $('e-nom').value.trim(), ville = $('e-ville').value.trim();
     if (texte.length < 15) { statut.textContent = 'Décrivez votre projet en une ou deux phrases.'; desc.focus(); return; }
-    // Repris dans le devis si le visiteur y va ensuite
-    try { sessionStorage.setItem('pertec_esquisse', texte); } catch (e) {}
-
     var secours = generique(texte, nom, ville);
-    var fin = function (c, ia) {
-      dessiner(c);
-      enCours = false; btn.disabled = false; cadre.classList.remove('e-occupe');
+    var fin = function (c, ia, message) {
+      C = c; avant = {};
+      conseiller(c, ia);            // règle le devis : l'esquisse se redessine via surChangement
+      dessiner(true);
+      remplirFormulaire(texte, nom, c.ville !== 'votre ville' ? (ville || c.ville) : ville);
+      statut.textContent = message;
+      enCours = false; btn.disabled = false; $('e-mini').classList.remove('e-occupe');
       if (window.pertecSuivi) window.pertecSuivi('Esquisse', (ia ? 'IA · ' : 'générique · ') + c.type);
-      if (window.matchMedia('(max-width: 960px)').matches) cadre.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (petit.matches) ouvrir();
     };
-    if (!T.ia || !window.fetch) {
-      fin(secours, false);
-      statut.textContent = 'Voici une première esquisse. Pour la version détaillée, décrivez votre projet dans le devis.';
-      return;
-    }
-    enCours = true; btn.disabled = true; cadre.classList.add('e-occupe');
+    if (!E.ia || !window.fetch) { fin(secours, false, 'Voici une première esquisse, et le devis réglé en conséquence.'); return; }
+    enCours = true; btn.disabled = true; $('e-mini').classList.add('e-occupe');
     statut.textContent = 'Je dessine votre esquisse…';
-    var t0 = Date.now();
     fetch('/esquisse.php', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
       body: JSON.stringify({ description: texte, nom: nom, ville: ville })
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, code: r.status, j: j }; }); })
       .then(function (r) {
         if (r.ok && r.j && r.j.esquisse) {
-          fin(r.j.esquisse, true);
-          statut.textContent = 'Esquisse prête en ' + ((Date.now() - t0) / 1000).toFixed(1).replace('.', ',') + ' s. Faites défiler la page dessinée.';
+          fin(r.j.esquisse, true, 'Esquisse prête, et le devis est réglé en conséquence.');
         } else {
-          fin(secours, false);
-          statut.textContent = r.code === 400 && r.j && r.j.erreur ? r.j.erreur
+          fin(secours, false, r.code === 400 && r.j && r.j.erreur ? r.j.erreur
             : r.code === 429 ? 'Beaucoup d\'esquisses aujourd\'hui : voici une version simplifiée.'
-            : 'Voici une version simplifiée de votre esquisse.';
+            : 'Voici une version simplifiée de votre esquisse.');
         }
       })
-      .catch(function () { fin(secours, false); statut.textContent = 'Voici une version simplifiée de votre esquisse.'; });
-  });
+      .catch(function () { fin(secours, false, 'Voici une version simplifiée de votre esquisse.'); });
+  }
+  form.addEventListener('submit', function (ev) { ev.preventDefault(); lancer(); });
 
-  // Premier dessin quand la section approche, pour ne rien charger (polices comprises) avant
-  var premier = function () { dessiner(generique(racine.querySelector('[data-exemple]').getAttribute('data-exemple'), '', '')); };
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (e) {
-      if (e[0].isIntersecting) { io.disconnect(); if (!ecran.firstChild) premier(); }
-    }, { rootMargin: '400px' });
-    io.observe(racine);
-  } else {
-    premier();
+  /* ---------- Vue agrandie ---------- */
+  function ouvrir() {
+    if (!dialogue.showModal) return;
+    grand.innerHTML = mini.innerHTML;
+    if (!dialogue.open) dialogue.showModal();
+    grand.scrollTop = 0;
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-esquisse-ouvrir]')) { ouvrir(); return; }
+    if (e.target.closest('[data-esquisse-fermer]') || e.target === dialogue) { dialogue.close(); return; }
+    var v = e.target.closest('.e-vues button');
+    if (v) {
+      grand.setAttribute('data-vue', v.getAttribute('data-vue'));
+      Array.prototype.forEach.call(dialogue.querySelectorAll('.e-vues button'), function (x) { x.setAttribute('aria-pressed', String(x === v)); });
+    }
+  });
+  // Téléphone : vue téléphone d'office dans la vue agrandie
+  if (petit.matches) grand.setAttribute('data-vue', 'mobile');
+
+  // Arrivée depuis l'accueil (/devis?projet=…&go=1#esquisse) : on lance l'esquisse
+  if (E.auto && desc.value.trim().length >= 15) {
+    if (history.replaceState) history.replaceState(null, '', location.pathname + '#esquisse');
+    lancer();
   }
 })();

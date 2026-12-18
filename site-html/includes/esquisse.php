@@ -26,6 +26,37 @@ const ESQUISSE_ICONES = ['outil', 'maison', 'eclair', 'goutte', 'flamme', 'feuil
 const ESQUISSE_COULEURS = ['sobre', 'chaleureux', 'moderne', 'nature', 'elegant', 'ocean', 'ardoise'];
 const ESQUISSE_SECTIONS = ['produits', 'carte', 'galerie', 'zone'];
 const ESQUISSE_TYPES = ['vitrine', 'pro', 'complet', 'ecommerce', 'surmesure'];
+const ESQUISSE_OPTIONS_MAX = 3;            // options conseillées au plus : on n'en rajoute pas pour vendre
+
+/**
+ * Options du devis que l'IA peut conseiller, lues dans config/tarifs.php (source unique) :
+ * clé => [libellé, description].
+ */
+function esquisse_options(): array {
+    static $liste = null;
+    if ($liste !== null) {
+        return $liste;
+    }
+    $t = require PERTEC_SITE_ROOT . '/config/tarifs.php';
+    $liste = [];
+    foreach ($t['options_montee']['groupes'] as $groupe => $g) {
+        foreach ($g['options'] as $k => $o) {
+            $liste[$k] ??= [$o['label'], $o['description'] . ($k === 'zones' ? ' (seulement avec le Site Pro)' : ' (Site Vitrine ou Site Pro)')];
+        }
+    }
+    foreach (['options_plus', 'options_recurrentes', 'options_uniques'] as $groupe) {
+        foreach ($t[$groupe]['options'] as $k => $o) {
+            $liste[$k] ??= [$o['label'], $o['description'] ?? ''];
+        }
+    }
+    return $liste;
+}
+
+/** Formules (libellé, description) pour la consigne. */
+function esquisse_formules(): array {
+    $t = require PERTEC_SITE_ROOT . '/config/tarifs.php';
+    return array_map(fn($f) => [$f['label'], $f['description']], $t['formule']['options']);
+}
 
 function esquisse_reglages(): array {
     $s = pertec_settings();
@@ -75,6 +106,7 @@ function esquisse_schema(): array {
         'cta' => $txt,
         'couleur' => ['type' => 'string', 'enum' => ESQUISSE_COULEURS],
         'pages' => $liste($txt),
+        'options' => $liste($objet(['cle' => ['type' => 'string', 'enum' => array_keys(esquisse_options())], 'raison' => $txt])),
     ]);
 }
 
@@ -83,6 +115,8 @@ function esquisse_schema(): array {
  * et traitée comme une donnée.
  */
 function esquisse_consigne(string $desc, string $nom, string $ville): string {
+    $formules = implode("\n", array_map(fn($k, $f) => "  - $k : {$f[0]}. {$f[1]}", array_keys(esquisse_formules()), esquisse_formules()));
+    $options = implode("\n", array_map(fn($k, $o) => "  - $k : {$o[0]}. {$o[1]}", array_keys(esquisse_options()), esquisse_options()));
     $precisions = '';
     if ($nom !== '') {
         $precisions .= 'Nom indiqué par le client : ' . json_encode($nom, JSON_UNESCAPED_UNICODE) . "\n";
@@ -104,8 +138,14 @@ Règles :
 - Si aucun nom n'est donné, "nom" vaut "Votre entreprise". Si aucune ville n'est connue, "ville" vaut "votre ville".
 - N'invente AUCUN prix, chiffre, avis client, année, certification, label, téléphone, e-mail ou adresse.
 - "communes" : uniquement de vraies communes proches de la ville (4 à 6), sinon seulement la ville.
-- "type" : vitrine (présenter l'activité, être contacté), pro (beaucoup de services ou de contenu, référencement local poussé), complet (très large, plusieurs activités ou réservation en ligne), ecommerce (vente en ligne avec paiement), surmesure (application métier : planning, espace client, outil interne).
+- "type" : la formule qui couvre le besoin au plus juste, parmi :
+{$formules}
+  - surmesure : application métier (planning, espace client, outil interne), sur devis.
+  Repères : la réservation en ligne n'existe que dans le Site Complet ; le paiement en ligne seulement dans l'E-commerce. Ne monte pas en gamme sans raison tirée de la description.
+  Pour une application métier (surmesure), "options" reste vide.
 - "raison" : pourquoi cette formule, 1 phrase de 140 caractères au plus.
+- "options" : 0 à 3 options du devis, SEULEMENT si la description les justifie clairement (sinon liste vide). Jamais une option déjà comprise dans la formule choisie (l'assistant IA est compris dans le Site Complet et l'E-commerce, 5 pages villes aussi). "raison" en 1 phrase de 100 caractères au plus qui reprend ce que le client a dit. Options possibles :
+{$options}
 - "sections" : choisis parmi produits, carte, galerie, zone celles qui servent CE projet. produits seulement pour la vente en ligne ; carte seulement pour la restauration ; galerie si le client veut montrer des réalisations, des photos ou une ambiance ; zone s'il se déplace chez ses clients ou vise une zone locale.
 - Remplis "produits" (3 ou 4), "carte" (3 catégories de 2 à 3 plats) et "galerie" (6 légendes courtes) seulement si la section est choisie, sinon liste vide. Noms génériques et plausibles, sans prix.
 - Longueurs : slogan 60 caractères, titre 70, intro 2 phrases (220), services 3 ou 4 (titre 30, texte 110), apropos 280, faq 3 questions (q 80, r 200), cta 28, pages 4 à 8 noms courts.
@@ -167,6 +207,17 @@ function esquisse_nettoyer(array $d): array {
         'cta' => $t($d['cta'] ?? '', 32) ?: 'Nous contacter',
         'couleur' => $dans($d['couleur'] ?? '', ESQUISSE_COULEURS, 'ocean'),
         'pages' => array_map(fn($p) => $t($p, 30), $l($d['pages'] ?? [], 10)),
+        'options' => (function () use ($d, $t) {
+            $connues = esquisse_options();
+            $vues = [];
+            foreach (is_array($d['options'] ?? null) ? $d['options'] : [] as $o) {
+                $cle = is_array($o) ? (string) ($o['cle'] ?? '') : '';
+                if (isset($connues[$cle]) && !isset($vues[$cle]) && count($vues) < ESQUISSE_OPTIONS_MAX) {
+                    $vues[$cle] = ['cle' => $cle, 'raison' => $t($o['raison'] ?? '', 120)];
+                }
+            }
+            return array_values($vues);
+        })(),
     ];
 }
 
@@ -176,7 +227,7 @@ function esquisse_nettoyer(array $d): array {
 
 function esquisse_cle_cache(string $desc, string $nom, string $ville): string {
     $norm = fn($s) => mb_strtolower(trim(preg_replace('/\s+/u', ' ', $s)));
-    return substr(hash('sha256', $norm($desc) . '|' . $norm($nom) . '|' . $norm($ville)), 0, 24);
+    return substr(hash('sha256', 'v2|' . $norm($desc) . '|' . $norm($nom) . '|' . $norm($ville)), 0, 24);
 }
 
 /** Esquisse déjà générée pour la même demande (30 jours) : resservie sans nouvel appel. */

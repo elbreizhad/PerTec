@@ -188,8 +188,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
 
                 <div class="card" id="esquisse">
-                    <h2>Esquisse de site (accueil)</h2>
-                    <p class="form-hint">Sur l'accueil, le visiteur décrit son projet et voit une esquisse dessinée de son site, avec la formule conseillée. Avec l'IA, les textes reprennent sa description ; sans elle, une esquisse générique est dessinée à partir de mots-clés. Même clé API que l'assistant ; limites : <?= ESQUISSE_PAR_IP_JOUR ?> esquisses par visiteur et <?= ESQUISSE_PAR_JOUR ?> par jour. Tant que ce n'est pas activé, l'IA ne sert que pour vous (admin connecté). Descriptions reçues : <a href="assistant.php#esquisses">Assistant IA</a>.</p>
+                    <h2>Esquisse de site (page Devis)</h2>
+                    <p class="form-hint">Sur la page Devis, le visiteur décrit son projet : l'IA choisit la formule et les options (appliquées au devis) et dessine une esquisse du site, qui se redessine ensuite à chaque option cochée, sans nouvel appel. Avec l'IA, les textes reprennent sa description ; sans elle, une esquisse générique est dessinée à partir de mots-clés. Même clé API que l'assistant ; limites : <?= ESQUISSE_PAR_IP_JOUR ?> esquisses par visiteur et <?= ESQUISSE_PAR_JOUR ?> par jour. Tant que ce n'est pas activé, l'IA ne sert que pour vous (admin connecté). Descriptions reçues : <a href="assistant.php#esquisses">Assistant IA</a>.</p>
                     <div class="form-grid">
                         <div class="form-group">
                             <label for="esquisse_modele">Modèle</label>

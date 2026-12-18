@@ -201,7 +201,29 @@
       recap.textContent = 'Devis pour : ' + c.f.label + (loc() ? ' en location' : ' à l\'achat') + ' · ' + montant + (S.creation && T.creation ? ' · ' + T.creation.label : '');
     }
     sauver();
+    ecouteurs.forEach(function (fn) { fn(copie(S)); });
   }
+
+  // Lien avec l'esquisse (/js/esquisse.js) : elle lit la sélection pour se redessiner,
+  // et applique la formule et les options conseillées d'après la description du projet.
+  var ecouteurs = [];
+  window.pertecDevis = {
+    donnees: T,
+    etat: function () { return copie(S); },
+    surChangement: function (fn) { ecouteurs.push(fn); fn(copie(S)); },
+    appliquer: function (formule, options) {
+      if (T.formules[formule]) S.f = formule;
+      S.montee = []; S.plus = []; S.rec = [];
+      var g = T.montee[S.f];
+      (options || []).forEach(function (k) {
+        if (g && g.opts[k]) S.montee.push(k);
+        else if (T.plus[k]) S.plus.push(k);
+        else if (T.rec[k]) { if (!inclus(k)) S.rec.push(k); }
+        else if (T.uni[k] && S.uni.indexOf(k) === -1) S.uni.push(k);
+      });
+      rendre();
+    }
+  };
 
   function selectFormule(k) { if (S.f !== k) { S.f = k; S.montee = []; } }
 
@@ -295,10 +317,4 @@
 
   rendre();
 
-  // Projet décrit dans l'esquisse de l'accueil : repris dans le message s'il est vide
-  try {
-    var projetEsquisse = sessionStorage.getItem('pertec_esquisse');
-    var champMessage = document.getElementById('d-message');
-    if (projetEsquisse && champMessage && !champMessage.value) champMessage.value = projetEsquisse;
-  } catch (e) {}
 })();

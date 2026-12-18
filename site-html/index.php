@@ -2,7 +2,6 @@
 require_once __DIR__ . '/config/site.php';
 require_once __DIR__ . '/includes/form.php';
 require_once __DIR__ . '/includes/assistant.php';
-require_once __DIR__ . '/includes/esquisse.php';
 // Affiché dès le rendu serveur (et non par le script) pour que rien ne bouge au chargement
 $assistantActif = assistant_disponible();
 $extraHead = '  <link rel="preload" as="image" href="/images/portfolio/solution-securite.webp" imagesrcset="/images/portfolio/solution-securite-480.webp 480w, /images/portfolio/solution-securite-800.webp 800w, /images/portfolio/solution-securite.webp 1280w" imagesizes="(max-width: 760px) 260px, 400px">' . "\n";
@@ -21,7 +20,6 @@ $ogData = [
     'url' => '/'
 ];
 $schemaJson = schema_entreprise_json();
-$extraScripts = '  <script src="' . asset('/js/esquisse.js') . '" defer></script>' . "\n";
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -188,53 +186,22 @@ foreach ([false, true] as $copie):
   </section>
 <?php endif; ?>
 
-  <!-- Esquisse : le visiteur décrit son projet, Claude en tire une esquisse dessinée -->
-<?php
-$esquisseData = [
-    'ia' => esquisse_ia_disponible(),
-    'max' => ESQUISSE_DESC_MAX,
-    'formules' => array_map(fn($f) => ['label' => $f['label'], 'mensuel' => $f['mensuel']], $formules),
-];
-?>
+  <!-- Esquisse : renvoie vers le devis, où l'esquisse et le prix se construisent ensemble -->
   <section id="esquisse">
-    <script type="application/json" id="esquisse-data"><?= json_encode($esquisseData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
     <div class="container">
-      <div class="e-config" data-animate>
-        <form class="e-panel" id="e-form" action="/devis" method="get">
+      <div class="e-encart" data-animate>
+        <div>
           <span class="v2-kicker">Esquisse en 10 secondes</span>
           <h2 class="section-title">Décrivez votre projet, <span class="gradient-text">voyez l'esquisse.</span></h2>
-          <p class="e-lead">Racontez votre activité et ce que vous attendez de votre site, avec vos mots : une première esquisse de votre page d'accueil se dessine, avec la formule qui vous correspond.</p>
-
-          <label class="e-label" for="e-desc">Votre projet en quelques phrases</label>
-          <textarea id="e-desc" class="e-field" name="projet" maxlength="<?= ESQUISSE_DESC_MAX ?>" placeholder="Ex. : Je suis fleuriste à Vernon, j'ouvre ma boutique au printemps. Je voudrais montrer mes compositions et permettre de commander un bouquet en ligne."></textarea>
-          <span class="e-compte"><span id="e-compte">0</span>/<?= ESQUISSE_DESC_MAX ?></span>
-          <div class="e-exemples">Exemples :
-            <button type="button" data-exemple="Je suis plombier chauffagiste à Évreux, je travaille seul depuis 2 ans. Je veux un site simple pour que les gens du coin me trouvent pour les dépannages et l'installation de chaudières.">Plombier</button>
-            <button type="button" data-exemple="On ouvre une crêperie à Louviers avec mon associée. On veut montrer la carte, l'ambiance de la salle, et que les clients puissent réserver une table.">Crêperie</button>
-            <button type="button" data-exemple="Je fabrique des bougies artisanales à Pacy-sur-Eure et je voudrais les vendre en ligne, avec une boutique, des coffrets cadeaux et la livraison.">Boutique en ligne</button>
-            <button type="button" data-exemple="Je dirige une société de sécurité privée à Rouen. Je veux un site qui rassure les donneurs d'ordre, présente nos prestations (gardiennage, événementiel, rondes) et permette de demander un devis.">Sécurité privée</button>
-          </div>
-          <details class="e-plus">
-            <summary>Préciser le nom et la ville (facultatif)</summary>
-            <div class="e-duo">
-              <input id="e-nom" class="e-field" type="text" maxlength="50" placeholder="Nom de l'entreprise" autocomplete="organization" aria-label="Nom de l'entreprise">
-              <input id="e-ville" class="e-field" type="text" maxlength="40" placeholder="Ville" autocomplete="address-level2" aria-label="Ville">
-            </div>
-          </details>
-          <button type="submit" class="btn btn-primary" id="e-go">Dessiner mon esquisse</button>
-          <p class="e-statut" id="e-statut" role="status" aria-live="polite"></p>
-          <p class="e-note">Une esquisse, pas un modèle : le vrai site est conçu avec vous, avec vos photos et vos textes. <?= esquisse_ia_disponible() ? 'Textes proposés par une IA, à partir de votre description.' : '' ?></p>
-        </form>
-
-        <div>
-          <div class="e-cadre" id="e-cadre" data-vue="ordi">
-            <div class="e-barre" aria-hidden="true"><i></i><i></i><i></i><span id="e-adresse">votre-entreprise.fr</span>
-              <div class="e-vues"><button type="button" data-vue="ordi" aria-pressed="true" title="Vue ordinateur" tabindex="-1">🖥️</button><button type="button" data-vue="mobile" aria-pressed="false" title="Vue téléphone" tabindex="-1">📱</button></div>
-            </div>
-            <div class="e-ecran" id="e-ecran"></div>
-          </div>
-          <div class="e-resume" id="e-resume"></div>
+          <p>Racontez votre activité avec vos mots : une esquisse de votre futur site se dessine, la formule qui vous correspond est choisie, et le prix s'affiche aussitôt.</p>
         </div>
+        <form action="/devis#esquisse" method="get">
+          <label class="sr-only" for="e-projet">Votre projet en quelques phrases</label>
+          <textarea id="e-projet" name="projet" maxlength="800" required minlength="15" placeholder="Ex. : Je suis fleuriste à Vernon, j'ouvre ma boutique au printemps. Je voudrais montrer mes compositions et permettre de commander un bouquet en ligne."></textarea>
+          <input type="hidden" name="go" value="1">
+          <button type="submit" class="btn btn-primary" data-suivi="Esquisse : accueil">✎ Dessiner mon esquisse</button>
+          <small>Une esquisse, pas un modèle : le vrai site est conçu avec vous. Sans engagement.</small>
+        </form>
       </div>
     </div>
   </section>
