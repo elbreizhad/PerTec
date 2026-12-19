@@ -77,7 +77,7 @@ require_once __DIR__ . '/includes/header.php';
       <div class="v2-bento">
         <div class="v2-tile w2" data-animate><span class="v2-kicker">Organisation</span><h3>Plannings et tournées</h3><p>Répartition automatique des gardes, des tournées ou des créneaux, selon vos règles.</p></div>
         <div class="v2-tile w2" data-animate><span class="v2-kicker">Clients</span><h3>Réservation et espace client</h3><p>Prise de rendez-vous, inscriptions, documents à télécharger, suivi de dossier.</p></div>
-        <div class="v2-tile w2" data-animate><span class="v2-kicker">Ventes</span><h3>Devis automatiques</h3><p>Le client compose sa demande, voit le prix et reçoit son devis en PDF. <a href="/devis" data-suivi="Démo devis : outils métier" style="text-decoration: underline;">Essayez celui de ce site</a>.</p></div>
+        <div class="v2-tile w2" data-animate><span class="v2-kicker">Ventes</span><h3>Devis automatiques</h3><p>Le client compose sa demande, voit le prix et reçoit son devis en PDF. <a href="/devis-detaille" data-suivi="Démo devis : outils métier" style="text-decoration: underline;">Essayez celui de ce site</a>.</p></div>
         <div class="v2-tile w3" data-animate><span class="v2-kicker">Interne</span><h3>Outils de gestion</h3><p>Fiches, suivi d'activité, relances : remplacer un tableur devenu ingérable.</p></div>
         <div class="v2-tile w3" data-animate><span class="v2-kicker">Terrain</span><h3>Rapports sur téléphone</h3><p>Interventions, rondes, contrôles saisis sur place avec l'heure et les photos, envoyés au client sans ressaisie.</p></div>
       </div>

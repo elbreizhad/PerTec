@@ -322,7 +322,7 @@ function esquisse_journal(): array {
 }
 
 /**
- * Esquisse jointe à un devis (champ caché « esquisse » du formulaire /devis).
+ * Esquisse jointe à un devis (champ caché « esquisse » du formulaire /devis-detaille).
  * Si la même demande a été dessinée par l'IA (cache), on garde la version du serveur ;
  * sinon c'est l'esquisse générique du navigateur, nettoyée comme une réponse de l'IA.
  */

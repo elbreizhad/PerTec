@@ -109,7 +109,7 @@ $montant = function (array $d): string {
                 <h1>Devis en ligne</h1>
                 <div class="header-actions">
                     <span class="badge-info"><?= count($tous) ?> devis · <?= $nbAcceptes ?> accepté(s)</span>
-                    <a class="btn btn-secondary" href="/devis" target="_blank" rel="noopener">Ouvrir la page devis</a>
+                    <a class="btn btn-secondary" href="/devis-detaille" target="_blank" rel="noopener">Ouvrir la page devis</a>
                 </div>
             </header>
 

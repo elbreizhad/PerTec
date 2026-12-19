@@ -198,10 +198,10 @@ function prospection_lire_import(string $contenu): array {
     return $resultat;
 }
 
-function prospection_importer(array $lignes): array {
+function prospection_importer(array $lignes, bool $valider = false): array {
     $txt = fn($v, $n) => mb_substr(trim(is_array($v) ? implode(' · ', $v) : (string) $v), 0, $n);
-    return prospection_modifier(function (array &$d) use ($lignes, $txt) {
-        $bilan = ['ajoutes' => 0, 'mis_a_jour' => 0, 'doublons' => 0, 'ignores' => 0];
+    return prospection_modifier(function (array &$d) use ($lignes, $txt, $valider) {
+        $bilan = ['ajoutes' => 0, 'mis_a_jour' => 0, 'doublons' => 0, 'ignores' => 0, 'programmes' => 0];
         foreach ($lignes as $l) {
             $nom = $txt($l['nom'] ?? '', 120);
             if ($nom === '' || in_array(strtolower((string) ($l['statut'] ?? '')), ['fermé', 'ferme', 'radié', 'radie'], true)) { $bilan['ignores']++; continue; }
@@ -264,9 +264,21 @@ function prospection_importer(array $lignes): array {
                 continue;
             }
             $f['historique'][] = ['t' => time(), 'x' => 'Importé (liste)'];
+            // Premier e-mail prêt avec sa date d'envoi : programmé dans la foulée (à valider, ou validé si demandé)
+            $quand = prospection_lire_date((string) ($l['envoyer_le'] ?? ''));
+            if ($quand && $f['mail_texte'] !== '' && $f['mail_objet'] !== '' && $f['email'] !== '') {
+                $f['programmes'][] = [
+                    'id' => bin2hex(random_bytes(5)), 't' => max(time(), $quand), 'objet' => $f['mail_objet'], 'texte' => $f['mail_texte'],
+                    'relance' => false, 'pixel' => true, 'statut' => $valider ? 'valide' : 'a_valider', 'cree' => time(), 'maj' => time(),
+                    'source' => 'import', 'raison' => '', 'note' => $txt($l['pourquoi'] ?? '', 400),
+                ];
+                $f['historique'][] = ['t' => time(), 'x' => 'Premier e-mail ' . ($valider ? 'programmé' : 'préparé, à valider') . ' : « ' . $f['mail_objet'] . ' »'];
+                $bilan['programmes']++;
+            }
             $d['prospects'][] = $f;
             $bilan['ajoutes']++;
         }
+        if ($bilan['programmes']) prospection_prochain_maj($d);
         return $bilan;
     });
 }
@@ -499,11 +511,16 @@ function prospection_vues_demo(array $p): array {
     }));
 }
 
+/** Adresse du site, aussi hors de l'admin (envois programmés lancés par une visite ou une tâche planifiée). */
+function prospection_site_url(): string {
+    return rtrim(defined('SITE_URL') ? SITE_URL : (pertec_settings()['site_url'] ?? 'https://pertec.fr'), '/');
+}
+
 /**
  * Lien personnel vers pertec.fr pour un prospect.
  */
 function prospection_lien(array $p, string $chemin): string {
-    return rtrim(SITE_URL, '/') . $chemin . (str_contains($chemin, '?') ? '&' : '?') . 'r=' . $p['code'];
+    return prospection_site_url() . $chemin . (str_contains($chemin, '?') ? '&' : '?') . 'r=' . $p['code'];
 }
 
 /**
@@ -533,7 +550,7 @@ function prospection_relance(array $p, array $tarifs): array {
     $objet = $premier ? preg_replace('/^(re\s*:\s*)+/i', '', $premier['objet']) : 'Votre site';
     $offre = isset($tarifs['formule']['options'][$p['offre'] ?? '']) ? $p['offre'] : 'vitrine';
     $pack = prospection_pack_creation($p, $tarifs);
-    $lien = 'pertec.fr/devis?f=' . $offre . ($pack ? '&creation=1' : '');
+    $lien = 'pertec.fr/devis-detaille?f=' . $offre . ($pack ? '&creation=1' : '');
     $date = $premier ? ' du ' . date('d/m', $premier['t']) : '';
 
     // Page de proposition préparée pour ce prospect : on la remet en avant si elle n'a pas encore été vue
@@ -831,4 +848,297 @@ function prospection_analyser(array $p): array {
     if (!preg_match('/<title>\s*\S/i', $html)) { $res['constats'][] = 'Pas de titre de page (mauvais pour Google).'; $points++; }
     $res['etat'] = $points >= 2 ? 'vieux' : 'correct';
     return $res;
+}
+
+
+// ---------------------------------------------------------------------------
+// Export pour préparer les relances, envois préparés et programmés
+// ---------------------------------------------------------------------------
+// 1. L'admin exporte un fichier JSON (sans e-mails ni téléphones) pour Claude.
+// 2. Claude prépare un e-mail par prospect (objet, texte, date d'envoi) dans un fichier JSON.
+// 3. L'admin importe ce fichier : les envois arrivent « à valider », rien ne part sans validation.
+// 4. Les envois validés partent à leur date, en semaine de 8 h à 19 h, par lots de 5 :
+//    déclenchés par la tâche planifiée de l'hébergeur (cron-prospection.php) et, à défaut,
+//    par les visites du site (suivi.php), au plus une fois toutes les 5 minutes.
+
+const PROSPECTION_PROGRAMMES = [
+    'a_valider' => 'À valider',
+    'valide' => 'Programmé',
+    'envoi' => 'Envoi en cours',
+    'envoye' => 'Envoyé',
+    'annule' => 'Annulé',
+    'echec' => 'Échec',
+];
+const PROSPECTION_ENVOI_LOT = 5;
+
+/** Les e-mails programmés ne partent qu'en semaine, de 8 h à 19 h (heure de Paris). */
+function prospection_fenetre_envoi(int $t): bool {
+    $h = (int) date('G', $t);
+    return (int) date('N', $t) <= 5 && $h >= 8 && $h < 19;
+}
+
+/** Heure de départ réelle d'un envoi prévu à $t : la prochaine heure ouvrée si $t tombe en dehors. */
+function prospection_depart_effectif(int $t): int {
+    for ($i = 0; $i < 8 && !prospection_fenetre_envoi($t); $i++) {
+        $t = (int) date('G', $t) < 8 && (int) date('N', $t) <= 5 ? strtotime(date('Y-m-d 08:00', $t)) : strtotime(date('Y-m-d 08:00', $t) . ' +1 day');
+    }
+    return $t;
+}
+
+/** Peut-on encore écrire à ce prospect ? Chaîne vide si oui, sinon la raison. */
+function prospection_envoi_bloque(array $p): string {
+    if (!empty($p['desabonne'])) return 'a demandé à ne plus être contacté';
+    if (!filter_var($p['email'] ?? '', FILTER_VALIDATE_EMAIL)) return 'pas d\'adresse e-mail valide';
+    if (!empty($p['archive'])) return 'fiche archivée';
+    if (!in_array($p['etape'] ?? '', ['todo', 'contact', 'relance'], true)) return 'étape « ' . (PROSPECTION_ETAPES[$p['etape'] ?? ''] ?? '?') . ' »';
+    return '';
+}
+
+/** Note un e-mail parti dans la fiche (envoi depuis l'admin ou programmé) et fait avancer l'étape. */
+function prospection_noter_envoi(array &$p, string $id, string $objet, string $texte, bool $pixel, string $via, bool $relance): void {
+    $p['envois'][] = ['t' => time(), 'id' => $id, 'objet' => $objet, 'texte' => $texte, 'pixel' => $pixel, 'via' => $via, 'relance' => $relance];
+    $p['historique'][] = ['t' => time(), 'x' => ($via === 'programme' ? 'E-mail programmé envoyé' : 'E-mail envoyé') . ' : « ' . $objet . ' »'];
+    if ($p['etape'] === 'todo') $p['etape'] = 'contact';
+    elseif ($p['etape'] === 'contact') $p['etape'] = 'relance';
+    $p['action'] = date('Y-m-d', strtotime($relance ? '+14 days' : '+7 days'));
+}
+
+/** Envoie l'e-mail (liens personnels, image de suivi si demandée). Renvoie le n° d'envoi, ou null en cas d'échec. */
+function prospection_envoyer_mail(array $p, string $objet, string $texte, bool $pixel, array $settings): ?string {
+    require_once dirname(__DIR__) . '/admin/mailer.php';
+    $envoi = substr(bin2hex(random_bytes(4)), 0, 8);
+    $image = $pixel ? prospection_site_url() . '/ouvert.php?c=' . $p['code'] . '&e=' . $envoi : null;
+    $ok = (new PertecMailer($settings))->send($p['email'], $objet, prospection_texte($texte, $p), $settings['contact_email'] ?? 'contact@pertec.fr', prospection_html($texte, $p, $image));
+    return $ok ? $envoi : null;
+}
+
+/** Envois programmés en attente (à valider, programmés, en cours, en échec) d'une fiche. */
+function prospection_programmes_en_attente(array $p): array {
+    return array_values(array_filter($p['programmes'] ?? [], fn($g) => in_array($g['statut'], ['a_valider', 'valide', 'envoi', 'echec'], true)));
+}
+
+function prospection_fichier_prochain(): string {
+    return pertec_data_subdir('prospection') . '/prochain-envoi.txt';
+}
+
+/** Retient la date du prochain envoi validé : une visite du site sait sans rien charger s'il y a du travail. */
+function prospection_prochain_maj(array $d): void {
+    $t = [];
+    foreach ($d['prospects'] as $p) foreach ($p['programmes'] ?? [] as $g) if ($g['statut'] === 'valide') $t[] = $g['t'];
+    $t ? @file_put_contents(prospection_fichier_prochain(), (string) min($t), LOCK_EX) : @unlink(prospection_fichier_prochain());
+}
+
+/**
+ * Envoie les e-mails programmés arrivés à échéance (ou un seul, $seul = son id, « Envoyer maintenant »).
+ * Chaque envoi est marqué « en cours » sous verrou avant de partir : deux passages simultanés
+ * ne peuvent pas envoyer deux fois le même e-mail. Renvoie le bilan.
+ */
+function prospection_envoyer_programmes(?string $seul = null): array {
+    $bilan = ['envoyes' => 0, 'echecs' => 0, 'annules' => 0];
+    $maintenant = time();
+    if ($seul === null && !prospection_fenetre_envoi($maintenant)) return $bilan;
+
+    $lot = prospection_modifier(function (array &$d) use ($seul, $maintenant, &$bilan) {
+        $lot = [];
+        foreach ($d['prospects'] as &$p) {
+            foreach ($p['programmes'] ?? [] as $k => $g) {
+                // Envoi resté « en cours » (coupure) : on ne renvoie pas à l'aveugle
+                if ($g['statut'] === 'envoi' && $g['maj'] < $maintenant - 900) {
+                    $p['programmes'][$k] = ['statut' => 'echec', 'raison' => 'Envoi interrompu : vérifiez dans votre messagerie avant de renvoyer.', 'maj' => $maintenant] + $g;
+                    continue;
+                }
+                $vise = $seul !== null
+                    ? $g['id'] === $seul && in_array($g['statut'], ['a_valider', 'valide', 'echec'], true)
+                    : $g['statut'] === 'valide' && $g['t'] <= $maintenant;
+                if (!$vise || count($lot) >= PROSPECTION_ENVOI_LOT) continue;
+                $raison = prospection_envoi_bloque($p);
+                if ($raison === '') {
+                    foreach ($p['clics'] ?? [] as $c) if (!empty($c['demande']) && $c['t'] > $g['cree']) $raison = 'a envoyé une demande depuis le site, à recontacter à la main';
+                }
+                if ($raison !== '') {
+                    $p['programmes'][$k] = ['statut' => 'annule', 'raison' => 'Annulé automatiquement : ' . $raison . '.', 'maj' => $maintenant] + $g;
+                    $p['historique'][] = ['t' => $maintenant, 'x' => 'Envoi programmé annulé (' . $raison . ')'];
+                    $bilan['annules']++;
+                    continue;
+                }
+                $p['programmes'][$k] = ['statut' => 'envoi', 'maj' => $maintenant] + $g;
+                $lot[] = ['p' => $p, 'g' => $g];
+            }
+        }
+        unset($p);
+        prospection_prochain_maj($d);
+        return $lot;
+    }) ?? [];
+    if (!$lot) return $bilan;
+
+    @set_time_limit(120);
+    $settings = pertec_settings();
+    $resultats = [];
+    foreach ($lot as $x) $resultats[$x['g']['id']] = prospection_envoyer_mail($x['p'], $x['g']['objet'], $x['g']['texte'], !empty($x['g']['pixel']), $settings);
+
+    prospection_modifier(function (array &$d) use ($resultats, &$bilan) {
+        foreach ($d['prospects'] as &$p) {
+            foreach ($p['programmes'] ?? [] as $k => $g) {
+                if (!array_key_exists($g['id'], $resultats) || $g['statut'] !== 'envoi') continue;
+                $envoi = $resultats[$g['id']];
+                if ($envoi) {
+                    $p['programmes'][$k] = ['statut' => 'envoye', 'envoi' => $envoi, 'maj' => time()] + $g;
+                    prospection_noter_envoi($p, $envoi, $g['objet'], $g['texte'], !empty($g['pixel']), 'programme', !empty($g['relance']));
+                    $bilan['envoyes']++;
+                } else {
+                    $p['programmes'][$k] = ['statut' => 'echec', 'raison' => 'L\'envoi a échoué : vérifiez les réglages SMTP dans Paramètres.', 'maj' => time()] + $g;
+                    $bilan['echecs']++;
+                }
+            }
+        }
+        unset($p);
+        prospection_prochain_maj($d);
+    });
+    return $bilan;
+}
+
+/** Une visite du site peut-elle déclencher les envois ? (lecture d'un petit fichier seulement) */
+function prospection_envois_dus(): bool {
+    $t = (int) @file_get_contents(prospection_fichier_prochain());
+    if (!$t || $t > time() || !prospection_fenetre_envoi(time())) return false;
+    $passage = pertec_data_subdir('prospection') . '/dernier-passage.txt';
+    if (is_file($passage) && filemtime($passage) > time() - 300) return false;
+    @touch($passage);
+    return true;
+}
+
+/** Clé secrète de l'adresse appelée par la tâche planifiée (créée à la première demande). */
+function prospection_cle_cron(): string {
+    $f = pertec_data_subdir('prospection') . '/cle-cron.txt';
+    $cle = trim((string) @file_get_contents($f));
+    if (!preg_match('/^[a-f0-9]{32}$/', $cle)) {
+        $cle = bin2hex(random_bytes(16));
+        @file_put_contents($f, $cle, LOCK_EX);
+    }
+    return $cle;
+}
+
+/** Date lue dans un fichier préparé (« 2026-12-21 09:15 », ISO…), heure de Paris. Null si absente ou illisible. */
+function prospection_lire_date(string $s): ?int {
+    $s = trim($s);
+    if ($s === '') return null;
+    try {
+        return (new DateTimeImmutable(str_replace('T', ' ', $s), new DateTimeZone('Europe/Paris')))->getTimestamp();
+    } catch (Exception) {
+        return null;
+    }
+}
+
+/**
+ * Import des e-mails préparés (JSON) : { "envois": [ { "ref", "objet", "texte", "envoyer_le", "relance", "suivi_ouverture" } ] }.
+ * Chaque e-mail arrive « à valider » dans la fiche (ou directement programmé avec $valider, sauf date
+ * illisible) ; un envoi déjà en attente pour la même fiche est remplacé.
+ */
+function prospection_importer_envois(string $contenu, bool $valider = false): array {
+    $json = json_decode(preg_replace('/^\xEF\xBB\xBF/', '', $contenu), true);
+    $lignes = is_array($json) ? ($json['envois'] ?? (array_is_list($json) ? $json : null)) : null;
+    if (!is_array($lignes)) return ['ajoutes' => 0, 'remplaces' => 0, 'valides' => 0, 'erreurs' => ['Fichier illisible : un JSON avec une liste « envois » est attendu.']];
+
+    return prospection_modifier(function (array &$d) use ($lignes, $valider) {
+        $b = ['ajoutes' => 0, 'remplaces' => 0, 'valides' => 0, 'erreurs' => []];
+        $index = [];
+        foreach ($d['prospects'] as $i => $p) $index[$p['id']] = $i;
+        foreach (array_slice($lignes, 0, 300) as $n => $l) {
+            $ligne = 'Envoi ' . ($n + 1);
+            if (!is_array($l)) { $b['erreurs'][] = $ligne . ' : format inattendu.'; continue; }
+            $ref = preg_replace('/[^a-f0-9]/', '', (string) ($l['ref'] ?? ''));
+            if (!isset($index[$ref])) { $b['erreurs'][] = $ligne . ' : fiche « ' . $ref . ' » introuvable.'; continue; }
+            $p = &$d['prospects'][$index[$ref]];
+            $ligne .= ' (' . $p['nom'] . ')';
+            $objet = mb_substr(trim(preg_replace('/[\r\n]+/', ' ', (string) ($l['objet'] ?? ''))), 0, 150);
+            $texte = mb_substr(trim(str_replace("\r\n", "\n", (string) ($l['texte'] ?? ''))), 0, 8000);
+            if ($objet === '' || $texte === '') { $b['erreurs'][] = $ligne . ' : objet ou texte manquant.'; unset($p); continue; }
+            if ($raison = prospection_envoi_bloque($p)) { $b['erreurs'][] = $ligne . ' : ignoré, ' . $raison . '.'; unset($p); continue; }
+            $t = prospection_lire_date((string) ($l['envoyer_le'] ?? ''));
+            if (($l['envoyer_le'] ?? '') !== '' && $t === null) { $b['erreurs'][] = $ligne . ' : date « ' . $l['envoyer_le'] . ' » illisible, à corriger avant validation.'; }
+            $ok = $valider && !(($l['envoyer_le'] ?? '') !== '' && $t === null);
+            $remplace = false;
+            foreach ($p['programmes'] ?? [] as $k => $g) {
+                if (in_array($g['statut'], ['a_valider', 'valide', 'echec'], true)) {
+                    $p['programmes'][$k] = ['statut' => 'annule', 'raison' => 'Remplacé par un nouvel import.', 'maj' => time()] + $g;
+                    $remplace = true;
+                }
+            }
+            $p['programmes'][] = [
+                'id' => bin2hex(random_bytes(5)), 't' => max(time(), $t ?? time()), 'objet' => $objet, 'texte' => $texte,
+                'relance' => array_key_exists('relance', $l) ? (bool) $l['relance'] : !empty($p['envois']),
+                'pixel' => array_key_exists('suivi_ouverture', $l) ? (bool) $l['suivi_ouverture'] : true,
+                'statut' => $ok ? 'valide' : 'a_valider', 'cree' => time(), 'maj' => time(), 'source' => 'import', 'raison' => '',
+                'note' => mb_substr(trim((string) ($l['pourquoi'] ?? '')), 0, 400),
+            ];
+            $p['historique'][] = ['t' => time(), 'x' => 'E-mail préparé importé, ' . ($ok ? 'programmé' : 'à valider') . ' : « ' . $objet . ' »'];
+            $remplace ? $b['remplaces']++ : $b['ajoutes']++;
+            if ($ok) $b['valides']++;
+            unset($p);
+        }
+        prospection_prochain_maj($d);
+        return $b;
+    }) ?? ['ajoutes' => 0, 'remplaces' => 0, 'valides' => 0, 'erreurs' => ['Fichier des prospects inaccessible.']];
+}
+
+/**
+ * Export pour préparer les relances avec Claude : tout ce qui aide à écrire un message juste
+ * (activité, site, constats, notes, e-mails déjà envoyés), sans e-mail ni téléphone.
+ */
+function prospection_export_relances(array $prospects, array $tarifs): array {
+    $d = fn(int $t) => date('Y-m-d H:i', $t);
+    $f = $tarifs['formule']['options'];
+    $lignes = [];
+    foreach ($prospects as $p) {
+        if (!empty($p['archive']) || in_array($p['etape'], ['gagne', 'perdu'], true)) continue;
+        [$score] = prospection_score($p);
+        $p += ['mail_texte' => '', 'mail_objet' => ''];
+        $relanceModele = $p['envois'] ? prospection_relance($p, $tarifs) : prospection_modele($p, $tarifs);
+        $lignes[] = [
+            'ref' => $p['id'], 'nom' => $p['nom'], 'enseigne' => $p['enseigne'] ?? '',
+            'famille' => PROSPECTION_FAMILLES[prospection_famille($p)] ?? '', 'metier' => ($p['metier'] ?? '') ?: (PROSPECTION_NAF[$p['naf']] ?? ''), 'naf' => $p['naf'],
+            'commune' => $p['commune'], 'cp' => $p['cp'], 'km' => $p['km'] ?? 0,
+            'creation' => $p['creation'], 'pack_creation_possible' => prospection_pack_creation($p, $tarifs),
+            'site_url' => $p['site_url'], 'etat_site' => PROSPECTION_SITES[$p['site']] ?? $p['site'], 'constats_site' => $p['analyse']['constats'] ?? [],
+            'potentiel' => $p['potentiel'] ?? '', 'justification' => $p['justification'] ?? '', 'accroche' => $p['accroche'] ?? '',
+            'notes' => $p['notes'], 'premier_email_prepare' => ($p['mail_texte'] ?? '') !== '' ? ['objet' => $p['mail_objet'] ?? '', 'texte' => $p['mail_texte']] : null, 'offre_visee' => $p['offre'], 'demo' => $p['demo'] ?? '', 'demo_vue' => (bool) prospection_vues_demo($p),
+            'page_realisations' => prospection_page_secteur($p),
+            'etape' => PROSPECTION_ETAPES[$p['etape']] ?? $p['etape'], 'score' => $score,
+            'peut_recevoir_un_email' => prospection_envoi_bloque($p) === '', 'blocage' => prospection_envoi_bloque($p),
+            'a_relancer' => prospection_a_relancer($p), 'a_appeler' => prospection_a_appeler($p), 'relances_deja_faites' => prospection_nb_relances($p),
+            // Texte envoyé : gardé dans l'envoi depuis décembre 2026 ; avant, celui rédigé à l'import (même objet)
+            'envois' => array_map(fn($e) => ['date' => $d($e['t']), 'objet' => $e['objet'],
+                'texte' => $e['texte'] ?? ((!empty($p['mail_texte']) && trim((string) ($p['mail_objet'] ?? '')) === trim((string) $e['objet'])) ? $p['mail_texte'] : null),
+                'via' => $e['via'] ?? '', 'relance' => !empty($e['relance']),
+                'ouvertures_reelles' => count(array_filter(prospection_ouvertures_reelles($p), fn($o) => ($o['envoi'] ?? '') === $e['id']))], $p['envois']),
+            'clics' => array_map(fn($c) => ['date' => $d($c['t']), 'pages' => $c['pages'], 'duree_s' => $c['duree'], 'appareil' => $c['appareil'], 'demande' => (bool) $c['demande']], $p['clics']),
+            'historique' => array_map(fn($h) => $d($h['t']) . ' · ' . $h['x'], array_slice($p['historique'], -15)),
+            'envoi_deja_prevu' => array_map(fn($g) => ['statut' => PROSPECTION_PROGRAMMES[$g['statut']], 'date' => $d($g['t']), 'objet' => $g['objet']], prospection_programmes_en_attente($p)),
+            'modele_actuel' => $relanceModele,
+        ];
+    }
+    usort($lignes, fn($a, $b) => [$b['a_relancer'], $b['score']] <=> [$a['a_relancer'], $a['score']]);
+    return [
+        'export' => 'Pertec · prospection · préparation des relances',
+        'date' => $d(time()), 'fuseau' => 'Europe/Paris',
+        'consignes' => [
+            'but' => 'Préparer un e-mail par prospect à recontacter, puis rendre un fichier JSON à importer dans l\'admin (Prospection › Envois programmés).',
+            'format_retour' => ['envois' => [['ref' => 'identifiant « ref » du prospect', 'objet' => 'objet de l\'e-mail ; « Re: objet précédent » pour une relance dans le même fil', 'texte' => 'texte brut, signé Fabien Perrin', 'envoyer_le' => 'AAAA-MM-JJ HH:MM, heure de Paris', 'relance' => true, 'suivi_ouverture' => true, 'pourquoi' => 'une phrase pour Fabien : pourquoi ce message et ce moment']]],
+            'regles' => [
+                'N\'inventer aucun fait : pas de faux client, de faux témoignage ni de chiffre non sourcé. S\'appuyer seulement sur ce fichier et sur pertec.fr.',
+                'Écrire « pertec.fr/... » pour les liens : ils deviennent automatiquement des liens personnels suivis.',
+                'Pas d\'e-mail pour un prospect où « peut_recevoir_un_email » vaut false. Au plus une relance sans réponse : au-delà, proposer plutôt un appel.',
+                'Envois en semaine de 8 h à 19 h ; une date en dehors part à la prochaine heure ouvrée. Étaler les envois.',
+                'Garder la phrase de désinscription des premiers messages : « Pour ne plus recevoir de message de ma part, répondez simplement « stop ». »',
+                'Chaque e-mail importé arrive « à valider » : Fabien relit, corrige et valide avant tout départ.',
+            ],
+        ],
+        'offre' => [
+            'formules' => array_map(fn($o) => ['nom' => $o['label'], 'location_mois' => $o['mensuel'], 'achat' => $o['achat'], 'description' => $o['description']], $f),
+            'engagement_location_mois' => $tarifs['formule']['engagement'],
+            'garantie_pagespeed' => $tarifs['garantie_pagespeed']['court'] ?? '',
+            'liens_utiles' => ['pertec.fr/devis' => 'devis guidé en 5 questions', 'pertec.fr/devis-detaille?f=vitrine' => 'devis détaillé, formule présélectionnée (f = vitrine, pro, complet, ecommerce)', 'pertec.fr/pack-creation' => 'Pack Création pour les entreprises de moins de ' . ($tarifs['pack_creation']['age_max_mois'] ?? 12) . ' mois', 'pertec.fr/realisations' => 'réalisations'],
+        ],
+        'prospects' => $lignes,
+    ];
 }

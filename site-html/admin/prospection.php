@@ -73,8 +73,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (!$f || $f['error'] !== UPLOAD_ERR_OK || $f['size'] > 2000000) retour('vue=recherche', 'Fichier manquant ou trop lourd (2 Mo maxi).');
         $lignes = prospection_lire_import((string) file_get_contents($f['tmp_name']));
         if (!$lignes) retour('vue=recherche', 'Fichier illisible : JSON (tableau) ou CSV avec une ligne d\'en-tête.');
-        $b = prospection_importer($lignes);
-        retour('', $b['ajoutes'] . ' prospect(s) importé(s)' . ($b['mis_a_jour'] ? ', ' . $b['mis_a_jour'] . ' fiche(s) complétée(s)' : '') . ($b['doublons'] ? ', ' . $b['doublons'] . ' déjà à jour' : '') . ($b['ignores'] ? ', ' . $b['ignores'] . ' ignoré(s) (fermés ou sans nom)' : '') . '.');
+        $b = prospection_importer($lignes, !empty($_POST['valider']));
+        retour($b['programmes'] ? 'vue=envois' : '', $b['ajoutes'] . ' prospect(s) importé(s)' . ($b['programmes'] ? ', ' . $b['programmes'] . ' premier(s) e-mail(s) ' . (!empty($_POST['valider']) ? 'programmé(s)' : 'à valider dans « Envois programmés »') : '') . ($b['mis_a_jour'] ? ', ' . $b['mis_a_jour'] . ' fiche(s) complétée(s)' : '') . ($b['doublons'] ? ', ' . $b['doublons'] . ' déjà à jour' : '') . ($b['ignores'] ? ', ' . $b['ignores'] . ' ignoré(s) (fermés ou sans nom)' : '') . '.');
     }
 
     // Recherche automatique du site et de l'e-mail (hors verrou : quelques secondes par fiche)
@@ -102,6 +102,62 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         });
         if ($action === 'analyser') retour('id=' . $id, 'Recherche terminée : vérifiez le site et l\'e-mail proposés.');
         retour('', count($cibles) ? count($cibles) . ' fiche(s) analysée(s) : ' . $bilan['sites'] . ' site(s) et ' . $bilan['emails'] . ' e-mail(s) trouvés.' : 'Toutes les fiches « À contacter » sont déjà analysées.');
+    }
+
+    if ($action === 'importer_envois') {
+        $f = $_FILES['fichier'] ?? null;
+        if (!$f || $f['error'] !== UPLOAD_ERR_OK || $f['size'] > 2000000) retour('vue=envois', 'Fichier manquant ou trop lourd (2 Mo maxi).');
+        $b = prospection_importer_envois((string) file_get_contents($f['tmp_name']), !empty($_POST['valider']));
+        $_SESSION['prospection_erreurs'] = $b['erreurs'];
+        $n = $b['ajoutes'] + $b['remplaces'];
+        $etat = $b['valides'] === $n ? 'validé(s) et programmé(s)' : ($b['valides'] ? 'dont ' . $b['valides'] . ' programmé(s), le reste à valider' : 'à relire et valider');
+        retour('vue=envois', $n ? $n . ' e-mail(s) préparé(s) importé(s), ' . $etat . ($b['remplaces'] ? ' (' . $b['remplaces'] . ' en remplacement d\'un envoi déjà prévu)' : '') . '.' : 'Aucun e-mail importé.');
+    }
+
+    // Envois préparés : modifier, valider, annuler, envoyer tout de suite
+    if (str_starts_with($action, 'prog_')) {
+        $gid = preg_replace('/[^a-f0-9]/', '', (string) ($_POST['gid'] ?? ''));
+        if ($action === 'prog_envoyer') {
+            $b = prospection_envoyer_programmes($gid);
+            retour('vue=envois', $b['envoyes'] ? 'E-mail envoyé.' : ($b['annules'] ? 'Envoi annulé : ce prospect ne peut plus être contacté (voir le motif).' : 'L\'envoi a échoué : vérifiez les réglages SMTP dans Paramètres.'));
+        }
+        $msg = prospection_modifier(function (array &$d) use ($action, $gid) {
+            $n = 0;
+            foreach ($d['prospects'] as &$p) {
+                foreach ($p['programmes'] ?? [] as $k => $g) {
+                    if ($action !== 'prog_valider_tout' && $g['id'] !== $gid) continue;
+                    $g['maj'] = time();
+                    if ($action === 'prog_maj' && in_array($g['statut'], ['a_valider', 'valide', 'echec'], true)) {
+                        $g['objet'] = champ('objet', 150) ?: $g['objet'];
+                        $g['texte'] = trim(str_replace("\r\n", "\n", (string) ($_POST['texte'] ?? ''))) ?: $g['texte'];
+                        $t = prospection_lire_date(champ('quand', 20));
+                        if ($t) $g['t'] = $t;
+                        if (!empty($_POST['valider'])) $g['statut'] = 'valide';
+                        $n++;
+                    } elseif (in_array($action, ['prog_valider', 'prog_valider_tout'], true) && in_array($g['statut'], ['a_valider', 'echec'], true)) {
+                        if (prospection_envoi_bloque($p) !== '') continue;
+                        $g['statut'] = 'valide';
+                        $g['raison'] = '';
+                        $n++;
+                    } elseif ($action === 'prog_annuler' && in_array($g['statut'], ['a_valider', 'valide', 'echec'], true)) {
+                        $g['statut'] = 'annule';
+                        $g['raison'] = 'Annulé à la main.';
+                        $n++;
+                    } else {
+                        continue;
+                    }
+                    $p['programmes'][$k] = $g;
+                }
+            }
+            unset($p);
+            prospection_prochain_maj($d);
+            return match ($action) {
+                'prog_maj' => $n ? (!empty($_POST['valider']) ? 'Enregistré et programmé.' : 'Modifications enregistrées.') : 'Envoi introuvable ou déjà parti.',
+                'prog_annuler' => $n ? 'Envoi annulé.' : 'Envoi introuvable ou déjà parti.',
+                default => $n ? $n . ' envoi(s) programmé(s).' : 'Rien à valider.',
+            };
+        });
+        retour('vue=envois', (string) $msg);
     }
 
     if ($action === 'archiver_lot') {
@@ -155,12 +211,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $settings = get_settings();
                     $ok = (new PertecMailer($settings))->send($p['email'], $objet, prospection_texte($texte, $p), $settings['contact_email'] ?? CONTACT_EMAIL, prospection_html($texte, $p, $pixel));
                     if (!$ok) return 'L\'envoi a échoué. Vérifiez les réglages SMTP dans Paramètres.';
-                    $p['envois'][] = ['t' => time(), 'id' => $envoi, 'objet' => $objet, 'pixel' => (bool) $pixel, 'via' => 'admin', 'relance' => !empty($_POST['relance'])];
-                    $p['historique'][] = ['t' => time(), 'x' => 'E-mail envoyé : « ' . $objet . ' »'];
-                    if ($p['etape'] === 'todo') $p['etape'] = 'contact';
-                    elseif ($p['etape'] === 'contact') $p['etape'] = 'relance';
                     $relance = !empty($_POST['relance']);
-                    $p['action'] = date('Y-m-d', strtotime($relance ? '+14 days' : '+7 days'));
+                    prospection_noter_envoi($p, $envoi, $objet, $texte, (bool) $pixel, 'admin', $relance);
                     return $relance ? 'Relance envoyée à ' . $p['email'] . '. Point dans 14 jours.' : 'E-mail envoyé à ' . $p['email'] . '. Relance prévue dans 7 jours.';
 
                 case 'envoye_manuel':
@@ -266,7 +318,16 @@ if (($_GET['export'] ?? '') === 'stats') {
     echo json_encode($export, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
+if (($_GET['export'] ?? '') === 'relances') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="prospection-relances-' . date('Y-m-d') . '.json"');
+    header('Cache-Control: no-store');
+    echo json_encode(prospection_export_relances($tousProspects, $tarifs), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    exit;
+}
 $message = $_SESSION['prospection_msg'] ?? '';
+$erreursImport = $_SESSION['prospection_erreurs'] ?? [];
+unset($_SESSION['prospection_erreurs']);
 unset($_SESSION['prospection_msg']);
 if ($nouveauxClics) $message = trim($message . ' ' . $nouveauxClics . ' nouveau(x) clic(s) sur vos liens.');
 
@@ -285,7 +346,14 @@ $fiche = null;
 if (isset($_GET['id'])) {
     foreach ($tousProspects as $p) if ($p['id'] === $_GET['id']) $fiche = $p;
 }
-$vue = $fiche ? 'fiche' : (in_array($_GET['vue'] ?? '', ['recherche', 'colonnes', 'archives'], true) ? $_GET['vue'] : 'tableau');
+$vue = $fiche ? 'fiche' : (in_array($_GET['vue'] ?? '', ['recherche', 'colonnes', 'archives', 'envois'], true) ? $_GET['vue'] : 'tableau');
+
+// Envois préparés et programmés, toutes fiches confondues
+$programmes = [];
+foreach ($tousProspects as $p) foreach ($p['programmes'] ?? [] as $g) $programmes[] = $g + ['prospect' => $p];
+usort($programmes, fn($a, $b) => $a['t'] <=> $b['t']);
+$enAttente = array_values(array_filter($programmes, fn($g) => in_array($g['statut'], ['a_valider', 'valide', 'envoi', 'echec'], true)));
+$aValider = count(array_filter($enAttente, fn($g) => $g['statut'] === 'a_valider'));
 
 function interet(array $p): string {
     if ($p['clics']) return '<span class="pr-tag pr-chaud">Cliqué ' . count($p['clics']) . '×</span>';
@@ -324,12 +392,15 @@ $sirensConnus = array_filter(array_column($tousProspects, 'siren'));
                     <a href="prospection.php" class="btn btn-small <?= $vue === 'tableau' ? 'btn-primary' : 'btn-secondary' ?>">Liste</a>
                     <a href="prospection.php?vue=colonnes" class="btn btn-small <?= $vue === 'colonnes' ? 'btn-primary' : 'btn-secondary' ?>">Colonnes</a>
                     <a href="prospection.php?vue=recherche" class="btn btn-small <?= $vue === 'recherche' ? 'btn-primary' : 'btn-secondary' ?>">Trouver des entreprises</a>
+                    <a href="prospection.php?vue=envois" class="btn btn-small <?= $vue === 'envois' ? 'btn-primary' : 'btn-secondary' ?>">Envois programmés<?= $enAttente ? ' (' . count($enAttente) . ')' : '' ?></a>
                     <a href="prospection.php?export=stats" class="btn btn-small btn-secondary" download title="Fichier JSON sans e-mails ni téléphones, à donner à Claude pour analyse">⬇ Exporter les stats</a>
                     <a href="prospection.php?vue=archives" class="btn btn-small <?= $vue === 'archives' ? 'btn-primary' : 'btn-secondary' ?>">Archives<?= $archives ? ' (' . count($archives) . ')' : '' ?></a>
                 </nav>
             </header>
 
             <?php if ($message !== ''): ?><div class="alert alert-success" role="status"><?= e($message) ?></div><?php endif; ?>
+            <?php if ($erreursImport): ?><div class="alert alert-error" role="alert"><b>À vérifier dans le fichier importé :</b><ul><?php foreach (array_slice($erreursImport, 0, 30) as $er): ?><li><?= e($er) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
+            <?php if ($aValider && $vue !== 'envois'): ?><div class="alert pr-a-valider"><a href="prospection.php?vue=envois"><b><?= $aValider ?> e-mail(s) préparé(s) à relire et valider</b> →</a></div><?php endif; ?>
 
             <div class="dashboard-grid pr-kpis">
                 <div class="stat-card"><div class="stat-content"><span class="stat-value"><?= count($actifs) ?></span><span class="stat-label">Prospects en cours</span></div></div>
@@ -386,6 +457,8 @@ $sirensConnus = array_filter(array_column($tousProspects, 'siren'));
             <?php if (!$archives): ?>
                 <div class="card empty-state"><p>Aucune fiche archivée.</p><p class="pr-gris-txt">Archivez les prospects que vous ne suivez plus : ils sortent de la liste et des chiffres, sans perdre leur historique.</p></div>
             <?php else: $modeArchives = true; $prospects = $archives; include __DIR__ . '/prospection-liste.php'; endif; ?>
+
+<?php elseif ($vue === 'envois'): include __DIR__ . '/prospection-envois.php'; ?>
 
 <?php elseif ($vue === 'recherche'): ?>
             <div class="card">
@@ -449,6 +522,7 @@ $sirensConnus = array_filter(array_column($tousProspects, 'siren'));
                 <form method="post" enctype="multipart/form-data" class="pr-note">
                     <input type="hidden" name="jeton" value="<?= e($jeton) ?>"><input type="hidden" name="action" value="importer">
                     <input type="file" name="fichier" accept=".json,.csv,text/csv,application/json" required>
+                    <label class="pr-check"><input type="checkbox" name="valider" value="1"> Programmer directement les e-mails prêts (colonnes mail_objet, mail_texte, envoyer_le)</label>
                     <button class="btn btn-small btn-primary">Importer</button>
                 </form>
             </div>
@@ -554,6 +628,17 @@ $sirensConnus = array_filter(array_column($tousProspects, 'siren'));
                 </div>
 
                 <div>
+                    <?php $attente = prospection_programmes_en_attente($p); if ($attente): ?>
+                    <div class="card">
+                        <h2>Envoi préparé</h2>
+                        <?php foreach ($attente as $g): ?>
+                            <p><span class="pr-tag pr-prog-<?= e($g['statut']) ?>"><?= e(PROSPECTION_PROGRAMMES[$g['statut']]) ?></span> <b><?= e($g['objet']) ?></b><br>
+                            <small class="pr-gris-txt">Départ prévu <?= e(date('d/m/Y à H:i', prospection_depart_effectif($g['t']))) ?></small></p>
+                        <?php endforeach; ?>
+                        <p><a class="btn btn-small btn-secondary" href="prospection.php?vue=envois#g-<?= e($attente[0]['id']) ?>">Relire, modifier ou valider</a></p>
+                    </div>
+                    <?php endif; ?>
+
                     <div class="card">
                         <h2>Site et e-mail</h2>
                         <?php $an = $p['analyse'] ?? null; ?>
@@ -599,7 +684,7 @@ $sirensConnus = array_filter(array_column($tousProspects, 'siren'));
                                     $ouv = array_values(array_filter(prospection_ouvertures_reelles($p), fn($o) => $o['envoi'] === $env['id'])); ?>
                                     <li>
                                         <b><?= e($env['objet'] ?: 'E-mail') ?></b>
-                                        <small>Envoyé <?= e(quand_court($env['t'])) ?> · <?= $env['via'] === 'admin' ? 'depuis l\'admin' : 'depuis ma messagerie' ?></small>
+                                        <small>Envoyé <?= e(quand_court($env['t'])) ?> · <?= ['admin' => 'depuis l\'admin', 'programme' => 'envoi programmé'][$env['via']] ?? 'depuis ma messagerie' ?></small>
                                         <?php if (!$env['pixel']): ?><small>Ouverture non suivie</small>
                                         <?php elseif ($ouv): ?><small class="pr-ok">Ouvert <?= count($ouv) ?> fois · dernière <?= e(quand_court(end($ouv)['t'])) ?> (<?= e(end($ouv)['via']) ?>)</small>
                                         <?php else: ?><small>Pas d'ouverture détectée</small><?php endif; ?>

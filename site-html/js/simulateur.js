@@ -1,5 +1,5 @@
 /**
- * Devis en ligne (/devis) : simulateur de prix + envoi du devis
+ * Devis détaillé (/devis-detaille) : simulateur de prix + envoi du devis
  * Les montants viennent de config/tarifs.php, passés dans #simu-data.
  * Le serveur recalcule tout à partir de la sélection : les montants affichés ici ne sont pas envoyés.
  */
@@ -12,12 +12,12 @@
   var CLE = 'pertec-simulateur';
   var DEF = { mode: 'location', f: 'complet', maint: 'essentielle', hebPerso: false, creation: false, montee: [], plus: [], rec: [], uni: [] };
   var S = charger();
-  // Formule choisie depuis une carte de prix (/devis?f=vitrine) : prioritaire sur la sélection gardée
+  // Formule choisie depuis une carte de prix (/devis-detaille?f=vitrine) : prioritaire sur la sélection gardée
   (function () {
     var m = /[?&]f=([a-z]+)/.exec(location.search);
     if (m && T.formules[m[1]] && m[1] !== S.f) { S.f = m[1]; S.montee = []; }
     if (/[?&]creation=1/.test(location.search)) activerCreation(true);
-    // Option mensuelle demandée depuis l'aperçu de l'accueil (/devis?f=vitrine&rec=assistant)
+    // Option mensuelle demandée depuis l'aperçu de l'accueil (/devis-detaille?f=vitrine&rec=assistant)
     var r = /[?&]rec=([a-z]+)/.exec(location.search);
     if (r && T.rec[r[1]] && !inclus(r[1]) && S.rec.indexOf(r[1]) === -1) S.rec.push(r[1]);
   })();

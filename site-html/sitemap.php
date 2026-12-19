@@ -14,6 +14,7 @@ $pages = [
     ['/assistant-ia', 'monthly', '0.8'],
     ['/tarifs', 'monthly', '0.9'],
     ['/devis', 'monthly', '0.9'],
+    ['/devis-detaille', 'monthly', '0.8'],
     ['/pack-creation', 'monthly', '0.8'],
     ['/realisations', 'monthly', '0.8'],
     ['/a-propos', 'monthly', '0.7'],

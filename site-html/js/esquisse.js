@@ -403,7 +403,7 @@
   // Téléphone : vue téléphone d'office dans la vue agrandie
   if (petit.matches) grand.setAttribute('data-vue', 'mobile');
 
-  // Arrivée depuis l'accueil (/devis?projet=…&go=1#esquisse) : on lance l'esquisse
+  // Arrivée depuis l'accueil (/devis-detaille?projet=…&go=1#esquisse) : on lance l'esquisse
   if (E.auto && desc.value.trim().length >= 15) {
     if (history.replaceState) history.replaceState(null, '', location.pathname + '#esquisse');
     lancer();
