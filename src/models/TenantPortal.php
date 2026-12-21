@@ -120,12 +120,6 @@ class TenantPortal
         // --- Avant l'entrée dans le logement ---
         $before = [];
         $leaseSigned = LeaseSignature::tenantSigned($lease, $settings);
-        $blocked = $lease['lease_type'] === 'meuble' && Lease::contractIssues($lease, $settings)['blocking'];
-        $before[] = ['label' => 'Signer le bail', 'done' => $leaseSigned,
-            'hint' => $leaseSigned ? (!empty($lease['signed_offline_date']) ? 'Bail signé le ' . fdate($lease['signed_offline_date']) . '.' : 'Votre signature est enregistrée.') : ($blocked ? 'Le bail est en cours de préparation par votre bailleur.' : 'Lisez le contrat et signez-le en ligne.'),
-            'url' => !$leaseSigned && !$blocked ? '/locataire/bail/' . $lease['id'] . '/signer' : null, 'button' => 'Signer mon bail',
-            'view' => $leaseSigned ? '/locataire/bail/' . $lease['id'] : null, 'viewLabel' => 'Voir mon bail', 'blank' => true];
-
         if ((float) $lease['deposit_amount'] > 0) {
             $paid = !empty($lease['deposit_paid_date']);
             $before[] = ['label' => 'Verser le dépôt de garantie (' . euros($lease['deposit_amount']) . ')', 'done' => $paid,
@@ -141,6 +135,17 @@ class TenantPortal
                 'hint' => $done ? 'Reçu par votre bailleur.' : 'À transmettre à votre bailleur.',
                 'url' => !$done ? $mail : null, 'button' => 'Envoyer par email'];
         }
+
+        $blocked = $lease['lease_type'] === 'meuble' && Lease::contractIssues($lease, $settings)['blocking'];
+        $docsMissing = $leaseSigned ? [] : Checklist::missingTenantDocs($lease);
+        $signTask = ['label' => 'Signer le bail', 'done' => $leaseSigned,
+            'hint' => $leaseSigned ? (!empty($lease['signed_offline_date']) ? 'Bail signé le ' . fdate($lease['signed_offline_date']) . '.' : 'Votre signature est enregistrée.')
+                : ($docsMissing ? 'Vous pourrez signer dès que votre bailleur aura validé vos documents (' . count($docsMissing) . ' restant' . (count($docsMissing) > 1 ? 's' : '') . ' ci-dessus).'
+                : ($blocked ? 'Le bail est en cours de préparation par votre bailleur.' : 'Vos documents sont validés : lisez le contrat et signez-le en ligne.')),
+            'url' => !$leaseSigned && !$blocked && !$docsMissing ? '/locataire/bail/' . $lease['id'] . '/signer' : null, 'button' => 'Signer mon bail',
+            'view' => $leaseSigned ? '/locataire/bail/' . $lease['id'] : null, 'viewLabel' => 'Voir mon bail', 'blank' => true];
+
+        $before[] = $signTask;
 
         $first = $payments ? array_reduce($payments, fn($c, $p) => !$c || [$p['period_year'], $p['period_month']] < [$c['period_year'], $c['period_month']] ? $p : $c) : null;
         $firstPaid = $first && $first['status'] === 'paid';

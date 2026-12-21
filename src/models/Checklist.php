@@ -39,6 +39,27 @@ class Checklist
         }));
     }
 
+    /**
+     * Pièces du locataire pas encore validées (cochées) par le bailleur.
+     * Le locataire ne peut signer le bail qu'une fois toutes ses pièces validées.
+     * @return string[] libellés
+     */
+    public static function missingTenantDocs(array $lease): array
+    {
+        try {
+            $checked = self::checkedKeys((int) $lease['id']);
+        } catch (Throwable $e) {
+            return [];
+        }
+        $out = [];
+        foreach (self::applicableItems((string) $lease['lease_type']) as $item) {
+            if ($item['group'] !== 'locataire') continue;
+            if ($item['key'] === 'garant' && ($lease['guarantee_type'] ?? 'aucune') === 'aucune') continue;
+            if (!in_array($item['key'], $checked, true)) $out[] = $item['label'];
+        }
+        return $out;
+    }
+
     /** Clés valides (toutes). */
     private static function validKeys(): array
     {

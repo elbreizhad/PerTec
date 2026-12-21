@@ -41,6 +41,11 @@ if ($public): ?>
 <?php if ($complete): ?>
     <div class="card"><h3>✔ Bail signé par les deux parties</h3>
         <p><a class="btn btn-primary" href="<?= e($pdfUrl) ?>" target="_blank">Télécharger le bail signé (PDF)</a></p></div>
+<?php elseif (!$already && ($role ?? '') === 'locataire' && ($docsMissing = Checklist::missingTenantDocs($l))): ?>
+    <div class="card"><h3>🔒 Signature pas encore ouverte</h3>
+        <p><?= $public ? 'Vous pourrez signer le bail dès que votre bailleur aura validé vos documents :' : 'Le locataire pourra signer quand vous aurez validé ses documents (onglet « Checklist » du bail) :' ?></p>
+        <ul><?php foreach ($docsMissing as $m): ?><li><?= e($m) ?></li><?php endforeach; ?></ul>
+        <?php if ($public): ?><p class="muted small">Vous pouvez déjà lire le contrat ci-dessus.</p><?php endif; ?></div>
 <?php elseif ($already): ?>
     <div class="card"><h3>✔ Vous avez signé le <?= e(date('d/m/Y à H:i', strtotime($already['signed_at']))) ?></h3>
         <p class="muted">Le bail sera complet après la signature du bailleur. Vous pourrez alors télécharger le contrat signé avec ce même lien.</p></div>

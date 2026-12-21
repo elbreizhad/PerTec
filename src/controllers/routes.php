@@ -1746,6 +1746,10 @@ App::get('/locataire/bail/{id}/signer', function ($params) use ($portalAccess, $
         flash("Votre bail n'est pas encore prêt à être signé : votre bailleur le finalise.", 'error');
         redirect('/locataire/espace');
     }
+    if ($missing = Checklist::missingTenantDocs($lease)) {
+        flash('Vous pourrez signer votre bail dès que votre bailleur aura validé vos documents : ' . implode(', ', $missing) . '.', 'error');
+        redirect('/locataire/espace');
+    }
     $row = Database::one('SELECT sign_token, sign_token_expires FROM leases WHERE id = ?', [(int) $lease['id']]);
     $token = $row && $row['sign_token'] && strtotime((string) $row['sign_token_expires']) > time() + 86400
         ? $row['sign_token'] : LeaseSignature::newToken((int) $lease['id']);

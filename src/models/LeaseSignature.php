@@ -145,6 +145,11 @@ class LeaseSignature
             throw new RuntimeException('Signature invalide : merci de la redessiner.');
         }
 
+        // Le locataire signe une fois toutes ses pièces validées par le bailleur (checklist du bail).
+        if ($role === 'locataire' && empty(self::valid($lease, Setting::all())['locataire']) && ($missing = Checklist::missingTenantDocs($lease))) {
+            throw new RuntimeException('le bail pourra être signé quand le bailleur aura validé ces documents : ' . implode(', ', $missing) . '.');
+        }
+
         // La date de signature figure dans le contrat (« Fait à …, le … ») : on la fixe à la 1re signature.
         if (empty($lease['signature_date'])) {
             Database::update('leases', ['signature_date' => date('Y-m-d')], 'id = :id', ['id' => (int) $lease['id']]);

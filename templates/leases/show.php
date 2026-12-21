@@ -261,6 +261,7 @@ $sigAll    = LeaseSignature::forLease((int) $l['id']);
 $sigValid  = $sigAll ? LeaseSignature::valid($l, $settings) : [];
 $sigDone   = LeaseSignature::isSigned($l, $settings);
 $offline   = !empty($l['signed_offline_date']);
+$tenantDocsMissing = $offline ? [] : Checklist::missingTenantDocs($l);
 $signedPdf = LeaseSignature::signedPdf((int) $l['id']);
 $sigLink   = $_SESSION['sign_link_' . (int) $l['id']] ?? null;
 $blocked   = $l['lease_type'] === 'meuble' && $issues['blocking'];
@@ -290,6 +291,10 @@ $blocked   = $l['lease_type'] === 'meuble' && $issues['blocking'];
             Le bail signé garde les informations d'origine et les signatures restent valables.
             Pour un contrat à jour, cliquez sur « Annuler les signatures » puis faites signer à nouveau.</div>
     <?php endif; ?>
+    <?php if ($tenantDocsMissing && !isset($sigValid['locataire'])): ?>
+        <div class="flash flash-error small">🔒 Le locataire pourra signer quand vous aurez validé ses documents
+            (<a href="#checklist" data-tab-link="checklist">onglet « Checklist »</a>) : <?= e(implode(', ', $tenantDocsMissing)) ?>.</div>
+    <?php endif; ?>
     <?php if ($blocked): ?>
         <p class="small" style="color:#b91c1c">Corrigez d'abord les points bloquants du contrôle ci-dessus pour pouvoir faire signer le bail.</p>
     <?php endif; ?>
@@ -304,7 +309,7 @@ $blocked   = $l['lease_type'] === 'meuble' && $issues['blocking'];
                     <?php elseif ($offline): ?><span class="badge badge-paid">Signé</span> hors application le <?= fdate($l['signed_offline_date']) ?>
                     <?php else: ?><span class="badge badge-pending">À signer</span><?php endif; ?></td>
                 <td class="right">
-                    <?php if (!$sg && !$blocked && !$offline): ?>
+                    <?php if (!$sg && !$blocked && !$offline && !($role === 'locataire' && $tenantDocsMissing)): ?>
                         <a class="btn btn-sm btn-primary" href="<?= url('/baux/'.$l['id'].'/signer/'.$role) ?>">
                             <?= $role === 'bailleur' ? '✍️ Signer' : '✍️ Faire signer sur cet appareil' ?></a>
                     <?php endif; ?>
@@ -314,7 +319,7 @@ $blocked   = $l['lease_type'] === 'meuble' && $issues['blocking'];
         </tbody>
     </table></div>
 
-    <?php if (!$sigDone && !isset($sigValid['locataire']) && !$blocked): ?>
+    <?php if (!$sigDone && !isset($sigValid['locataire']) && !$blocked && !$tenantDocsMissing): ?>
         <form method="post" action="<?= url('/baux/'.$l['id'].'/lien-signature') ?>" class="mt">
             <?= csrf_field() ?>
             <p><strong>Faire signer le locataire à distance</strong> <span class="muted small">— il reçoit un lien personnel, lit le bail et signe sur son téléphone ou son ordinateur.</span></p>
