@@ -182,6 +182,7 @@ require_once __DIR__ . '/includes/header.php';
       <div class="v2-bento">
         <a href="/conseils/assistant-ia-site-internet" class="v2-tile w3" style="text-decoration: none;" data-animate><span class="v2-kicker">Guide</span><h3>Un assistant IA sur son site : utile pour trouver des clients ?</h3><p>Quand il amène vraiment des demandes, quand il ne sert à rien, et les 5 règles pour qu'il ne fasse pas fuir vos clients.</p></a>
         <a href="/conseils/site-internet-ia-ou-professionnel" class="v2-tile w3" style="text-decoration: none;" data-animate><span class="v2-kicker">Guide</span><h3>Faire son site avec l'IA ou passer par un professionnel ?</h3><p>Ce que l'IA fait bien, où elle coince, et le bon choix selon votre cas.</p></a>
+        <a href="/developpeur-full-stack-ia" class="v2-tile w6" style="text-decoration: none;" data-animate><span class="v2-kicker">Au-delà de l'assistant</span><h3>Développeur full-stack IA →</h3><p>Devis préparés par l'IA, tri des demandes, premiers jets de rédaction : des outils complets, de l'écran au serveur, avec l'IA intégrée là où elle sert.</p></a>
       </div>
     </div>
   </section>

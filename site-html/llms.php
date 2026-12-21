@@ -74,6 +74,7 @@ $url = 'https://pertec.fr';
 - Site pour société de gardiennage et de surveillance : <?= $url ?>/secteurs/societe-gardiennage
 - Site pour centre de formation SSIAP et sécurité : <?= $url ?>/secteurs/centre-formation-securite
 - Outils métier sur mesure (devis automatiques, plannings, rapports, espace client) : <?= $url ?>/sur-mesure
+- Développeur full-stack IA (applications web avec IA intégrée, modèles Claude d'Anthropic) : <?= $url ?>/developpeur-full-stack-ia
 - Réalisations : <?= $url ?>/realisations
 - Secteurs d'activité : <?= $url ?>/secteurs/
 - Zone d'intervention : <?= $url ?>/zone-intervention

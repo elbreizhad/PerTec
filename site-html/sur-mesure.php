@@ -80,6 +80,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="v2-tile w2" data-animate><span class="v2-kicker">Ventes</span><h3>Devis automatiques</h3><p>Le client compose sa demande, voit le prix et reçoit son devis en PDF. <a href="/devis-detaille" data-suivi="Démo devis : outils métier" style="text-decoration: underline;">Essayez celui de ce site</a>.</p></div>
         <div class="v2-tile w3" data-animate><span class="v2-kicker">Interne</span><h3>Outils de gestion</h3><p>Fiches, suivi d'activité, relances : remplacer un tableur devenu ingérable.</p></div>
         <div class="v2-tile w3" data-animate><span class="v2-kicker">Terrain</span><h3>Rapports sur téléphone</h3><p>Interventions, rondes, contrôles saisis sur place avec l'heure et les photos, envoyés au client sans ressaisie.</p></div>
+        <a href="/developpeur-full-stack-ia" class="v2-tile w6" style="text-decoration: none;" data-animate><span class="v2-kicker">Intelligence artificielle</span><h3>Avec de l'IA intégrée →</h3><p>Répondre aux clients, préparer les devis, trier les demandes, écrire un premier jet : je branche l'IA sur vos données, avec des garde-fous. Voir la page développeur full-stack IA.</p></a>
       </div>
     </div>
   </section>

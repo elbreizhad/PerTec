@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Fabien Perrin, créateur de sites à Évreux | Pertec';
-$pageDescription = 'Fabien Perrin, développeur web indépendant à Évreux : sites clé en main pour les TPE de l\'Eure, sites pour la sécurité privée et outils sur mesure.';
+$pageDescription = 'Fabien Perrin, développeur full-stack IA à Évreux : sites clé en main pour les TPE de l\'Eure, sites pour la sécurité privée et outils sur mesure.';
 $canonicalUrl = '/a-propos';
 $activeMenu = 'apropos';
 
@@ -10,11 +10,11 @@ $schemaJson = json_encode([
     '@type' => 'Person',
     '@id' => 'https://pertec.fr/a-propos#fabien-perrin',
     'name' => 'Fabien Perrin',
-    'jobTitle' => 'Développeur web indépendant, créateur de sites internet',
+    'jobTitle' => 'Développeur full-stack IA, créateur de sites internet',
     'url' => 'https://pertec.fr/a-propos',
     'worksFor' => ['@id' => 'https://pertec.fr/#entreprise'],
     'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Évreux', 'postalCode' => '27000', 'addressCountry' => 'FR'],
-    'knowsAbout' => ['Création de sites internet', 'Référencement local', 'Développement web PHP', 'Sites pour entreprises de sécurité privée', 'Applications web sur mesure'],
+    'knowsAbout' => ['Création de sites internet', 'Référencement local', 'Développement web PHP', 'Sites pour entreprises de sécurité privée', 'Applications web sur mesure', 'Développement full-stack', 'Intégration de l\'intelligence artificielle (API Claude)'],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
 
 require_once __DIR__ . '/includes/header.php';
@@ -49,7 +49,7 @@ require_once __DIR__ . '/includes/header.php';
               Ma mission : vous permettre de vous concentrer sur votre métier pendant que je m'occupe de tout le reste. Du nom de domaine à la mise en ligne, en passant par la rédaction des textes.
             </p>
             <p style="color: var(--gray-400); margin-top: 1.5rem;">
-              Au fil des projets, je me suis spécialisé dans <a href="/secteurs/securite-privee" style="color: var(--primary); text-decoration: underline;">les sites pour la sécurité privée</a> (STS Sécurité, Vigi Prestance, Solution Sécurité, CFSSIS), et je développe aussi des <a href="/sur-mesure" style="color: var(--primary); text-decoration: underline;">applications sur mesure</a> comme Il Manque 1.
+              Au fil des projets, je me suis spécialisé dans <a href="/secteurs/securite-privee" style="color: var(--primary); text-decoration: underline;">les sites pour la sécurité privée</a> (STS Sécurité, Vigi Prestance, Solution Sécurité, CFSSIS), et je développe aussi des <a href="/sur-mesure" style="color: var(--primary); text-decoration: underline;">applications sur mesure</a> comme Il Manque 1. Développeur <a href="/developpeur-full-stack-ia" style="color: var(--primary); text-decoration: underline;">full-stack IA</a>, j'intègre l'intelligence artificielle dans les sites et les outils que je construis : l'assistant et l'esquisse de ce site en sont deux exemples.
             </p>
           </div>
           <div class="zone-map">

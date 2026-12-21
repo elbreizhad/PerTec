@@ -18,6 +18,7 @@
             <li><a href="/referencement">Référencement et performance</a></li>
             <li><a href="/sur-mesure">Outils métier sur mesure</a></li>
             <li><a href="/assistant-ia">Assistant IA pour site internet</a></li>
+            <li><a href="/developpeur-full-stack-ia">Développeur full-stack IA</a></li>
             <li><a href="/tarifs">Tarifs</a></li>
             <li><a href="/pack-creation">Pack Création</a></li>
             <li><a href="/realisations">Réalisations</a></li>
