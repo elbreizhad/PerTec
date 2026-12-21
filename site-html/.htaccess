@@ -1,13 +1,14 @@
 # Pertec.fr - Configuration Apache pour PlanetHoster
 
-# Redirection HTTPS
 RewriteEngine On
-RewriteCond %{HTTPS} off
-RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-# Redirection www vers non-www
+# www vers non-www, directement en https (une seule redirection, même depuis http://www)
 RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
 RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
+# Redirection HTTPS
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 # Bibliothèques PHP (SDK de l'assistant IA) : jamais accessibles depuis le web
 RewriteRule ^(vendor(/|$)|composer\.(json|lock)$) - [F,L]
