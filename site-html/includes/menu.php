@@ -17,6 +17,7 @@ $menuIcones = [
     'seo' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>',
     'outil' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4"/></svg>',
     'ia' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/></svg>',
+    'code' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>',
     'services' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 8.3l5-.7z"/></svg>',
     'secteurs' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/></svg>',
     'tarifs' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 011-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>',
@@ -31,6 +32,7 @@ $menuServices = [
     ['/services', 'site', 'Site internet clé en main', 'Création, hébergement, nom de domaine et modifications, tout compris.'],
     ['/referencement', 'seo', 'Référencement et performance', 'Être trouvé sur Google et sur la carte, dans votre ville.'],
     ['/sur-mesure', 'outil', 'Outils métier sur mesure', 'Planning, espace client, devis automatique : ce que votre métier demande.'],
+    ['/developpeur-full-stack-ia', 'code', 'Développeur full-stack IA', 'Applications web avec l\'IA intégrée : devis, tri des demandes, rédaction.'],
 ];
 
 $menuSecurite = [
@@ -73,7 +75,7 @@ ob_start();
 ?>
         <nav class="nav mm" aria-label="Menu principal">
           <div class="mm-item">
-            <a href="/services" class="nav-link mm-btn<?= $menuActif(['services', 'referencement', 'assistant-ia', 'sur-mesure']) ?>" aria-expanded="false" aria-controls="mm-services">Services <?= $menuChevron ?></a>
+            <a href="/services" class="nav-link mm-btn<?= $menuActif(['services', 'referencement', 'assistant-ia', 'sur-mesure', 'full-stack-ia']) ?>" aria-expanded="false" aria-controls="mm-services">Services <?= $menuChevron ?></a>
             <div class="mm-panel mm-p-services" id="mm-services">
               <div class="mm-cards">
 <?php foreach ($menuServices as [$url, $icone, $titre, $texte]): ?>
