@@ -153,13 +153,14 @@ class TenantPortal
             'hint' => $firstPaid ? 'Payé le ' . fdate($first['paid_date']) . '.' : ($first && $first['due_date'] ? 'Échéance le ' . fdate($first['due_date']) . '.' : 'L\'échéance apparaîtra ci-dessous.')];
 
         $in = $edls['entree'] ?? null;
-        $inDone = $tenantSigned($in);
+        $inPaper = !$in && in_array('etat_lieux_entree', Checklist::checkedKeys((int) $lease['id']), true);
+        $inDone = $inPaper || $tenantSigned($in);
         $before[] = ['label' => "Faire et signer l'état des lieux d'entrée", 'done' => $inDone,
-            'hint' => $inDone ? 'Signé.' : ($in && $in['shared_at'] ? 'Vérifiez chaque pièce, complétez si besoin, puis signez.' : 'Faites le tour du logement pièce par pièce et notez l\'état de chaque élément.'),
+            'hint' => $inPaper ? 'Fait avec votre bailleur.' : ($inDone ? 'Signé.' : ($in && $in['shared_at'] ? 'Vérifiez chaque pièce, complétez si besoin, puis signez.' : 'Faites le tour du logement pièce par pièce et notez l\'état de chaque élément.')),
             'url' => !$inDone && $in && $in['shared_at'] ? '/locataire/edl/' . $in['id'] : null,
             'post' => !$inDone && (!$in || !$in['shared_at']) ? '/locataire/bail/' . $lease['id'] . '/edl' : null,
             'button' => $in && $in['shared_at'] && !$inDone ? "Faire l'état des lieux" : "Commencer l'état des lieux",
-            'view' => $inDone ? '/locataire/edl/' . $in['id'] : null, 'viewLabel' => "Voir l'état des lieux signé"];
+            'view' => $inDone && $in ? '/locataire/edl/' . $in['id'] : null, 'viewLabel' => "Voir l'état des lieux signé"];
 
         $groups = ["Avant l'entrée dans le logement" => $before];
 

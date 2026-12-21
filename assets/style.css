@@ -402,3 +402,78 @@ td.row-act{width:40px;padding-left:0;padding-right:.4rem}
 @media (max-width:720px){.doc-row-inputs{width:100%}.doc-file{max-width:none;flex:1}.doc-row-inputs input[name^=doc_title]{width:100%}}
 .doc-row[data-doc=autre] .doc-badge{display:none}
 .wiz-bar [hidden]{display:none!important}
+
+/* ===== Parcours du bail : étapes ①→⑥ ===== */
+.tabs.steps{border-bottom:0;gap:.4rem;counter-reset:none;padding-bottom:.2rem}
+.tabs.steps a.step{flex:1 1 0;min-width:130px;border:1px solid var(--line);border-radius:12px;background:var(--white);margin:0;
+  padding:.55rem .7rem;gap:.55rem;align-items:center;white-space:normal;color:var(--ink);border-bottom-width:1px}
+.tabs.steps a.step:hover{border-color:var(--navy)}
+.tabs.steps a.step.active{border-color:var(--navy);box-shadow:0 0 0 2px rgba(32,48,79,.15)}
+.step-num{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;font-weight:700;background:#eef2f7;color:var(--muted)}
+.step-txt{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.step-lbl{font-weight:700;font-size:.88rem}
+.step-note{font-size:.74rem;font-weight:500;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.step-done .step-num{background:var(--green);color:#fff;font-size:0}
+.step-done .step-num::after{content:'✔';font-size:.85rem}
+.step-todo .step-num{background:#fef3c7;color:#92400e}
+.step-todo .step-note{color:#92400e}
+.step-alert .step-num{background:#fee2e2;color:#991b1b}
+.step-alert .step-note{color:#b91c1c;font-weight:600}
+.step-idle{opacity:.75}
+.step-next{margin-top:1.2rem;font-weight:600}
+.danger-zone{margin-top:2rem;padding-top:1rem;border-top:1px dashed var(--line)}
+@media (max-width:760px){
+  .tabs.steps{flex-wrap:nowrap}
+  .tabs.steps a.step{min-width:auto;flex:0 0 auto}
+  .tabs.steps a.step:not(.active) .step-note{display:none}
+}
+.mini-steps{display:inline-flex;gap:3px;vertical-align:middle;margin-right:.4rem}
+.mini-steps i{width:14px;height:6px;border-radius:3px;background:#e5e7eb}
+.mini-steps .ms-done{background:var(--green)}
+.mini-steps .ms-todo{background:#f59e0b}
+.mini-steps .ms-alert{background:var(--red)}
+
+/* ===== Listes : filtres et menu « ⋯ » des lignes ===== */
+.filter-chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 .8rem}
+.filter-chips .chip{border-style:solid;font-size:.84rem;padding:.3rem .8rem;color:var(--ink)}
+.filter-chips .chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.filter-chips .chip.active .muted{color:#c2cde0}
+.row-actions{white-space:nowrap}
+.row-actions>*{vertical-align:middle}
+.row-menu{display:inline-block;position:relative}
+.row-menu>summary{list-style:none;min-width:34px;justify-content:center}
+.row-menu>summary::-webkit-details-marker{display:none}
+.row-menu-list{position:absolute;right:0;top:calc(100% + 4px);z-index:30;background:var(--white);border:1px solid var(--line);
+  border-radius:10px;box-shadow:var(--shadow);padding:.3rem;min-width:230px;text-align:left;display:flex;flex-direction:column}
+.row-menu-list a,.row-menu-list button{display:block;width:100%;text-align:left;padding:.5rem .7rem;border-radius:7px;font-size:.88rem;
+  color:var(--ink);background:none;border:0;font:inherit;font-size:.88rem;cursor:pointer}
+.row-menu-list a:hover,.row-menu-list button:hover{background:var(--bg);text-decoration:none}
+.row-menu-list form{margin:0}
+.row-menu-list .danger{color:#b91c1c}
+.table-wrap:has(details.row-menu[open]){overflow:visible}
+
+/* ===== Accueil : liste « À faire » ===== */
+.todo-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:.6rem}
+.todo-empty{margin:.2rem 0;color:#15803d;font-weight:600}
+.todo-list{list-style:none;margin:0;padding:0}
+.todo-item{display:flex;align-items:center;gap:.8rem;padding:.65rem 0;border-top:1px solid var(--line)}
+.todo-item:first-child{border-top:0}
+.todo-item[hidden]{display:none}
+.todo-dot{flex-shrink:0;width:10px;height:10px;border-radius:50%;background:#cbd5e1}
+.todo-l1 .todo-dot{background:var(--red)}
+.todo-l2 .todo-dot{background:#f59e0b}
+.todo-txt{flex:1;min-width:0;display:flex;flex-direction:column;color:var(--ink)}
+.todo-txt:hover{text-decoration:none}
+.todo-txt:hover strong{text-decoration:underline}
+.todo-txt .small{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){
+  .todo-item{flex-wrap:wrap;align-items:flex-start}
+  .todo-dot{margin-top:.45rem}
+  .todo-txt{flex:1 1 calc(100% - 2rem)}
+  .todo-item>form,.todo-item>.btn{margin-left:1.4rem}
+}
+.finance-scope{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;border-bottom:2px solid #e5e7eb}
+.finance-scope .tabs{border-bottom:0;margin:0}
+.finance-pick{display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:.88rem;padding-bottom:.4rem}
+.finance-pick select{width:auto;max-width:260px}

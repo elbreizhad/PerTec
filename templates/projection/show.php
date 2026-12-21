@@ -15,6 +15,7 @@ if ($r) {
 }
 $pct = fn($v) => number_format($v, 2, ',', ' ') . ' %';
 ?>
+<?= render_template('partials/finance_scope', ['section' => 'projection', 'pid' => ($p ? (int) $p['id'] : null)]) ?>
 <div class="page-head">
     <div>
         <h1>Projection<?= $p ? ' — ' . e($p['label']) : ' — tous les biens' ?></h1>

@@ -803,7 +803,7 @@ TXT;
         return self::KINDS[$insp['kind']] ?? 'État des lieux';
     }
 
-    /** Pied de page du PDF, ex. « État des lieux de sortie — Studio Les Airelles — 73 av. …, 27930 Gravigny ». */
+    /** Pied de page du PDF, ex. « État des lieux de sortie — Studio — 1 rue de l’Exemple, 75000 Paris ». */
     public static function footer(array $insp, array $lease): string
     {
         $adresse = trim(($lease['address'] ?? '') . ', ' . ($lease['postal_code'] ?? '') . ' ' . ($lease['city'] ?? ''), ', ');

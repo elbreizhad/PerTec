@@ -2,6 +2,63 @@
 $l = $lease;
 $guarants = Lease::guarantors($l);
 $issues = $l['lease_type'] === 'meuble' ? Lease::contractIssues($l, $settings ?? []) : ['blocking' => [], 'warnings' => []];
+$journey = Lease::journey($l, $settings ?? [], $payments);
+$steps = $journey['steps'];
+$edls = Inspection::forLease((int) $l['id']);
+$applicable = Checklist::applicableItems($l['lease_type']);
+$checked    = Checklist::checkedKeys((int) $l['id']);
+$stepNum = array_flip(array_keys(Lease::STEPS));
+/** Lien vers une étape : « étape ② Dossier locataire ». */
+$stepLink = fn(string $k) => '<a href="#' . $k . '" data-tab-link="' . $k . '">étape ' . ($stepNum[$k] + 1) . ' « ' . e(Lease::STEPS[$k]) . ' »</a>';
+/** Une ligne d'état des lieux (entrée ou sortie). */
+$edlRow = function (string $kind) use ($l, $edls, $settings) {
+    $ed = $edls[$kind] ?? null; ?>
+    <div class="table-wrap"><table>
+        <thead><tr><th>Document</th><th>Date</th><th>État</th><th></th></tr></thead>
+        <tbody><tr>
+            <td><strong><?= e(Inspection::KINDS[$kind]) ?></strong></td>
+            <td><?= $ed && $ed['inspected_at'] ? e(date('d/m/Y H:i', strtotime($ed['inspected_at']))) : '—' ?></td>
+            <td><?php if (!$ed): ?><span class="badge badge-pending">À faire</span>
+                <?php else: $edSig = Inspection::valid($ed, $l, $settings); [$edDone, $edTotal] = Inspection::progress($ed); ?>
+                    <?php if (count($edSig) === count(Inspection::ROLES)): ?><span class="badge badge-paid">Signé</span>
+                    <?php elseif ($edSig): ?><span class="badge badge-pending">Signé par <?= e(implode(' et ', array_map(fn($r) => mb_strtolower(Inspection::ROLES[$r]), array_keys($edSig)))) ?></span>
+                    <?php else: ?><span class="badge badge-pending">En cours — <?= $edDone ?>/<?= $edTotal ?></span><?php endif; ?>
+                    <?php if ($ed['shared_at']): ?><span class="badge badge-active">Visible par le locataire</span><?php endif; ?>
+                <?php endif; ?></td>
+            <td class="right">
+                <?php if ($ed): ?>
+                    <a class="btn btn-sm btn-primary" href="<?= url('/edl/'.$ed['id']) ?>">Ouvrir</a>
+                    <a class="btn btn-sm" href="<?= url('/edl/'.$ed['id'].'/document/pdf') ?>" target="_blank">PDF</a>
+                <?php else: ?>
+                    <form method="post" action="<?= url('/baux/'.$l['id'].'/edl/'.$kind) ?>" class="inline-form"><?= csrf_field() ?>
+                        <button class="btn btn-sm btn-primary">+ Commencer</button></form>
+                <?php endif; ?>
+            </td>
+        </tr></tbody>
+    </table></div>
+<?php };
+/** Formulaire de checklist limité à certains groupes (les autres cases sont conservées). */
+$checklistForm = function (array $groups, string $button) use ($l, $applicable, $checked) { ?>
+    <form method="post" action="<?= url('/baux/'.$l['id'].'/checklist') ?>" class="card">
+        <?= csrf_field() ?>
+        <?php foreach ($groups as $gkey):
+            $items = array_filter($applicable, fn($i) => $i['group'] === $gkey);
+            if ($gkey === 'locataire' && ($l['guarantee_type'] ?? 'aucune') === 'aucune') $items = array_filter($items, fn($i) => $i['key'] !== 'garant');
+            if (!$items) continue; ?>
+            <input type="hidden" name="groups[]" value="<?= e($gkey) ?>">
+            <?php if (count($groups) > 1): ?><h3><?= e(Checklist::GROUPS[$gkey]) ?></h3><?php endif; ?>
+            <div class="checklist">
+                <?php foreach ($items as $item): ?>
+                    <label class="check-item">
+                        <input type="checkbox" name="items[]" value="<?= e($item['key']) ?>" <?= in_array($item['key'], $checked, true) ? 'checked' : '' ?>>
+                        <span><?= e($item['label']) ?></span>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        <?php endforeach; ?>
+        <div class="mt"><button class="btn btn-primary"><?= e($button) ?></button></div>
+    </form>
+<?php };
 ?>
 <div class="page-head">
     <div>
@@ -10,39 +67,31 @@ $issues = $l['lease_type'] === 'meuble' ? Lease::contractIssues($l, $settings ??
             · <?php $ph = Lease::phase($l); ?><span class="badge badge-<?= $ph['badge'] ?>"><?= e($ph['label']) ?></span></p>
     </div>
     <div class="actions">
-        <a href="<?= url('/contrat/'.$l['id']) ?>" class="btn btn-secondary" target="_blank">📄 <?= $l['lease_type']==='meuble' ? 'Contrat de bail meublé (LMNP)' : 'Contrat de bail' ?></a>
+        <a href="<?= url('/contrat/'.$l['id']) ?>" class="btn" target="_blank">📄 Contrat</a>
         <?php foreach ($guarants as $i => $g): ?>
-            <a href="<?= url('/caution/'.$l['id'].($i===1?'?g=2':'')) ?>" class="btn btn-secondary" target="_blank">🖋️ Acte de cautionnement<?= count($guarants) > 1 ? ' — '.e($g['name']) : '' ?></a>
+            <a href="<?= url('/caution/'.$l['id'].($i===1?'?g=2':'')) ?>" class="btn" target="_blank">📄 Acte de cautionnement<?= count($guarants) > 1 ? ' — '.e($g['name']) : '' ?></a>
         <?php endforeach; ?>
         <a href="<?= url('/locataires/'.$l['tenant_id'].'/espace') ?>" class="btn" target="_blank">👁 Espace locataire</a>
-        <a href="<?= url('/baux/'.$l['id'].'/edit') ?>" class="btn">Modifier</a>
+        <a href="<?= url('/baux/'.$l['id'].'/edit') ?>" class="btn">✏️ Modifier</a>
     </div>
 </div>
 
-<?php
-$applicable = Checklist::applicableItems($l['lease_type']);
-$checked    = Checklist::checkedKeys((int) $l['id']);
-[$done, $total] = Checklist::progress((int) $l['id'], $l['lease_type']);
-$pct = $total > 0 ? round($done / $total * 100) : 0;
-?>
-<?php
-$tabSigned = LeaseSignature::isSigned($l, $settings);
-$tabDocIssues = count(PropertyDocument::issues((int) $l['property_id'], $l['signature_date'] ?: $l['start_date']));
-$tabInv = $l['lease_type'] === 'meuble' ? Inventory::progress(Inventory::rows($l)) : null;
-?>
-<div data-tabs>
-<nav class="tabs">
-    <a href="#apercu">Vue d'ensemble<?php if ($l['lease_type'] === 'meuble' && $issues['blocking']): ?> <span class="tab-count tab-alert">⚠</span><?php endif; ?></a>
-    <a href="#loyers">Loyers <span class="tab-count"><?= count($payments) ?></span></a>
-    <a href="#signature">Signature <span class="tab-count<?= $tabSigned ? '' : ' tab-alert' ?>"><?= $tabSigned ? '✔' : 'à faire' ?></span></a>
-    <a href="#liasse">Dossier locataire<?php if ($tabDocIssues): ?> <span class="tab-count tab-alert"><?= $tabDocIssues ?> ⚠</span><?php endif; ?></a>
-    <?php $edls = Inspection::forLease((int) $l['id']); ?>
-    <a href="#edl">États des lieux <span class="tab-count"><?= count($edls) ?>/2</span></a>
-    <?php if ($tabInv): ?><a href="#inventaire">Inventaire <span class="tab-count"><?= $tabInv[0] ?>/<?= $tabInv[1] ?></span></a><?php endif; ?>
-    <a href="#checklist">Checklist <span class="tab-count"><?= $done ?>/<?= $total ?></span></a>
+<div data-tabs data-default="<?= e($journey['current']) ?>">
+<nav class="tabs steps" aria-label="Étapes du bail">
+    <?php foreach ($steps as $k => $s): ?>
+        <a href="#<?= $k ?>" class="step step-<?= $s['state'] ?><?= $k === $journey['current'] ? ' step-current' : '' ?>">
+            <span class="step-num"><?= $stepNum[$k] + 1 ?></span>
+            <span class="step-txt"><span class="step-lbl"><?= e($s['label']) ?></span>
+                <span class="step-note"><?= e($s['note'] ?: ['done' => 'fait', 'todo' => 'à faire', 'alert' => 'à corriger', 'idle' => '—'][$s['state']]) ?></span></span>
+        </a>
+    <?php endforeach; ?>
 </nav>
 
-<section class="tab-panel" id="apercu">
+<!-- ① Préparer -->
+<section class="tab-panel" id="preparer">
+<span id="apercu"></span>
+<h2>① Préparer le bail</h2>
+<p class="muted small">Montants, durée et garantie. Pour les changer : <a href="<?= url('/baux/'.$l['id'].'/edit') ?>">✏️ Modifier le bail</a>.</p>
 <?php if ($l['lease_type'] === 'meuble' && ($issues['blocking'] || $issues['warnings'])): ?>
 <div class="card">
     <h3>Contrôle avant génération du bail</h3>
@@ -62,7 +111,6 @@ $tabInv = $l['lease_type'] === 'meuble' ? Inventory::progress(Inventory::rows($l
     <?php endif; ?>
 </div>
 <?php endif; ?>
-
 <div class="grid grid-4 mb">
     <div class="stat"><div class="label">Loyer HC</div><div class="value"><?= euros($l['rent_amount']) ?></div></div>
     <div class="stat"><div class="label">Charges</div><div class="value"><?= euros($l['charges_amount']) ?></div></div>
@@ -86,112 +134,7 @@ $tabInv = $l['lease_type'] === 'meuble' ? Inventory::progress(Inventory::rows($l
         <?php else: ?>
             <span class="badge badge-pending">Bail terminé</span>
         <?php endif; ?></p>
-
-        <?php if (!empty($l['termination_date'])):
-            $edlOut = Inspection::forLease((int) $l['id'])['sortie'] ?? null;
-            $endPast = $l['termination_date'] < date('Y-m-d'); ?>
-            <div class="flash <?= $endPast ? 'flash-error' : '' ?>" style="<?= $endPast ? '' : 'background:#fffbeb;color:#92400e;border:1px solid #fde68a' ?>">
-                <strong><?= $endPast ? 'Bail terminé le ' : 'Fin du bail le ' ?><?= fdate($l['termination_date']) ?></strong>
-                — <?= e(Lease::TERMINATION_REASONS[$l['termination_reason']] ?? 'Autre motif') ?>
-                <?= $l['notice_date'] ? '<br><span class="small">Congé reçu le ' . fdate($l['notice_date']) . '</span>' : '' ?>
-                <?= $l['termination_notes'] ? '<br><span class="small">' . e($l['termination_notes']) . '</span>' : '' ?>
-            </div>
-            <p class="small"><strong>Étapes de sortie :</strong></p>
-            <ul class="small" style="margin-top:0">
-                <li>État des lieux de sortie :
-                    <?php if ($edlOut): ?><a href="<?= url('/edl/' . $edlOut['id']) ?>">ouvrir</a>
-                    <?php else: ?><form method="post" action="<?= url('/baux/' . $l['id'] . '/edl/sortie') ?>" class="inline-form"><?= csrf_field() ?>
-                        <button class="btn btn-sm btn-primary">+ Commencer l'état des lieux de sortie</button></form><?php endif; ?></li>
-                <?php if ((float) $l['deposit_amount'] > 0): ?>
-                    <li>Restitution du dépôt (<?= euros($l['deposit_amount']) ?>) au plus tard le <strong><?= fdate(Lease::depositRefundDue($l)) ?></strong>
-                        si l'état de sortie est conforme à l'entrée, sinon le <?= fdate(Lease::depositRefundDue($l, true)) ?>.</li>
-                <?php endif; ?>
-                <li>Dernier loyer calculé au prorata jusqu'au <?= fdate($l['termination_date']) ?> (onglet Loyers).</li>
-            </ul>
-            <form method="post" action="<?= url('/baux/' . $l['id'] . '/fin') ?>" class="inline-form" onsubmit="return confirm('Annuler la fin du bail ? Le bail redevient en cours.')">
-                <?= csrf_field() ?><button class="btn btn-sm" name="action" value="cancel">Annuler la fin du bail</button></form>
-        <?php endif; ?>
-
-        <details class="mt" <?= !empty($l['termination_date']) ? '' : '' ?>>
-            <summary class="btn btn-sm <?= empty($l['termination_date']) ? 'btn-danger' : '' ?>" style="list-style:none;display:inline-flex">
-                <?= empty($l['termination_date']) ? '⏹ Mettre fin au bail' : '✏️ Modifier la fin du bail' ?></summary>
-            <?php
-            $termEnds = Lease::termEnds($l);
-            $reason0 = $l['termination_reason'] ?: 'conge_locataire';
-            ?>
-            <form method="post" action="<?= url('/baux/' . $l['id'] . '/fin') ?>" class="mt" id="fin-bail"
-                  data-meuble="<?= $l['lease_type'] === 'meuble' ? 1 : 0 ?>" data-terms="<?= e(json_encode($termEnds)) ?>">
-                <?= csrf_field() ?>
-                <div class="field"><label>Motif</label>
-                    <select name="termination_reason">
-                        <?php foreach (Lease::TERMINATION_REASONS as $k => $lbl): ?>
-                            <option value="<?= $k ?>" <?= $reason0 === $k ? 'selected' : '' ?>><?= e($lbl) ?></option>
-                        <?php endforeach; ?>
-                    </select></div>
-                <div class="form-grid">
-                    <div class="field"><label>Congé reçu / envoyé le</label><input type="date" name="notice_date" value="<?= e($l['notice_date'] ?: date('Y-m-d')) ?>"></div>
-                    <div class="field"><label>Date de fin du bail</label><input type="date" name="termination_date" value="<?= e($l['termination_date'] ?? '') ?>" required>
-                        <span class="hint" data-hint></span></div>
-                </div>
-                <div class="field"><label>Remarque (facultatif)</label><input name="termination_notes" value="<?= e($l['termination_notes'] ?? '') ?>" maxlength="255" placeholder="Ex. : préavis réduit — mutation professionnelle"></div>
-                <p class="small muted">Les échéances non payées après la date de fin sont supprimées et le dernier mois est calculé au prorata.
-                    Le contrat signé n'est pas modifié.</p>
-                <button class="btn btn-danger" onclick="return confirm('Enregistrer la fin du bail ?')">Enregistrer la fin du bail</button>
-            </form>
-            <script>
-            (function () {
-                var f = document.getElementById('fin-bail');
-                var meuble = f.dataset.meuble === '1', terms = JSON.parse(f.dataset.terms || '[]');
-                var reason = f.elements.termination_reason, notice = f.elements.notice_date, end = f.elements.termination_date, hint = f.querySelector('[data-hint]');
-                function iso(d) { return d.toISOString().slice(0, 10); }
-                function addMonths(s, n, minusDay) {
-                    var d = new Date(s + 'T12:00:00'); d.setMonth(d.getMonth() + n); if (minusDay) d.setDate(d.getDate() - 1); return iso(d);
-                }
-                function fr(s) { return s.split('-').reverse().join('/'); }
-                function suggest(force) {
-                    var r = reason.value, n = notice.value || iso(new Date()), s = null, h = '';
-                    if (r === 'conge_locataire') {
-                        var m = meuble ? 1 : 3;
-                        s = addMonths(n, m, true);
-                        h = 'Préavis du locataire : ' + m + ' mois' + (meuble ? '' : ' (1 mois en zone tendue ou cas prévus par la loi)') + ' → fin le ' + fr(s) + '.';
-                    } else if (r === 'conge_bailleur') {
-                        var lim = addMonths(n, meuble ? 3 : 6, false);
-                        s = terms.filter(function (t) { return t >= lim; })[0] || null;
-                        h = 'Congé du bailleur : au moins ' + (meuble ? 3 : 6) + ' mois avant l\'échéance du bail' + (s ? ' → fin à l\'échéance du ' + fr(s) + '.' : ' — indiquez la date d\'échéance.');
-                    if (!s && force) end.value = '';
-                    } else {
-                        h = 'Date libre (accord des deux parties).';
-                    }
-                    hint.textContent = h;
-                    if (s && (force || !end.value)) end.value = s;
-                }
-                reason.addEventListener('change', function () { suggest(true); });
-                notice.addEventListener('change', function () { suggest(true); });
-                suggest(false);
-            })();
-            </script>
-        </details>
     </div>
-    <div class="card" id="depot">
-        <h3>Dépôt de garantie — <?= euros($l['deposit_amount']) ?></h3>
-        <?php if ((float) $l['deposit_amount'] <= 0): ?>
-            <p class="muted">Aucun dépôt de garantie prévu.</p>
-        <?php elseif (!empty($l['deposit_paid_date'])): ?>
-            <p><span class="badge badge-paid">✔ Encaissé le <?= fdate($l['deposit_paid_date']) ?></span></p>
-            <form method="post" action="<?= url('/baux/'.$l['id'].'/depot') ?>" class="inline-form" onsubmit="return confirm('Annuler l\'encaissement du dépôt ?')">
-                <?= csrf_field() ?><input type="hidden" name="action" value="cancel"><button class="btn btn-sm">Annuler</button></form>
-        <?php else: ?>
-            <p>À verser au plus tard le <strong><?= fdate($depDue) ?></strong> (jour du début du bail)
-                <?= $depDue && $depDue < date('Y-m-d') ? ' <span class="badge badge-late">En retard</span>' : ' <span class="badge badge-pending">À recevoir</span>' ?></p>
-            <form method="post" action="<?= url('/baux/'.$l['id'].'/depot') ?>" class="actions">
-                <?= csrf_field() ?>
-                <input type="date" name="paid_date" value="<?= date('Y-m-d') ?>" style="width:auto" required>
-                <button class="btn btn-primary">✔ Marquer comme encaissé</button>
-            </form>
-        <?php endif; ?>
-    </div>
-</div>
-
 <?php $gType = $l['guarantee_type'] ?? ($guarants ? 'garant' : 'aucune'); ?>
 <div class="card">
     <h3>Garantie</h3>
@@ -207,54 +150,21 @@ $tabInv = $l['lease_type'] === 'meuble' ? Inventory::progress(Inventory::rows($l
         <p class="muted">Aucune garantie. <a href="<?= url('/baux/'.$l['id'].'/edit') ?>">Ajouter un garant ou Visale</a></p>
     <?php endif; ?>
 </div>
-</section>
-
-<section class="tab-panel" id="loyers">
-<div class="card">
-    <h3>Ajouter une échéance de loyer</h3>
-    <form method="post" action="<?= url('/baux/'.$l['id'].'/echeance') ?>" class="actions">
-        <?= csrf_field() ?>
-        <select name="month">
-            <?php for ($m=1;$m<=12;$m++): ?><option value="<?= $m ?>" <?= $m==(int)date('n')?'selected':'' ?>><?= ucfirst(moisFr($m)) ?></option><?php endfor; ?>
-        </select>
-        <select name="year">
-            <?php $cy=(int)date('Y'); for ($y=$cy-2;$y<=$cy+1;$y++): ?><option <?= $y==$cy?'selected':'' ?>><?= $y ?></option><?php endfor; ?>
-        </select>
-        <button class="btn btn-primary">Ajouter</button>
-        <span class="hint">Astuce : utilisez « Générer les loyers dus » depuis l'onglet Loyers pour créer automatiquement toutes les échéances.</span>
-    </form>
 </div>
-
-<h2>Historique des loyers</h2>
-<?php if (!$payments): ?>
-    <div class="card empty">Aucune échéance enregistrée pour ce bail.</div>
-<?php else: ?>
-<div class="table-wrap"><table>
-    <thead><tr><th>Période</th><th class="num">Montant</th><th>Statut</th><th>Payé le</th><th></th></tr></thead>
-    <tbody>
-    <?php foreach ($payments as $pay): $total=(float)$pay['amount_rent']+(float)$pay['amount_charges']; ?>
-        <tr>
-            <td><?= ucfirst(moisFr((int)$pay['period_month'])).' '.$pay['period_year'] ?></td>
-            <td class="num"><?= euros($total) ?></td>
-            <td><span class="badge badge-<?= $pay['status']==='paid'?'paid':'pending' ?>"><?= $pay['status']==='paid'?'Payé':'En attente' ?></span></td>
-            <td><?= fdate($pay['paid_date']) ?></td>
-            <td class="right actions" style="justify-content:flex-end">
-                <?php if ($pay['status']==='paid'): ?>
-                    <a href="<?= url('/quittance/'.$pay['id']) ?>" class="btn btn-sm btn-primary" target="_blank">🧾 Quittance</a>
-                    <a href="<?= url('/quittance/'.$pay['id']).'#email' ?>" class="btn btn-sm" target="_blank" title="Envoyer la quittance par email"><?= !empty($pay['emailed_at']) ? '✔ ' : '' ?>📧 Email</a>
-                    <form class="inline-form" method="post" action="<?= url('/loyers/'.$pay['id'].'/annuler') ?>"><?= csrf_field() ?><button class="btn btn-sm">Annuler</button></form>
-                <?php else: ?>
-                    <form class="inline-form" method="post" action="<?= url('/loyers/'.$pay['id'].'/paye') ?>"><?= csrf_field() ?><button class="btn btn-sm btn-primary">Marquer payé</button></form>
-                <?php endif; ?>
-                <a href="<?= url('/loyers/'.$pay['id'].'/modifier') ?>" class="btn btn-sm">✏️ Modifier</a>
-            </td>
-        </tr>
-    <?php endforeach; ?>
-    </tbody>
-</table></div>
-<?php endif; ?>
+<?= $steps['preparer']['state'] !== 'alert' ? '<p class="step-next">Étape suivante : ' . $stepLink('dossier') . '</p>' : '' ?>
 </section>
 
+<!-- ② Dossier locataire -->
+<section class="tab-panel" id="dossier">
+<span id="checklist"></span>
+<h2>② Dossier du locataire</h2>
+<p class="muted small">Cochez chaque pièce après l'avoir vérifiée. <strong>Le locataire ne peut signer le bail qu'une fois toutes ses pièces validées.</strong>
+    Il voit cette liste dans son espace locataire.</p>
+<?php $checklistForm(['locataire'], 'Enregistrer les pièces validées'); ?>
+<?= $steps['dossier']['state'] === 'done' ? '<p class="step-next">Étape suivante : ' . $stepLink('signature') . '</p>' : '' ?>
+</section>
+
+<!-- ③ Signature -->
 <section class="tab-panel" id="signature">
 <?php
 $sigAll    = LeaseSignature::forLease((int) $l['id']);
@@ -266,7 +176,7 @@ $signedPdf = LeaseSignature::signedPdf((int) $l['id']);
 $sigLink   = $_SESSION['sign_link_' . (int) $l['id']] ?? null;
 $blocked   = $l['lease_type'] === 'meuble' && $issues['blocking'];
 ?>
-<h2>Signature du bail</h2>
+<h2>③ Signature du bail</h2>
 <div class="card">
     <?php if ($offline): ?>
         <div class="flash flash-success">✔ Bail signé le <?= fdate($l['signed_offline_date']) ?> (signature hors application, déclarée par vous).
@@ -293,10 +203,10 @@ $blocked   = $l['lease_type'] === 'meuble' && $issues['blocking'];
     <?php endif; ?>
     <?php if ($tenantDocsMissing && !isset($sigValid['locataire'])): ?>
         <div class="flash flash-error small">🔒 Le locataire pourra signer quand vous aurez validé ses documents
-            (<a href="#checklist" data-tab-link="checklist">onglet « Checklist »</a>) : <?= e(implode(', ', $tenantDocsMissing)) ?>.</div>
+            (<?= $stepLink('dossier') ?>) : <?= e(implode(', ', $tenantDocsMissing)) ?>.</div>
     <?php endif; ?>
     <?php if ($blocked): ?>
-        <p class="small" style="color:#b91c1c">Corrigez d'abord les points bloquants du contrôle ci-dessus pour pouvoir faire signer le bail.</p>
+        <p class="small" style="color:#b91c1c">Corrigez d'abord les points bloquants de l'<?= $stepLink('preparer') ?> pour pouvoir faire signer le bail.</p>
     <?php endif; ?>
     <div class="table-wrap"><table>
         <thead><tr><th>Partie</th><th>État</th><th></th></tr></thead>
@@ -359,15 +269,13 @@ $blocked   = $l['lease_type'] === 'meuble' && $issues['blocking'];
     <p class="small muted mt">Signature électronique simple (art. 1366-1367 du Code civil) : date, heure, adresse IP, navigateur et
         empreinte du contrat sont enregistrés comme preuve. Le PDF signé est archivé dès que les deux parties ont signé.</p>
 </div>
-</section>
-
-<section class="tab-panel" id="liasse">
 <?php
 $docIssues = PropertyDocument::issues((int) $l['property_id'], $l['signature_date'] ?: $l['start_date']);
 $docs = PropertyDocument::current((int) $l['property_id']);
 $guarantsList = Lease::guarantors($l);
 ?>
-<h2>Dossier du locataire (liasse)</h2>
+<span id="liasse"></span>
+<h2 class="mt">Documents remis avec le bail</h2>
 <div class="card">
     <p class="small muted">Tous les documents à remettre au locataire, en un seul envoi :</p>
     <ol class="small">
@@ -403,46 +311,47 @@ Cordialement,
 </div>
 </section>
 
-<section class="tab-panel" id="edl">
-<h2>États des lieux</h2>
-<p class="muted small">Saisie sur place (téléphone ou tablette), signature des deux parties sur l'appareil ou à distance depuis
-    l'espace locataire. Les pièces, clés et l'inventaire viennent du <a href="<?= url('/biens/'.$l['property_id'].'#edl') ?>">modèle d'état des lieux du logement</a> ;
-    l'état des lieux de sortie reprend celui d'entrée.</p>
-<div class="table-wrap"><table>
-    <thead><tr><th>Document</th><th>Date</th><th>État</th><th></th></tr></thead>
-    <tbody>
-    <?php foreach (Inspection::KINDS as $kind => $label): $ed = $edls[$kind] ?? null; ?>
-        <tr>
-            <td><strong><?= e($label) ?></strong></td>
-            <td><?= $ed && $ed['inspected_at'] ? e(date('d/m/Y H:i', strtotime($ed['inspected_at']))) : '—' ?></td>
-            <td><?php if (!$ed): ?><span class="muted">Non commencé</span>
-                <?php else: $edSig = Inspection::valid($ed, $l, $settings); [$edDone, $edTotal] = Inspection::progress($ed); ?>
-                    <?php if (count($edSig) === count(Inspection::ROLES)): ?><span class="badge badge-paid">Signé</span>
-                    <?php elseif ($edSig): ?><span class="badge badge-pending">Signé par <?= e(implode(' et ', array_map(fn($r) => mb_strtolower(Inspection::ROLES[$r]), array_keys($edSig)))) ?></span>
-                    <?php else: ?><span class="badge badge-pending">En cours — <?= $edDone ?>/<?= $edTotal ?></span><?php endif; ?>
-                    <?php if ($ed['shared_at']): ?><span class="badge badge-active">Espace locataire</span><?php endif; ?>
-                <?php endif; ?></td>
-            <td class="right">
-                <?php if ($ed): ?>
-                    <a class="btn btn-sm btn-primary" href="<?= url('/edl/'.$ed['id']) ?>">Ouvrir</a>
-                    <a class="btn btn-sm" href="<?= url('/edl/'.$ed['id'].'/document/pdf') ?>" target="_blank">PDF</a>
-                <?php else: ?>
-                    <form method="post" action="<?= url('/baux/'.$l['id'].'/edl/'.$kind) ?>" class="inline-form"><?= csrf_field() ?>
-                        <button class="btn btn-sm btn-primary">+ Commencer</button></form>
-                <?php endif; ?>
-            </td>
-        </tr>
-    <?php endforeach; ?>
-    </tbody>
-</table></div>
-</section>
-
+<!-- ④ Entrée -->
+<section class="tab-panel" id="entree">
+<h2>④ Entrée dans les lieux</h2>
+<span id="edl"></span>
+<p class="muted small">État des lieux saisi sur place (téléphone ou tablette) et signé par les deux parties, sur l'appareil ou à distance depuis
+    l'espace locataire. Les pièces, clés et l'inventaire viennent du <a href="<?= url('/biens/'.$l['property_id'].'#edl') ?>">modèle d'état des lieux du logement</a>.</p>
+<?php if (!isset($edls['entree']) && in_array('etat_lieux_entree', $checked, true)): ?>
+    <div class="flash flash-success small">✔ État des lieux d'entrée fait hors application (papier ou autre outil).
+        <form method="post" action="<?= url('/baux/'.$l['id'].'/edl-hors-ligne') ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="remove" value="1"><button class="btn btn-sm">Retirer</button></form></div>
+<?php else: ?>
+<?php $edlRow('entree'); ?>
+<?php if (!isset($edls['entree'])): ?>
+    <form method="post" action="<?= url('/baux/'.$l['id'].'/edl-hors-ligne') ?>" class="small mt"><?= csrf_field() ?>
+        État des lieux déjà fait sur papier ? <button class="btn btn-sm">Le déclarer fait</button></form>
+<?php endif; ?>
+<?php endif; ?>
+<div class="mt"></div>
+    <div class="card" id="depot">
+        <h3>Dépôt de garantie — <?= euros($l['deposit_amount']) ?></h3>
+        <?php if ((float) $l['deposit_amount'] <= 0): ?>
+            <p class="muted">Aucun dépôt de garantie prévu.</p>
+        <?php elseif (!empty($l['deposit_paid_date'])): ?>
+            <p><span class="badge badge-paid">✔ Encaissé le <?= fdate($l['deposit_paid_date']) ?></span></p>
+            <form method="post" action="<?= url('/baux/'.$l['id'].'/depot') ?>" class="inline-form" onsubmit="return confirm('Annuler l\'encaissement du dépôt ?')">
+                <?= csrf_field() ?><input type="hidden" name="action" value="cancel"><button class="btn btn-sm">Annuler</button></form>
+        <?php else: ?>
+            <p>À verser au plus tard le <strong><?= fdate($depDue) ?></strong> (jour du début du bail)
+                <?= $depDue && $depDue < date('Y-m-d') ? ' <span class="badge badge-late">En retard</span>' : ' <span class="badge badge-pending">À recevoir</span>' ?></p>
+            <form method="post" action="<?= url('/baux/'.$l['id'].'/depot') ?>" class="actions">
+                <?= csrf_field() ?>
+                <input type="date" name="paid_date" value="<?= date('Y-m-d') ?>" style="width:auto" required>
+                <button class="btn btn-primary">✔ Marquer comme encaissé</button>
+            </form>
+        <?php endif; ?>
+    </div>
 <?php if ($l['lease_type'] === 'meuble'): ?>
-<section class="tab-panel" id="inventaire">
+<div class="mt" id="inventaire">
 <?php if ($l['lease_type'] === 'meuble'):
     $invRows = Inventory::rows($l);
     [$invDone, $invTotal] = Inventory::progress($invRows); ?>
-<h2>Inventaire du mobilier (annexe 1)</h2>
+<h3>Inventaire du mobilier (annexe 1)</h3>
 <p class="muted small">Cochez la présence de chaque élément et notez son état (à faire lors de l'état des lieux d'entrée).
     L'annexe 1 du contrat est imprimée avec vos réponses ; les lignes non renseignées restent à cocher à la main.
     — <?= $invDone ?>/<?= $invTotal ?> renseigné(s)</p>
@@ -479,45 +388,161 @@ Cordialement,
     </div>
 </form>
 <?php endif; ?>
+</div>
+<?php endif; ?>
 </section>
 
+<!-- ⑤ En cours -->
+<section class="tab-panel" id="location">
+<span id="loyers"></span>
+<h2>⑤ Location en cours : loyers</h2>
+<div class="card">
+    <h3>Ajouter une échéance de loyer</h3>
+    <form method="post" action="<?= url('/baux/'.$l['id'].'/echeance') ?>" class="actions">
+        <?= csrf_field() ?>
+        <select name="month">
+            <?php for ($m=1;$m<=12;$m++): ?><option value="<?= $m ?>" <?= $m==(int)date('n')?'selected':'' ?>><?= ucfirst(moisFr($m)) ?></option><?php endfor; ?>
+        </select>
+        <select name="year">
+            <?php $cy=(int)date('Y'); for ($y=$cy-2;$y<=$cy+1;$y++): ?><option <?= $y==$cy?'selected':'' ?>><?= $y ?></option><?php endfor; ?>
+        </select>
+        <button class="btn btn-primary">Ajouter</button>
+        <span class="hint">Astuce : utilisez « Générer les loyers dus » depuis la page <a href="<?= url('/loyers') ?>">Loyers</a> pour créer automatiquement toutes les échéances.</span>
+    </form>
+</div>
+
+<h2>Historique des loyers</h2>
+<?php if (!$payments): ?>
+    <div class="card empty">Aucune échéance enregistrée pour ce bail.</div>
+<?php else: ?>
+<div class="table-wrap"><table>
+    <thead><tr><th>Période</th><th class="num">Montant</th><th>Statut</th><th>Payé le</th><th></th></tr></thead>
+    <tbody>
+    <?php foreach ($payments as $pay): $total=(float)$pay['amount_rent']+(float)$pay['amount_charges']; ?>
+        <tr>
+            <td><?= ucfirst(moisFr((int)$pay['period_month'])).' '.$pay['period_year'] ?></td>
+            <td class="num"><?= euros($total) ?></td>
+            <td><span class="badge badge-<?= $pay['status']==='paid'?'paid':'pending' ?>"><?= $pay['status']==='paid'?'Payé':'En attente' ?></span></td>
+            <td><?= fdate($pay['paid_date']) ?></td>
+            <td class="right actions" style="justify-content:flex-end">
+                <?php if ($pay['status']==='paid'): ?>
+                    <a href="<?= url('/quittance/'.$pay['id']) ?>" class="btn btn-sm btn-primary" target="_blank">🧾 Quittance</a>
+                    <a href="<?= url('/quittance/'.$pay['id']).'#email' ?>" class="btn btn-sm" target="_blank" title="Envoyer la quittance par email"><?= !empty($pay['emailed_at']) ? '✔ ' : '' ?>📧 Email</a>
+                    <form class="inline-form" method="post" action="<?= url('/loyers/'.$pay['id'].'/annuler') ?>"><?= csrf_field() ?><button class="btn btn-sm">Annuler</button></form>
+                <?php else: ?>
+                    <form class="inline-form" method="post" action="<?= url('/loyers/'.$pay['id'].'/paye') ?>"><?= csrf_field() ?><button class="btn btn-sm btn-primary">Marquer payé</button></form>
+                <?php endif; ?>
+                <a href="<?= url('/loyers/'.$pay['id'].'/modifier') ?>" class="btn btn-sm">✏️ Modifier</a>
+            </td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table></div>
+<?php endif; ?>
+<h2 class="mt" id="conformite">Suivi de conformité</h2>
+<p class="muted small">À cocher au fil de l'eau. Certaines cases se cochent toutes seules (bail signé, état des lieux, dépôt encaissé).</p>
+<?php $checklistForm(['bailleur', 'suivi'], 'Enregistrer le suivi'); ?>
+</section>
+
+<!-- ⑥ Sortie -->
+<section class="tab-panel" id="sortie">
+<h2>⑥ Sortie du locataire</h2>
+<div class="card">
+<?php if (empty($l['termination_date'])): ?><p class="small muted">Le locataire donne son congé, ou vous lui donnez congé : enregistrez la date de fin. Les loyers après cette date sont supprimés et le dernier mois est calculé au prorata.</p><?php endif; ?>
+        <?php if (!empty($l['termination_date'])):
+            $edlOut = Inspection::forLease((int) $l['id'])['sortie'] ?? null;
+            $endPast = $l['termination_date'] < date('Y-m-d'); ?>
+            <div class="flash <?= $endPast ? 'flash-error' : '' ?>" style="<?= $endPast ? '' : 'background:#fffbeb;color:#92400e;border:1px solid #fde68a' ?>">
+                <strong><?= $endPast ? 'Bail terminé le ' : 'Fin du bail le ' ?><?= fdate($l['termination_date']) ?></strong>
+                — <?= e(Lease::TERMINATION_REASONS[$l['termination_reason']] ?? 'Autre motif') ?>
+                <?= $l['notice_date'] ? '<br><span class="small">Congé reçu le ' . fdate($l['notice_date']) . '</span>' : '' ?>
+                <?= $l['termination_notes'] ? '<br><span class="small">' . e($l['termination_notes']) . '</span>' : '' ?>
+            </div>
+            <p class="small"><strong>Étapes de sortie :</strong></p>
+            <ul class="small" style="margin-top:0">
+                <li>État des lieux de sortie : voir ci-dessous.</li>
+                <?php if ((float) $l['deposit_amount'] > 0): ?>
+                    <li>Restitution du dépôt (<?= euros($l['deposit_amount']) ?>) au plus tard le <strong><?= fdate(Lease::depositRefundDue($l)) ?></strong>
+                        si l'état de sortie est conforme à l'entrée, sinon le <?= fdate(Lease::depositRefundDue($l, true)) ?>.</li>
+                <?php endif; ?>
+                <li>Dernier loyer calculé au prorata jusqu'au <?= fdate($l['termination_date']) ?> (<?= $stepLink('location') ?>).</li>
+            </ul>
+            <form method="post" action="<?= url('/baux/' . $l['id'] . '/fin') ?>" class="inline-form" onsubmit="return confirm('Annuler la fin du bail ? Le bail redevient en cours.')">
+                <?= csrf_field() ?><button class="btn btn-sm" name="action" value="cancel">Annuler la fin du bail</button></form>
+        <?php endif; ?>
+        <details class="mt" <?= !empty($l['termination_date']) ? '' : '' ?>>
+            <summary class="btn btn-sm <?= empty($l['termination_date']) ? 'btn-danger' : '' ?>" style="list-style:none;display:inline-flex">
+                <?= empty($l['termination_date']) ? '⏹ Mettre fin au bail' : '✏️ Modifier la fin du bail' ?></summary>
+            <?php
+            $termEnds = Lease::termEnds($l);
+            $reason0 = $l['termination_reason'] ?: 'conge_locataire';
+            ?>
+            <form method="post" action="<?= url('/baux/' . $l['id'] . '/fin') ?>" class="mt" id="fin-bail"
+                  data-meuble="<?= $l['lease_type'] === 'meuble' ? 1 : 0 ?>" data-terms="<?= e(json_encode($termEnds)) ?>">
+                <?= csrf_field() ?>
+                <div class="field"><label>Motif</label>
+                    <select name="termination_reason">
+                        <?php foreach (Lease::TERMINATION_REASONS as $k => $lbl): ?>
+                            <option value="<?= $k ?>" <?= $reason0 === $k ? 'selected' : '' ?>><?= e($lbl) ?></option>
+                        <?php endforeach; ?>
+                    </select></div>
+                <div class="form-grid">
+                    <div class="field"><label>Congé reçu / envoyé le</label><input type="date" name="notice_date" value="<?= e($l['notice_date'] ?: date('Y-m-d')) ?>"></div>
+                    <div class="field"><label>Date de fin du bail</label><input type="date" name="termination_date" value="<?= e($l['termination_date'] ?? '') ?>" required>
+                        <span class="hint" data-hint></span></div>
+                </div>
+                <div class="field"><label>Remarque (facultatif)</label><input name="termination_notes" value="<?= e($l['termination_notes'] ?? '') ?>" maxlength="255" placeholder="Ex. : préavis réduit — mutation professionnelle"></div>
+                <p class="small muted">Les échéances non payées après la date de fin sont supprimées et le dernier mois est calculé au prorata.
+                    Le contrat signé n'est pas modifié.</p>
+                <button class="btn btn-danger" onclick="return confirm('Enregistrer la fin du bail ?')">Enregistrer la fin du bail</button>
+            </form>
+            <script>
+            (function () {
+                var f = document.getElementById('fin-bail');
+                var meuble = f.dataset.meuble === '1', terms = JSON.parse(f.dataset.terms || '[]');
+                var reason = f.elements.termination_reason, notice = f.elements.notice_date, end = f.elements.termination_date, hint = f.querySelector('[data-hint]');
+                function iso(d) { return d.toISOString().slice(0, 10); }
+                function addMonths(s, n, minusDay) {
+                    var d = new Date(s + 'T12:00:00'); d.setMonth(d.getMonth() + n); if (minusDay) d.setDate(d.getDate() - 1); return iso(d);
+                }
+                function fr(s) { return s.split('-').reverse().join('/'); }
+                function suggest(force) {
+                    var r = reason.value, n = notice.value || iso(new Date()), s = null, h = '';
+                    if (r === 'conge_locataire') {
+                        var m = meuble ? 1 : 3;
+                        s = addMonths(n, m, true);
+                        h = 'Préavis du locataire : ' + m + ' mois' + (meuble ? '' : ' (1 mois en zone tendue ou cas prévus par la loi)') + ' → fin le ' + fr(s) + '.';
+                    } else if (r === 'conge_bailleur') {
+                        var lim = addMonths(n, meuble ? 3 : 6, false);
+                        s = terms.filter(function (t) { return t >= lim; })[0] || null;
+                        h = 'Congé du bailleur : au moins ' + (meuble ? 3 : 6) + ' mois avant l\'échéance du bail' + (s ? ' → fin à l\'échéance du ' + fr(s) + '.' : ' — indiquez la date d\'échéance.');
+                    if (!s && force) end.value = '';
+                    } else {
+                        h = 'Date libre (accord des deux parties).';
+                    }
+                    hint.textContent = h;
+                    if (s && (force || !end.value)) end.value = s;
+                }
+                reason.addEventListener('change', function () { suggest(true); });
+                notice.addEventListener('change', function () { suggest(true); });
+                suggest(false);
+            })();
+            </script>
+        </details>
+</div>
+<?php if (!empty($l['termination_date']) || isset($edls['sortie'])): ?>
+<h3 class="mt">État des lieux de sortie</h3>
+<p class="muted small">Il reprend l'état des lieux d'entrée pour comparer pièce par pièce.</p>
+<?php $edlRow('sortie'); ?>
 <?php endif; ?>
 
-<section class="tab-panel" id="checklist">
-<h2>Checklist de conformité</h2>
-<p class="muted small">Vérifiez que tout est en règle côté bailleur et que le locataire a bien fourni toutes les pièces.</p>
-
-<form method="post" action="<?= url('/baux/'.$l['id'].'/checklist') ?>" class="card">
-    <?= csrf_field() ?>
-    <div class="checklist-head">
-        <div class="progress-bar" title="<?= $done ?>/<?= $total ?>">
-            <span style="width:<?= $pct ?>%"></span>
-        </div>
-        <strong><?= $done ?>/<?= $total ?></strong>
-        <?php if ($total > 0 && $done === $total): ?><span class="badge badge-paid">Complet ✓</span><?php endif; ?>
-    </div>
-
-    <?php foreach (Checklist::GROUPS as $gkey => $glabel):
-        $items = array_filter($applicable, fn($i) => $i['group'] === $gkey);
-        if (!$items) continue; ?>
-        <h3><?= e($glabel) ?></h3>
-        <div class="checklist">
-            <?php foreach ($items as $item): ?>
-                <label class="check-item">
-                    <input type="checkbox" name="items[]" value="<?= e($item['key']) ?>"
-                        <?= in_array($item['key'], $checked, true) ? 'checked' : '' ?>>
-                    <span><?= e($item['label']) ?></span>
-                </label>
-            <?php endforeach; ?>
-        </div>
-    <?php endforeach; ?>
-
-    <div class="mt"><button class="btn btn-primary">Enregistrer la checklist</button></div>
-</form>
-
-<form method="post" action="<?= url('/baux/'.$l['id'].'/delete') ?>" onsubmit="return confirm('Supprimer ce bail et tout son historique ?')" class="mt">
-    <?= csrf_field() ?><button class="btn btn-danger btn-sm">Supprimer le bail</button>
-</form>
+<details class="mt danger-zone">
+    <summary class="small muted">Supprimer ce bail</summary>
+    <form method="post" action="<?= url('/baux/'.$l['id'].'/delete') ?>" onsubmit="return confirm('Supprimer ce bail et tout son historique (loyers, signatures, états des lieux) ?')" class="mt">
+        <?= csrf_field() ?><p class="small">La suppression efface tout l'historique du bail. Pour un bail qui se termine, utilisez plutôt « Mettre fin au bail » ci-dessus.</p>
+        <button class="btn btn-danger btn-sm">Supprimer définitivement le bail</button>
+    </form>
+</details>
 </section>
 
 </div>

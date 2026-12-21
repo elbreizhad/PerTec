@@ -47,7 +47,7 @@ $stateSelect = function (string $name, string $current, string $attr = '') use (
             <div class="field"><label>Date et heure de l'état des lieux</label>
                 <input type="datetime-local" name="inspected_at" value="<?= $insp['inspected_at'] ? e(date('Y-m-d\TH:i', strtotime($insp['inspected_at']))) : '' ?>">
                 <span class="hint">Vide = date de la première signature.</span></div>
-            <div class="field"><label>Résidence / bâtiment</label><input name="residence" value="<?= e($d['residence']) ?>" placeholder="Résidence Les Airelles"></div>
+            <div class="field"><label>Résidence / bâtiment</label><input name="residence" value="<?= e($d['residence']) ?>" placeholder="ex. Résidence Les Tilleuls, bât. B"></div>
             <div class="field"><label>Désignation</label><input name="designation" value="<?= e($d['designation']) ?>" placeholder="Appartement meublé — 1er étage — 23 m²"></div>
             <div class="field"><label>Annexe privative</label><input name="annexe" value="<?= e($d['annexe']) ?>" placeholder="Cave, parking n°…"></div>
             <div class="field"><label>Chauffage / eau chaude</label><input name="heating" value="<?= e($d['heating']) ?>" placeholder="Individuels électriques"></div>

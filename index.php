@@ -42,6 +42,7 @@ require __DIR__ . '/src/models/Projection.php';
 require __DIR__ . '/src/models/TenantPortal.php';
 require __DIR__ . '/src/models/Demo.php';
 require __DIR__ . '/src/models/Space.php';
+require __DIR__ . '/src/models/Todo.php';
 
 App::boot();
 

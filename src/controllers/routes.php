@@ -215,6 +215,7 @@ App::get('/', function () {
         'monthly' => Payment::monthlyPaid($year),
         'nbTenants' => count(Tenant::all()),
         'nbLeases'  => count(array_filter(Lease::all(), fn($l) => $l['status'] === 'active')),
+        'todo'      => Todo::all(),
     ]);
 });
 
@@ -492,11 +493,19 @@ App::post('/baux/{id}/checklist', function ($params) {
     Auth::requireLogin();
     csrf_check();
     $id = (int) $params['id'];
+    $groups = array_values(array_intersect((array) post('groups', []), array_keys(Checklist::GROUPS)));
     if (Lease::find($id)) {
-        Checklist::save($id, (array) post('items', []));
-        flash('Checklist enregistrée.');
+        $keys = (array) post('items', []);
+        if ($groups) {
+            // Formulaire partiel (une étape du bail) : on garde les cases des autres groupes.
+            $other = array_column(array_filter(Checklist::ITEMS, fn($i) => !in_array($i['group'], $groups, true)), 'key');
+            $keys = array_merge(array_intersect($keys, array_column(array_filter(Checklist::ITEMS, fn($i) => in_array($i['group'], $groups, true)), 'key')),
+                                array_intersect(Checklist::checkedKeys($id), $other));
+        }
+        Checklist::save($id, $keys);
+        flash($groups === ['locataire'] ? 'Pièces du locataire enregistrées.' : 'Suivi enregistré.');
     }
-    redirect('/baux/' . $id . '#checklist');
+    redirect('/baux/' . $id . ($groups === ['locataire'] ? '#dossier' : '#conformite'));
 });
 
 // Générer une échéance manuelle pour un bail (mois/année choisis)
@@ -534,7 +543,7 @@ App::post('/loyers/generer', function () {
     csrf_check();
     $n = Payment::generateDue();
     flash($n > 0 ? "$n échéance(s) générée(s)." : 'Aucune nouvelle échéance à générer.');
-    redirect('/loyers');
+    redirect(back_path('/loyers'));
 });
 
 App::post('/loyers/{id}/paye', function ($params) {
@@ -542,7 +551,7 @@ App::post('/loyers/{id}/paye', function ($params) {
     csrf_check();
     Payment::markPaid((int) $params['id'], post('paid_date') ?: null, post('payment_method') ?: null);
     flash('Loyer marqué comme payé.');
-    redirect($_SERVER['HTTP_REFERER'] ? parse_url($_SERVER['HTTP_REFERER'], PHP_URL_PATH) . (parse_url($_SERVER['HTTP_REFERER'], PHP_URL_QUERY) ? '?' . parse_url($_SERVER['HTTP_REFERER'], PHP_URL_QUERY) : '') : '/loyers');
+    redirect(back_path('/loyers'));
 });
 
 App::post('/loyers/{id}/annuler', function ($params) {
@@ -550,7 +559,7 @@ App::post('/loyers/{id}/annuler', function ($params) {
     csrf_check();
     Payment::markPending((int) $params['id']);
     flash('Paiement annulé.');
-    redirect('/loyers');
+    redirect(back_path('/loyers'));
 });
 
 // Modifier le montant d'une échéance (prorata de fin/début de bail, ajustement)
@@ -821,7 +830,7 @@ App::post('/parametres/email', function () {
     } else {
         flash("Réglages d'envoi enregistrés.");
     }
-    redirect('/parametres');
+    redirect('/parametres#emails');
 });
 
 // Modèle de l'email de quittance (objet, message, copie)
@@ -875,7 +884,7 @@ App::post('/parametres/motdepasse', function () {
     csrf_check();
     if (Demo::isVisitor()) {
         flash('Mode démo : le mot de passe ne peut pas être modifié.', 'error');
-        redirect('/parametres');
+        redirect('/parametres#motdepasse');
     }
     $current = (string) post('current_password');
     $new     = (string) post('new_password');
@@ -888,7 +897,7 @@ App::post('/parametres/motdepasse', function () {
         Database::update('users', ['password_hash' => password_hash($new, PASSWORD_DEFAULT)], 'id = :id', ['id' => $user['id']]);
         flash('Mot de passe modifié.');
     }
-    redirect('/parametres');
+    redirect('/parametres#motdepasse');
 });
 
 /* =========================================================================
@@ -1388,25 +1397,41 @@ App::post('/baux/{id}/fin', function ($params) {
     if (post('action') === 'cancel') {
         Lease::cancelTermination($id);
         flash('Fin de bail annulée : le bail est de nouveau en cours.');
-        redirect('/baux/' . $id . '#apercu');
+        redirect('/baux/' . $id . '#sortie');
     }
     $isDate = fn($v) => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v);
     $date = (string) post('termination_date');
     $notice = (string) post('notice_date');
     if (!$isDate($date)) {
         flash('Indiquez la date de fin du bail.', 'error');
-        redirect('/baux/' . $id . '#apercu');
+        redirect('/baux/' . $id . '#sortie');
     }
     if ($date < substr((string) $lease['start_date'], 0, 10)) {
         flash('La date de fin ne peut pas précéder le début du bail.', 'error');
-        redirect('/baux/' . $id . '#apercu');
+        redirect('/baux/' . $id . '#sortie');
     }
     $r = Lease::terminate($id, $date, (string) post('termination_reason'), $isDate($notice) ? $notice : null, post('termination_notes'));
     $msg = 'Fin du bail enregistrée au ' . fdate($date) . '.';
     if ($r['removed']) $msg .= ' ' . $r['removed'] . ' échéance(s) non payée(s) après cette date supprimée(s) ; le dernier mois est calculé au prorata.';
     if ($r['paidAfter']) $msg .= ' Attention : ' . $r['paidAfter'] . ' échéance(s) déjà payée(s) après la date de fin — à rembourser au locataire.';
     flash($msg, $r['paidAfter'] ? 'error' : 'success');
-    redirect('/baux/' . $id . '#apercu');
+    redirect('/baux/' . $id . '#sortie');
+});
+
+// État des lieux d'entrée fait hors application : simple déclaration (case du suivi de conformité)
+App::post('/baux/{id}/edl-hors-ligne', function ($params) {
+    Auth::requireLogin();
+    csrf_check();
+    $id = (int) $params['id'];
+    if (!Lease::find($id)) redirect('/baux');
+    Database::query("DELETE FROM lease_checklist WHERE lease_id = ? AND item_key = 'etat_lieux_entree'", [$id]);
+    if (!post('remove')) {
+        Database::query("INSERT INTO lease_checklist (lease_id, item_key) VALUES (?, 'etat_lieux_entree')", [$id]);
+        flash('État des lieux d\'entrée déclaré fait hors application.');
+    } else {
+        flash('Déclaration retirée.');
+    }
+    redirect('/baux/' . $id . '#entree');
 });
 
 // Dépôt de garantie : marquer encaissé (coche aussi la checklist) ou annuler
@@ -1428,7 +1453,7 @@ App::post('/baux/{id}/depot', function ($params) {
         }
         flash('Dépôt de garantie marqué encaissé le ' . fdate($date) . ' (checklist mise à jour).');
     }
-    redirect('/baux/' . $id . '#apercu');
+    redirect('/baux/' . $id . '#depot');
 });
 
 /* =========================================================================

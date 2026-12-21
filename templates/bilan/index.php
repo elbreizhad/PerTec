@@ -2,6 +2,7 @@
 $cy = (int) date('Y'); $t = $totals;
 $money = fn($v) => '<span class="' . ($v < 0 ? 'neg' : '') . '">' . euros($v) . '</span>';
 ?>
+<?= render_template('partials/finance_scope', ['section' => 'bilan', 'pid' => null]) ?>
 <div class="page-head">
     <div>
         <h1>Bilan au <?= fdate($asOf) ?></h1>

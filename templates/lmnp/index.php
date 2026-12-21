@@ -8,6 +8,7 @@ foreach ($rows as $r) {
     $tot['micro']    += $r['lmnp']['micro_base'];
 }
 ?>
+<?= render_template('partials/finance_scope', ['section' => 'fiscalite', 'pid' => null]) ?>
 <div class="page-head">
     <h1>Fiscalité LMNP <?= $year ?></h1>
     <form method="get" action="<?= url('/fiscalite') ?>" class="actions">

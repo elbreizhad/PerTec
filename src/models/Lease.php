@@ -448,4 +448,75 @@ class Lease
 
         return ['blocking' => $blocking, 'warnings' => $warnings];
     }
+
+    /** Étapes de la vie d'un bail (fiche bail, accueil « À faire »). */
+    public const STEPS = [
+        'preparer'  => 'Préparer',
+        'dossier'   => 'Dossier locataire',
+        'signature' => 'Signature',
+        'entree'    => 'Entrée',
+        'location'  => 'En cours',
+        'sortie'    => 'Sortie',
+    ];
+
+    /**
+     * État de chaque étape d'un bail.
+     * state : done (✔), todo (à faire), alert (bloquant / en retard), idle (pas encore concerné).
+     * @return array{steps: array<string, array{label:string,state:string,note:string}>, current: string}
+     */
+    public static function journey(array $l, array $settings, ?array $payments = null): array
+    {
+        $payments ??= Payment::forLease((int) $l['id']);
+        $st = [];
+        $set = function (string $k, string $state, string $note = '') use (&$st) {
+            $st[$k] = ['label' => self::STEPS[$k], 'state' => $state, 'note' => $note];
+        };
+
+        $issues = $l['lease_type'] === 'meuble' ? self::contractIssues($l, $settings) : ['blocking' => [], 'warnings' => []];
+        $issues['blocking']
+            ? $set('preparer', 'alert', count($issues['blocking']) . ' point(s) à corriger')
+            : $set('preparer', 'done', $issues['warnings'] ? count($issues['warnings']) . ' point(s) à vérifier' : '');
+
+        $signed = LeaseSignature::isSigned($l, $settings);
+        $missing = $signed || !empty($l['signed_offline_date']) ? [] : Checklist::missingTenantDocs($l);
+        $missing ? $set('dossier', 'todo', count($missing) . ' pièce(s) à valider') : $set('dossier', 'done');
+
+        if ($signed) {
+            $set('signature', 'done');
+        } else {
+            $valid = LeaseSignature::forLease((int) $l['id']) ? LeaseSignature::valid($l, $settings) : [];
+            $set('signature', 'todo', $valid ? 'signé par ' . implode(' et ', array_map(fn($r) => mb_strtolower(LeaseSignature::ROLES[$r] ?? $r), array_keys($valid))) : 'à signer');
+        }
+
+        $edls = Inspection::forLease((int) $l['id']);
+        $todoIn = [];
+        $in = $edls['entree'] ?? null;
+        $inPaper = !$in && in_array('etat_lieux_entree', Checklist::checkedKeys((int) $l['id']), true);
+        if (!$in && !$inPaper) $todoIn[] = 'état des lieux';
+        elseif ($in && !Inspection::isComplete($in, $l, $settings)) $todoIn[] = 'état des lieux à signer';
+        if ((float) $l['deposit_amount'] > 0 && empty($l['deposit_paid_date'])) $todoIn[] = 'dépôt';
+        $todoIn ? $set('entree', 'todo', implode(' · ', $todoIn)) : $set('entree', 'done');
+
+        $late = array_filter($payments, fn($p) => $p['status'] !== 'paid' && !empty($p['due_date']) && $p['due_date'] < date('Y-m-d'));
+        $phase = self::phase($l);
+        if ($late) $set('location', 'alert', count($late) . ' loyer(s) en retard');
+        elseif ($phase['key'] === 'a_venir') $set('location', 'idle', 'débute le ' . fdate($l['start_date']));
+        else $set('location', 'done', 'loyers à jour');
+
+        if (empty($l['termination_date']) && $phase['key'] !== 'termine') {
+            $set('sortie', 'idle');
+        } else {
+            $out = $edls['sortie'] ?? null;
+            $out && Inspection::isComplete($out, $l, $settings)
+                ? $set('sortie', 'done', 'fin le ' . fdate($l['termination_date']))
+                : $set('sortie', 'todo', 'fin le ' . fdate($l['termination_date']) . ($out ? ' · état des lieux à signer' : ' · état des lieux à faire'));
+        }
+
+        $current = 'location';
+        foreach (['preparer', 'dossier', 'signature', 'entree'] as $k) {
+            if ($st[$k]['state'] !== 'done') { $current = $k; break; }
+        }
+        if ($current === 'location' && $st['sortie']['state'] !== 'idle' && $st['location']['state'] !== 'alert') $current = 'sortie';
+        return ['steps' => $st, 'current' => $current];
+    }
 }

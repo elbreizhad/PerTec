@@ -4,8 +4,10 @@ $form = $_SESSION['space_form'] ?? [];
 unset($_SESSION['space_form']);
 $fv = fn($k) => e((string) ($form[$k] ?? ''));
 ?>
+<div class="page-head"><h1>Paramètres</h1></div>
+<?= render_template('partials/settings_nav', ['active' => 'proprietaires']) ?>
 <div class="page-head">
-    <div><h1>Propriétaires</h1>
+    <div><h2 style="margin:0">Propriétaires</h2>
         <p class="muted small">Ouvrez un espace à un autre propriétaire : il y gère son propre patrimoine (biens, baux, locataires, loyers, état des lieux, fiscalité).</p></div>
     <a href="#nouveau" class="btn btn-primary">+ Nouveau propriétaire</a>
 </div>

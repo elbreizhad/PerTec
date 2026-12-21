@@ -2,6 +2,7 @@
 $p = $property; $cy = (int) date('Y'); $r = $b['regul'];
 $money = fn($v) => '<span class="' . ($v < 0 ? 'neg' : '') . '">' . euros($v) . '</span>';
 ?>
+<?= render_template('partials/finance_scope', ['section' => 'bilan', 'pid' => (int) $p['id']]) ?>
 <div class="page-head">
     <div>
         <h1>Bilan au <?= fdate($asOf) ?> — <?= e($p['label']) ?></h1>
@@ -13,7 +14,6 @@ $money = fn($v) => '<span class="' . ($v < 0 ? 'neg' : '') . '">' . euros($v) . 
         <select style="width:auto" onchange="location.href='<?= url('/bilan/'.$p['id']) ?>?year='+this.value" title="Fin d'année">
             <?php for ($y = $cy + 1; $y >= $cy - 6; $y--): ?><option value="<?= $y ?>" <?= $y === $year ? 'selected' : '' ?>><?= $y ?></option><?php endfor; ?>
         </select>
-        <a class="btn btn-secondary" href="<?= url('/projection/'.$p['id']) ?>">📈 Projection</a>
         <button type="button" class="btn" onclick="window.print()">🖨️ Imprimer</button>
     </form>
 </div>

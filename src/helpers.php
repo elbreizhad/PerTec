@@ -29,6 +29,26 @@ function redirect(string $path): never
     exit;
 }
 
+/**
+ * Chemin de la page précédente (même site), sans le préfixe de l'instance (/demo, /p/…), pour redirect().
+ * Sinon $default.
+ */
+function back_path(string $default = '/'): string
+{
+    $ref = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+    $host = parse_url($ref, PHP_URL_HOST);
+    $self = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
+    if ($ref === '' || ($host && $self && $host !== $self)) return $default;
+    $path = (string) parse_url($ref, PHP_URL_PATH);
+    $base = rtrim((string) parse_url((string) App::config('app')['base_url'], PHP_URL_PATH), '/');
+    if ($base !== '') {
+        if ($path !== $base && !str_starts_with($path, $base . '/')) return $default;
+        $path = substr($path, strlen($base)) ?: '/';
+    }
+    $q = parse_url($ref, PHP_URL_QUERY);
+    return $path . ($q ? '?' . $q : '');
+}
+
 /** Formatage monétaire € (français). */
 function euros($amount): string
 {

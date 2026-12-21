@@ -15,8 +15,7 @@ $icons = [
 $propertiesMenu = [];
 try { $propertiesMenu = Property::all(); } catch (Throwable $e) { /* base indisponible */ }
 $propertyTabs = [
-    'apercu' => 'Vue d\'ensemble', 'depenses' => 'Dépenses & travaux', 'charges' => 'Charges et impôts',
-    'documents' => 'Documents légaux', 'baux' => 'Baux',
+    'apercu' => 'Vue d\'ensemble', 'baux' => 'Location', 'documents' => 'Documents & état des lieux', 'finances' => 'Dépenses & charges',
 ];
 $biensChildren = [['/biens', 'Tous les biens', true]];
 foreach ($propertiesMenu as $pm) {
@@ -27,15 +26,16 @@ foreach ($propertiesMenu as $pm) {
 }
 $biensChildren[] = ['/biens/new', '+ Ajouter un bien', true];
 $menu = [
-    ['/',      'Tableau de bord', 'dashboard', []],
-    ['/biens', 'Biens',           'home',      $biensChildren],
-    ['/baux',  'Locations',       'file',      [['/locataires', 'Locataires'], ['/baux', 'Baux'], ['/loyers', 'Loyers & quittances']]],
-    ['/bilan', 'Finances',        'chart',     [['/bilan', 'Bilan'], ['/projection', 'Projection'], ['/fiscalite', 'Fiscalité LMNP']]],
-    ['/parametres', 'Paramètres', 'gear',      [['/parametres#coordonnees', 'Coordonnées & IRL'], ['/parametres#signature', 'Signature'],
-                                                ['/parametres#emails', 'Envoi des emails'], ['/parametres#modele-email', 'Modèle d\'email'],
-                                                ['/parametres#motdepasse', 'Mot de passe']]],
+    ['/',      'Accueil',    'dashboard', []],
+    ['/biens', 'Biens',      'home',      $biensChildren],
+    ['/baux',  'Locations',  'file',      [['/baux', 'Baux'], ['/locataires', 'Locataires']]],
+    ['/loyers', 'Loyers',    'euro',      []],
+    ['/bilan', 'Finances',   'chart',     [['/bilan', 'Bilan'], ['/projection', 'Projection'], ['/fiscalite', 'Fiscalité LMNP']]],
+    ['/parametres', 'Paramètres', 'gear', [['/parametres#general', 'Coordonnées & signature'], ['/parametres#messagerie', 'Emails'],
+                                           ['/parametres#compte', 'Mon compte']]],
 ];
-if (class_exists('Space') && Space::canManage()) $menu[4][3][] = ['/proprietaires', 'Propriétaires'];
+if (class_exists('Space') && Space::canManage()) $menu[5][3][] = ['/proprietaires', 'Propriétaires'];
+$appName = 'MaLoc'; // nom affiché partout (menu, en-tête, onglet du navigateur)
 $spaceNow = App::space();
 /** Lien actif : correspondance exacte, ou préfixe (sauf liens « exacts »). */
 $isActive = function (string $href, bool $exact = false) use ($cur): bool {
@@ -49,7 +49,7 @@ $isActive = function (string $href, bool $exact = false) use ($cur): bool {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e(App::config('app')['name']) ?></title>
+    <title><?= e($appName) ?></title>
     <link rel="stylesheet" href="<?= asset('/assets/style.css') ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -59,7 +59,7 @@ $isActive = function (string $href, bool $exact = false) use ($cur): bool {
     <aside class="sidebar">
         <div class="side-profile">
             <div class="side-avatar">🏠</div>
-            <div class="side-name">PerTec</div>
+            <div class="side-name"><?= e($appName) ?></div>
             <div class="side-mail"><?= e($u['username'] ?? 'Gestion locative') ?></div>
         </div>
         <nav class="side-nav" id="side-nav">
@@ -99,7 +99,7 @@ $isActive = function (string $href, bool $exact = false) use ($cur): bool {
     <div class="main">
         <header class="topbar">
             <button class="burger" onclick="document.body.classList.toggle('nav-open')" aria-label="Menu">☰</button>
-            <span class="topbar-title"><?= e(App::config('app')['name']) ?></span>
+            <span class="topbar-title"><?= e($appName) ?></span>
             <div class="topbar-right">
                 <?php if ($spaceNow): ?><span class="topbar-chip" title="Votre espace : vos données ne sont visibles que par vous">🏠 <?= e($spaceNow['name']) ?></span><?php endif; ?>
                 <span class="topbar-chip">👤 <?= e($u['username'] ?? '') ?></span>
@@ -127,7 +127,7 @@ $isActive = function (string $href, bool $exact = false) use ($cur): bool {
             <?= $content ?>
         </main>
 
-        <footer class="footer">PerTec — Gestion locative · <?= date('Y') ?></footer>
+        <footer class="footer"><?= e($appName) ?> — Gestion locative · <?= date('Y') ?></footer>
     </div>
 
     <div class="backdrop" onclick="document.body.classList.remove('nav-open')"></div>

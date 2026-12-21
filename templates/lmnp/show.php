@@ -2,6 +2,7 @@
 $p = $property; $f = $lmnp;
 $impotReel = max(0.0, $f['result_reel']);
 ?>
+<?= render_template('partials/finance_scope', ['section' => 'fiscalite', 'pid' => (int) $p['id']]) ?>
 <div class="page-head">
     <div>
         <h1>Fiscalité LMNP — <?= e($p['label']) ?></h1>

@@ -23,7 +23,7 @@ $action = $isEdit ? url('/baux/'.$l['id']) : url('/baux');
             <div class="field"><label>Bien *</label>
                 <select name="property_id" required>
                     <?php foreach ($properties as $p): ?>
-                        <option value="<?= $p['id'] ?>" <?= ((int)($l['property_id']??0))===(int)$p['id']?'selected':'' ?>><?= e($p['label']) ?></option>
+                        <option value="<?= $p['id'] ?>" <?= ((int)($l['property_id'] ?? ($_GET['bien'] ?? 0)))===(int)$p['id']?'selected':'' ?>><?= e($p['label']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>

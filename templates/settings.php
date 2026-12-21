@@ -1,7 +1,10 @@
 <?php /** @var array $settings */ /** @var array $user */
 $s = $settings;
 $v = fn($k) => e((string) ($s[$k] ?? '')); ?>
-<h1>Paramètres</h1>
+<div class="page-head"><h1>Paramètres</h1></div>
+<div data-tabs>
+<?= render_template('partials/settings_nav', ['active' => 'parametres']) ?>
+<section class="tab-panel" id="general">
 
 <form method="post" action="<?= url('/parametres') ?>" id="coordonnees">
     <?= csrf_field() ?>
@@ -45,8 +48,10 @@ $v = fn($k) => e((string) ($s[$k] ?? '')); ?>
 <?php endif; ?>
 <?= render_template('partials/signature_pad', ['signature' => $s['landlord_signature'] ?? null, 'back' => '/parametres']) ?>
 </div>
+</section>
 
-<form method="post" action="<?= url('/parametres/email') ?>" class="mt" id="emails">
+<section class="tab-panel" id="messagerie">
+<form method="post" action="<?= url('/parametres/email') ?>" id="emails">
     <?= csrf_field() ?>
     <fieldset>
         <legend>Envoi des emails (quittances)</legend>
@@ -141,9 +146,11 @@ $fromAddr   = trim((string) ($s['mail_from'] ?? '')) ?: trim((string) ($s['landl
     update();
 })();
 </script>
+</section>
 
+<section class="tab-panel" id="compte">
 <?php if (!App::space()): ?>
-<fieldset class="mt" id="demo">
+<fieldset id="demo">
     <legend>Démo publique</legend>
 <?php if (Demo::enabled()): ?>
     <p class="hint">Vous êtes dans la <strong>démo</strong> : données fictives remises à zéro toutes les <?= Demo::RESET_HOURS ?> h, emails simulés, dépôt de fichiers et changement de mot de passe désactivés.</p>
@@ -178,3 +185,5 @@ $fromAddr   = trim((string) ($s['mail_from'] ?? '')) ?: trim((string) ($s['landl
     </fieldset>
     <button type="submit" class="btn">Modifier le mot de passe</button>
 </form>
+</section>
+</div>

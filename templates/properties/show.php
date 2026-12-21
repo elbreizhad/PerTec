@@ -8,11 +8,8 @@ $expensesTotal = Expense::totalForProperty((int) $p['id']); ?>
         <p class="muted"><?= e(trim(($p['address'] ?: '').' '.($p['postal_code'] ?: '').' '.($p['city'] ?: ''))) ?: e(ucfirst($p['type'])) ?></p>
     </div>
     <div class="actions">
-        <a href="<?= url('/bilan/'.$p['id']) ?>" class="btn btn-secondary">📒 Bilan</a>
-        <a href="<?= url('/projection/'.$p['id']) ?>" class="btn btn-secondary">📈 Projection</a>
-        <a href="<?= url('/biens/'.$p['id'].'/fiscalite') ?>" class="btn btn-secondary">📊 Fiscalité LMNP</a>
         <a href="<?= url('/biens/'.$p['id'].'/edit') ?>" class="btn">⚙ Configurer</a>
-        <a href="<?= url('/baux/new') ?>" class="btn btn-primary">+ Nouveau bail</a>
+        <a href="<?= url('/baux/new?bien='.$p['id']) ?>" class="btn btn-primary">+ Nouveau bail</a>
     </div>
 </div>
 
@@ -24,11 +21,9 @@ $tabCosts = count(PropertyCost::forProperty((int) $p['id'], (int) ($_GET['annee'
 <div data-tabs>
 <nav class="tabs">
     <a href="#apercu">Vue d'ensemble</a>
-    <a href="#depenses">Dépenses &amp; travaux <span class="tab-count"><?= count($expenses) ?></span></a>
-    <a href="#charges">Charges et impôts <span class="tab-count"><?= $tabCosts ?></span></a>
-    <a href="#documents">Documents légaux<?php if ($tabDocIssues): ?> <span class="tab-count tab-alert" title="Documents manquants ou expirés"><?= $tabDocIssues ?> ⚠</span><?php endif; ?></a>
-    <a href="#baux">Baux <span class="tab-count"><?= count($leases) ?></span></a>
-    <a href="#edl">Modèle d'état des lieux<?php if (empty($p['inspection_template'])): ?> <span class="tab-count">par défaut</span><?php endif; ?></a>
+    <a href="#baux">Location <span class="tab-count"><?= count($leases) ?></span></a>
+    <a href="#documents">Documents &amp; état des lieux<?php if ($tabDocIssues): ?> <span class="tab-count tab-alert" title="Documents manquants ou expirés"><?= $tabDocIssues ?> ⚠</span><?php endif; ?></a>
+    <a href="#finances">Dépenses &amp; charges</a>
 </nav>
 
 <section class="tab-panel" id="apercu">
@@ -109,8 +104,15 @@ $tabCosts = count(PropertyCost::forProperty((int) $p['id'], (int) ($_GET['annee'
 </div>
 </section>
 
-<section class="tab-panel" id="depenses">
-<h2>Dépenses &amp; travaux</h2>
+<section class="tab-panel" id="finances">
+<div class="card fin-links">
+    <span class="small muted">Chiffres de ce bien :</span>
+    <a href="<?= url('/bilan/'.$p['id']) ?>" class="btn btn-sm">📒 Bilan</a>
+    <a href="<?= url('/projection/'.$p['id']) ?>" class="btn btn-sm">📈 Projection</a>
+    <a href="<?= url('/biens/'.$p['id'].'/fiscalite') ?>" class="btn btn-sm">📊 Fiscalité LMNP</a>
+</div>
+<div id="depenses">
+<h2>Dépenses &amp; travaux <span class="muted small">(<?= count($expenses) ?>)</span></h2>
 <p class="muted small">Achat, travaux, aménagement, mobilier… Ces montants s'ajoutent au coût total d'acquisition
 et alimentent les amortissements LMNP.</p>
 
@@ -155,9 +157,9 @@ et alimentent les amortissements LMNP.</p>
 <?php else: ?>
     <div class="card empty">Aucune dépense enregistrée pour ce bien.</div>
 <?php endif; ?>
-</section>
+</div>
 
-<section class="tab-panel" id="charges">
+<div id="charges" class="mt">
 <?php
 $cy = (int) date('Y');
 $costYear = (int) ($_GET['annee'] ?? $cy);
@@ -166,12 +168,11 @@ $costTot = array_sum(array_column($costs, 'amount'));
 $costRec = array_sum(array_column($costs, 'recoverable'));
 ?>
 <div class="page-head">
-    <h2 style="margin:0">Charges et impôts réels</h2>
+    <h2 style="margin:0">Charges et impôts réels <span class="muted small">(<?= $tabCosts ?>)</span></h2>
     <form method="get" action="<?= url('/biens/'.$p['id']) ?>#charges" class="actions">
         <select name="annee" onchange="this.form.submit()">
             <?php for ($y = $cy + 1; $y >= $cy - 6; $y--): ?><option <?= $y === $costYear ? 'selected' : '' ?>><?= $y ?></option><?php endfor; ?>
         </select>
-        <a class="btn btn-secondary" href="<?= url('/bilan/'.$p['id'].'?year='.$costYear) ?>">📒 Bilan <?= $costYear ?></a>
     </form>
 </div>
 <p class="muted small">Saisissez les appels de charges du syndic, la régularisation annuelle et l'avis de taxe foncière.
@@ -230,6 +231,36 @@ $costRec = array_sum(array_column($costs, 'recoverable'));
     d.addEventListener('change', function () { if (d.value) y.value = d.value.slice(0, 4); });
 })();
 </script>
+</div>
+</section>
+
+<section class="tab-panel" id="baux">
+<?php $settingsAll = Setting::all(); ?>
+<div class="page-head">
+    <h2 style="margin:0">Location de ce bien</h2>
+    <a href="<?= url('/baux/new?bien='.$p['id']) ?>" class="btn btn-sm">+ Nouveau bail</a>
+</div>
+<?php if (!$leases): ?>
+    <div class="card empty">Aucun bail pour ce bien. <a href="<?= url('/baux/new?bien='.$p['id']) ?>">Créer le bail</a>.</div>
+<?php else: ?>
+<div class="table-wrap"><table>
+    <thead><tr><th>Locataire</th><th>Début</th><th class="num">Loyer CC</th><th>Où en est-on ?</th><th></th></tr></thead>
+    <tbody>
+    <?php foreach ($leases as $l): $ph = Lease::phase($l); ?>
+        <tr>
+            <td><a href="<?= url('/baux/'.$l['id']) ?>"><strong><?= e($l['first_name'].' '.$l['last_name']) ?></strong></a></td>
+            <td><?= fdate($l['start_date']) ?></td>
+            <td class="num"><?= euros((float)$l['rent_amount'] + (float)$l['charges_amount']) ?></td>
+            <td><?php if ($ph['key'] !== 'termine' && ($full = Lease::find((int) $l['id']))): $j = Lease::journey($full, $settingsAll); $cur = $j['steps'][$j['current']]; ?>
+                    <span class="mini-steps"><?php foreach ($j['steps'] as $st): ?><i class="ms-<?= $st['state'] ?>"></i><?php endforeach; ?></span>
+                    <span class="small"><strong><?= e($cur['label']) ?></strong><?= $cur['note'] ? ' — ' . e($cur['note']) : '' ?></span>
+                <?php else: ?><span class="badge badge-<?= $ph['badge'] ?>"><?= e($ph['label']) ?></span><?php endif; ?></td>
+            <td class="right"><a href="<?= url('/baux/'.$l['id']) ?>" class="btn btn-sm">Ouvrir</a></td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table></div>
+<?php endif; ?>
 </section>
 
 <section class="tab-panel" id="documents">
@@ -290,42 +321,21 @@ $currentIds = array_column(PropertyDocument::current($pid), 'id');
     sel.addEventListener('change', upd); upd();
 })();
 </script>
-</section>
 
-<section class="tab-panel" id="baux">
-<h2>Baux liés à ce bien</h2>
-<?php if (!$leases): ?>
-    <div class="card empty">Aucun bail. <a href="<?= url('/baux/new') ?>">Créer un bail</a>.</div>
-<?php else: ?>
-<div class="table-wrap"><table>
-    <thead><tr><th>Locataire</th><th>Début</th><th class="num">Loyer</th><th>Statut</th><th></th></tr></thead>
-    <tbody>
-    <?php foreach ($leases as $l): ?>
-        <tr>
-            <td><?= e($l['first_name'].' '.$l['last_name']) ?></td>
-            <td><?= fdate($l['start_date']) ?></td>
-            <td class="num"><?= euros((float)$l['rent_amount'] + (float)$l['charges_amount']) ?></td>
-            <td><?php $ph = Lease::phase($l); ?><span class="badge badge-<?= $ph['badge'] ?>"><?= e($ph['label']) ?></span></td>
-            <td class="right"><a href="<?= url('/baux/'.$l['id']) ?>" class="btn btn-sm">Voir</a></td>
-        </tr>
-    <?php endforeach; ?>
-    </tbody>
-</table></div>
-<?php endif; ?>
-</section>
 
-<section class="tab-panel" id="edl">
+
+
 <?php $tpl = Inspection::template($p); ?>
-<h2>Modèle d'état des lieux du logement</h2>
+<h2 id="edl" class="mt">Modèle d'état des lieux du logement</h2>
 <p class="muted small">Pièces, clés et inventaire propres à ce logement : chaque nouvel état des lieux d'entrée part de ce modèle,
     et celui de sortie reprend l'état des lieux d'entrée. Les états des lieux déjà créés ne sont pas modifiés.
     <?= $tpl['custom'] ? '' : '<strong>Modèle par défaut</strong> — adaptez-le à ce logement puis enregistrez.' ?></p>
 <form method="post" action="<?= url('/biens/'.$p['id'].'/modele-edl') ?>" class="card" id="edl-template">
     <?= csrf_field() ?>
     <div class="form-grid">
-        <div class="field"><label>Résidence / bâtiment</label><input name="residence" value="<?= e($tpl['residence']) ?>" placeholder="Résidence Les Airelles"></div>
+        <div class="field"><label>Résidence / bâtiment</label><input name="residence" value="<?= e($tpl['residence']) ?>" placeholder="ex. Résidence Les Tilleuls, bât. B"></div>
         <div class="field"><label>Désignation</label><input name="designation" value="<?= e($tpl['designation']) ?>" placeholder="Appartement meublé — 1er étage — 23 m² (loi Carrez)"></div>
-        <div class="field"><label>Annexe privative</label><input name="annexe" value="<?= e($tpl['annexe']) ?>" placeholder="Parking n° 105 (sous-sol)"></div>
+        <div class="field"><label>Annexe privative</label><input name="annexe" value="<?= e($tpl['annexe']) ?>" placeholder="ex. Parking n° 12 (sous-sol)"></div>
         <div class="field"><label>Chauffage / eau chaude</label><input name="heating" value="<?= e($tpl['heating']) ?>" placeholder="Individuels électriques"></div>
     </div>
     <div class="form-grid">

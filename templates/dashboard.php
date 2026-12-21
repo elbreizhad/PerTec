@@ -1,9 +1,37 @@
-<?php /** @var array $rows */ /** @var array $totals */ /** @var array $stats */ ?>
+<?php /** @var array $rows */ /** @var array $totals */ /** @var array $stats */ /** @var array $todo */ ?>
 <div class="page-head">
-    <h1>Tableau de bord</h1>
+    <h1>Accueil</h1>
     <div class="actions">
-        <a href="<?= url('/biens/new') ?>" class="btn btn-primary">+ Nouveau bien</a>
+        <a href="<?= url('/biens/new') ?>" class="btn">+ Nouveau bien</a>
+        <a href="<?= url('/baux/new') ?>" class="btn btn-primary">+ Nouveau bail</a>
     </div>
+</div>
+
+<div class="card todo-card mb">
+    <div class="todo-head">
+        <h2 style="margin:0">À faire</h2>
+        <span class="muted small"><?= $todo ? count($todo) . ' action(s), de la plus urgente à la moins urgente' : '' ?></span>
+    </div>
+    <?php if (!$todo): ?>
+        <p class="todo-empty">✔ Rien à faire pour l'instant : loyers à jour, baux et documents en règle.</p>
+    <?php else: ?>
+    <ul class="todo-list">
+        <?php foreach ($todo as $i => $t): ?>
+        <li class="todo-item todo-l<?= $t['level'] ?>"<?= $i >= 8 ? ' data-more hidden' : '' ?>>
+            <span class="todo-dot" aria-hidden="true"></span>
+            <a class="todo-txt" href="<?= url($t['href']) ?>"><strong><?= e($t['title']) ?></strong><span class="small muted"><?= e($t['note']) ?></span></a>
+            <?php if ($t['post']): ?>
+                <form method="post" action="<?= url($t['post']) ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-sm<?= $t['level'] === 1 ? ' btn-primary' : '' ?>"><?= e($t['label']) ?></button></form>
+            <?php else: ?>
+                <a class="btn btn-sm" href="<?= url($t['href']) ?>"><?= e($t['label']) ?></a>
+            <?php endif; ?>
+        </li>
+        <?php endforeach; ?>
+    </ul>
+    <?php if (count($todo) > 8): ?>
+        <button type="button" class="btn btn-sm mt" onclick="document.querySelectorAll('[data-more]').forEach(function(x){x.hidden=false});this.remove()">Afficher la suite (<?= count($todo) - 8 ?>)</button>
+    <?php endif; ?>
+    <?php endif; ?>
 </div>
 
 <div class="grid grid-4 mb">
