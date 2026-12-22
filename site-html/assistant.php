@@ -42,12 +42,12 @@ if (!is_array($entree)) {
     assistant_repondre(400, ['erreur' => 'Requête invalide.']);
 }
 
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
-session_start();
+require_once __DIR__ . '/includes/session.php';
+pertec_session();
 
 // Nouvelle conversation à la demande du visiteur
 if (($entree['action'] ?? '') === 'nouveau') {
-    unset($_SESSION['assistant'], $_SESSION['fil']);
+    unset($_SESSION['assistant'], $_SESSION['assistant_attente'], $_SESSION['fil']);
     assistant_repondre(200, ['ok' => true]);
 }
 
@@ -81,6 +81,10 @@ if (!is_array($conv)) {
 if ($conv['tours'] >= ASSISTANT_TOURS_MAX) {
     assistant_repondre(200, ['reponse' => 'Nous avons fait le tour de ce que je peux vous dire ici. ' . ASSISTANT_REPLI, 'fin' => true]);
 }
+// Une question à la fois : la session n'est pas verrouillée pendant que l'assistant répond
+if (($_SESSION['assistant_attente'] ?? 0) > time() - 130) {
+    assistant_repondre(429, ['erreur' => 'Je réponds encore à votre question précédente, un instant.']);
+}
 if (!assistant_quota_ok($_SERVER['REMOTE_ADDR'] ?? '')) {
     assistant_repondre(429, ['erreur' => 'L\'assistant a beaucoup servi aujourd\'hui. ' . ASSISTANT_REPLI]);
 }
@@ -88,10 +92,18 @@ if (!assistant_quota_ok($_SERVER['REMOTE_ADDR'] ?? '')) {
 $messages = $conv['messages'];
 $messages[] = ['role' => 'user', 'content' => $texte];
 
+// La session est libérée pendant l'appel : les autres pages du visiteur ne restent pas bloquées
+$_SESSION['assistant'] = $conv;
+$_SESSION['assistant_attente'] = time();
+session_write_close();
+
 try {
     $reponse = assistant_appeler($reglages['cle'], $conv['modele'], $conv['consignes'], $messages);
 } catch (\Throwable $e) {
     error_log('Assistant IA : ' . get_class($e) . ' : ' . $e->getMessage());
+    pertec_session();
+    unset($_SESSION['assistant_attente']);
+    session_write_close();
     assistant_repondre(502, ['erreur' => 'Je n\'arrive pas à répondre pour le moment. ' . ASSISTANT_REPLI]);
 }
 
@@ -131,7 +143,12 @@ if ($reponse->stopReason === 'refusal' || $texteReponse === '') {
 $conv['tours']++;
 $conv['maj'] = date('Y-m-d H:i:s');
 $conv['echanges'][] = ['h' => date('H:i'), 'visiteur' => $texte, 'assistant' => $texteReponse];
-$_SESSION['assistant'] = $conv;
+pertec_session();
+unset($_SESSION['assistant_attente']);
+// « Nouvelle conversation » demandée pendant la réponse : on ne ramène pas l'ancienne
+if (($_SESSION['assistant']['id'] ?? '') === $conv['id']) {
+    $_SESSION['assistant'] = $conv;
+}
 session_write_close();
 
 // Journal pour l'admin : sans les consignes ni les blocs techniques

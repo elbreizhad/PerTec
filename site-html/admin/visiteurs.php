@@ -4,7 +4,7 @@ require_once dirname(__DIR__) . '/includes/stats.php';
 require_login();
 
 // Reconnaissance de vos propres visites (formulaires de l'encadré « Vos visites »)
-$_SESSION['jeton_admin'] ??= bin2hex(random_bytes(16));
+admin_jeton();
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && hash_equals($_SESSION['jeton_admin'], (string) ($_POST['jeton'] ?? ''))) {
     $ipActuelle = $_SERVER['REMOTE_ADDR'] ?? '';
     $ips = suivi_ips_admin();

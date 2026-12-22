@@ -12,21 +12,28 @@ if (file_exists($messages_file)) {
 // Marquer comme lu
 if (isset($_GET['view']) && is_numeric($_GET['view'])) {
     $idx = (int)$_GET['view'];
-    if (isset($messages[$idx])) {
+    if (isset($messages[$idx]) && empty($messages[$idx]['read'])) {
+        $empreinte = pertec_empreinte($messages[$idx]);
+        pertec_json_modifier($messages_file, function (array &$liste) use ($empreinte) {
+            foreach ($liste as &$l) if (pertec_empreinte($l) === $empreinte) $l['read'] = true;
+        });
         $messages[$idx]['read'] = true;
-        file_put_contents($messages_file, json_encode($messages, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
     }
 }
 
-// Supprimer un message
-if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
-    $idx = (int)$_GET['delete'];
-    if (isset($messages[$idx])) {
-        array_splice($messages, $idx, 1);
-        file_put_contents($messages_file, json_encode($messages, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-        header('Location: messages.php?deleted=1');
-        exit;
-    }
+// Supprimer (formulaire avec jeton, vérifié par require_login)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'supprimer') {
+    $empreinte = (string) ($_POST['empreinte'] ?? '');
+    pertec_json_modifier($messages_file, function (array &$liste) use ($empreinte) {
+        foreach ($liste as $i => $l) {
+            if (pertec_empreinte($l) === $empreinte) {
+                array_splice($liste, $i, 1);
+                break;
+            }
+        }
+    });
+    header('Location: messages.php?deleted=1');
+    exit;
 }
 
 // Vue d'un message
@@ -67,7 +74,7 @@ if (isset($_GET['view']) && is_numeric($_GET['view'])) {
                 <div class="card message-detail">
                     <div class="message-header">
                         <a href="messages.php" class="btn btn-secondary">&larr; Retour</a>
-                        <a href="messages.php?delete=<?= $viewing_idx ?>" class="btn btn-danger" onclick="return confirm('Supprimer ce message ?')">Supprimer</a>
+                        <form method="post" action="messages.php" style="display:inline" onsubmit="return confirm('Supprimer ce message ?')"><?= admin_jeton_champ() ?><input type="hidden" name="action" value="supprimer"><input type="hidden" name="empreinte" value="<?= pertec_empreinte($viewing) ?>"><button type="submit" class="btn btn-danger">Supprimer</button></form>
                     </div>
 
                     <div class="message-meta">
@@ -137,7 +144,7 @@ if (isset($_GET['view']) && is_numeric($_GET['view'])) {
                                     <td><?= ($msg['source'] ?? '') === 'assistant' ? '💬 ' : '' ?><?= e($msg['projet'] ?? '-') ?></td>
                                     <td>
                                         <a href="messages.php?view=<?= $i ?>" class="btn btn-small">Voir</a>
-                                        <a href="messages.php?delete=<?= $i ?>" class="btn btn-small btn-danger" onclick="return confirm('Supprimer ?')">X</a>
+                                        <form method="post" action="messages.php" style="display:inline" onsubmit="return confirm('Supprimer ?')"><?= admin_jeton_champ() ?><input type="hidden" name="action" value="supprimer"><input type="hidden" name="empreinte" value="<?= pertec_empreinte($msg) ?>"><button type="submit" class="btn btn-small btn-danger">X</button></form>
                                     </td>
                                 </tr>
                                 <?php endforeach; ?>

@@ -15,7 +15,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user = $_POST['username'] ?? '';
     $pass = $_POST['password'] ?? '';
 
-    if (check_login($user, $pass)) {
+    if (!admin_essai_permis()) {
+        http_response_code(429);
+        $error = 'Trop d\'essais. Réessayez dans 15 minutes.';
+    } elseif (check_login($user, $pass)) {
+        admin_essais_effacer();
+        session_regenerate_id(true); // nouvel identifiant : un ancien ne donne accès à rien
         $_SESSION['admin_logged_in'] = true;
         header('Location: dashboard.php');
         exit;
@@ -124,7 +129,7 @@ if (is_logged_in()) {
             <button type="submit" class="btn">Se connecter</button>
         </form>
 
-        <a href="../index.html" class="back-link">Retour au site</a>
+        <a href="/" class="back-link">Retour au site</a>
     </div>
 </body>
 </html>

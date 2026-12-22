@@ -47,7 +47,7 @@ function fil_modifier(string $id, callable $fn): ?array {
     if (is_array($nouveau)) {
         ftruncate($h, 0);
         rewind($h);
-        fwrite($h, json_encode($nouveau, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        fwrite($h, json_encode($nouveau, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
         fflush($h);
     }
     flock($h, LOCK_UN);

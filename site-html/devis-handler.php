@@ -4,7 +4,8 @@
  * Recalcule les prix à partir de config/tarifs.php (les montants affichés dans le navigateur ne sont
  * jamais repris), enregistre le devis, l'envoie au client et prévient Pertec.
  */
-session_start();
+require_once __DIR__ . '/includes/session.php';
+pertec_session();
 
 require_once __DIR__ . '/admin/mailer.php';
 require_once __DIR__ . '/includes/turnstile.php';

@@ -8,7 +8,9 @@
  *    pour qu'aucun déploiement ne l'efface.
  * 3. Remplacez les valeurs ci-dessous.
  *
- * Tant que ce fichier n'existe pas, l'admin accepte admin / pertec2024 : à changer au plus vite.
+ * Le mot de passe peut aussi se changer dans l'admin (Paramètres) : il remplace alors ADMIN_PASS.
+ * Mot de passe perdu : supprimez pertec-data/admin-acces.json, ADMIN_PASS sert de nouveau.
+ * Sans ce fichier ni mot de passe choisi, l'admin oblige à en choisir un à la première connexion.
  */
 
 define('ADMIN_USER', 'votre-identifiant');

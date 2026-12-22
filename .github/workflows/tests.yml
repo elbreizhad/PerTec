@@ -1,0 +1,14 @@
+name: Tests
+on: [push]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntaxe PHP
+        run: git ls-files 'site-html/*.php' ':!site-html/vendor' | xargs -P 4 -n 1 php -l > /dev/null
+      - name: Tests du site
+        run: python3 tests/test_site.py

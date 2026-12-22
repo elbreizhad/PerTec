@@ -8,7 +8,8 @@
  * La demande rejoint les messages de l'admin, comme le formulaire de contact.
  */
 
-session_start();
+require_once __DIR__ . '/includes/session.php';
+pertec_session();
 
 require_once __DIR__ . '/admin/mailer.php';
 require_once __DIR__ . '/includes/turnstile.php';
@@ -99,9 +100,7 @@ $message = $intitules[$mode] . "\n\n"
     . ($conseil ? "Conseil affiché : $nomFormule, $prix\n$pourquoi\n\nRéponses :\n" . conseil_reponses_texte($propres, $tarifs) : "Pas de questionnaire : le visiteur préfère en parler.");
 
 // Enregistrement avec les autres messages de l'admin
-$fichier = pertec_data_file('messages.json');
-$messages = is_file($fichier) ? (json_decode(file_get_contents($fichier), true) ?: []) : [];
-$messages[] = [
+pertec_message_ajouter([
     'date' => date('d/m/Y H:i'),
     'nom' => $prenom,
     'entreprise' => '',
@@ -111,9 +110,7 @@ $messages[] = [
     'projet' => 'Devis guidé : ' . ($conseil ? $nomFormule : ($mode === 'message' ? 'message' : 'rappel')),
     'message' => $message,
     'read' => false,
-    'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
-];
-file_put_contents($fichier, json_encode($messages, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+]);
 
 $mailer = new PertecMailer($settings);
 $site = $settings['site_name'] ?? 'Pertec';

@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/includes/session.php';
+pertec_session();
 require_once __DIR__ . '/includes/turnstile.php';
 
 // Sélection venue de l'ancien simulateur (liens /contact?simulation= déjà envoyés) : pré-remplit le message

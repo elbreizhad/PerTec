@@ -34,7 +34,8 @@ function conseils_publies(): array {
 function conseil_admin_connecte(): bool {
     if (session_status() === PHP_SESSION_NONE) {
         if (empty($_COOKIE[session_name()])) return false;
-        session_start();
+        require_once __DIR__ . '/session.php';
+        pertec_session();
     }
     return ($_SESSION['admin_logged_in'] ?? false) === true;
 }

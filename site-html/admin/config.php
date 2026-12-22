@@ -21,6 +21,7 @@ if (file_exists($config_file)) {
 }
 
 // Configuration site (toujours définie)
+if (!defined('ADMIN_SECRET')) define('ADMIN_SECRET', 'pertec');
 if (!defined('CONTACT_EMAIL')) define('CONTACT_EMAIL', 'contact@pertec.fr');
 if (!defined('SITE_NAME')) define('SITE_NAME', 'Pertec');
 if (!defined('SITE_URL')) define('SITE_URL', 'https://pertec.fr');
@@ -30,9 +31,8 @@ define('SETTINGS_FILE', pertec_data_file('settings.json'));
 define('SETTINGS_EXAMPLE', __DIR__ . '/settings.example.json');
 
 // Démarrer la session
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once dirname(__DIR__) . '/includes/session.php';
+pertec_session();
 
 /**
  * Charge les paramètres du site
@@ -51,7 +51,7 @@ function get_settings() {
         $settings = json_decode($json, true);
         if ($settings) {
             // Créer le fichier settings.json
-            file_put_contents(SETTINGS_FILE, $json);
+            file_put_contents(SETTINGS_FILE, $json, LOCK_EX);
             return $settings;
         }
     }
@@ -87,8 +87,8 @@ function get_default_settings() {
  * Sauvegarde les paramètres
  */
 function save_settings($settings) {
-    $json = json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-    return file_put_contents(SETTINGS_FILE, $json) !== false;
+    $json = json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    return $json !== false && file_put_contents(SETTINGS_FILE, $json, LOCK_EX) !== false;
 }
 
 /**
@@ -102,7 +102,74 @@ function is_logged_in() {
  * Vérifie les credentials
  */
 function check_login($user, $pass) {
-    return $user === ADMIN_USER && $pass === ADMIN_PASS;
+    $bonUser = hash_equals((string) ADMIN_USER, (string) $user);
+    return admin_mdp_correct((string) $pass) && $bonUser;
+}
+
+/**
+ * Mot de passe choisi dans l'admin : seule son empreinte est enregistrée (pertec-data/admin-acces.json).
+ * Tant qu'il n'y en a pas, celui de config.local.php sert. Mot de passe perdu : supprimer ce fichier.
+ */
+function admin_mdp_hash(): string {
+    $f = pertec_data_file('admin-acces.json');
+    $d = is_file($f) ? json_decode((string) file_get_contents($f), true) : null;
+    return (string) ($d['hash'] ?? '');
+}
+
+function admin_mdp_correct(string $pass): bool {
+    $hash = admin_mdp_hash();
+    if ($hash === '' && password_get_info((string) ADMIN_PASS)['algo'] !== null) {
+        $hash = (string) ADMIN_PASS; // config.local.php peut aussi contenir une empreinte
+    }
+    return $hash !== '' ? password_verify($pass, $hash) : hash_equals((string) ADMIN_PASS, $pass);
+}
+
+/** Le mot de passe d'origine est public (il est dans le dépôt) : il ne permet que d'en choisir un autre. */
+function admin_mdp_a_changer(): bool {
+    return admin_mdp_hash() === '' && ADMIN_PASS === 'pertec2024';
+}
+
+function admin_mdp_enregistrer(string $pass): bool {
+    $f = pertec_data_file('admin-acces.json');
+    $ok = file_put_contents($f, json_encode(['hash' => password_hash($pass, PASSWORD_DEFAULT), 'date' => date('c')]), LOCK_EX) !== false;
+    @chmod($f, 0600);
+    return $ok;
+}
+
+const ADMIN_ESSAIS_MAX = 5;        // mots de passe faux par adresse…
+const ADMIN_ESSAIS_DUREE = 900;    // …sur 15 minutes
+
+/** Adresse du visiteur sous forme d'empreinte (en IPv6, tout le réseau /64 compte pour un). */
+function admin_essais_cle(): string {
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    $bin = @inet_pton($ip);
+    if ($bin !== false && strlen($bin) === 16) $ip = bin2hex(substr($bin, 0, 8));
+    return substr(hash('sha256', 'admin|' . $ip . '|' . ADMIN_SECRET), 0, 20);
+}
+
+/** Compte un essai avant de vérifier le mot de passe. Faux s'il y en a eu trop. */
+function admin_essai_permis(): bool {
+    return (bool) pertec_json_modifier(pertec_data_file('admin-essais.json'), function (array &$d) {
+        $limite = time() - ADMIN_ESSAIS_DUREE;
+        $d = array_filter(array_map(fn($l) => array_values(array_filter((array) $l, fn($t) => $t > $limite)), $d));
+        $cle = admin_essais_cle();
+        if (count($d[$cle] ?? []) >= ADMIN_ESSAIS_MAX) return false;
+        $d[$cle][] = time();
+        return true;
+    });
+}
+
+function admin_essais_effacer(): void {
+    pertec_json_modifier(pertec_data_file('admin-essais.json'), function (array &$d) { unset($d[admin_essais_cle()]); });
+}
+
+/** Jeton à placer dans chaque formulaire de l'admin : <?= admin_jeton_champ() ?>. */
+function admin_jeton(): string {
+    return $_SESSION['jeton_admin'] ??= bin2hex(random_bytes(16));
+}
+
+function admin_jeton_champ(): string {
+    return '<input type="hidden" name="jeton" value="' . admin_jeton() . '">';
 }
 
 /**
@@ -112,6 +179,18 @@ function require_login() {
     if (!is_logged_in()) {
         header('Location: index.php');
         exit;
+    }
+
+    // Mot de passe d'origine : rien d'autre n'est accessible tant qu'il n'est pas changé
+    if (admin_mdp_a_changer() && basename($_SERVER['SCRIPT_NAME'] ?? '') !== 'mot-de-passe.php') {
+        header('Location: mot-de-passe.php');
+        exit;
+    }
+
+    // Tout envoi de formulaire doit porter le jeton de la session : un autre site ne peut pas agir à votre place
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !hash_equals(admin_jeton(), is_string($_POST['jeton'] ?? null) ? $_POST['jeton'] : '')) {
+        http_response_code(403);
+        exit('<!DOCTYPE html><meta charset="utf-8"><title>Session expirée</title><p>Session expirée ou fichier trop lourd : rien n\'a été enregistré. <a href="dashboard.php">Revenir à l\'admin</a> et recommencer.</p>');
     }
 
     // Les visites du propriétaire ne sont pas comptées dans les statistiques

@@ -3,7 +3,8 @@
  * Inscriptions « Version pro » des outils de sécurité privée (bloc includes/outil-pro.php).
  * Enregistre la demande, prévient Pertec par e-mail. Réponse JSON (ou redirection sans JavaScript).
  */
-session_start();
+require_once __DIR__ . '/includes/session.php';
+pertec_session();
 
 require_once __DIR__ . '/admin/mailer.php';
 require_once __DIR__ . '/includes/data.php';
@@ -79,7 +80,7 @@ if (!$doublon) {
     $liste[] = $inscription;
     ftruncate($h, 0);
     rewind($h);
-    fwrite($h, json_encode($liste, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    fwrite($h, json_encode($liste, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
     fflush($h);
 }
 flock($h, LOCK_UN);

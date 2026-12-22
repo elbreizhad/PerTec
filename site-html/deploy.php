@@ -1,7 +1,10 @@
 <?php
 /**
  * Script de déploiement automatique depuis GitHub
- * Usage: https://pertec.fr/deploy.php?secret=VOTRE_SECRET
+ *
+ * Webhook GitHub (recommandé) : adresse https://pertec.fr/deploy.php, type application/json,
+ * et DEPLOY_SECRET dans le champ « Secret » du webhook : il n'apparaît alors dans aucun journal.
+ * À la main : https://pertec.fr/deploy.php?secret=VOTRE_SECRET (le secret reste dans les journaux du serveur).
  */
 
 // ============================================
@@ -13,7 +16,7 @@ if (file_exists(__DIR__ . '/deploy.config.php')) {
     $config = require __DIR__ . '/deploy.config.php';
 }
 
-$secret_key    = $config['DEPLOY_SECRET'] ?? getenv('DEPLOY_SECRET') ?: 'CHANGEZ_MOI';
+$secret_key    = $config['DEPLOY_SECRET'] ?? getenv('DEPLOY_SECRET') ?: '';
 $github_token  = $config['GITHUB_TOKEN'] ?? getenv('GITHUB_TOKEN') ?: '';
 $github_repo   = $config['GITHUB_REPO'] ?? getenv('GITHUB_REPO') ?: 'elbreizhad/PerTec';
 $branch        = $config['DEPLOY_BRANCH'] ?? getenv('DEPLOY_BRANCH') ?: 'claude/analyze-requirements-IB5yN';
@@ -25,9 +28,22 @@ $source_folder = $config['SOURCE_FOLDER'] ?? getenv('SOURCE_FOLDER') ?: 'site-ht
 // SÉCURITÉ
 // ============================================
 
-if (!isset($_GET['secret']) || $_GET['secret'] !== $secret_key) {
+if (strlen($secret_key) < 12 || str_starts_with($secret_key, 'CHANGEZ_MOI')) {
+    http_response_code(503);
+    die('Déploiement désactivé : choisissez un DEPLOY_SECRET d\'au moins 12 caractères dans deploy.config.php.');
+}
+
+$corps = (string) file_get_contents('php://input');
+$signature = (string) ($_SERVER['HTTP_X_HUB_SIGNATURE_256'] ?? '');
+$signe = $signature !== '' && hash_equals('sha256=' . hash_hmac('sha256', $corps, $secret_key), $signature);
+$parAdresse = is_string($_GET['secret'] ?? null) && hash_equals($secret_key, $_GET['secret']);
+if (!$signe && !$parAdresse) {
     http_response_code(403);
     die('Accès refusé. Secret invalide.');
+}
+// GitHub vérifie l'adresse à la création du webhook : rien à déployer
+if (($_SERVER['HTTP_X_GITHUB_EVENT'] ?? '') === 'ping') {
+    die('pong');
 }
 
 // ============================================
@@ -46,15 +62,20 @@ echo "Source folder: $source_folder\n";
 echo "Current dir: " . __DIR__ . "\n";
 echo "Home: " . getenv('HOME') . "\n\n";
 
+/** Le token GitHub ne doit pas s'afficher (ni dans l'historique du webhook). */
+function masquer(string $texte): string {
+    return preg_replace('#https://[^@/\s\']+@#', 'https://***@', $texte);
+}
+
 function run_command($cmd, $description, $stop_on_error = false) {
     echo ">> $description\n";
-    echo "$ $cmd\n";
+    echo '$ ' . masquer($cmd) . "\n";
 
     $output = [];
     $return_var = 0;
     exec($cmd . ' 2>&1', $output, $return_var);
 
-    echo implode("\n", $output) . "\n";
+    echo masquer(implode("\n", $output)) . "\n";
 
     if ($return_var !== 0) {
         echo "⚠️  Erreur (code: $return_var)\n";

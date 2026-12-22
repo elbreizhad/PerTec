@@ -28,8 +28,8 @@ if ($origine !== '' && strcasecmp($origineHote, $_SERVER['HTTP_HOST'] ?? '') !==
 if (empty($_COOKIE[session_name()])) {
     fil_repondre(200, ['fil' => false]);
 }
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
-session_start();
+require_once __DIR__ . '/includes/session.php';
+pertec_session();
 $filId = (string)($_SESSION['fil'] ?? '');
 $envois = $_SESSION['fil_envois'] ?? [];
 

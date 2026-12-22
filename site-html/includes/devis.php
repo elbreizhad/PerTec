@@ -216,10 +216,13 @@ function devis_modifier(callable $fn): mixed {
     $liste = $contenu ? (json_decode($contenu, true) ?: []) : [];
     $resultat = null;
     $liste = $fn($liste, $resultat);
-    ftruncate($h, 0);
-    rewind($h);
-    fwrite($h, json_encode($liste, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-    fflush($h);
+    $json = json_encode($liste, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($json !== false) { // jamais de fichier vidé si l'encodage échoue
+        ftruncate($h, 0);
+        rewind($h);
+        fwrite($h, $json);
+        fflush($h);
+    }
     flock($h, LOCK_UN);
     fclose($h);
     return $resultat;

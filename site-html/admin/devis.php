@@ -9,10 +9,7 @@ require_login();
 require_once dirname(__DIR__) . '/includes/devis.php';
 require_once dirname(__DIR__) . '/includes/esquisse.php';
 
-if (empty($_SESSION['admin_devis_jeton'])) {
-    $_SESSION['admin_devis_jeton'] = bin2hex(random_bytes(16));
-}
-$jetonAdmin = $_SESSION['admin_devis_jeton'];
+$jetonAdmin = admin_jeton();
 
 const DEVIS_STATUTS = [
     'envoye' => 'Envoyé',

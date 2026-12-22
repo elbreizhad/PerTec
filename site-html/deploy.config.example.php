@@ -4,7 +4,8 @@
  * valeurs. Ce fichier a la priorité sur les variables d'environnement.
  */
 return [
-    // Secret exigé dans l'URL : /deploy.php?secret=...
+    // Secret du webhook GitHub (champ « Secret »), 12 caractères minimum. Aussi accepté
+    // dans l'URL pour un déploiement à la main : /deploy.php?secret=...
     'DEPLOY_SECRET' => 'CHANGEZ_MOI_123',
 
     // Personal Access Token GitHub (portée "repo" en lecture). Laissez vide

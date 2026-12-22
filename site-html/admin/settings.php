@@ -103,7 +103,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="alert alert-error"><?= e($error) ?></div>
             <?php endif; ?>
 
+            <p style="margin-bottom:1rem;"><a href="mot-de-passe.php" class="btn btn-secondary">Changer le mot de passe de l'admin</a></p>
+
             <form method="POST">
+                <?= admin_jeton_champ() ?>
                 <div class="card">
                     <h2>Informations générales</h2>
                     <div class="form-grid">

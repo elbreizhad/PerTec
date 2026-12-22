@@ -896,19 +896,45 @@ function prospection_envoi_bloque(array $p): string {
 
 /** Note un e-mail parti dans la fiche (envoi depuis l'admin ou programmé) et fait avancer l'étape. */
 function prospection_noter_envoi(array &$p, string $id, string $objet, string $texte, bool $pixel, string $via, bool $relance): void {
-    $p['envois'][] = ['t' => time(), 'id' => $id, 'objet' => $objet, 'texte' => $texte, 'pixel' => $pixel, 'via' => $via, 'relance' => $relance];
+    $p['envois'][] = ['t' => time(), 'id' => $id, 'objet' => $objet, 'texte' => $texte, 'pixel' => $pixel, 'via' => $via, 'relance' => $relance, 'mid' => prospection_message_id($id)];
     $p['historique'][] = ['t' => time(), 'x' => ($via === 'programme' ? 'E-mail programmé envoyé' : 'E-mail envoyé') . ' : « ' . $objet . ' »'];
     if ($p['etape'] === 'todo') $p['etape'] = 'contact';
     elseif ($p['etape'] === 'contact') $p['etape'] = 'relance';
     $p['action'] = date('Y-m-d', strtotime($relance ? '+14 days' : '+7 days'));
 }
 
-/** Envoie l'e-mail (liens personnels, image de suivi si demandée). Renvoie le n° d'envoi, ou null en cas d'échec. */
-function prospection_envoyer_mail(array $p, string $objet, string $texte, bool $pixel, array $settings): ?string {
+/** Identifiant de message d'un envoi : une relance peut ainsi se ranger sous le premier e-mail. */
+function prospection_message_id(string $envoi): string {
+    return '<prospection-' . $envoi . '@' . (parse_url(prospection_site_url(), PHP_URL_HOST) ?: 'pertec.fr') . '>';
+}
+
+/**
+ * En-têtes d'un e-mail de prospection : désinscription proposée par la messagerie (elle envoie
+ * « stop » à Fabien) et, pour une relance « Re: », rattachement au message précédent.
+ */
+function prospection_entetes(array $p, string $envoi, string $objet, string $contact): array {
+    $h = ['Message-ID' => prospection_message_id($envoi), 'List-Unsubscribe' => '<mailto:' . $contact . '?subject=stop>'];
+    $dernier = $p['envois'] ? end($p['envois']) : null;
+    if (!empty($dernier['mid']) && preg_match('/^re\s*:/i', $objet)) {
+        $h['In-Reply-To'] = $h['References'] = $dernier['mid'];
+    }
+    return $h;
+}
+
+/**
+ * Envoie l'e-mail (liens personnels, image de suivi si demandée). Renvoie le n° d'envoi, ou null en
+ * cas d'échec ($erreur dit pourquoi). Pas de second canal si le serveur SMTP refuse : l'envoi serait
+ * noté « envoyé » sans arriver.
+ */
+function prospection_envoyer_mail(array $p, string $objet, string $texte, bool $pixel, array $settings, ?string &$erreur = null): ?string {
     require_once dirname(__DIR__) . '/admin/mailer.php';
     $envoi = substr(bin2hex(random_bytes(4)), 0, 8);
     $image = $pixel ? prospection_site_url() . '/ouvert.php?c=' . $p['code'] . '&e=' . $envoi : null;
-    $ok = (new PertecMailer($settings))->send($p['email'], $objet, prospection_texte($texte, $p), $settings['contact_email'] ?? 'contact@pertec.fr', prospection_html($texte, $p, $image));
+    $contact = ($settings['contact_email'] ?? '') ?: 'contact@pertec.fr';
+    $mailer = new PertecMailer($settings);
+    $ok = $mailer->send($p['email'], $objet, prospection_texte($texte, $p), $contact, prospection_html($texte, $p, $image), [],
+        ['entetes' => prospection_entetes($p, $envoi, $objet, $contact), 'sans_repli' => true]);
+    $erreur = $ok ? '' : mb_substr(mb_scrub($mailer->erreur, 'UTF-8'), 0, 200);
     return $ok ? $envoi : null;
 }
 
@@ -973,10 +999,13 @@ function prospection_envoyer_programmes(?string $seul = null): array {
 
     @set_time_limit(120);
     $settings = pertec_settings();
-    $resultats = [];
-    foreach ($lot as $x) $resultats[$x['g']['id']] = prospection_envoyer_mail($x['p'], $x['g']['objet'], $x['g']['texte'], !empty($x['g']['pixel']), $settings);
+    $resultats = $erreurs = [];
+    foreach ($lot as $x) {
+        $resultats[$x['g']['id']] = prospection_envoyer_mail($x['p'], $x['g']['objet'], $x['g']['texte'], !empty($x['g']['pixel']), $settings, $erreur);
+        $erreurs[$x['g']['id']] = $erreur;
+    }
 
-    prospection_modifier(function (array &$d) use ($resultats, &$bilan) {
+    prospection_modifier(function (array &$d) use ($resultats, $erreurs, &$bilan) {
         foreach ($d['prospects'] as &$p) {
             foreach ($p['programmes'] ?? [] as $k => $g) {
                 if (!array_key_exists($g['id'], $resultats) || $g['statut'] !== 'envoi') continue;
@@ -986,7 +1015,7 @@ function prospection_envoyer_programmes(?string $seul = null): array {
                     prospection_noter_envoi($p, $envoi, $g['objet'], $g['texte'], !empty($g['pixel']), 'programme', !empty($g['relance']));
                     $bilan['envoyes']++;
                 } else {
-                    $p['programmes'][$k] = ['statut' => 'echec', 'raison' => 'L\'envoi a échoué : vérifiez les réglages SMTP dans Paramètres.', 'maj' => time()] + $g;
+                    $p['programmes'][$k] = ['statut' => 'echec', 'raison' => 'L\'envoi a échoué : ' . ($erreurs[$g['id']] ?: 'vérifiez les réglages SMTP dans Paramètres.'), 'maj' => time()] + $g;
                     $bilan['echecs']++;
                 }
             }

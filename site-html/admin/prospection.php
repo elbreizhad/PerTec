@@ -6,8 +6,7 @@ require_login();
 
 $tarifs = require dirname(__DIR__) . '/config/tarifs.php';
 $prix = array_map(fn($o) => (int) $o['mensuel'], $tarifs['formule']['options']);
-$_SESSION['jeton_admin'] ??= bin2hex(random_bytes(16));
-$jeton = $_SESSION['jeton_admin'];
+$jeton = admin_jeton();
 
 function retour(string $params, string $msg = ''): never {
     if ($msg !== '') $_SESSION['prospection_msg'] = $msg;
@@ -206,13 +205,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $objet = champ('objet', 150);
                     $texte = trim((string) ($_POST['texte'] ?? ''));
                     if ($objet === '' || $texte === '') return 'Objet et message obligatoires.';
-                    $envoi = substr(bin2hex(random_bytes(4)), 0, 8);
-                    $pixel = !empty($_POST['pixel']) ? rtrim(SITE_URL, '/') . '/ouvert.php?c=' . $p['code'] . '&e=' . $envoi : null;
-                    $settings = get_settings();
-                    $ok = (new PertecMailer($settings))->send($p['email'], $objet, prospection_texte($texte, $p), $settings['contact_email'] ?? CONTACT_EMAIL, prospection_html($texte, $p, $pixel));
-                    if (!$ok) return 'L\'envoi a échoué. Vérifiez les réglages SMTP dans Paramètres.';
+                    $pixel = !empty($_POST['pixel']);
+                    $envoi = prospection_envoyer_mail($p, $objet, $texte, $pixel, get_settings(), $erreur);
+                    if (!$envoi) return 'L\'envoi a échoué : ' . ($erreur ?: 'vérifiez les réglages SMTP dans Paramètres.');
                     $relance = !empty($_POST['relance']);
-                    prospection_noter_envoi($p, $envoi, $objet, $texte, (bool) $pixel, 'admin', $relance);
+                    prospection_noter_envoi($p, $envoi, $objet, $texte, $pixel, 'admin', $relance);
                     return $relance ? 'Relance envoyée à ' . $p['email'] . '. Point dans 14 jours.' : 'E-mail envoyé à ' . $p['email'] . '. Relance prévue dans 7 jours.';
 
                 case 'envoye_manuel':

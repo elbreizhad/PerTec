@@ -4,7 +4,8 @@
  * Enregistre les messages et envoie un email de notification via SMTP
  */
 
-session_start();
+require_once __DIR__ . '/includes/session.php';
+pertec_session();
 
 // Charger la config, le mailer et Turnstile
 require_once __DIR__ . '/admin/mailer.php';
@@ -100,17 +101,9 @@ $new_message = [
     'projet' => $projet,
     'message' => $message,
     'read' => false,
-    'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
 ];
 
-// Sauvegarder dans le fichier JSON
-$messages_file = pertec_data_file('messages.json');
-$messages = [];
-if (file_exists($messages_file)) {
-    $messages = json_decode(file_get_contents($messages_file), true) ?: [];
-}
-$messages[] = $new_message;
-file_put_contents($messages_file, json_encode($messages, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+pertec_message_ajouter($new_message);
 
 // Préparer l'email de notification admin
 $subject = "[$site_name] Nouvelle demande de devis - $nom";
@@ -134,7 +127,7 @@ $message
 
 ---
 Date : " . date('d/m/Y H:i:s') . "
-IP : " . ($_SERVER['REMOTE_ADDR'] ?? 'inconnue') . "
+
 
 Voir dans l'admin : " . ($settings['site_url'] ?? 'https://pertec.fr') . "/admin/messages.php
 ";

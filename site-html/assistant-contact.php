@@ -60,8 +60,8 @@ if ($email === '' && $telephone === '') {
     contact_repondre(400, ['erreur' => 'Indiquez un e-mail ou un numéro de téléphone valide.', 'champ' => 'joindre']);
 }
 
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
-session_start();
+require_once __DIR__ . '/includes/session.php';
+pertec_session();
 
 // Limite : 3 demandes par heure et par visiteur
 $maintenant = time();
@@ -86,34 +86,21 @@ foreach ($echanges as $x) {
 }
 
 // Rangée avec les autres messages (admin > Messages)
-$fichier = pertec_data_file('messages.json');
-$f = fopen($fichier, 'c+');
-if ($f) {
-    flock($f, LOCK_EX);
-    $liste = json_decode(stream_get_contents($f), true) ?: [];
-    $liste[] = [
-        'date' => date('d/m/Y H:i'),
-        'nom' => $prenom,
-        'entreprise' => '',
-        'email' => $email,
-        'telephone' => $telephone,
-        'ville' => '',
-        'projet' => 'Assistant : parler à Fabien',
-        'message' => $precision,
-        'source' => 'assistant',
-        'page' => $page,
-        'conversation' => $echanges,
-        'fil' => $filId,
-        'read' => false,
-        'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
-    ];
-    ftruncate($f, 0);
-    rewind($f);
-    fwrite($f, json_encode($liste, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-    fflush($f);
-    flock($f, LOCK_UN);
-    fclose($f);
-}
+pertec_message_ajouter([
+    'date' => date('d/m/Y H:i'),
+    'nom' => $prenom,
+    'entreprise' => '',
+    'email' => $email,
+    'telephone' => $telephone,
+    'ville' => '',
+    'projet' => 'Assistant : parler à Fabien',
+    'message' => $precision,
+    'source' => 'assistant',
+    'page' => $page,
+    'conversation' => $echanges,
+    'fil' => $filId,
+    'read' => false,
+]);
 
 // Le visiteur a sa réponse tout de suite ; le résumé, l'e-mail et l'alerte partent ensuite
 stats_track_event('devis'); // compté avec les demandes, comme le formulaire de contact

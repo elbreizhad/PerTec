@@ -11,21 +11,28 @@ if (file_exists($estimations_file)) {
 // Marquer comme lu
 if (isset($_GET['view']) && is_numeric($_GET['view'])) {
     $idx = (int)$_GET['view'];
-    if (isset($estimations[$idx])) {
+    if (isset($estimations[$idx]) && empty($estimations[$idx]['read'])) {
+        $empreinte = pertec_empreinte($estimations[$idx]);
+        pertec_json_modifier($estimations_file, function (array &$liste) use ($empreinte) {
+            foreach ($liste as &$l) if (pertec_empreinte($l) === $empreinte) $l['read'] = true;
+        });
         $estimations[$idx]['read'] = true;
-        file_put_contents($estimations_file, json_encode($estimations, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
     }
 }
 
-// Supprimer
-if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
-    $idx = (int)$_GET['delete'];
-    if (isset($estimations[$idx])) {
-        array_splice($estimations, $idx, 1);
-        file_put_contents($estimations_file, json_encode($estimations, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-        header('Location: estimations.php?deleted=1');
-        exit;
-    }
+// Supprimer (formulaire avec jeton, vérifié par require_login)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'supprimer') {
+    $empreinte = (string) ($_POST['empreinte'] ?? '');
+    pertec_json_modifier($estimations_file, function (array &$liste) use ($empreinte) {
+        foreach ($liste as $i => $l) {
+            if (pertec_empreinte($l) === $empreinte) {
+                array_splice($liste, $i, 1);
+                break;
+            }
+        }
+    });
+    header('Location: estimations.php?deleted=1');
+    exit;
 }
 
 // Format prix
@@ -72,7 +79,7 @@ if (isset($_GET['view']) && is_numeric($_GET['view'])) {
                 <div class="card message-detail">
                     <div class="message-header">
                         <a href="estimations.php" class="btn btn-secondary">&larr; Retour</a>
-                        <a href="estimations.php?delete=<?= $viewing_idx ?>" class="btn btn-danger" onclick="return confirm('Supprimer cette estimation ?')">Supprimer</a>
+                        <form method="post" action="estimations.php" style="display:inline" onsubmit="return confirm('Supprimer cette estimation ?')"><?= admin_jeton_champ() ?><input type="hidden" name="action" value="supprimer"><input type="hidden" name="empreinte" value="<?= pertec_empreinte($viewing) ?>"><button type="submit" class="btn btn-danger">Supprimer</button></form>
                     </div>
 
                     <div class="message-meta">
@@ -165,7 +172,7 @@ if (isset($_GET['view']) && is_numeric($_GET['view'])) {
                                     <td><?= formatPrix($est['mensuel']) ?>/mois</td>
                                     <td>
                                         <a href="estimations.php?view=<?= $i ?>" class="btn btn-small">Voir</a>
-                                        <a href="estimations.php?delete=<?= $i ?>" class="btn btn-small btn-danger" onclick="return confirm('Supprimer ?')">X</a>
+                                        <form method="post" action="estimations.php" style="display:inline" onsubmit="return confirm('Supprimer ?')"><?= admin_jeton_champ() ?><input type="hidden" name="action" value="supprimer"><input type="hidden" name="empreinte" value="<?= pertec_empreinte($est) ?>"><button type="submit" class="btn btn-small btn-danger">X</button></form>
                                     </td>
                                 </tr>
                                 <?php endforeach; ?>

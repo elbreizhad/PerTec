@@ -94,3 +94,69 @@ function pertec_settings(): array {
     }
     return json_decode(file_get_contents($fichier), true) ?: [];
 }
+
+/**
+ * Modifie un fichier de données JSON sous verrou : deux demandes simultanées ne s'écrasent pas.
+ * $fn reçoit le tableau par référence ; sa valeur de retour est renvoyée (null si le fichier est inaccessible).
+ */
+function pertec_json_modifier(string $fichier, callable $fn): mixed {
+    $h = @fopen($fichier, 'c+');
+    if (!$h) {
+        error_log("Données : impossible d'ouvrir $fichier");
+        return null;
+    }
+    flock($h, LOCK_EX);
+    $brut = (string) stream_get_contents($h);
+    $donnees = json_decode($brut, true);
+    if (!is_array($donnees)) {
+        if (trim($brut) !== '') {
+            @copy($fichier, $fichier . '.illisible-' . date('Ymd-His')); // on garde l'original avant d'écrire
+        }
+        $donnees = [];
+    }
+    $avant = $donnees;
+    $retour = $fn($donnees);
+    if ($donnees !== $avant) {
+        // Un texte mal encodé ne doit jamais vider le fichier
+        $json = json_encode($donnees, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($json !== false) {
+            ftruncate($h, 0);
+            rewind($h);
+            fwrite($h, $json);
+            fflush($h);
+        } else {
+            error_log("Données : écriture abandonnée pour $fichier");
+            $retour = null;
+        }
+    }
+    flock($h, LOCK_UN);
+    fclose($h);
+    return $retour;
+}
+
+/** Durée de conservation des demandes de contact, annoncée dans la politique de confidentialité. */
+const PERTEC_MESSAGES_ANS = 3;
+
+/** Retire les demandes plus vieilles que la durée annoncée ; une date illisible est conservée. */
+function pertec_messages_purger(array $messages): array {
+    $limite = strtotime('-' . PERTEC_MESSAGES_ANS . ' years');
+    return array_values(array_filter($messages, function ($m) use ($limite) {
+        $d = DateTimeImmutable::createFromFormat('d/m/Y H:i', (string) ($m['date'] ?? ''));
+        return !$d || $d->getTimestamp() >= $limite;
+    }));
+}
+
+/** Range une demande dans admin > Messages, et efface au passage celles qui sont trop anciennes. */
+function pertec_message_ajouter(array $message): bool {
+    return (bool) pertec_json_modifier(pertec_data_file('messages.json'), function (array &$liste) use ($message) {
+        $liste = pertec_messages_purger($liste);
+        $liste[] = $message + ['id' => bin2hex(random_bytes(6))];
+        return true;
+    });
+}
+
+/** Empreinte d'une ligne (message, estimation) : on supprime celle qu'on voit, même si la liste a bougé entre-temps. */
+function pertec_empreinte(array $ligne): string {
+    unset($ligne['read']);
+    return substr(hash('sha256', serialize($ligne)), 0, 20);
+}
