@@ -12,11 +12,27 @@
   var RELANCE_JOURS = 21;
   function suivre(nom, detail) { if (window.pertecSuivi) window.pertecSuivi(nom, detail); }
 
+  /** Après un téléchargement réussi, ajoute sous l'outil un lien vers le devis en ligne (une fois par page). */
+  function proposerDevis() {
+    var zone = document.querySelector('.outil-zone .container');
+    if (!zone || zone.querySelector('.outil-devis')) return;
+    var lien = document.createElement('a');
+    lien.className = 'simu-banniere outil-devis';
+    lien.href = '/devis';
+    lien.innerHTML =
+      '<span><strong>Vous dirigez une société de sécurité ?</strong>' +
+      'Je crée aussi des sites internet pour votre métier. Votre devis en ligne en 2 minutes, gratuit et sans engagement.</span>' +
+      '<span class="simu-banniere-fleche" aria-hidden="true">→</span>';
+    zone.appendChild(lien);
+    suivre('Devis après outil : proposé');
+  }
+
   /**
    * Après un téléchargement réussi, propose (discrètement, une fois) de laisser un avis Google.
    * Jamais si l'avis a été laissé ; de nouveau 3 semaines après « Plus tard ».
    */
   function proposerAvis(quoi) {
+    proposerDevis();
     if (!AVIS || document.querySelector('.avis-toast')) return;
     var etat = {};
     try { etat = JSON.parse(localStorage.getItem(CLE_AVIS) || '{}') || {}; } catch (e) { etat = {}; }

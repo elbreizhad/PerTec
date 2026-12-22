@@ -28,6 +28,10 @@ require_once __DIR__ . '/includes/header.php';
       </div>
       <h1 data-animate>Votre site internet <span class="gradient-text">en location ou à l'achat</span></h1>
       <p data-animate>Payez chaque mois sans rien avancer, ou achetez votre site en une fois. Même site, même qualité, vous choisissez.</p>
+      <div class="hero-buttons" style="margin-top: 1.75rem;" data-animate>
+        <a href="/devis" class="btn btn-primary">Mon devis en 2 minutes</a>
+        <a href="#comparatif" class="btn btn-secondary">Comparer les formules</a>
+      </div>
     </div>
   </section>
 
@@ -147,6 +151,16 @@ require_once __DIR__ . '/includes/header.php';
         </table>
       </div>
       <p class="v2-note" data-animate><strong>Dans chaque formule, sans supplément :</strong> <?= htmlspecialchars(implode(' · ', $tarifs['inclus'])) ?>. <?= htmlspecialchars($tarifs['config']['pages_hors']) ?></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <a class="simu-banniere" href="/devis" style="margin-top: 0;" data-animate>
+        <span class="simu-banniere-ico" aria-hidden="true">?</span>
+        <span><strong>Vous hésitez entre deux formules ?</strong>Répondez à quelques questions : vous repartez avec un devis adapté, en 2 minutes et sans engagement.</span>
+        <span class="simu-banniere-fleche" aria-hidden="true">→</span>
+      </a>
     </div>
   </section>
 

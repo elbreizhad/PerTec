@@ -178,6 +178,34 @@ require_once dirname(__DIR__) . '/includes/header.php';
     </div>
   </section>
 
+  <!-- Types de sites -->
+  <section>
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title" data-animate>Quel type de site <span class="gradient-text">à Évreux</span> ?</h2>
+        <p class="section-subtitle" data-animate>Du premier site d'un artisan à l'outil sur mesure d'une PME.</p>
+      </div>
+      <div class="features-grid features-grid-4">
+        <div class="feature-card glass" data-animate>
+          <h3>Site vitrine</h3>
+          <p>Vos prestations, vos réalisations et vos coordonnées, pour recevoir des appels et des demandes de devis. C'est le bon point de départ pour la plupart des artisans, commerces et cabinets.</p>
+        </div>
+        <div class="feature-card glass" data-animate>
+          <h3>Site e-commerce ou catalogue</h3>
+          <p>Un catalogue suffit si vos clients passent en magasin. La boutique en ligne, à <?= $formules['ecommerce']['mensuel'] ?> €/mois, se justifie si vous expédiez ou si vous proposez le retrait sur place. <a href="/conseils/site-vitrine-catalogue-ecommerce" style="color: var(--primary); text-decoration: underline;">Comment choisir</a></p>
+        </div>
+        <div class="feature-card glass" data-animate>
+          <h3>Site professionnel sur mesure</h3>
+          <p>Espace client, devis calculé en ligne, planning d'équipe : je développe l'outil qui correspond à votre façon de travailler. Comme je suis à Évreux, on peut le mettre au point ensemble, chez vous. <a href="/sur-mesure" style="color: var(--primary); text-decoration: underline;">Les outils sur mesure</a></p>
+        </div>
+        <div class="feature-card glass" data-animate>
+          <h3>Refonte et référencement</h3>
+          <p>Votre site existe mais ne vous amène personne ? Je regarde d'abord sur quelles recherches il apparaît, puis je corrige ou je refais, sans perdre vos pages déjà visibles. <a href="/referencement" style="color: var(--primary); text-decoration: underline;">Le référencement en détail</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Quartiers Évreux -->
   <section>
     <div class="container">
@@ -236,7 +264,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <p>Je suis basé à Évreux : on peut se voir dans vos locaux, sur un chantier ou autour d'un café, ou échanger en visio si vous préférez.</p>
         </div>
       </div>
-      <p class="v2-note" data-animate>À lire : <a href="/conseils/referencement-local-eure-normandie" style="text-decoration: underline;">le référencement local expliqué simplement</a> · <a href="/conseils/obtenir-avis-google" style="text-decoration: underline;">comment obtenir des avis Google</a> · <a href="/conseils/prix-site-internet-artisan" style="text-decoration: underline;">combien coûte un site internet</a></p>
+      <p class="v2-note" data-animate>À lire : <a href="/conseils/referencement-local-eure-normandie" style="text-decoration: underline;">le référencement local expliqué simplement</a> · <a href="/conseils/obtenir-avis-google" style="text-decoration: underline;">comment obtenir des avis Google</a> · <a href="/conseils/prix-site-internet-artisan" style="text-decoration: underline;">prix d'un site internet d'artisan</a></p>
     </div>
   </section>
 
@@ -259,11 +287,11 @@ require_once dirname(__DIR__) . '/includes/header.php';
         </div>
         <div class="faq-item glass" data-animate>
           <button class="faq-question">
-            <span>Pourquoi choisir un créateur de sites basé à Évreux ?</span>
+            <span>Agence web ou indépendant à Évreux : que choisir ?</span>
             <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
           </button>
           <div class="faq-answer">
-            <p>Parce qu'on peut se voir : dans vos locaux, sur un chantier ou autour d'un café. Je connais les communes autour d'Évreux et ce que tapent les clients d'ici, et vous avez un seul interlocuteur, joignable, qui s'occupe du site après la mise en ligne.</p>
+            <p>Une agence convient aux gros projets qui demandent plusieurs métiers à la fois. Pour un site d'artisan, de commerce ou de PME, un indépendant suffit le plus souvent, et on peut se voir : dans vos locaux, sur un chantier ou autour d'un café. Je connais les communes autour d'Évreux et ce que tapent les clients d'ici, et vous avez un seul interlocuteur, joignable, qui s'occupe du site après la mise en ligne.</p>
           </div>
         </div>
         <div class="faq-item glass" data-animate>

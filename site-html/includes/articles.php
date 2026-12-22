@@ -168,11 +168,11 @@ return [
     ],
     'prix-site-internet-artisan' => [
         'titre' => 'Combien coûte un site internet pour un artisan en 2026 ?',
-        'description' => 'Prix d\'un site internet pour artisan en 2026 : créateur de site, location, indépendant ou agence, prix par métier, coûts cachés et pièges à éviter.',
+        'description' => 'Prix d\'un site internet pour artisan en 2026 : solutions pas chères, location, indépendant ou agence, prix par métier, coûts cachés et pièges à éviter.',
         'resume' => 'Créateur de site, location, indépendant ou agence : les vrais prix, ce qui les fait varier et les pièges à éviter avant de signer.',
         'categorie' => 'Prix',
         'date' => '2026-09-15',
-        'modifie' => '2026-11-24',
+        'modifie' => '2026-12-22',
         'image' => '/images/conseils/prix-site-artisan.webp',
     ],
 ];

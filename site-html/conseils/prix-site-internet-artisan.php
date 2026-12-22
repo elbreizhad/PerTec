@@ -15,13 +15,15 @@ $pro = $formules['pro']['mensuel'];
 $complet = $formules['complet']['mensuel'];
 $ecommerce = $formules['ecommerce']['mensuel'];
 // Coût total sur 3 ans en location : 24 mois d'engagement puis 12 mois au même tarif
+$achat = $formules['vitrine']['achat'];
+$euros = fn(int $n) => number_format($n, 0, ',', ' ');
 $total3ans = fn(int $mensuel) => number_format($mensuel * 36, 0, ',', ' ');
 
 // Titre et description pour Google : reprennent les deux formulations réellement cherchées
-// (« prix site internet artisan » et « combien coûte un site internet artisan ») et donnent
+// (« prix site internet artisan », « combien coûte… », « … pas cher ») et donnent
 // les ordres de grandeur de « La réponse courte » pour que l'extrait réponde déjà à la question.
-$pageTitle = 'Prix d\'un site internet artisan en 2026 | Pertec';
-$pageDescription = 'Combien coûte un site internet pour un artisan ? En général 50 à 150 €/mois tout compris, ou 2 500 à 8 000 € en agence. Prix par métier, pièges à éviter.';
+$pageTitle = 'Prix site internet artisan 2026 : pas cher, pro ou agence';
+$pageDescription = 'Combien coûte un site internet d\'artisan ? De 15 €/mois à faire soi-même à 8 000 € en agence. Prix par métier, solutions pas chères et coût sur 3 ans.';
 $canonicalUrl = '/conseils/' . $slug;
 $activeMenu = 'conseils';
 $ogData = ['type' => 'article', 'title' => $article['titre']];
@@ -100,6 +102,16 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <h3>L'agence : utile pour les projets plus lourds</h3>
         <p>Une agence se justifie pour un site avec beaucoup de pages, une boutique en ligne importante, ou une entreprise avec plusieurs services et un vrai budget marketing. Pour un artisan qui veut être trouvé dans sa ville et recevoir des demandes de devis, c'est souvent plus que nécessaire.</p>
 
+        <h2 id="pas-cher">Site internet artisan pas cher : que peut-on avoir ?</h2>
+        <p>Un petit budget ne veut pas dire renoncer à être en ligne. Voici les options, de la moins chère à la plus complète, avec ce qu'il faut accepter en échange :</p>
+        <ul>
+          <li><strong>La fiche Google seule : gratuite.</strong> Avec vos horaires, vos photos de chantiers et vos avis, elle suffit pour apparaître sur la carte. C'est la première chose à faire, même si vous prenez un site ensuite. Sa limite : peu de place pour détailler vos prestations.</li>
+          <li><strong>Le site à faire soi-même : 15 à 35 €/mois.</strong> Le moins cher si vous avez du temps et que l'informatique ne vous rebute pas. Vous écrivez les textes et vous réglez tout.</li>
+          <li><strong>Le site en location chez un indépendant : dès <?= $vitrine ?> €/mois chez Pertec.</strong> Rien à avancer, je crée le site et je m'en occupe ; vous fournissez les textes et je les relis. En échange, vous vous engagez sur <?= $engagement ?> mois, soit <?= $euros($vitrine * $engagement) ?> € au minimum.</li>
+          <li><strong>Le même site à l'achat : <?= $euros($achat) ?> € chez Pertec</strong>, plus <?= $maintenance ?> €/mois de maintenance. Il faut avancer la somme, mais sur 3 ans vous payez <?= $euros($achat + 36 * $maintenance) ?> € au lieu de <?= $total3ans($vitrine) ?> € en location. Les modifications sont alors facturées à part.</li>
+        </ul>
+        <p><strong>Où économiser sans risque ?</strong> Commencez avec peu de pages, prenez vos photos vous-même et écrivez un premier jet des textes. <strong>Où ne pas rogner ?</strong> Sur le nom de domaine à votre nom, l'affichage sur téléphone et les textes qui disent ce que vous faites et dans quelles communes.</p>
+
         <h2>Prix d'un site internet selon votre métier</h2>
         <p>Le métier change surtout ce que le site doit faire, donc le nombre de pages et les options utiles. Voici ce qui convient le plus souvent, avec mes tarifs :</p>
         <div class="article-table-wrap">
@@ -108,7 +120,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
               <tr><th>Métier</th><th>Ce qui compte sur le site</th><th>Formule adaptée</th></tr>
             </thead>
             <tbody>
-              <tr><td><strong>Plombier, chauffagiste</strong></td><td>Dépannage, zone d'intervention, numéro cliquable, demande de devis</td><td>Site Vitrine (<?= $vitrine ?> €/mois) avec une page par service</td></tr>
+              <tr><td><strong>Plombier, chauffagiste</strong></td><td>Dépannage, zone d'intervention, numéro cliquable, demande de devis</td><td>Site Vitrine (<?= $vitrine ?> €/mois), ou Site Pro (<?= $pro ?> €/mois) pour une page par service</td></tr>
               <tr><td><strong>Électricien</strong></td><td>Services (rénovation, mise aux normes, dépannage), qualifications</td><td>Site Vitrine (<?= $vitrine ?> €/mois)</td></tr>
               <tr><td><strong>Menuisier, maçon, couvreur</strong></td><td>Photos de réalisations, types de travaux, zone</td><td>Site Vitrine (<?= $vitrine ?> €/mois) avec galerie de chantiers</td></tr>
               <tr><td><strong>Coiffeur, esthéticienne</strong></td><td>Prestations et tarifs, prise de rendez-vous en ligne</td><td>Site Complet (<?= $complet ?> €/mois) avec réservation en ligne</td></tr>
@@ -131,7 +143,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <p>Ces métiers se choisissent sur la qualité des finitions : des photos avant et après, le type de chantiers acceptés (neuf, rénovation, extérieur), la zone et les délais. Les clients comparent souvent deux ou trois artisans avant d'appeler : un site clair avec des exemples récents fait la différence. Un site vitrine à <strong><?= $vitrine ?> €/mois</strong> couvre l'essentiel.</p>
 
         <h3>Prix d'un site internet de couvreur</h3>
-        <p>La toiture est un achat de confiance, souvent déclenché par une urgence (fuite, tempête) ou un projet de rénovation. Mettez en avant le dépannage, l'entretien et le démoussage, la rénovation complète, vos assurances et garanties, et des photos de toits terminés. Là aussi, le site vitrine (<strong><?= $vitrine ?> €/mois</strong>) suffit le plus souvent, avec une page par prestation.</p>
+        <p>La toiture est un achat de confiance, souvent déclenché par une urgence (fuite, tempête) ou un projet de rénovation. Mettez en avant le dépannage, l'entretien et le démoussage, la rénovation complète, vos assurances et garanties, et des photos de toits terminés. Là aussi, le site vitrine (<strong><?= $vitrine ?> €/mois</strong>) suffit le plus souvent ; pour une page par prestation, comptez le site pro (<strong><?= $pro ?> €/mois</strong>).</p>
 
         <h2>Ce qui fait varier le prix</h2>
         <p>Deux sites « vitrine » peuvent avoir des prix très différents. Voici ce qui pèse vraiment :</p>
@@ -174,10 +186,14 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <div class="article-price glass"><span><?= htmlspecialchars($formules['ecommerce']['label']) ?></span><strong><?= $ecommerce ?> €/mois</strong><small>boutique en ligne · soit <?= $total3ans($ecommerce) ?> € sur 3 ans</small></div>
         </div>
         <p>L'abonnement inclut l'hébergement, le nom de domaine, les mises à jour, les sauvegardes et vos modifications faites sous 48 h. Après les 24 mois, l'abonnement continue au même tarif sans engagement, ou le site vous est transféré. Le site peut aussi être acheté en une fois, à partir de <strong><?= number_format($formules['vitrine']['achat'], 0, ',', ' ') ?> €</strong> plus une maintenance dès <?= $maintenance ?> €/mois. Pour votre cas précis, le <a href="/devis-detaille">devis détaillé</a> fait le calcul en location et à l'achat et vous l'envoie par e-mail.</p>
-        <p>Pour comparer les formules, voyez <a href="/tarifs">la page Tarifs</a> ; pour un prix précis, décrivez-moi votre projet et je vous réponds sous 24 h.</p>
+        <p>Pour comparer les formules, voyez <a href="/tarifs">la page Tarifs</a> ; pour un prix précis, décrivez-moi votre projet et je vous réponds sous 24 h, ou <a href="/devis">faites votre devis en ligne en 2 minutes</a>.</p>
 
         <h2>Questions fréquentes</h2>
         <div class="faq-list article-faq">
+          <div class="faq-item glass">
+            <button class="faq-question"><span>Quel est le site internet le moins cher pour un artisan ?</span><span>+</span></button>
+            <div class="faq-answer"><p>Pour commencer, une fiche Google bien remplie est gratuite. Ensuite, un créateur de site coûte environ 15 à 35 € par mois, si vous le faites vous-même. Pour un site fait par un professionnel sans rien avancer, la formule la moins chère chez Pertec est à <?= $vitrine ?> € par mois, avec un engagement de <?= $engagement ?> mois.</p></div>
+          </div>
           <div class="faq-item glass">
             <button class="faq-question"><span>Un site à moins de 300 € est-il une bonne affaire ?</span><span>+</span></button>
             <div class="faq-answer"><p>Ça dépend de ce qui est inclus. À ce prix, il s'agit souvent d'un modèle peu personnalisé, sans rédaction ni travail de référencement. Ça peut suffire pour exister en ligne, mais rarement pour recevoir des demandes de devis.</p></div>
@@ -196,8 +212,8 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <h2>Combien coûterait votre site ?</h2>
           <p>Quatre formules tout compris, à partir de <?= $vitrine ?> €/mois, en location ou à l'achat. Décrivez votre projet : devis gratuit sous 24 h.</p>
           <div class="hero-buttons">
-            <a href="/tarifs" class="btn btn-primary">Voir les formules</a>
-            <a href="/devis" class="btn btn-secondary">Demander un devis gratuit</a>
+            <a href="/devis" class="btn btn-primary">Mon devis en 2 minutes</a>
+            <a href="/tarifs" class="btn btn-secondary">Voir les formules</a>
           </div>
         </div>
 

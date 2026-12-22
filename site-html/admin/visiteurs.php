@@ -245,10 +245,10 @@ uasort($pagesStats, fn($a, $b) => $b['vues'] <=> $a['vues']);
 uasort($clics, fn($a, $b) => $b['n'] <=> $a['n']);
 arsort($entrees);
 arsort($sorties);
-$contacts = array_sum(array_map(fn($c) => in_array($c['h'], ['tel:', 'mailto:', '/contact', 'formulaire'], true) ? $c['n'] : 0, $clics));
+$contacts = array_sum(array_map(fn($c) => $c['h'] === 'formulaire' || suivi_vers_devis($c['h']) ? $c['n'] : 0, $clics));
 
 // Ce qui marche ou pas (visiteurs humains)
-$aContacteV = fn($v) => (bool) array_filter($v['pages'], fn($p) => array_filter($p['clics'], fn($c) => in_array($c['h'], ['tel:', 'mailto:', 'formulaire'], true) || str_starts_with($c['h'], '/contact')));
+$aContacteV = fn($v) => (bool) array_filter($v['pages'], fn($p) => array_filter($p['clics'], fn($c) => $c['h'] === 'formulaire' || suivi_vers_devis($c['h'])));
 $rebond = fn($v) => count($v['pages']) === 1 && !$v['pages'][0]['clics'] && !$v['actions'] && ($v['pages'][0]['du'] ?? 0) < 30;
 $segment = function (array $groupes) use ($aContacteV, $rebond) {
     $res = [];
@@ -386,7 +386,7 @@ arsort($scans);
 uasort($introuvables, fn($a, $b) => [$b['personnes'], $b['n']] <=> [$a['personnes'], $a['n']]);
 $suspects = array_reverse($parType['suspect']);
 // Liste des parcours selon le type et les filtres
-$aContacte = fn($v) => (bool) array_filter($v['pages'], fn($p) => array_filter($p['clics'], fn($c) => in_array($c['h'], ['tel:', 'mailto:', 'formulaire'], true) || str_starts_with($c['h'], '/contact')));
+$aContacte = fn($v) => (bool) array_filter($v['pages'], fn($p) => array_filter($p['clics'], fn($c) => $c['h'] === 'formulaire' || suivi_vers_devis($c['h'])));
 $sourcesDispo = array_values(array_unique(array_map(fn($v) => $v['source'] ?? 'Navigation interne', $parType[$filtre])));
 sort($sourcesDispo);
 $selection = array_values(array_filter($parType[$filtre], function ($v) use ($fSource, $fEntree, $fContact, $fDemande, $aContacte) {

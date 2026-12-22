@@ -199,6 +199,13 @@ class TestSite(unittest.TestCase):
         self.assertEqual(n("/deploy.php", corps, {**h, "X-Hub-Signature-256": signe}), (200, "pong"))
 
     # --- Pages publiques
+    def test_liens_vers_devis(self):
+        code = ("require 'includes/suivi.php'; echo json_encode([array_map('suivi_vers_devis', "
+                "['/devis','/devis?x=1','/devis-detaille','/contact#a','tel:','/tarifs','/devis-exemple']), "
+                "array_map('suivi_saisie_contact', ['db-form','devis-form','contact-form','recherche'])]);")
+        r = subprocess.run(["php", "-r", code], cwd=SITE, capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(r.stdout), [[True] * 5 + [False] * 2, [True] * 3 + [False]])
+
     def test_pages_publiques(self):
         n = Navigateur(self.base); plan = n("/sitemap.php")[1]
         urls = re.findall(r"<loc>https://pertec\.fr([^<]*)</loc>", plan); self.assertGreater(len(urls), 50)

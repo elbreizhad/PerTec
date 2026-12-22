@@ -239,10 +239,17 @@ function suivi_conversion(string $type): void {
 }
 
 /**
+ * Le lien cliqué mène-t-il au devis ou au contact (page, téléphone, e-mail) ?
+ */
+function suivi_vers_devis(string $lien): bool {
+    return in_array($lien, ['tel:', 'mailto:'], true) || (bool) preg_match('~^/(contact|devis|devis-detaille)(?=[#?]|$)~', $lien);
+}
+
+/**
  * Le formulaire commencé est-il une demande (contact, devis) plutôt qu'un outil ?
  */
 function suivi_saisie_contact(string $formulaire): bool {
-    return $formulaire === 'contact-form' || str_contains($formulaire, 'handler') || str_contains($formulaire, 'estimation') || $formulaire === 'formulaire';
+    return in_array($formulaire, ['contact-form', 'db-form', 'devis-form'], true) || str_contains($formulaire, 'handler') || str_contains($formulaire, 'estimation') || $formulaire === 'formulaire';
 }
 
 /**
@@ -359,14 +366,14 @@ function suivi_visites(array $lignes): array {
 function suivi_entonnoirs(): array {
     $aVu = fn(string $motif) => fn(array $v) => (bool) array_filter($v['pages'], fn($p) => preg_match($motif, $p['u']));
     $aClique = fn(callable $test) => fn(array $v) => (bool) array_filter($v['pages'], fn($p) => array_filter($p['clics'], $test));
-    $versDevis = fn($c) => in_array($c['h'], ['/contact', 'tel:', 'mailto:'], true) || str_starts_with($c['h'], '/contact');
+    $versDevis = fn($c) => suivi_vers_devis($c['h']);
     $demande = fn(array $v) => in_array('devis', $v['conversions'], true);
     $aAgi = fn(string $motif) => fn(array $v) => (bool) array_filter($v['actions'], fn($a) => preg_match($motif, $a));
 
     return [
         'Demande de devis' => [
             'Visite du site' => fn(array $v) => true,
-            'A ouvert la page Contact' => $aVu('#^/contact$#'),
+            'A ouvert la page Devis ou Contact' => $aVu('#^/(contact|devis|devis-detaille)$#'),
             'A commencé à remplir le formulaire' => fn(array $v) => (bool) array_filter($v['pages'], fn($p) => array_filter($p['saisies'], fn($sa) => suivi_saisie_contact($sa['x']))),
             'A cliqué « Envoyer »' => $aClique(fn($c) => $c['h'] === 'formulaire'),
             'Demande reçue' => $demande,

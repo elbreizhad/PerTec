@@ -230,7 +230,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
   <section>
     <div class="container" style="text-align: center;">
-      <p style="color: var(--gray-400);" data-animate>Vous comparez les offres ? Lisez <a href="/conseils/prix-site-internet-artisan" style="color: var(--primary-light);">combien coûte un site internet pour un artisan</a>.</p>
+      <p style="color: var(--gray-400);" data-animate>Vous comparez les offres ? Lisez <a href="/conseils/prix-site-internet-artisan" style="color: var(--primary-light);">le prix d'un site internet d'artisan</a>, y compris <a href="/conseils/prix-site-internet-artisan#pas-cher" style="color: var(--primary-light);">les solutions pas chères</a>.</p>
     </div>
   </section>
 

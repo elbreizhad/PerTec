@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/config/site.php';
-$pageTitle = 'Création site internet Vernon (27) · dès {{vitrine}} €/mois';
+$pageTitle = 'Création site internet et référencement à Vernon (27) | Pertec';
 $pageDescription = 'Création de site internet à Vernon et Giverny : vitrine, e-commerce, catalogue ou institutionnel, référencement local inclus. Dès {{vitrine}} €/mois, devis en 24 h.';
 $canonicalUrl = '/creation-site-internet/vernon';
 $activeMenu = '';
@@ -122,19 +122,9 @@ require_once dirname(__DIR__) . '/includes/header.php';
       </div>
       <div class="zone-card glass-strong" style="margin-top: 2rem;" data-animate>
         <div>
-          <h3 style="margin-bottom: 0.75rem;">Les recherches qui comptent à Vernon</h3>
-          <p style="color: var(--gray-400); margin-bottom: 1rem;">À Vernon, on cherche un professionnel de la même façon qu'ailleurs, mais avec moins de concurrence qu'à Rouen ou à Paris. Un site bien construit peut donc se faire une place plus vite, à condition de répondre précisément à ce que tapent vos clients :</p>
-          <div class="villes-tags">
-            <span class="ville-tag">création site internet Vernon</span>
-            <span class="ville-tag">site vitrine Vernon</span>
-            <span class="ville-tag">site e-commerce Vernon</span>
-            <span class="ville-tag">site catalogue Vernon</span>
-            <span class="ville-tag">site institutionnel Vernon</span>
-            <span class="ville-tag">référencement Vernon</span>
-            <span class="ville-tag">artisan Vernon</span>
-            <span class="ville-tag">restaurant Giverny</span>
-          </div>
-          <p style="color: var(--gray-400); margin-top: 1rem;">Pour aller plus loin : <a href="/conseils/referencement-local-eure-normandie" style="color: var(--primary-light);">le référencement local expliqué simplement</a>, <a href="/conseils/site-vitrine-catalogue-ecommerce" style="color: var(--primary-light);">site vitrine, catalogue ou e-commerce : que choisir ?</a> et <a href="/conseils/prix-site-internet-artisan" style="color: var(--primary-light);">combien coûte un site internet</a>.</p>
+          <h3 style="margin-bottom: 0.75rem;">Par où commencer à Vernon ?</h3>
+          <p style="color: var(--gray-400); margin-bottom: 1rem;">Si vous n'avez pas encore de site, commencez par la fiche Google et un site vitrine clair : c'est ce qui rapporte le plus vite des appels. Si vous avez déjà un site qui n'apparaît pas, regardons d'abord <a href="#referencement" style="color: var(--primary-light);">ce qu'on peut corriger</a> avant de parler de refonte.</p>
+          <p style="color: var(--gray-400); margin-top: 1rem;">Pour aller plus loin : <a href="/conseils/referencement-local-eure-normandie" style="color: var(--primary-light);">le référencement local expliqué simplement</a>, <a href="/conseils/site-vitrine-catalogue-ecommerce" style="color: var(--primary-light);">site vitrine, catalogue ou e-commerce : que choisir ?</a> et <a href="/conseils/prix-site-internet-artisan" style="color: var(--primary-light);">prix d'un site internet d'artisan</a>.</p>
         </div>
       </div>
     </div>

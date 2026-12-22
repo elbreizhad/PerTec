@@ -159,7 +159,16 @@ $villesDetails = [
             ['🛡️', 'Sécurité privée', 'Ma spécialité', '/secteurs/securite-privee'],
         ],
         'seo_existant' => true,
+        'types' => [
+            ['🏠', 'Site vitrine à Vernon', 'Pour un artisan, un cabinet ou un commerce : vos prestations, vos photos, votre zone et un moyen simple de vous joindre. Jusqu\'à {vitrine_pages} pages, {vitrine} €/mois tout compris. Pour une page par prestation, le Site Pro est à {pro} €/mois.'],
+            ['📖', 'Site catalogue', 'Pour montrer vos produits sans les vendre en ligne : photos, descriptions, prix, et le client passe en boutique ou vous appelle. Utile pour un magasin du centre-ville ou un atelier d\'art proche de Giverny. Décrivez-moi votre gamme, je vous dis quelle formule convient.'],
+            ['🛒', 'Site e-commerce', 'Pour vendre à distance ou proposer le retrait en boutique : paiement sécurisé, stocks et commandes. {ecommerce} €/mois. À choisir si vous expédiez, ou si vos visiteurs de passage veulent recommander une fois rentrés chez eux.'],
+            ['🏛️', 'Site institutionnel', 'Pour une PME, une association ou une structure locale : organisation, équipe, actualités, documents, recrutement. Site Complet jusqu\'à {complet_pages} pages, {complet} €/mois.'],
+            ['🛠️', 'Site professionnel sur mesure', 'Pour ce qu\'un site standard ne fait pas : espace client, devis calculé en ligne, planning. Développé selon votre façon de travailler, <a href="/sur-mesure" style="color: var(--primary); text-decoration: underline;">sur devis</a>.'],
+            ['🔍', 'Référencement', 'Le référencement local de base est compris dans chaque site. Pour un site existant à Vernon, je pars de ce qui apparaît déjà sur Google : <a href="#referencement" style="color: var(--primary); text-decoration: underline;">voir la méthode</a>.'],
+        ],
         'faq' => [
+            ['Êtes-vous une agence web à Vernon ?', 'Non : je suis un indépendant basé à Évreux, et je travaille avec les entreprises de Vernon. Vous parlez directement à la personne qui crée le site, l\'optimise pour Google et s\'en occupe ensuite. Une agence se justifie pour un gros projet qui demande plusieurs métiers en même temps ; pour un site de TPE ou de PME, un seul interlocuteur suffit le plus souvent.'],
             ['Mon site peut-il être en anglais pour les visiteurs de Giverny ?', 'Oui. Une version anglaise des pages utiles (présentation, horaires, accès, réservation) est proposée en option à {multilingue} €/mois. C\'est particulièrement intéressant pour les hébergements, restaurants et commerces fréquentés par les touristes.'],
             ['Pouvez-vous améliorer le référencement d\'un site existant à Vernon ?', 'Oui. Je commence par regarder sur quelles recherches votre site apparaît déjà (Search Console) et ce qui manque : pages par service, titres, fiche Google, vitesse. Si le site est trop ancien, il est parfois plus simple et moins cher de repartir sur une base propre.'],
             ['Faites-vous aussi des sites sur mesure à Vernon ?', 'Oui. Quand un site standard ne suffit pas (espace client, devis calculé en ligne, planning, outil interne), je développe l\'outil qui correspond à votre façon de travailler, sur devis. Pour un site de présentation, les formules clé en main suffisent dans la grande majorité des cas.'],
@@ -228,17 +237,25 @@ $faqVille = [
 
   <section><div class="container">
     <div class="section-header"><h2 class="section-title" data-animate>Quel site pour votre entreprise <span class="gradient-text"><?= htmlspecialchars($v['a']) ?></span> ?</h2><p class="section-subtitle" data-animate>Création et référencement, tout est inclus. Les prix sont les mêmes partout.</p></div>
+<?php if (!empty($v['types'])): $prixVille = ['{vitrine}' => $formulesVille['vitrine']['mensuel'], '{pro}' => $formulesVille['pro']['mensuel'], '{complet}' => $formulesVille['complet']['mensuel'], '{ecommerce}' => $formulesVille['ecommerce']['mensuel'], '{vitrine_pages}' => $formulesVille['vitrine']['pages'], '{complet_pages}' => $formulesVille['complet']['pages']]; ?>
+    <div class="features-grid">
+<?php foreach ($v['types'] as [$icone, $titreType, $texteType]): ?>
+      <div class="feature-card glass" data-animate><div class="feature-icon"><?= $icone ?></div><h3><?= htmlspecialchars($titreType) ?></h3><p><?= strtr($texteType, $prixVille) ?></p></div>
+<?php endforeach; ?>
+    </div>
+<?php else: ?>
     <div class="features-grid features-grid-4">
       <div class="feature-card glass" data-animate><div class="feature-icon">🏠</div><h3>Site vitrine</h3><p>Présenter votre activité, vos services et vos coordonnées, et recevoir des demandes de devis. Jusqu'à <?= $formulesVille['vitrine']['pages'] ?> pages pour <?= $formulesVille['vitrine']['mensuel'] ?> €/mois, tout compris.</p></div>
       <div class="feature-card glass" data-animate><div class="feature-icon">🛒</div><h3>Site e-commerce ou catalogue</h3><p>Montrer vos produits, avec ou sans vente en ligne : catalogue consultable, click &amp; collect ou boutique complète, à partir de <?= $formulesVille['ecommerce']['mensuel'] ?> €/mois pour la boutique.</p></div>
       <div class="feature-card glass" data-animate><div class="feature-icon">🏛️</div><h3>Site institutionnel</h3><p>Pour une PME, une association ou une structure qui doit présenter son organisation, ses équipes et ses actualités. <?= htmlspecialchars($formulesVille['complet']['label']) ?>, jusqu'à <?= $formulesVille['complet']['pages'] ?> pages : <?= $formulesVille['complet']['mensuel'] ?> €/mois.</p></div>
       <div class="feature-card glass" data-animate><div class="feature-icon">🔍</div><h3>Référencement local</h3><p>Pages pensées pour « votre métier <?= htmlspecialchars($v['a']) ?> », fiche Google reliée au site, suivi des recherches qui vous amènent des visites. Inclus dans chaque site. <a href="/referencement" style="color: var(--primary); text-decoration: underline;">En savoir plus</a></p></div>
     </div>
+<?php endif; ?>
     <p class="v2-note" data-animate>Besoin de plus qu'un site (espace client, devis calculé en ligne, planning) ? Je développe aussi des <a href="/sur-mesure" style="text-decoration: underline;">outils sur mesure</a>. Tous les prix sont sur la page <a href="/tarifs" style="text-decoration: underline;">Tarifs</a>.</p>
   </div></section>
 <?php if (!empty($v['seo_existant'])): ?>
 
-  <section><div class="container">
+  <section id="referencement" style="scroll-margin-top: 80px;"><div class="container">
     <div class="section-header"><h2 class="section-title" data-animate>Déjà un site ? <span class="gradient-text">Référencement <?= htmlspecialchars($v['a']) ?></span></h2><p class="section-subtitle" data-animate>Votre site existe mais n'apparaît pas sur Google ? On peut partir de l'existant avant de tout refaire.</p></div>
     <div class="v2-steps v2-steps-3">
       <div class="v2-step" data-animate><h3>Le point de départ</h3><p>Je regarde sur quelles recherches votre site apparaît déjà (Search Console), à quelle position, et ce que les concurrents qui passent devant vous font mieux.</p></div>

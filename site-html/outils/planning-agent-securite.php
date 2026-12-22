@@ -170,7 +170,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
           <p>Cet outil est développé par Pertec : je suis développeur web à Évreux. Je crée des sites qui rassurent les donneurs d'ordre (déjà 4 dans la sécurité privée) et des outils sur mesure pour votre organisation.</p>
           <div class="hero-buttons">
             <a href="/secteurs/securite-privee" class="btn btn-primary">Sites pour la sécurité privée</a>
-            <a href="/outils/" class="btn btn-secondary">Les autres outils</a>
+            <a href="/devis" class="btn btn-secondary">Mon devis en 2 minutes</a>
           </div>
         </div>
       </div>
