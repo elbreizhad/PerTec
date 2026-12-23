@@ -200,3 +200,59 @@ window.addEventListener('scroll', () => {
   }
 })();
 
+
+/**
+ * Barre mobile en verre : sur les navigateurs Chromium, les bords dévient l'image de la page
+ * comme une lentille. Ailleurs (Safari, Firefox), le flou défini dans v2.css suffit.
+ */
+(function () {
+  const barre = document.querySelector('.barre-mobile');
+  if (!barre || !navigator.userAgentData || !window.matchMedia) return;
+  if (matchMedia('(prefers-reduced-transparency: reduce)').matches || matchMedia('(prefers-contrast: more)').matches) return;
+  let taille = '';
+
+  function creer() {
+    const l = Math.round(barre.offsetWidth), h = Math.round(barre.offsetHeight);
+    if (!l || !h || taille === l + 'x' + h) return;
+    // Carte de déviation : rouge = horizontal, vert = vertical, 128 = aucun déplacement
+    const toile = document.createElement('canvas');
+    toile.width = l; toile.height = h;
+    const ctx = toile.getContext('2d');
+    if (!ctx) return;
+    taille = l + 'x' + h;
+    const img = ctx.createImageData(l, h), rayon = 28, bande = 18;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < l; x++) {
+        const px = x + 0.5 - l / 2, py = y + 0.5 - h / 2;
+        const qx = Math.abs(px) - (l / 2 - rayon), qy = Math.abs(py) - (h / 2 - rayon);
+        const cx = Math.max(qx, 0), cy = Math.max(qy, 0), n = Math.hypot(cx, cy);
+        const bord = rayon - n - Math.min(Math.max(qx, qy), 0); // distance au bord
+        const force = Math.pow(Math.max(0, 1 - bord / bande), 2);
+        let nx = 0, ny = 0;
+        if (n > 0) { nx = cx / n; ny = cy / n; } else if (qx > qy) nx = 1; else ny = 1;
+        const i = (y * l + x) * 4;
+        img.data[i] = 128 - Math.sign(px) * nx * force * 127;
+        img.data[i + 1] = 128 - Math.sign(py) * ny * force * 127;
+        img.data[i + 2] = 128;
+        img.data[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    let svg = document.getElementById('barre-verre-svg');
+    if (!svg) {
+      svg = document.createElement('div');
+      svg.id = 'barre-verre-svg';
+      svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+      svg.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(svg);
+    }
+    svg.innerHTML = '<svg width="0" height="0"><filter id="barre-verre" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB" x="0" y="0" width="' + l + '" height="' + h + '">' +
+      '<feGaussianBlur in="SourceGraphic" stdDeviation="4" result="flou"/>' +
+      '<feImage href="' + toile.toDataURL() + '" x="0" y="0" width="' + l + '" height="' + h + '" preserveAspectRatio="none" result="carte"/>' +
+      '<feDisplacementMap in="flou" in2="carte" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter></svg>';
+    barre.classList.add('verre-lentille');
+  }
+
+  creer();
+  window.addEventListener('resize', creer);
+})();

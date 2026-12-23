@@ -829,10 +829,16 @@ td.v-CP { background: #d9f2e4; color: #14532d; } td.v-ABS { background: #fde2e2;
 /* Barre fixe sur téléphone : appeler, devis, question. Sous le menu ouvert (999) et l'assistant (1000). */
 .barre-mobile { display: none; }
 @media (max-width: 768px) {
-  .barre-mobile { position: fixed; left: 0.9rem; right: 0.9rem; bottom: calc(0.8rem + env(safe-area-inset-bottom)); z-index: 980; max-width: 440px; margin-inline: auto; display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 0.3rem; padding: 0.4rem; background: rgba(255, 255, 255, 0.88); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border: 1px solid var(--line-strong); border-radius: 24px; box-shadow: 0 18px 44px rgba(14, 14, 22, 0.24), 0 3px 10px rgba(14, 14, 22, 0.1); }
-  .barre-mobile a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; min-height: 50px; border-radius: 18px; color: var(--ink); font-size: 0.8rem; font-weight: 600; line-height: 1.15; text-decoration: none; white-space: nowrap; }
+  .barre-mobile { position: fixed; left: 0.9rem; right: 0.9rem; bottom: calc(0.8rem + env(safe-area-inset-bottom)); z-index: 980; max-width: 440px; margin-inline: auto; display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 0.3rem; padding: 0.4rem; border: 0; border-radius: 28px;
+    /* Verre : fond très clair, reflets sur les bords ; assez blanc pour lire les libellés sur une zone sombre */
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.5)); -webkit-backdrop-filter: blur(9px) saturate(1.8); backdrop-filter: blur(9px) saturate(1.8);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 1px 0 0 rgba(255, 255, 255, 0.5), inset -1px 0 0 rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.55), inset 0 -10px 18px -12px rgba(255, 255, 255, 0.8), 0 0 0 0.5px rgba(14, 14, 22, 0.16), 0 16px 40px rgba(14, 14, 22, 0.22), 0 2px 8px rgba(14, 14, 22, 0.08); }
+  /* Chrome et Android : les bords déforment ce qui passe derrière (filtre créé par main.js) */
+  .barre-mobile.verre-lentille { backdrop-filter: url(#barre-verre) saturate(1.6); }
+  .barre-mobile a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; min-height: 50px; border-radius: 22px; color: var(--ink); font-size: 0.8rem; font-weight: 600; line-height: 1.15; text-decoration: none; white-space: nowrap; }
   .barre-mobile svg { width: 21px; height: 21px; }
-  .barre-mobile .barre-devis { background: var(--ink); color: #fff; }
+  .barre-mobile .barre-devis { background: rgba(14, 14, 22, 0.88); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -8px 14px -10px rgba(255, 255, 255, 0.28); }
+  .barre-mobile a:active { transform: scale(0.96); }
   .barre-mobile .barre-notif { background: #16a34a; color: #fff; }
   .barre-mobile a:focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; }
   /* Place réservée sous le pied de page, et éléments flottants remontés au-dessus de la barre */
@@ -844,5 +850,8 @@ td.v-CP { background: #d9f2e4; color: #14532d; } td.v-ABS { background: #fde2e2;
   .e-pastille { bottom: calc(var(--barre-h) + 0.75rem) !important; }
   /* Pendant la saisie, le clavier prend déjà la moitié de l'écran */
   body:has(input:not([type=radio]):not([type=checkbox]):focus, textarea:focus, select:focus) .barre-mobile { display: none; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .barre-mobile, .barre-mobile.verre-lentille { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media print { .barre-mobile { display: none !important; } }
