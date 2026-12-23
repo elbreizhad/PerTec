@@ -199,6 +199,15 @@ class TestSite(unittest.TestCase):
         self.assertEqual(n("/deploy.php", corps, {**h, "X-Hub-Signature-256": signe}), (200, "pong"))
 
     # --- Pages publiques
+    def test_telephone(self):
+        n = Navigateur(self.base)
+        for page in ("/", "/contact", "/mentions-legales", "/tarifs", "/devis", "/politique-confidentialite"):
+            self.assertIn('href="tel:+33637104052"', n(page)[1], page)
+        self.assertIn('"telephone": "+33637104052"', n("/")[1])
+        self.assertIn("06 37 10 40 52", n("/llms")[1])
+        self.assertEqual(self.contact(message="Bonjour")[0], 200)
+        self.assertIn("06 37 10 40 52", dict(self.smtp.messages)["visiteur@test.invalid"].get_content())
+
     def test_liens_vers_devis(self):
         code = ("require 'includes/suivi.php'; echo json_encode([array_map('suivi_vers_devis', "
                 "['/devis','/devis?x=1','/devis-detaille','/contact#a','tel:','/tarifs','/devis-exemple']), "

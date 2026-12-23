@@ -53,7 +53,8 @@ require_once __DIR__ . '/includes/header.php';
         <ul class="db-rassure">
           <li>Gratuit et sans engagement</li>
           <li>Prix affichés, dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris</li>
-          <li>Un seul interlocuteur, à Évreux</li>
+          <li class="db-bureau">Un seul interlocuteur, à Évreux</li>
+          <li>Vous préférez en parler ? <a href="tel:<?= PERTEC_TEL_INTL ?>" style="font-weight: 600; white-space: nowrap;"><?= PERTEC_TEL ?></a></li>
         </ul>
       </div>
 

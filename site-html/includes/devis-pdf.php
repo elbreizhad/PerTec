@@ -88,7 +88,7 @@ function devis_pdf(array $d): string {
     $pdf->Cell(30, 9, 'tec', 0, 1);
     $pdf->SetFont('Helvetica', '', 9);
     $pdf->couleur('#565b6b');
-    foreach ([$p['nom'], $p['activite'], $p['adresse'], $p['email'] . ' · ' . $p['site'], 'SIRET ' . $p['siret'] . ' · ' . $p['statut']] as $l) {
+    foreach ([$p['nom'], $p['activite'], $p['adresse'], $p['telephone'] . ' · ' . $p['email'] . ' · ' . $p['site'], 'SIRET ' . $p['siret'] . ' · ' . $p['statut']] as $l) {
         $pdf->Cell(100, 4.6, $t($l), 0, 1);
     }
     $yFin = $pdf->GetY();

@@ -566,7 +566,7 @@ function prospection_relance(array $p, array $tarifs): array {
         . "Vous choisissez les options qui vous intéressent et vous recevez le devis en PDF par e-mail."
         . ($pack ? " Le Pack Création (logo et fiche Google offerts) y est déjà appliqué." : '') . "\n\n"
         . "Et si ce n'est pas le moment, aucun souci : dites-le-moi simplement et je ne vous relancerai pas.\n\n"
-        . "Bien cordialement,\n\nFabien Perrin\nPertec · développeur web à Évreux\npertec.fr";
+        . "Bien cordialement,\n\nFabien Perrin\nPertec · développeur web à Évreux\n" . PERTEC_TEL . " · pertec.fr";
     return ['objet' => 'Re: ' . $objet, 'texte' => $texte];
 }
 
@@ -645,7 +645,7 @@ function prospection_modele(array $p, array $tarifs): array {
         . "Un site {$formule} est proposé à partir de {$prix} € par mois, hébergement et maintenance compris.\n\n"
         . ($pack ? "Comme votre entreprise a moins d'un an, vous pouvez profiter du Pack Création : logo et fiche Google offerts, rien à avancer au démarrage. Le détail : pertec.fr/pack-creation\n\n" : '')
         . "Seriez-vous disponible pour un échange de 15 minutes ?\n\n"
-        . "Bien cordialement,\n\nFabien Perrin\nPertec · développeur web à Évreux\npertec.fr\n\n"
+        . "Bien cordialement,\n\nFabien Perrin\nPertec · développeur web à Évreux\n" . PERTEC_TEL . " · pertec.fr\n\n"
         . "Pour ne plus recevoir de message de ma part, répondez simplement « stop ».";
     return ['objet' => $objet, 'texte' => $texte];
 }

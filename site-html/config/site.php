@@ -42,6 +42,7 @@ function schema_entreprise(): array {
         'url' => 'https://pertec.fr',
         'image' => 'https://pertec.fr/images/logo-pertec.svg',
         'email' => 'contact@pertec.fr',
+        'telephone' => PERTEC_TEL_INTL,
         'priceRange' => 'À partir de {{vitrine}} €/mois',
         'openingHours' => 'Mo-Fr 09:00-18:00',
         'address' => [

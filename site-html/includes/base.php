@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/coordonnees.php';
 // Heures affichées et dates des statistiques à l'heure de Paris (le serveur est en UTC).
 date_default_timezone_set('Europe/Paris');
 /**

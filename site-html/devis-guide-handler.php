@@ -128,7 +128,7 @@ $mailer->send(
 // Accusé de réception d'un message écrit
 if ($mode === 'message') {
     $mailer->send($email, "Votre message - $site",
-        "Bonjour $prenom,\n\nMerci pour votre message, je l'ai bien reçu. Je vous réponds sous 24 h ouvrées.\n\nVotre message :\n$texte\n\nÀ bientôt,\nFabien Perrin\n$site · $url",
+        "Bonjour $prenom,\n\nMerci pour votre message, je l'ai bien reçu. Je vous réponds sous 24 h ouvrées.\n\nVotre message :\n$texte\n\nÀ bientôt,\nFabien Perrin\n" . PERTEC_TEL . "\n$site · $url",
         null);
 }
 
@@ -142,7 +142,7 @@ if ($mode === 'conseil' && $email !== '') {
               . "Pour voir le détail, ajuster les options ou recevoir un devis chiffré :\n$lien\n\n"
             : '')
         . "Je vous recontacte sous 24 h ouvrées pour en parler, sans engagement. Si vous avez une question d'ici là, répondez simplement à cet e-mail.\n\n"
-        . "À bientôt,\nFabien Perrin\n$site · $url\n\n"
+        . "À bientôt,\nFabien Perrin\n" . PERTEC_TEL . "\n$site · $url\n\n"
         . "--\n" . $tarifs['config']['tva_mention'] . ". Conseil indicatif, le devis fait foi.";
     $mailer->send($email, "Votre conseil pour votre site internet - $site", $corps, null);
 }

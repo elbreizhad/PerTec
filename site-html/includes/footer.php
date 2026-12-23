@@ -60,6 +60,7 @@
             <li><a href="/conseils/">Conseils</a></li>
             <li><a href="/contact">Contact</a></li>
             <li>Évreux, Normandie</li>
+            <li><a href="tel:<?= PERTEC_TEL_INTL ?>"><?= PERTEC_TEL ?></a></li>
             <li>contact@pertec.fr</li>
             <li>Lun - Ven : 9h - 18h</li>
             <li><a href="<?= GOOGLE_BUSINESS_URL ?>" target="_blank" rel="noopener">★ Avis Google</a></li>

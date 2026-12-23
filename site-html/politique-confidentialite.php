@@ -202,6 +202,7 @@ require_once __DIR__ . '/includes/header.php';
           </p>
           <p>
             <strong>Par email :</strong> contact@pertec.fr<br>
+            <strong>Par téléphone :</strong> <a href="tel:<?= PERTEC_TEL_INTL ?>"><?= PERTEC_TEL ?></a><br>
             <strong>Par courrier :</strong> Pertec - Évreux, 27000, France
           </p>
           <p>

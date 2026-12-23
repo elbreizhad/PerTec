@@ -126,7 +126,9 @@
 .mmm .mmm-puces a { padding: 0.5rem 0.8rem; border-radius: 999px; background: var(--surface-2); font-size: 0.9rem; min-height: 40px; display: inline-flex; align-items: center; }
 .mmm .mmm-tous { display: block; padding: 0.7rem 1rem 0.2rem; color: var(--primary); font-weight: 600; font-size: 0.95rem; }
 .mmm .mmm-seul { display: flex; align-items: center; min-height: 52px; padding: 0 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; font-weight: 600; font-size: 1.1rem; }
-.mmm-bas { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+.mmm .mmm-tel { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 0.75rem; padding: 0.8rem; border: 1px solid var(--line-strong); border-radius: 999px; font-weight: 600; }
+.mmm-tel svg { width: 18px; height: 18px; flex: none; }
+.mmm-bas { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
 .mmm-bas a { flex: 1; text-align: center; justify-content: center; }
 .mmm .mmm-b2 { display: flex; align-items: center; justify-content: center; padding: 0.8rem; border-radius: 999px; background: var(--surface-2); font-weight: 600; }
 .mmm .mmm-bas .btn { margin: 0; padding: 0.8rem; }

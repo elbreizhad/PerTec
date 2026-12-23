@@ -158,7 +158,7 @@ $site_name
 
 --
 Ce message est automatique.
-Pour me contacter : $contact_email
+Pour me contacter : " . PERTEC_TEL . " · $contact_email
 ";
 
 $mailer->send($email, $confirm_subject, $confirm_body);

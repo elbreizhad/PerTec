@@ -60,6 +60,14 @@ require_once __DIR__ . '/includes/header.php';
       <div class="contact-grid">
         <!-- Info -->
         <div class="contact-info">
+          <a href="tel:<?= PERTEC_TEL_INTL ?>" class="contact-item glass" data-animate>
+            <div class="contact-icon">📞</div>
+            <div>
+              <p style="color: var(--gray-400); font-size: 0.875rem; margin-bottom: 0.25rem;">Téléphone</p>
+              <p style="font-weight: 600;"><?= PERTEC_TEL ?></p>
+            </div>
+          </a>
+
           <a href="mailto:contact@pertec.fr" class="contact-item glass" data-animate>
             <div class="contact-icon">📧</div>
             <div>

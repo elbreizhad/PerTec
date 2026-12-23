@@ -30,6 +30,7 @@ require_once __DIR__ . '/includes/header.php';
             <strong>Pertec</strong><br>
             Créateur de sites internet<br>
             Adresse : Évreux, 27000, France<br>
+            Téléphone : <a href="tel:<?= PERTEC_TEL_INTL ?>"><?= PERTEC_TEL ?></a><br>
             Email : contact@pertec.fr
           </p>
           <p>

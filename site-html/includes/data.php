@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/coordonnees.php';
 /**
  * Emplacement des données enregistrées par le site - Pertec.fr
  *

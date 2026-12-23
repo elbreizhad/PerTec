@@ -115,9 +115,9 @@ $intro = '<p style="font-family:Inter,Arial,sans-serif;font-size:15px;color:#0e0
     . '<p style="font-family:Inter,Arial,sans-serif;font-size:15px;color:#0e0e16;">Merci pour votre demande. Voici votre devis n° ' . $e($devis['numero']) . ', établi à partir de votre sélection. ' . $e($joint) . '</p>'
     . '<p style="font-family:Inter,Arial,sans-serif;font-size:15px;color:#0e0e16;">Je vous appelle ou vous écris sous 24 h ouvrées pour en parler et répondre à vos questions.</p>'
     . '<p style="font-family:Inter,Arial,sans-serif;font-size:15px;"><a href="' . $e($lien) . '" style="color:#4f46e5;font-weight:600;">Voir le devis en ligne</a></p><hr style="border:0;border-top:1px solid #e6e4de;margin:24px 0;">';
-$fin = '<hr style="border:0;border-top:1px solid #e6e4de;margin:24px 0;"><p style="font-family:Inter,Arial,sans-serif;font-size:13px;color:#565b6b;">Fabien Perrin, Pertec · ' . $e($contact) . '<br>Pour accepter le devis ou poser une question, répondez simplement à cet e-mail.</p>';
+$fin = '<hr style="border:0;border-top:1px solid #e6e4de;margin:24px 0;"><p style="font-family:Inter,Arial,sans-serif;font-size:13px;color:#565b6b;">Fabien Perrin, Pertec · ' . PERTEC_TEL . ' · ' . $e($contact) . '<br>Pour accepter le devis ou poser une question, répondez simplement à cet e-mail.</p>';
 $texte = "Bonjour {$client['nom']},\n\nMerci pour votre demande. Voici votre devis n° {$devis['numero']}, établi à partir de votre sélection. $joint Je vous appelle ou vous écris sous 24 h ouvrées pour en parler.\n\nVoir le devis en ligne : $lien\n\n"
-    . devis_texte($devis) . "\n\nFabien Perrin, Pertec · $contact\nPour accepter le devis ou poser une question, répondez simplement à cet e-mail.";
+    . devis_texte($devis) . "\n\nFabien Perrin, Pertec · " . PERTEC_TEL . " · $contact\nPour accepter le devis ou poser une question, répondez simplement à cet e-mail.";
 $envoyeClient = $mailer->send($client['email'], "Votre devis Pertec n° {$devis['numero']}", $texte, $contact, $intro . devis_document($devis) . $fin, $pieces);
 
 // À Pertec : notification avec tout ce qu'il faut pour rappeler

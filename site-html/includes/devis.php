@@ -17,6 +17,7 @@ function devis_prestataire(): array {
         'activite' => 'Création de sites internet',
         'adresse' => 'Évreux (27000), France',
         'email' => 'contact@pertec.fr',
+        'telephone' => PERTEC_TEL,
         'site' => 'pertec.fr',
         'siret' => '831 395 736 00018',
         'statut' => 'Micro-entreprise',
@@ -324,7 +325,7 @@ function devis_document(array $d): string {
     $h = '<div class="devis-doc" style="font-family:Inter,Arial,sans-serif;color:#0e0e16;max-width:760px;margin:0 auto;font-size:14px;line-height:1.5;">';
     $h .= '<table role="presentation" style="width:100%;border-collapse:collapse;margin-bottom:24px;"><tr>'
         . '<td style="vertical-align:top;"><div style="font-size:22px;font-weight:800;letter-spacing:-0.02em;">Per<span style="color:#7c3aed;">tec</span></div>'
-        . '<div style="color:#565b6b;font-size:13px;">' . $e($p['nom']) . '<br>' . $e($p['activite']) . '<br>' . $e($p['adresse']) . '<br>' . $e($p['email']) . ' · ' . $e($p['site']) . '<br>SIRET ' . $e($p['siret']) . ' · ' . $e($p['statut']) . '</div></td>'
+        . '<div style="color:#565b6b;font-size:13px;">' . $e($p['nom']) . '<br>' . $e($p['activite']) . '<br>' . $e($p['adresse']) . '<br>' . $e($p['telephone']) . ' · ' . $e($p['email']) . ' · ' . $e($p['site']) . '<br>SIRET ' . $e($p['siret']) . ' · ' . $e($p['statut']) . '</div></td>'
         . '<td style="vertical-align:top;text-align:right;"><div style="font-size:24px;font-weight:800;">DEVIS</div>'
         . '<div style="font-size:13px;color:#565b6b;">N° <strong style="color:#0e0e16;">' . $e($d['numero']) . '</strong><br>Du ' . $e(devis_date_fr($d['date'])) . '<br>Valable jusqu\'au ' . $e(devis_date_fr($d['validite'])) . '</div></td>'
         . '</tr></table>';

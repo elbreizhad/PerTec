@@ -24,6 +24,8 @@ $url = 'https://pertec.fr';
 - Basé à Évreux (27000), intervient dans l'Eure, en Normandie et départements voisins, et à distance dans toute la France.
 - Spécialité : sites internet pour sociétés de sécurité privée, de gardiennage et centres de formation sécurité (4 sites réalisés).
 - Aussi : applications web et outils métier sur mesure.
+- Téléphone : <?= PERTEC_TEL ?>
+
 - Contact : <?= $tarifs['config']['contact_email'] ?> · formulaire sur <?= $url ?>/contact · devis gratuit sous 24 h · du lundi au vendredi, 9h-18h.
 
 ## Formules (location ou achat)

@@ -32,6 +32,7 @@ require_once __DIR__ . '/includes/header.php';
         <a href="/devis" class="btn btn-primary">Mon devis en 2 minutes</a>
         <a href="#comparatif" class="btn btn-secondary">Comparer les formules</a>
       </div>
+      <p style="margin-top: 1rem; font-size: 1rem;">Une question ? <a href="tel:<?= PERTEC_TEL_INTL ?>" style="font-weight: 600; white-space: nowrap;"><?= PERTEC_TEL ?></a></p>
     </div>
   </section>
 

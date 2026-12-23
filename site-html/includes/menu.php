@@ -23,6 +23,7 @@ $menuIcones = [
     'tarifs' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 011-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>',
     'realisations' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
     'conseils' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h6a4 4 0 014 4v11a3 3 0 00-3-3H2zM22 5h-6a4 4 0 00-4 4v11a3 3 0 013-3h7z"/></svg>',
+    'tel' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/></svg>',
     'contact' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
     'devis' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
 ];
@@ -196,6 +197,7 @@ ob_start();
     </details>
     <a class="mmm-seul" href="/realisations"><span class="mmm-tete"><span class="mmm-ico"><?= $menuIcones['realisations'] ?></span><span><strong>Réalisations</strong><small>Des sites en ligne, à visiter</small></span></span></a>
     <a class="mmm-seul" href="/conseils/"><span class="mmm-tete"><span class="mmm-ico"><?= $menuIcones['conseils'] ?></span><span><strong>Conseils</strong><small>Prix, Google, avis : les réponses</small></span></span></a>
+    <a class="mmm-tel" href="tel:<?= PERTEC_TEL_INTL ?>"><?= $menuIcones['tel'] ?>Appeler le <?= PERTEC_TEL ?></a>
     <div class="mmm-bas">
       <a class="mmm-b2" href="/contact"><?= $menuIcones['contact'] ?>Contact</a>
       <a class="btn btn-primary" href="/devis"><?= $menuIcones['devis'] ?>Devis gratuit</a>

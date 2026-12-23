@@ -94,7 +94,7 @@
 @media (max-width: 560px) {
   .db { padding-top: 6rem; }
   .db-intro p { display: none; } /* la carte pose déjà la question : on la montre dès le premier écran */
-  .db-rassure li:last-child { display: none; }
+  .db-rassure .db-bureau { display: none; }
   .db-ligne { grid-template-columns: minmax(0, 1fr); }
   .db-res-h .db-prix, .db-res-h .db-sous { text-align: left; }
   .db-carte { border-radius: 20px; }
