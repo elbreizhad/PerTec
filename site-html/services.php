@@ -284,7 +284,7 @@ require_once __DIR__ . '/includes/header.php';
           <div class="process-content glass">
             <div class="process-step">Étape 2</div>
             <h3>Devis personnalisé</h3>
-            <p>Je vous envoie un devis détaillé sous 24h avec le prix, les fonctionnalités et les délais.</p>
+            <p>Votre prix s'affiche en ligne tout de suite. Pour un projet particulier, je vous envoie un devis détaillé sous 24h.</p>
           </div>
         </div>
 
@@ -417,7 +417,7 @@ require_once __DIR__ . '/includes/header.php';
         <h2 class="section-title">Prêt à <span class="gradient-text">démarrer</span> ?</h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Demandez votre devis gratuit et sans engagement. Je vous réponds sous 24h.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Mon devis gratuit immédiat</a>
           <a href="/realisations" class="btn btn-secondary">Voir mes réalisations</a>
         </div>
       </div>

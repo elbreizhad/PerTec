@@ -87,10 +87,10 @@
 
   function accueil() {
     rangerForm();
-    carte.innerHTML = '<p class="db-q">Comment préférez-vous avancer ?</p>' +
+    carte.innerHTML = '<p class="db-q">Votre prix tout de suite</p><p class="db-aide">Il s\'affiche à l\'écran, sans attendre et sans donner vos coordonnées.</p>' +
       '<div class="db-entrees">' +
-      '<button type="button" class="db-entree db-principal" data-go="guide"><span class="db-ic">' + ico('q') + '</span><span><strong>Aidez-moi à choisir</strong><small>5 questions simples, 1 minute. Je vous dis ce qu\'il vous faut, et pourquoi.</small></span><span class="db-fl" aria-hidden="true">→</span></button>' +
-      '<a class="db-entree" href="/devis-detaille"><span class="db-ic">' + ico('tune') + '</span><span><strong>Je sais ce que je veux</strong><small>Composer mon site formule par formule, prix en direct.</small></span><span class="db-fl" aria-hidden="true">→</span></a>' +
+      '<button type="button" class="db-entree db-principal" data-go="guide"><span class="db-ic">' + ico('q') + '</span><span><strong>Aidez-moi à choisir</strong><small>5 questions simples, et votre prix s\'affiche avec la formule conseillée.</small></span><span class="db-fl" aria-hidden="true">→</span></button>' +
+      '<a class="db-entree" href="/devis-detaille"><span class="db-ic">' + ico('tune') + '</span><span><strong>Je sais ce que je veux</strong><small>Prix en direct, puis devis PDF reçu aussitôt par e-mail.</small></span><span class="db-fl" aria-hidden="true">→</span></a>' +
       '<button type="button" class="db-entree" data-go="appel"><span class="db-ic">' + ico('phone') + '</span><span><strong>Je préfère en parler</strong><small>Je vous rappelle, ou écrivez-moi un message. Réponse sous 24 h ouvrées.</small></span><span class="db-fl" aria-hidden="true">→</span></button>' +
       '</div>';
     carte.querySelector('[data-go=guide]').onclick = function () { S.step = 0; render(true); haut(); };
@@ -100,7 +100,7 @@
   function question(focus) {
     rangerForm();
     var q = Q[S.step], v = S.r[q.k];
-    var h = prog() + '<p class="db-etape">Question ' + (S.step + 1) + ' sur ' + Q.length + '</p><p class="db-q">' + esc(q.q) + '</p>' + (q.h ? '<p class="db-aide">' + esc(q.h) + '</p>' : '') + '<div class="db-opts">';
+    var h = prog() + '<p class="db-etape">Question ' + (S.step + 1) + ' sur ' + Q.length + ' · votre prix ' + (S.step === Q.length - 1 ? 'juste après' : 'à la fin') + '</p><p class="db-q">' + esc(q.q) + '</p>' + (q.h ? '<p class="db-aide">' + esc(q.h) + '</p>' : '') + '<div class="db-opts">';
     Object.keys(q.o).forEach(function (id) {
       var o = q.o[id], on = q.multi ? (v || []).indexOf(id) !== -1 : v === id;
       h += '<button type="button" class="db-opt" data-id="' + id + '" aria-pressed="' + on + '"><span class="db-ic">' + ico(o[0]) + '</span><span><strong>' + esc(o[1]) + '</strong>' + (o[2] ? '<small>' + esc(o[2]) + '</small>' : '') + '</span></button>';
@@ -138,16 +138,17 @@
     rangerForm();
     var c = calculer(S.r), f = F[c.f];
     var pages = 'Jusqu\'à ' + f.p + ' pages' + (f.v ? ' + ' + f.v + ' pages villes' : '') + (c.f === 'ecommerce' ? ' + boutique' : '');
-    var lien = '/devis-detaille?f=' + c.f + (c.ia ? '&rec=assistant' : '');
+    var lien = '/devis-detaille?f=' + c.f + (c.ia ? '&rec=assistant' : '') + (S.r.paie === 'achat' ? '&mode=achat' : S.r.paie && S.r.paie !== 'nsp' ? '&mode=location' : '');
     var ways = [['conseil', 'Recevoir ce conseil par e-mail'], ['rappel', 'Être rappelé'], ['message', 'Écrire un message']];
     if (data.assistant) ways.push(['ia', 'Poser une question']);
-    var h = prog() + '<span class="db-tag">Mon conseil pour vous</span>' +
+    var h = prog() + '<span class="db-tag">Votre prix et mon conseil</span>' +
       '<div class="db-res-h"><p class="db-q db-formule">' + esc(f.n) + (c.ia ? ' + assistant IA' : '') + '</p>' + prixHtml(c) + '</div>' +
       '<p class="db-sous">' + pages + '</p>' +
       '<ul class="db-pourquoi">' + c.raisons.map(function (k) { return '<li>' + esc(R[k]) + '</li>'; }).join('') + '</ul>' +
       '<ul class="db-inclus"><li>Création sur mesure</li><li>Hébergement</li><li>Nom de domaine</li><li>Modifications' + (S.r.paie === 'achat' ? '' : ' illimitées') + '</li><li>100/100 PageSpeed garanti</li></ul>' +
       (c.alt ? '<p class="db-alt">Budget serré ? Le <strong>' + esc(F[c.alt].n) + '</strong> à ' + F[c.alt].m + ' €/mois fait déjà l\'essentiel. On peut commencer par là et monter plus tard.</p>' : '') +
-      '<div class="db-garder"><p class="db-garder-t">On en reste là pour aujourd\'hui ?</p><p class="db-sous">Choisissez ce qui vous arrange, rien n\'est engageant. Je vous recontacte sous 24 h ouvrées.</p>' +
+      '<div class="db-pdf"><a class="btn btn-primary" href="' + lien + '">Recevoir mon devis PDF</a><small>Vérifiez les options, laissez votre e-mail : votre devis numéroté arrive aussitôt.</small></div>' +
+      '<div class="db-garder"><p class="db-garder-t">Vous préférez en parler d\'abord ?</p><p class="db-sous">Choisissez ce qui vous arrange, rien n\'est engageant. Je vous recontacte sous 24 h ouvrées.</p>' +
       '<div class="db-ways" role="group" aria-label="Comment garder le contact">' + ways.map(function (w) { return '<button type="button" class="db-way" data-w="' + w[0] + '" aria-pressed="' + (S.way === w[0]) + '">' + w[1] + '</button>'; }).join('') + '</div>' +
       '<div id="db-way"></div></div>' +
       '<details class="db-lexique"><summary>Les mots techniques, en clair</summary><dl>' +
@@ -157,7 +158,7 @@
       '<dt>Pages villes</dt><dd>Une page par ville que vous couvrez, pour ressortir sur « votre métier + cette ville ».</dd>' +
       '<dt>PageSpeed</dt><dd>L\'outil de Google qui note la vitesse et la qualité d\'un site sur 100. <a href="/referencement#garantie">La garantie</a>.</dd>' +
       '</dl></details>' +
-      '<div class="db-nav"><button type="button" class="db-lien" id="db-refaire">Refaire le questionnaire</button><a class="db-lien" href="' + lien + '">Voir le détail et les options →</a></div>';
+      '<div class="db-nav"><button type="button" class="db-lien" id="db-refaire">Refaire le questionnaire</button></div>';
     carte.innerHTML = h;
     carte.querySelectorAll('.db-way').forEach(function (b) { b.onclick = function () { S.way = b.dataset.w; S.sent = false; garder(); resultat(false); var nb = carte.querySelector('[data-w="' + S.way + '"]'); if (nb) nb.focus(); }; });
     document.getElementById('db-refaire').onclick = function () { S = { step: 0, r: { but: [] }, way: 'conseil', sent: false }; render(true); haut(); };

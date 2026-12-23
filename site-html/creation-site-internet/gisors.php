@@ -14,7 +14,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
     <div class="hero-badge glass" data-animate><span class="dot"></span>Vexin Normand</div>
     <h1 data-animate>Création de site internet<br><span class="gradient-text">à Gisors</span></h1>
     <p data-animate>Gisors, capitale du Vexin Normand à la frontière de l'Île-de-France. Captez une clientèle locale et francilienne avec un site professionnel.</p>
-    <div class="hero-buttons" data-animate><a href="/devis" class="btn btn-primary">Demander un devis gratuit</a><a href="/realisations" class="btn btn-secondary">Voir mes réalisations</a></div>
+    <div class="hero-buttons" data-animate><a href="/devis" class="btn btn-primary">Mon devis gratuit immédiat</a><a href="/realisations" class="btn btn-secondary">Voir mes réalisations</a></div>
     <div class="hero-trust" data-animate>
       <div class="trust-item"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Proche Paris</div>
       <div class="trust-item"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Site en 3-4 semaines</div>
@@ -44,8 +44,8 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
   <section class="cta-section"><div class="container"><div class="cta-box glass-strong" data-animate>
     <h2 class="section-title">Votre site <span class="gradient-text">à Gisors</span></h2>
-    <p class="section-subtitle" style="margin: 0 auto 2rem;">Devis gratuit sous 24h.</p>
-    <div class="hero-buttons" style="justify-content: center;"><a href="/devis" class="btn btn-primary">Demander un devis gratuit</a></div>
+    <p class="section-subtitle" style="margin: 0 auto 2rem;">Devis gratuit et immédiat : votre prix en 5 questions.</p>
+    <div class="hero-buttons" style="justify-content: center;"><a href="/devis" class="btn btn-primary">Mon devis gratuit immédiat</a></div>
   </div></div></section>
 
   <section><div class="container">

@@ -75,6 +75,6 @@ $article = article_debut(
 <?php
 article_fin(
     'Un site qui appuie vos candidatures',
-    'Je crée des sites pour les entreprises de sécurité privée : prestations, autorisation CNAPS, références, recrutement. Devis gratuit sous 24 h.',
+    'Je crée des sites pour les entreprises de sécurité privée : prestations, autorisation CNAPS, références, recrutement. Devis gratuit et immédiat en ligne.',
     [['/conseils/faire-connaitre-entreprise-securite-privee', 'Faire connaître son entreprise de sécurité privée'], ['/conseils/trouver-clients-apres-autorisation-cnaps', 'Après l\'autorisation CNAPS : trouver ses premiers clients'], ['/outils/planning-agent-securite', 'Générateur gratuit de planning d\'agents de sécurité']]
 );

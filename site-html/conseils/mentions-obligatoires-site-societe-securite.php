@@ -97,6 +97,6 @@ $article = article_debut(
 <?php
 article_fin(
     'Un site conforme, sans y penser',
-    'Sur chaque site de société de sécurité que je crée, les mentions CNAPS sont en place dès la mise en ligne. Décrivez-moi votre activité : devis gratuit sous 24 h.',
+    'Sur chaque site de société de sécurité que je crée, les mentions CNAPS sont en place dès la mise en ligne. Décrivez-moi votre activité : devis gratuit et immédiat en ligne.',
     [['/conseils/site-internet-entreprise-securite-privee', 'Que mettre sur le site d\'une entreprise de sécurité'], ['/secteurs/securite-privee', 'Création de site pour société de sécurité'], ['/conseils/creer-societe-securite-privee', 'Créer une société de sécurité privée']]
 );

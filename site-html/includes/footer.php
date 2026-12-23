@@ -8,7 +8,7 @@
             <svg class="logo-ico" viewBox="2 6 44 40" width="34" height="31" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="32" height="26" rx="3"/><circle cx="10" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="16" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="22" cy="13" r="1.5" fill="currentColor" stroke="none"/><path d="M4 18h32"/><path d="M10 30l6-6 6 6 4-4 6 6" stroke-width="1.6"/><circle cx="28" cy="24" r="2" fill="currentColor" stroke="none"/><path d="M34 32v10l4-4 4 6 2-2-4-6h4z" fill="currentColor" stroke="none"/></svg><span class="logo-nom">Per<span>tec</span></span>
           </a>
           <p>Sites internet clé en main pour toutes les entreprises, avec une spécialité : la sécurité privée. Basé à Évreux, j'interviens partout en France.</p>
-          <a href="/devis" class="btn btn-primary" style="margin-top: 1.25rem; padding: 0.75rem 1.5rem; font-size: 0.875rem;">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary" style="margin-top: 1.25rem; padding: 0.75rem 1.5rem; font-size: 0.875rem;">Mon devis gratuit immédiat</a>
         </div>
 
         <div class="footer-col">
@@ -94,7 +94,7 @@
     </a>
     <a href="/devis" class="barre-devis" data-track="Barre mobile : devis">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
-      <span>Devis gratuit</span>
+      <span>Devis immédiat</span>
     </a>
     <a href="/contact"<?= $avecAssistant ? ' data-barre-question' : '' ?> data-track="Barre mobile : question">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10h8M8 14h5M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.6-5.1A8.5 8.5 0 1 1 21 12z"/></svg>

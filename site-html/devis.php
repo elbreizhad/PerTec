@@ -48,11 +48,12 @@ require_once __DIR__ . '/includes/header.php';
   <section class="db">
     <div class="container db-grille">
       <div class="db-intro">
-        <h1><span class="db-h1-k">Devis site internet gratuit</span>Quel site internet vous faut-il ?</h1>
-        <p>Pas besoin de rien connaître en technique. Répondez à 5 questions sur votre activité : je vous dis ce qu'il vous faut, pourquoi, et combien ça coûte.</p>
+        <h1><span class="db-h1-k">Devis site internet gratuit et immédiat</span>Quel site internet vous faut-il ?</h1>
+        <p>Pas besoin de rien connaître en technique. Répondez à 5 questions sur votre activité : votre prix s'affiche aussitôt, avec ce qu'il vous faut et pourquoi.</p>
         <ul class="db-rassure">
+          <li><strong>Prix affiché tout de suite</strong>, sans donner vos coordonnées</li>
           <li>Gratuit et sans engagement</li>
-          <li>Prix affichés, dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris</li>
+          <li>Dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris</li>
           <li class="db-bureau">Un seul interlocuteur, à Évreux</li>
           <li>Vous préférez en parler ? <a href="tel:<?= PERTEC_TEL_INTL ?>" style="font-weight: 600; white-space: nowrap;"><?= PERTEC_TEL ?></a></li>
         </ul>
@@ -97,7 +98,7 @@ require_once __DIR__ . '/includes/header.php';
       <ol class="db-etapes" data-animate>
         <li><strong>Vous répondez à 5 questions</strong><span>Votre activité, ce que le site doit faire, où sont vos clients. Aucun mot technique.</span></li>
         <li><strong>Vous voyez la formule conseillée et son prix</strong><span>Avec les raisons du choix, en location dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris ou à l'achat dès <?= number_format($formules['vitrine']['achat'], 0, ',', ' ') ?> €.</span></li>
-        <li><strong>Vous choisissez la suite</strong><span>Recevoir le conseil par e-mail, être rappelé, m'écrire, ou composer votre <a href="/devis-detaille">devis détaillé</a> option par option.</span></li>
+        <li><strong>Vous choisissez la suite</strong><span>Recevoir tout de suite votre <a href="/devis-detaille">devis PDF</a> par e-mail, être rappelé ou m'écrire.</span></li>
       </ol>
 
       <h2 class="section-title" data-animate>Les formules <span class="gradient-text">et leurs prix</span></h2>

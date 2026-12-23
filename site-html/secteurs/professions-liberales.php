@@ -143,9 +143,9 @@ require_once dirname(__DIR__) . '/includes/header.php';
     <div class="container">
       <div class="cta-box glass-strong" data-animate>
         <h2 class="section-title">Parlons de <span class="gradient-text">votre cabinet</span></h2>
-        <p class="section-subtitle" style="margin: 0 auto 2rem;">Devis gratuit sous 24h, sans engagement. Rendez-vous possible à Évreux ou en visio.</p>
+        <p class="section-subtitle" style="margin: 0 auto 2rem;">Devis gratuit et immédiat : votre prix en 5 questions, sans engagement. Rendez-vous possible à Évreux ou en visio.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Mon devis gratuit immédiat</a>
           <a href="/tarifs" class="btn btn-secondary">Voir les tarifs</a>
         </div>
       </div>

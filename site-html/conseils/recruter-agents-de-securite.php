@@ -80,6 +80,6 @@ $article = article_debut(
 <?php
 article_fin(
     'Une page recrutement qui attire des candidats',
-    'Je crée des sites pour sociétés de sécurité avec une page recrutement référencée et un formulaire de candidature adapté. Devis gratuit sous 24 h.',
+    'Je crée des sites pour sociétés de sécurité avec une page recrutement référencée et un formulaire de candidature adapté. Devis gratuit et immédiat en ligne.',
     [['/outils/planning-agent-securite', 'Générateur de planning d\'agents de sécurité'], ['/conseils/faire-connaitre-entreprise-securite-privee', 'Trouver des clients et développer son entreprise de sécurité'], ['/secteurs/societe-gardiennage', 'Site internet pour société de gardiennage']]
 );

@@ -157,7 +157,7 @@ ob_start();
         </nav>
 
         <a href="/contact" class="mm-contact<?= $menuActif(['contact']) ?>">Contact</a>
-        <a href="/devis" class="btn btn-primary header-cta<?= $activeMenu === 'devis' ? ' active' : '' ?>">Devis gratuit</a>
+        <a href="/devis" class="btn btn-primary header-cta<?= $activeMenu === 'devis' ? ' active' : '' ?>">Devis immédiat</a>
 <?php
 $bureau = ob_get_clean();
 // Menu téléphone : mêmes liens, en accordéon (<details> natif, une section ouverte à la fois)
@@ -200,7 +200,7 @@ ob_start();
     <a class="mmm-tel" href="tel:<?= PERTEC_TEL_INTL ?>"><?= $menuIcones['tel'] ?>Appeler le <?= PERTEC_TEL ?></a>
     <div class="mmm-bas">
       <a class="mmm-b2" href="/contact"><?= $menuIcones['contact'] ?>Contact</a>
-      <a class="btn btn-primary" href="/devis"><?= $menuIcones['devis'] ?>Devis gratuit</a>
+      <a class="btn btn-primary" href="/devis"><?= $menuIcones['devis'] ?>Devis immédiat</a>
     </div>
   </div>
 <?php

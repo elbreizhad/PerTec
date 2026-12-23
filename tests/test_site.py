@@ -209,6 +209,17 @@ class TestSite(unittest.TestCase):
         self.assertEqual(self.contact(message="Bonjour")[0], 200)
         self.assertIn("06 37 10 40 52", dict(self.smtp.messages)["visiteur@test.invalid"].get_content())
 
+    def test_devis_immediat(self):
+        """Le prix s'affiche en ligne : aucun texte visible ne doit annoncer un devis « sous 24 h »."""
+        fautes = []
+        for f in SITE.rglob("*.php"):
+            if "vendor" in f.parts or "admin" in f.parts:
+                continue
+            for l in f.read_text(encoding="utf-8").split("\n"):
+                if "$pageDescription" not in l and "$pageTitle" not in l and re.search(r"(?i)devis gratuit (sous |en )?24 ?h", l):
+                    fautes.append(f.name)
+        self.assertEqual(fautes, [])
+
     def test_liens_vers_devis(self):
         code = ("require 'includes/suivi.php'; echo json_encode([array_map('suivi_vers_devis', "
                 "['/devis','/devis?x=1','/devis-detaille','/contact#a','tel:','/tarifs','/devis-exemple']), "

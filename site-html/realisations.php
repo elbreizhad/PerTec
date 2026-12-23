@@ -137,9 +137,9 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <div class="cta-box glass-strong" data-animate>
         <h2 class="section-title">Votre projet <span class="gradient-text">vous attend</span></h2>
-        <p class="section-subtitle" style="margin: 0 auto 2rem;">Vous aussi, obtenez un site professionnel qui vous ressemble. Devis gratuit sous 24h.</p>
+        <p class="section-subtitle" style="margin: 0 auto 2rem;">Vous aussi, obtenez un site professionnel qui vous ressemble. Devis gratuit et immédiat : votre prix en 5 questions.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Mon devis gratuit immédiat</a>
           <a href="/services" class="btn btn-secondary">Découvrir les services</a>
         </div>
       </div>

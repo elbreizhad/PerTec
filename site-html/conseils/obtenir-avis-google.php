@@ -58,6 +58,6 @@ $article = article_debut(
 <?php
 article_fin(
     'Fiche Google, avis et site qui travaillent ensemble',
-    'Je crée des sites reliés à votre fiche Google, pensés pour transformer les visites en demandes. Devis gratuit sous 24 h.',
+    'Je crée des sites reliés à votre fiche Google, pensés pour transformer les visites en demandes. Devis gratuit et immédiat en ligne.',
     [['/conseils/referencement-local-eure-normandie', 'Référencement local : apparaître sur Google'], ['/conseils/prix-site-internet-artisan', 'Prix d\'un site internet pour artisan']]
 );

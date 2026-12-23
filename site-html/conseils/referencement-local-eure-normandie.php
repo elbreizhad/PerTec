@@ -69,6 +69,6 @@ $article = article_debut(
 <?php
 article_fin(
     'Être trouvé dans votre ville',
-    'Je crée des sites pensés pour le référencement local dans l\'Eure et en Normandie. Devis gratuit sous 24 h.',
+    'Je crée des sites pensés pour le référencement local dans l\'Eure et en Normandie. Devis gratuit et immédiat en ligne.',
     [['/zone-intervention', 'Ma zone d\'intervention'], ['/conseils/prix-site-internet-artisan', 'Prix d\'un site internet pour artisan']]
 );

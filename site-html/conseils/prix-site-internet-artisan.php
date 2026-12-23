@@ -210,7 +210,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
 
         <div class="article-cta glass-strong">
           <h2>Combien coûterait votre site ?</h2>
-          <p>Quatre formules tout compris, à partir de <?= $vitrine ?> €/mois, en location ou à l'achat. Décrivez votre projet : devis gratuit sous 24 h.</p>
+          <p>Quatre formules tout compris, à partir de <?= $vitrine ?> €/mois, en location ou à l'achat. Décrivez votre projet : devis gratuit et immédiat en ligne.</p>
           <div class="hero-buttons">
             <a href="/devis" class="btn btn-primary">Mon devis en 2 minutes</a>
             <a href="/tarifs" class="btn btn-secondary">Voir les formules</a>

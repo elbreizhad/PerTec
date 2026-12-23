@@ -80,6 +80,6 @@ $article = article_debut(
 <?php
 article_fin(
     'Un site dont vous n\'avez plus à vous occuper',
-    'Hébergement, sécurité, modifications : je m\'occupe de tout à partir de ' . $vitrine . ' €/mois. Devis gratuit sous 24 h.',
+    'Hébergement, sécurité, modifications : je m\'occupe de tout à partir de ' . $vitrine . ' €/mois. Devis gratuit et immédiat en ligne.',
     [['/conseils/prix-site-internet-artisan', 'Prix d\'un site internet pour artisan'], ['/conseils/site-vitrine-catalogue-ecommerce', 'Site vitrine, catalogue ou e-commerce ?']]
 );

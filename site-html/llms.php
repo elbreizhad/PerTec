@@ -26,7 +26,7 @@ $url = 'https://pertec.fr';
 - Aussi : applications web et outils métier sur mesure.
 - Téléphone : <?= PERTEC_TEL ?>
 
-- Contact : <?= $tarifs['config']['contact_email'] ?> · formulaire sur <?= $url ?>/contact · devis gratuit sous 24 h · du lundi au vendredi, 9h-18h.
+- Contact : <?= $tarifs['config']['contact_email'] ?> · formulaire sur <?= $url ?>/contact · devis gratuit immédiat sur <?= $url ?>/devis · réponse aux messages sous 24 h · du lundi au vendredi, 9h-18h.
 
 ## Formules (location ou achat)
 

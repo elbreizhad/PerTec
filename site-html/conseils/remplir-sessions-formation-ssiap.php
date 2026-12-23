@@ -72,6 +72,6 @@ $article = article_debut(
 <?php
 article_fin(
     'Un site qui remplit vos sessions',
-    'Une page par formation, des sessions à jour, le financement expliqué : je crée des sites pour centres de formation en sécurité. Devis gratuit sous 24 h.',
+    'Une page par formation, des sessions à jour, le financement expliqué : je crée des sites pour centres de formation en sécurité. Devis gratuit et immédiat en ligne.',
     [['/secteurs/centre-formation-securite', 'Site internet pour centre de formation sécurité'], ['/conseils/site-internet-centre-formation-securite', 'Le site d\'un centre de formation SSIAP ou APS'], ['/conseils/creer-centre-formation-ssiap', 'Créer un centre de formation SSIAP']]
 );

@@ -32,7 +32,7 @@ require_once __DIR__ . '/includes/header.php';
         <h1>Création de sites internet à Évreux, <span class="gradient-text">pensés pour vous amener des clients.</span></h1>
         <p class="v2-lead">Un site qui vous amène des demandes<span class="v2-lead-plus"> et fait une partie du travail à votre place : devis, rendez-vous, demandes bien remplies</span>. Je le crée, je l'héberge et je m'en occupe. Dès <?= $formules['vitrine']['mensuel'] ?> €/mois tout compris, en ligne en 3 à 4 semaines.</p>
         <div class="hero-buttons" data-animate>
-          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Mon devis gratuit immédiat</a>
           <a href="/realisations" class="btn btn-secondary">Voir les réalisations</a>
         </div>
 <?php if ($assistantActif): ?>
@@ -235,7 +235,7 @@ foreach ([false, true] as $copie):
           <div class="v2-amount"><?= $formule['mensuel'] ?> €<small>/mois</small></div>
           <p><?= htmlspecialchars($formule['description']) ?></p>
           <p class="v2-achat">ou <?= number_format($formule['achat'], 0, ',', ' ') ?> € à l'achat</p>
-          <a href="/devis-detaille?f=<?= $id ?>" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Demander un devis gratuit</a>
+          <a href="/devis-detaille?f=<?= $id ?>" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Mon devis gratuit immédiat</a>
         </div>
 <?php endforeach; ?>
       </div>

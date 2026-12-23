@@ -17,6 +17,9 @@
     var m = /[?&]f=([a-z]+)/.exec(location.search);
     if (m && T.formules[m[1]] && m[1] !== S.f) { S.f = m[1]; S.montee = []; }
     if (/[?&]creation=1/.test(location.search)) activerCreation(true);
+    // Location ou achat déjà choisi dans le devis guidé (/devis-detaille?f=pro&mode=achat)
+    var mode = /[?&]mode=(location|achat)/.exec(location.search);
+    if (mode && !S.creation) S.mode = mode[1];
     // Option mensuelle demandée depuis l'aperçu de l'accueil (/devis-detaille?f=vitrine&rec=assistant)
     var r = /[?&]rec=([a-z]+)/.exec(location.search);
     if (r && T.rec[r[1]] && !inclus(r[1]) && S.rec.indexOf(r[1]) === -1) S.rec.push(r[1]);

@@ -185,7 +185,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <h2 class="section-title">Prêt à accueillir <span class="gradient-text">en ligne</span> ?</h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Demandez votre devis gratuit pour un site au service de votre communauté.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Mon devis gratuit immédiat</a>
           <a href="/realisations" class="btn btn-secondary">Voir mes réalisations</a>
         </div>
       </div>

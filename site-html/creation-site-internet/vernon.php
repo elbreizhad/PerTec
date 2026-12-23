@@ -24,7 +24,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <h1 data-animate>Création de site internet<br><span class="gradient-text">à Vernon</span></h1>
         <p data-animate>Site vitrine, boutique en ligne, catalogue, site institutionnel ou référencement d'un site existant : je crée et je fais vivre les sites des entreprises de Vernon, de Giverny et de Seine Normandie Agglomération, avec un seul interlocuteur du début à la fin.</p>
         <div class="hero-buttons" data-animate>
-          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Mon devis gratuit immédiat</a>
           <a href="/realisations" class="btn btn-secondary">Voir mes réalisations</a>
         </div>
         <div class="hero-trust" data-animate>
@@ -135,9 +135,9 @@ require_once dirname(__DIR__) . '/includes/header.php';
     <div class="container">
       <div class="cta-box glass-strong" data-animate>
         <h2 class="section-title">Lancez votre site <span class="gradient-text">à Vernon</span></h2>
-        <p class="section-subtitle" style="margin: 0 auto 2rem;">Devis gratuit sous 24h, sans engagement.</p>
+        <p class="section-subtitle" style="margin: 0 auto 2rem;">Devis gratuit et immédiat : votre prix en 5 questions, sans engagement.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Mon devis gratuit immédiat</a>
         </div>
       </div>
     </div>

@@ -98,6 +98,6 @@ $article = article_debut(
 <?php
 article_fin(
     'Votre site prêt le jour de l\'autorisation',
-    'Je prépare le site de votre future société de sécurité pendant l\'instruction de vos dossiers : il est en ligne dès que vous avez votre numéro. Devis gratuit sous 24 h.',
+    'Je prépare le site de votre future société de sécurité pendant l\'instruction de vos dossiers : il est en ligne dès que vous avez votre numéro. Devis gratuit et immédiat en ligne.',
     [['/conseils/trouver-clients-apres-autorisation-cnaps', 'Trouver ses premiers clients après l\'autorisation CNAPS'], ['/conseils/mentions-obligatoires-site-societe-securite', 'Mentions obligatoires du site d\'une société de sécurité'], ['/secteurs/securite-privee', 'Création de site pour société de sécurité']]
 );

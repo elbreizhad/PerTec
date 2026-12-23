@@ -131,3 +131,8 @@
   .db-formules { grid-template-columns: 1fr; }
   .db-h1-k { font-size: 0.8rem; margin-bottom: 0.4rem; }
 }
+
+/* Résultat : le devis PDF immédiat est la suite principale */
+.db-pdf { margin-top: 1.2rem; display: grid; gap: 0.5rem; text-align: center; }
+.db-pdf .btn { width: 100%; justify-content: center; }
+.db-pdf small { color: var(--muted); font-size: 0.85rem; line-height: 1.4; }

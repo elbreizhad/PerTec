@@ -14,7 +14,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
       <div class="hero-badge glass" data-animate><span class="dot"></span>Site pour VTC et taxis</div>
       <h1 data-animate>Site internet pour <span class="gradient-text">chauffeur VTC et taxi</span></h1>
       <p data-animate>Vos clients réservent leur course en ligne, directement chez vous : plus de commission à reverser, et une clientèle d'habitués qui revient.</p>
-      <div class="hero-buttons" data-animate style="justify-content: center;"><a href="/devis" class="btn btn-primary">Demander un devis gratuit</a><a href="/tarifs" class="btn btn-secondary">Voir les tarifs</a></div>
+      <div class="hero-buttons" data-animate style="justify-content: center;"><a href="/devis" class="btn btn-primary">Mon devis gratuit immédiat</a><a href="/tarifs" class="btn btn-secondary">Voir les tarifs</a></div>
     </div>
   </section>
 
@@ -56,7 +56,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <h2 class="section-title">Des courses en direct, <span class="gradient-text">sans commission</span></h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Parlons de vos trajets fréquents et de votre clientèle : je vous propose un site adapté, avec un devis gratuit.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Mon devis gratuit immédiat</a>
           <a href="/realisations" class="btn btn-secondary">Voir mes réalisations</a>
         </div>
       </div>

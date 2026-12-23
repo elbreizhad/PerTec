@@ -29,7 +29,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
       <h1 data-animate>Création de site internet pour <span class="gradient-text">société de sécurité privée</span></h1>
       <p data-animate>Gardiennage, surveillance, sécurité événementielle, centres de formation : je suis développeur web et j'ai déjà créé 4 sites dans le secteur, de Rouen à Nantes en passant par Cholet. Je conçois et code moi-même votre site, pour qu'il inspire confiance aux donneurs d'ordre et ressorte sur Google, partout en France.</p>
       <div class="hero-buttons" style="justify-content: center; margin-top: 2rem;" data-animate>
-        <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
+        <a href="/devis" class="btn btn-primary">Mon devis gratuit immédiat</a>
         <a href="#realisations-securite" class="btn btn-secondary">Voir les 4 sites</a>
       </div>
 <?php if (!empty($avisClients)): ?>
@@ -296,7 +296,7 @@ foreach ($guides as [$slugGuide, $kicker, $titre, $texte]): $url = '/conseils/' 
         <h2 class="section-title">Prêt à renforcer <span class="gradient-text">votre image</span> ?</h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Demandez votre devis gratuit pour un site professionnel qui inspire confiance.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Mon devis gratuit immédiat</a>
           <a href="/realisations" class="btn btn-secondary">Voir mes réalisations</a>
         </div>
       </div>

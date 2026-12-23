@@ -53,7 +53,7 @@ require_once __DIR__ . '/includes/header.php';
           </div>
           <p class="pricing-engagement">Location, engagement <?= $engagement ?> mois</p>
           <p class="pricing-achat">ou <strong><?= $euros($formule['achat']) ?> €</strong> à l'achat<br>+ maintenance dès <?= $id === 'ecommerce' ? $niveaux['essentielle']['ecommerce'] : $maintenance['mensuel'] ?> €/mois</p>
-          <a href="/devis-detaille?f=<?= $id ?>" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Demander un devis gratuit</a>
+          <a href="/devis-detaille?f=<?= $id ?>" class="btn <?= $formule['badge'] ? 'btn-primary' : 'btn-secondary' ?>">Mon devis gratuit immédiat</a>
         </div>
         <?php endforeach; ?>
       </div>
@@ -335,9 +335,9 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <div class="cta-box glass-strong" data-animate>
         <h2 class="section-title">Prêt à <span class="gradient-text">démarrer</span> ?</h2>
-        <p class="section-subtitle" style="margin: 0 auto 2rem;">Devis gratuit et personnalisé sous 24h.</p>
+        <p class="section-subtitle" style="margin: 0 auto 2rem;">Devis gratuit et immédiat : votre prix en 5 questions.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Mon devis gratuit immédiat</a>
           <a href="/realisations" class="btn btn-secondary">Voir mes réalisations</a>
         </div>
       </div>

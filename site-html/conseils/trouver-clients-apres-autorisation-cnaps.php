@@ -79,6 +79,6 @@ $article = article_debut(
 <?php
 article_fin(
     'Un site qui rassure vos premiers clients',
-    'J\'ai déjà réalisé plusieurs sites pour des entreprises de sécurité privée. Je crée le vôtre clé en main, avec un abonnement mensuel. Devis gratuit sous 24 h.',
+    'J\'ai déjà réalisé plusieurs sites pour des entreprises de sécurité privée. Je crée le vôtre clé en main, avec un abonnement mensuel. Devis gratuit et immédiat en ligne.',
     [['/conseils/faire-connaitre-entreprise-securite-privee', 'Faire connaître son entreprise de sécurité privée'], ['/conseils/repondre-appel-offre-gardiennage', 'Répondre à un appel d\'offres de gardiennage'], ['/secteurs/securite-privee', 'Sites pour la sécurité privée']]
 );

@@ -70,7 +70,7 @@ require_once dirname(__DIR__) . '/includes/header.php';
         <h2 class="section-title">Votre secteur n'est pas listé ?</h2>
         <p class="section-subtitle" style="margin: 0 auto 2rem;">Je crée des sites pour tous types d'activités. Contactez-moi pour en discuter.</p>
         <div class="hero-buttons" style="justify-content: center;">
-          <a href="/devis" class="btn btn-primary">Demander un devis gratuit</a>
+          <a href="/devis" class="btn btn-primary">Mon devis gratuit immédiat</a>
           <a href="/tarifs" class="btn btn-secondary">Voir les tarifs</a>
         </div>
       </div>
