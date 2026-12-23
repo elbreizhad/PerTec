@@ -203,6 +203,7 @@ class TestSite(unittest.TestCase):
         n = Navigateur(self.base)
         for page in ("/", "/contact", "/mentions-legales", "/tarifs", "/devis", "/politique-confidentialite"):
             self.assertIn('href="tel:+33637104052"', n(page)[1], page)
+        self.assertRegex(n("/")[1], r'(?s)class="barre-mobile".*?tel:\+33637104052.*?href="/devis".*?href="/contact"')
         self.assertIn('"telephone": "+33637104052"', n("/")[1])
         self.assertIn("06 37 10 40 52", n("/llms")[1])
         self.assertEqual(self.contact(message="Bonjour")[0], 200)

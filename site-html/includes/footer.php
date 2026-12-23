@@ -85,13 +85,30 @@
     </svg>
   </button>
 
+  <!-- Barre fixe sur téléphone : appeler, devis, question à l'assistant (sinon page Contact) -->
+<?php require_once __DIR__ . '/assistant.php'; $avecAssistant = assistant_disponible(); ?>
+  <nav class="barre-mobile" aria-label="Contact rapide">
+    <a href="tel:<?= PERTEC_TEL_INTL ?>" data-track="Barre mobile : appeler">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/></svg>
+      <span>Appeler</span>
+    </a>
+    <a href="/devis" class="barre-devis" data-track="Barre mobile : devis">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+      <span>Devis gratuit</span>
+    </a>
+    <a href="/contact"<?= $avecAssistant ? ' data-barre-question' : '' ?> data-track="Barre mobile : question">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10h8M8 14h5M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.6-5.1A8.5 8.5 0 1 1 21 12z"/></svg>
+      <span><?= $avecAssistant ? 'Question IA' : 'Écrire' ?></span>
+    </a>
+  </nav>
+
   <!-- JavaScript -->
   <script src="<?= asset('/js/main.js') ?>"></script>
   <script src="<?= asset('/js/menu.js') ?>" defer></script>
 <?php if (!empty($GLOBALS['suiviPv'])): ?>
   <script src="<?= asset('/js/suivi.js') ?>" data-pv="<?= $GLOBALS['suiviPv'] ?>" defer></script>
 <?php endif; ?>
-<?php require_once __DIR__ . '/assistant.php'; if (assistant_disponible()): ?>
+<?php if ($avecAssistant): ?>
   <link rel="stylesheet" href="<?= asset('/css/assistant.css') ?>">
   <script src="<?= asset('/js/assistant.js') ?>" data-url="<?= SITE_BASE ?>/assistant.php" defer></script>
 <?php endif; ?>

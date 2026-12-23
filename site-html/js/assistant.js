@@ -217,6 +217,7 @@
         if (nouveaux) {
           if (panneau.hidden) {
             lanceur.classList.add('pa-notif');
+            signalerBarre(true);
             lanceur.querySelector('span').textContent = 'Fabien vous a répondu';
           } else if (!enCours) {
             afficherTout();
@@ -295,6 +296,7 @@
     document.documentElement.classList.toggle('pa-bloque', oui && tactile.matches);
     if (oui) {
       cacherTeaser(true);
+      signalerBarre(false);
       if (lanceur.classList.contains('pa-notif')) {
         lanceur.classList.remove('pa-notif');
         lanceur.querySelector('span').textContent = 'Une question ?';
@@ -328,6 +330,15 @@
   }
   teaser.querySelector('.pa-teaser-txt').addEventListener('click', function () { ouvrir(true); });
   teaser.querySelector('.pa-teaser-x').addEventListener('click', function () { cacherTeaser(true); });
+
+  // Barre fixe du téléphone : « Question IA » ouvre l'assistant (sans ce script, le lien mène à Contact)
+  var barre = document.querySelector('[data-barre-question]');
+  if (barre) {
+    barre.setAttribute('href', '#assistant');
+    barre.setAttribute('role', 'button');
+    barre.addEventListener('click', function (e) { e.preventDefault(); ouvrir(true); });
+  }
+  function signalerBarre(oui) { if (barre) { barre.classList.toggle('barre-notif', oui); barre.querySelector('span').textContent = oui ? 'Réponse reçue' : 'Question IA'; } }
 
   // Boutons de la page qui ouvrent l'assistant (ex. « Essayez l'assistant » sur l'accueil)
   document.querySelectorAll('[data-ouvrir-assistant]').forEach(function (b) {
